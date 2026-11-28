@@ -4,7 +4,7 @@
 // - live:  only live prices; a price the snapshot has not got stays empty
 // - fill:  live where the snapshot has a price, the daily one for the rest
 // Every merged price keeps its source, so the tools can mark which is which.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { accessToken, premiumVisible } from "@shared/premium/premium";
 
 export type LiveMode = "daily" | "live" | "fill";
@@ -201,30 +201,22 @@ function storedMode(tool: string): LiveMode {
   }
 }
 
+/** Signed out or no premium: live is not for this player. */
+const denied = (status: LiveStatus) => status.kind === "guest" || status.kind === "locked";
+
 /**
  * The tool's price mode (remembered per tool) and, outside daily, the snapshot. `active` is the
  * mode that applies: daily while the snapshot is not there (signed out, no premium, loading).
+ * Without access the switch stays on daily and the status says why (sign in / premium).
  */
 export function useLiveMode(tool: string, region: string) {
   const [mode, setModeState] = useState<LiveMode>(() => storedMode(tool));
   const [status, setStatus] = useState<LiveStatus>({ kind: "off" });
+  // the latest click: an older click's answer must not move the switch
+  const click = useRef(0);
 
-  useEffect(() => {
-    if (mode === "daily") {
-      setStatus({ kind: "off" });
-      return;
-    }
-    let alive = true;
-    setStatus({ kind: "loading" });
-    void loadLive(region).then((next) => alive && setStatus(next));
-    return () => {
-      alive = false;
-    };
-  }, [mode, region]);
-
-  const setMode = useCallback(
+  const remember = useCallback(
     (next: LiveMode) => {
-      setModeState(next);
       try {
         localStorage.setItem(MODE_KEY(tool), next);
       } catch {
@@ -232,6 +224,48 @@ export function useLiveMode(tool: string, region: string) {
       }
     },
     [tool]
+  );
+
+  useEffect(() => {
+    if (mode === "daily") return;
+    let alive = true;
+    setStatus({ kind: "loading" });
+    void loadLive(region).then((next) => {
+      if (!alive) return;
+      setStatus(next);
+      // a remembered live mode after premium ended (or signed out): back to daily
+      if (denied(next)) {
+        setModeState("daily");
+        remember("daily");
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [mode, region, remember]);
+
+  const setMode = useCallback(
+    (next: LiveMode) => {
+      const id = ++click.current;
+      if (next === "daily") {
+        setStatus({ kind: "off" });
+        setModeState("daily");
+        remember("daily");
+        return;
+      }
+      // ask first, so the switch moves only when live is allowed
+      setStatus({ kind: "loading" });
+      void loadLive(region).then((answer) => {
+        if (id !== click.current) return;
+        if (denied(answer)) {
+          setStatus(answer);
+          return;
+        }
+        setModeState(next);
+        remember(next);
+      });
+    },
+    [region, remember]
   );
 
   const snap = status.kind === "ok" ? status.snap : null;
