@@ -6,6 +6,8 @@ name: Guild ZvZ Reports
 # (vercel.json, api/cron.js): GitHub's own schedule ran hours late.
 # ACTIONS_CRON_SECRET is the same value as the Vercel env of that name.
 # The job itself only calls the site; a run with nothing new does nothing.
+# Each call is tried again when no connection came up (curl 6 DNS, 7 refused, 35 TLS reset: seen
+# between the runner and Vercel); then the request never reached the site, so nothing runs twice.
 on:
   workflow_dispatch:
 
@@ -25,7 +27,10 @@ jobs:
         env:
           SECRET: ${{ secrets.ACTIONS_CRON_SECRET }}
         run: |
-          curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" https://blackmarketreader.com/api/guild/zvz
+          for try in 1 2 3; do
+            rc=0; curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" https://blackmarketreader.com/api/guild/zvz || rc=$?
+            case $rc in 0) break ;; 6|7|35) [ "$try" -lt 3 ] || exit $rc; sleep 15 ;; *) exit $rc ;; esac
+          done
           echo
       # Guild Pro: keep the fights of the guilds premium players marked (attendance over 30 / 90 days)
       - name: Keep the Guild Pro fights
@@ -33,7 +38,10 @@ jobs:
         env:
           SECRET: ${{ secrets.ACTIONS_CRON_SECRET }}
         run: |
-          curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" https://blackmarketreader.com/api/guild/pro-fights
+          for try in 1 2 3; do
+            rc=0; curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" https://blackmarketreader.com/api/guild/pro-fights || rc=$?
+            case $rc in 0) break ;; 6|7|35) [ "$try" -lt 3 ] || exit $rc; sleep 15 ;; *) exit $rc ;; esac
+          done
           echo
       # the daily guild sync once more for guilds it missed (the Americas killboard is slow at 03:30 UTC)
       - name: Retry missed guild syncs
@@ -41,5 +49,8 @@ jobs:
         env:
           SECRET: ${{ secrets.ACTIONS_CRON_SECRET }}
         run: |
-          curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" https://blackmarketreader.com/api/guild/sync-retry
+          for try in 1 2 3; do
+            rc=0; curl -fsS --max-time 90 -H "Authorization: Bearer $SECRET" https://blackmarketreader.com/api/guild/sync-retry || rc=$?
+            case $rc in 0) break ;; 6|7|35) [ "$try" -lt 3 ] || exit $rc; sleep 15 ;; *) exit $rc ;; esac
+          done
           echo
