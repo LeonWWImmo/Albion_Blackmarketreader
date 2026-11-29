@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { checkNewEmail, requestEmailChange, sendPasswordLink } from "./accountMail";
+import { MailHint } from "./MailHint";
 import "./accountSecurity.css";
 
 export function AccountSecurity({ client, email }: { client: SupabaseClient | null; email: string | null }) {
@@ -38,6 +39,7 @@ export function AccountSecurity({ client, email }: { client: SupabaseClient | nu
         Change password
       </button>
       {passwordNote ? <p className={`acc-sec-note ${passwordNote.ok ? "is-ok" : "is-bad"}`}>{passwordNote.text}</p> : null}
+      {passwordNote?.ok ? <MailHint className="acc-sec-note" /> : null}
 
       <button
         type="button"
@@ -63,6 +65,7 @@ export function AccountSecurity({ client, email }: { client: SupabaseClient | nu
             Send confirmation
           </button>
           {emailNote ? <p className={`acc-sec-note ${emailNote.ok ? "is-ok" : "is-bad"}`}>{emailNote.text}</p> : null}
+          {emailNote?.ok ? <MailHint className="acc-sec-note" /> : null}
         </form>
       ) : null}
     </div>

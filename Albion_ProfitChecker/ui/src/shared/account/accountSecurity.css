@@ -50,6 +50,9 @@
   font-size: 12.5px;
   line-height: 1.45;
 }
+.acc-sec-note a {
+  color: var(--fx-accent2, #e3b45a);
+}
 .acc-sec-note.is-ok {
   color: #9fd8a8;
 }

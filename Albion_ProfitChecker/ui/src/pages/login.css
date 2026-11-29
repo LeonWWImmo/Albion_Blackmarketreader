@@ -167,7 +167,9 @@ body.login-body {
   font-size: 13px;
 }
 
-.login-page .auth-footer a {
+.login-page .auth-footer a,
+.login-page .auth-hint a,
+.login-page .modal-card a {
   color: #d9a441;
   text-decoration: none;
 }

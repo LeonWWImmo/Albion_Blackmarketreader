@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { assetUrl, createAuthService } from "@shared/index";
 import { checkNewPassword, PASSWORD_MIN, readLink, sendPasswordLink, setNewPassword, type LinkState } from "@shared/account/accountMail";
+import { MailHint } from "@shared/account/MailHint";
 import "./login.css";
 
 function useLoginCard() {
@@ -157,7 +158,8 @@ export function AccountPasswordPage() {
   if (phase === "sent") {
     return (
       <Card title="Check your email">
-        <p className="auth-ok">If an account uses {email.trim()}, we sent it a link. Open it to set a new password. It can take a minute; look in the spam folder too.</p>
+        <p className="auth-ok">If an account uses {email.trim()}, we sent it a link. Open it to set a new password. It can take a minute.</p>
+        <MailHint className="auth-hint" />
         <a className="auth-guest-link" href="/login">
           Back to login
         </a>
@@ -230,6 +232,7 @@ export function AccountEmailPage() {
     return (
       <Card title="One more step">
         <p className="auth-ok">The first link worked. Now open the link we sent to your other email address to finish the change.</p>
+        <MailHint className="auth-hint" />
       </Card>
     );
   }

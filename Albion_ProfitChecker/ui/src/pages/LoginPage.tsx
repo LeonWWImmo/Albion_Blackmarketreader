@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { assetUrl, createAuthService, enterGuest, exitGuest } from "@shared/index";
 import type { AuthService } from "@shared/index";
 import { sendPasswordLink } from "@shared/account/accountMail";
+import { MailHint } from "@shared/account/MailHint";
 import "./login.css";
 
 type AuthMode = "login" | "register" | "forgot";
@@ -290,7 +291,8 @@ export function LoginPage() {
           {authMode === "forgot" ? (
             forgotSent ? (
               <>
-                <p className="auth-ok">If an account uses {forgotSent}, we sent it a link to set a new password. It can take a minute; look in the spam folder too.</p>
+                <p className="auth-ok">If an account uses {forgotSent}, we sent it a link to set a new password. It can take a minute.</p>
+                <MailHint className="auth-hint" />
                 <button type="button" className="auth-guest-link" onClick={() => showMode("login")}>Back to login</button>
               </>
             ) : (
@@ -327,7 +329,7 @@ export function LoginPage() {
               <div className="auth-actions">
                 <button className="cta" onClick={onRegister}>Register</button>
               </div>
-              <p className="auth-hint">You will receive a confirmation email after registration.</p>
+              <p className="auth-hint">You will receive a confirmation email after registration. It can land in the spam folder.</p>
             </>
           )}
           <div className="auth-error">{authError || ""}</div>
@@ -343,6 +345,7 @@ export function LoginPage() {
           <div className="modal-card">
             <h3>Check your email</h3>
             <p>We sent you a confirmation email. Please verify it before logging in.</p>
+            <MailHint />
             <button className="cta" onClick={() => setShowConfirmModal(false)}>OK</button>
           </div>
         </div>
