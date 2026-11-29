@@ -1,6 +1,6 @@
 # Supabase Auth email templates
 
-The account mails (sent through Resend, `noreply@mail.blackmarketreader.com`). Supabase does not read
+The account mails (sent through Resend, `support@mail.blackmarketreader.com`). Supabase does not read
 these files: paste each one into Supabase → Authentication → Emails → Templates, with its subject.
 
 | File | Template in Supabase | Subject |
