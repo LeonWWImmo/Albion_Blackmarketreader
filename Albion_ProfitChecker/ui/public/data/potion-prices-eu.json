@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T12:42:23.002Z",
+  "generatedAt": "2026-11-29T04:00:59.777Z",
   "region": "eu",
   "cities": [
     "Lymhurst",
@@ -16,267 +16,269 @@
       "itemId": "T2_POTION_ENERGY",
       "tier": 2,
       "prices": {
-        "Lymhurst": 240,
-        "Martlock": 288,
-        "Fort Sterling": 297,
-        "Thetford": 217,
-        "Bridgewatch": 240,
-        "Brecilien": 315
+        "Lymhurst": 237,
+        "Martlock": 999,
+        "Fort Sterling": 333,
+        "Thetford": 208,
+        "Bridgewatch": 235,
+        "Brecilien": 337
       },
-      "sold": 7907
+      "sold": 7925
     },
     {
       "itemId": "T2_POTION_HEAL",
       "tier": 2,
       "prices": {
-        "Lymhurst": 174,
-        "Martlock": 200,
+        "Lymhurst": 170,
+        "Martlock": 998,
         "Fort Sterling": 272,
-        "Thetford": 199,
-        "Bridgewatch": 221,
-        "Caerleon": 385,
-        "Brecilien": 198
+        "Thetford": 287,
+        "Bridgewatch": 213,
+        "Caerleon": 359,
+        "Brecilien": 319
       },
-      "sold": 12007
+      "sold": 13034
     },
     {
       "itemId": "T3_POTION_ACID",
       "tier": 3,
       "prices": {
         "Lymhurst": 3984,
-        "Fort Sterling": 10579,
         "Thetford": 6888
       },
-      "sold": 1222
+      "sold": 1184
     },
     {
       "itemId": "T3_POTION_MOB_RESET",
       "tier": 3,
       "prices": {
         "Lymhurst": 5389,
-        "Martlock": 5230,
-        "Fort Sterling": 5795,
-        "Thetford": 6283,
-        "Bridgewatch": 4993,
+        "Martlock": 5221,
+        "Fort Sterling": 5798,
+        "Thetford": 6288,
         "Caerleon": 9999997,
-        "Brecilien": 3811
+        "Brecilien": 3845
       },
-      "sold": 4173
+      "sold": 4423
     },
     {
       "itemId": "T3_POTION_CLEANSE2",
       "tier": 3,
       "prices": {
         "Lymhurst": 4084,
-        "Martlock": 2983,
+        "Martlock": 2987,
         "Fort Sterling": 8697,
-        "Thetford": 2385,
-        "Bridgewatch": 4995,
-        "Brecilien": 4982
+        "Thetford": 2370,
+        "Bridgewatch": 4995
       },
-      "sold": 678
+      "sold": 695
     },
     {
       "itemId": "T3_POTION_REVIVE",
       "tier": 3,
       "prices": {
-        "Lymhurst": 954,
-        "Martlock": 3976,
-        "Fort Sterling": 950,
-        "Thetford": 956,
-        "Bridgewatch": 1098,
-        "Caerleon": 255,
-        "Brecilien": 727
+        "Lymhurst": 884,
+        "Martlock": 3193,
+        "Fort Sterling": 971,
+        "Thetford": 960,
+        "Bridgewatch": 1080,
+        "Caerleon": 258,
+        "Brecilien": 725
       },
-      "sold": 15472
+      "sold": 15711
     },
     {
       "itemId": "T3_POTION_STONESKIN",
       "tier": 3,
       "prices": {
         "Lymhurst": 995,
-        "Martlock": 648,
-        "Fort Sterling": 484,
-        "Thetford": 595
+        "Martlock": 1250,
+        "Fort Sterling": 480,
+        "Thetford": 597,
+        "Caerleon": 317,
+        "Brecilien": 399
       },
-      "sold": 7588
+      "sold": 7359
     },
     {
       "itemId": "T3_POTION_SLOWFIELD",
       "tier": 3,
       "prices": {
-        "Martlock": 445,
-        "Fort Sterling": 1385,
-        "Thetford": 530,
-        "Brecilien": 471
+        "Lymhurst": 412,
+        "Martlock": 438,
+        "Fort Sterling": 1342,
+        "Thetford": 529,
+        "Brecilien": 469
       },
-      "sold": 4733
+      "sold": 5240
     },
     {
       "itemId": "T4_POTION_ENERGY",
       "tier": 4,
       "prices": {
         "Lymhurst": 1941,
-        "Martlock": 2640,
-        "Fort Sterling": 2465,
+        "Martlock": 2648,
+        "Fort Sterling": 2464,
         "Thetford": 2489,
         "Bridgewatch": 2133,
-        "Brecilien": 1993
+        "Caerleon": 3623
       },
-      "sold": 5662
+      "sold": 5432
     },
     {
       "itemId": "T4_POTION_HEAL",
       "tier": 4,
       "prices": {
-        "Lymhurst": 3333,
-        "Martlock": 4499,
-        "Fort Sterling": 4899,
-        "Thetford": 3995,
-        "Bridgewatch": 4697,
-        "Caerleon": 2066,
-        "Brecilien": 3880
+        "Lymhurst": 3429,
+        "Martlock": 4743,
+        "Fort Sterling": 4898,
+        "Thetford": 3697,
+        "Bridgewatch": 3690,
+        "Caerleon": 2067,
+        "Brecilien": 3876
       },
-      "sold": 8958
+      "sold": 9694
     },
     {
       "itemId": "T4_POTION_BERSERK",
       "tier": 4,
       "prices": {
-        "Lymhurst": 2985,
         "Thetford": 4683,
-        "Brecilien": 2050
+        "Caerleon": 2776
       },
-      "sold": 514
+      "sold": 481
     },
     {
       "itemId": "T4_POTION_GATHER",
       "tier": 4,
       "prices": {
-        "Lymhurst": 2580,
-        "Martlock": 2806,
-        "Fort Sterling": 3667,
-        "Thetford": 2289,
-        "Bridgewatch": 2999,
-        "Caerleon": 3500,
-        "Brecilien": 3498
+        "Lymhurst": 2598,
+        "Martlock": 3955,
+        "Fort Sterling": 3664,
+        "Thetford": 2294,
+        "Bridgewatch": 4193,
+        "Caerleon": 3497,
+        "Brecilien": 3939
       },
-      "sold": 3413
+      "sold": 3407
     },
     {
       "itemId": "T4_POTION_LAVA",
       "tier": 4,
       "prices": {
-        "Lymhurst": 3145,
-        "Fort Sterling": 3366,
-        "Thetford": 3300,
-        "Brecilien": 3222
+        "Lymhurst": 3139,
+        "Fort Sterling": 3365,
+        "Thetford": 3299,
+        "Caerleon": 6500,
+        "Brecilien": 3221
       },
-      "sold": 4215
+      "sold": 4252
     },
     {
       "itemId": "T4_POTION_COOLDOWN",
       "tier": 4,
       "prices": {
-        "Lymhurst": 655,
-        "Martlock": 494,
-        "Fort Sterling": 674,
-        "Thetford": 625,
-        "Bridgewatch": 632,
-        "Brecilien": 491
+        "Lymhurst": 585,
+        "Martlock": 541,
+        "Fort Sterling": 699,
+        "Thetford": 636,
+        "Bridgewatch": 630,
+        "Caerleon": 647,
+        "Brecilien": 489
       },
-      "sold": 36119
+      "sold": 36569
     },
     {
       "itemId": "T4_POTION_TORNADO",
       "tier": 4,
       "prices": {
-        "Lymhurst": 2873,
-        "Martlock": 2500,
+        "Lymhurst": 2947,
         "Fort Sterling": 6238,
-        "Thetford": 3967,
+        "Thetford": 3498,
         "Bridgewatch": 2788,
-        "Caerleon": 3748,
+        "Caerleon": 3749,
         "Brecilien": 2684
       },
-      "sold": 4592
+      "sold": 4885
     },
     {
       "itemId": "T5_POTION_ACID",
       "tier": 5,
       "prices": {
-        "Lymhurst": 9497,
-        "Fort Sterling": 13430,
-        "Thetford": 11244,
-        "Bridgewatch": 7970,
-        "Brecilien": 8483
+        "Lymhurst": 9778,
+        "Thetford": 10985,
+        "Caerleon": 9981
       },
-      "sold": 2020
+      "sold": 1998
     },
     {
       "itemId": "T5_POTION_MOB_RESET",
       "tier": 5,
       "prices": {
-        "Lymhurst": 13993,
-        "Martlock": 15490,
-        "Fort Sterling": 14279,
+        "Lymhurst": 18059,
+        "Martlock": 15493,
+        "Fort Sterling": 14256,
         "Thetford": 11999999,
-        "Bridgewatch": 15532,
-        "Brecilien": 12255
+        "Bridgewatch": 14995,
+        "Caerleon": 13661,
+        "Brecilien": 12497
       },
-      "sold": 7541
+      "sold": 7570
     },
     {
       "itemId": "T5_POTION_CLEANSE2",
       "tier": 5,
       "prices": {
-        "Lymhurst": 9980,
-        "Martlock": 8775,
-        "Fort Sterling": 9048,
-        "Thetford": 10481,
-        "Bridgewatch": 11719,
-        "Brecilien": 8514
+        "Lymhurst": 9890,
+        "Martlock": 8768,
+        "Fort Sterling": 9049,
+        "Thetford": 10448,
+        "Bridgewatch": 11478,
+        "Caerleon": 8903,
+        "Brecilien": 7995
       },
-      "sold": 5056
+      "sold": 5265
     },
     {
       "itemId": "T5_POTION_REVIVE",
       "tier": 5,
       "prices": {
-        "Lymhurst": 4898,
-        "Martlock": 9000000,
-        "Fort Sterling": 5145,
-        "Thetford": 4870,
-        "Bridgewatch": 9000000,
-        "Caerleon": 7948,
-        "Brecilien": 4785
+        "Lymhurst": 4549,
+        "Martlock": 4989,
+        "Fort Sterling": 5077,
+        "Thetford": 4850,
+        "Bridgewatch": 4966,
+        "Caerleon": 7941,
+        "Brecilien": 4698
       },
-      "sold": 28127
+      "sold": 27842
     },
     {
       "itemId": "T5_POTION_STONESKIN",
       "tier": 5,
       "prices": {
         "Lymhurst": 3722,
-        "Martlock": 3400,
-        "Fort Sterling": 6198,
-        "Thetford": 4049,
-        "Bridgewatch": 9000000,
-        "Brecilien": 3690
+        "Martlock": 3498,
+        "Fort Sterling": 6113,
+        "Thetford": 4055,
+        "Bridgewatch": 3099,
+        "Caerleon": 4744,
+        "Brecilien": 3333
       },
-      "sold": 9914
+      "sold": 10070
     },
     {
       "itemId": "T5_POTION_SLOWFIELD",
       "tier": 5,
       "prices": {
-        "Lymhurst": 1144,
-        "Fort Sterling": 1489,
+        "Lymhurst": 1143,
+        "Martlock": 1275,
+        "Fort Sterling": 1495,
         "Thetford": 900,
         "Bridgewatch": 1399,
-        "Brecilien": 4988
+        "Caerleon": 4283
       },
-      "sold": 3659
+      "sold": 3794
     },
     {
       "itemId": "T6_POTION_BERSERK",
@@ -284,302 +286,310 @@
       "prices": {
         "Lymhurst": 5246,
         "Fort Sterling": 7879,
-        "Thetford": 9966,
-        "Brecilien": 7997
+        "Thetford": 9955
       },
-      "sold": 508
+      "sold": 505
     },
     {
       "itemId": "T6_POTION_GATHER",
       "tier": 6,
       "prices": {
-        "Lymhurst": 9344,
-        "Martlock": 8901,
-        "Fort Sterling": 7386,
-        "Thetford": 7972,
-        "Bridgewatch": 7386,
-        "Caerleon": 8299,
-        "Brecilien": 7258
+        "Lymhurst": 8924,
+        "Martlock": 8849,
+        "Fort Sterling": 7374,
+        "Thetford": 7949,
+        "Bridgewatch": 7447,
+        "Caerleon": 8296,
+        "Brecilien": 7250
       },
-      "sold": 11924
+      "sold": 12399
     },
     {
       "itemId": "T6_POTION_LAVA",
       "tier": 6,
       "prices": {
-        "Lymhurst": 7171,
-        "Fort Sterling": 8092,
-        "Thetford": 6993,
-        "Caerleon": 7654,
-        "Brecilien": 7074
+        "Lymhurst": 7097,
+        "Martlock": 7755,
+        "Fort Sterling": 8072,
+        "Thetford": 7000,
+        "Caerleon": 7657,
+        "Brecilien": 7068
       },
-      "sold": 7219
+      "sold": 7531
     },
     {
       "itemId": "T6_POTION_ENERGY",
       "tier": 6,
       "prices": {
-        "Lymhurst": 8198,
-        "Fort Sterling": 5576,
-        "Thetford": 9259,
+        "Lymhurst": 8296,
+        "Martlock": 6626,
+        "Fort Sterling": 5566,
+        "Bridgewatch": 6249,
+        "Caerleon": 8469,
         "Brecilien": 5884
       },
-      "sold": 8207
+      "sold": 8348
     },
     {
       "itemId": "T6_POTION_HEAL",
       "tier": 6,
       "prices": {
-        "Lymhurst": 9187,
-        "Martlock": 9983,
-        "Fort Sterling": 10995,
-        "Thetford": 10125,
-        "Bridgewatch": 12997,
-        "Caerleon": 10993,
-        "Brecilien": 10406
+        "Lymhurst": 9882,
+        "Martlock": 11222,
+        "Fort Sterling": 10595,
+        "Thetford": 9440,
+        "Bridgewatch": 9962,
+        "Caerleon": 10982,
+        "Brecilien": 9955
       },
-      "sold": 36809
+      "sold": 37805
     },
     {
       "itemId": "T6_POTION_COOLDOWN",
       "tier": 6,
       "prices": {
-        "Lymhurst": 8387,
-        "Martlock": 5239,
+        "Lymhurst": 7449,
+        "Martlock": 5241,
         "Fort Sterling": 5120,
-        "Thetford": 5732,
-        "Bridgewatch": 7970,
-        "Brecilien": 6371
+        "Thetford": 5713,
+        "Bridgewatch": 7946,
+        "Caerleon": 5686,
+        "Brecilien": 6287
       },
-      "sold": 14264
+      "sold": 14846
     },
     {
       "itemId": "T6_ALCOHOL",
       "tier": 6,
       "prices": {
-        "Lymhurst": 328,
+        "Lymhurst": 330,
+        "Martlock": 350,
         "Fort Sterling": 320,
         "Bridgewatch": 377,
         "Brecilien": 408
       },
-      "sold": 44960
+      "sold": 45623
     },
     {
       "itemId": "T6_POTION_TORNADO",
       "tier": 6,
       "prices": {
-        "Lymhurst": 7988,
-        "Martlock": 8881,
-        "Fort Sterling": 7999,
-        "Thetford": 7986,
-        "Bridgewatch": 6591,
-        "Brecilien": 7124
+        "Lymhurst": 7980,
+        "Fort Sterling": 8898,
+        "Thetford": 7945,
+        "Caerleon": 7662,
+        "Brecilien": 7000
       },
-      "sold": 7718
+      "sold": 8542
     },
     {
       "itemId": "T7_ALCOHOL",
       "tier": 7,
       "prices": {
-        "Lymhurst": 369,
-        "Martlock": 382,
-        "Fort Sterling": 397,
-        "Thetford": 415,
-        "Bridgewatch": 369,
-        "Brecilien": 358
+        "Lymhurst": 364,
+        "Martlock": 381,
+        "Fort Sterling": 385,
+        "Thetford": 440,
+        "Bridgewatch": 366,
+        "Caerleon": 468,
+        "Brecilien": 370
       },
-      "sold": 56652
+      "sold": 57088
     },
     {
       "itemId": "T7_POTION_ACID",
       "tier": 7,
       "prices": {
-        "Lymhurst": 24978,
-        "Fort Sterling": 29977,
+        "Lymhurst": 29866,
+        "Fort Sterling": 29962,
         "Thetford": 25555,
-        "Bridgewatch": 28990,
+        "Bridgewatch": 31233,
+        "Caerleon": 39853,
         "Brecilien": 10000000
       },
-      "sold": 1607
+      "sold": 1634
     },
     {
       "itemId": "T7_POTION_MOB_RESET",
       "tier": 7,
       "prices": {
-        "Lymhurst": 24000,
-        "Martlock": 31774,
-        "Fort Sterling": 48999,
-        "Thetford": 30000,
-        "Brecilien": 29999
+        "Lymhurst": 25995,
+        "Martlock": 31772,
+        "Fort Sterling": 41992,
+        "Bridgewatch": 35983,
+        "Brecilien": 38682
       },
-      "sold": 683
+      "sold": 681
     },
     {
       "itemId": "T7_POTION_CLEANSE2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 36126,
-        "Martlock": 31908,
-        "Fort Sterling": 33430,
-        "Thetford": 37923,
-        "Bridgewatch": 27669,
-        "Brecilien": 32986
+        "Lymhurst": 36037,
+        "Martlock": 31900,
+        "Fort Sterling": 33387,
+        "Thetford": 37009,
+        "Bridgewatch": 33794,
+        "Caerleon": 34966,
+        "Brecilien": 31965
       },
-      "sold": 4677
+      "sold": 4944
     },
     {
       "itemId": "T7_POTION_REVIVE",
       "tier": 7,
       "prices": {
-        "Lymhurst": 12251,
-        "Martlock": 9921452,
-        "Fort Sterling": 12226,
-        "Thetford": 11999,
-        "Bridgewatch": 12190,
-        "Caerleon": 12106,
-        "Brecilien": 11805
+        "Lymhurst": 12275,
+        "Martlock": 12093,
+        "Fort Sterling": 12263,
+        "Thetford": 11997,
+        "Bridgewatch": 12169,
+        "Caerleon": 12096,
+        "Brecilien": 11822
       },
-      "sold": 76164
+      "sold": 80358
     },
     {
       "itemId": "T7_POTION_STONESKIN",
       "tier": 7,
       "prices": {
-        "Lymhurst": 14496,
-        "Martlock": 14064,
-        "Fort Sterling": 14865,
-        "Thetford": 7800000,
-        "Bridgewatch": 13972,
-        "Brecilien": 14054
+        "Lymhurst": 17990,
+        "Martlock": 14517,
+        "Fort Sterling": 14901,
+        "Thetford": 14500,
+        "Bridgewatch": 13969,
+        "Caerleon": 15237,
+        "Brecilien": 14390
       },
-      "sold": 27331
+      "sold": 28621
     },
     {
       "itemId": "T7_POTION_SLOWFIELD",
       "tier": 7,
       "prices": {
-        "Fort Sterling": 7896,
-        "Thetford": 9810,
+        "Lymhurst": 7210,
+        "Fort Sterling": 7893,
+        "Thetford": 9813,
+        "Bridgewatch": 9297,
+        "Caerleon": 11960,
         "Brecilien": 25111011
       },
-      "sold": 1652
+      "sold": 1673
     },
     {
       "itemId": "T8_POTION_CLEANSE",
       "tier": 8,
       "prices": {
-        "Lymhurst": 13671,
-        "Martlock": 12983,
-        "Fort Sterling": 13922,
-        "Thetford": 41110111,
-        "Bridgewatch": 41110111,
-        "Caerleon": 12967,
-        "Brecilien": 12997
+        "Lymhurst": 13670,
+        "Martlock": 13002,
+        "Fort Sterling": 13800,
+        "Thetford": 13793,
+        "Bridgewatch": 12948,
+        "Caerleon": 12398,
+        "Brecilien": 12998
       },
-      "sold": 31676
+      "sold": 33420
     },
     {
       "itemId": "T8_POTION_BERSERK",
       "tier": 8,
       "prices": {
         "Lymhurst": 31110111,
+        "Fort Sterling": 10993,
+        "Caerleon": 45086,
         "Brecilien": 10000000
       },
-      "sold": 537
+      "sold": 545
     },
     {
       "itemId": "T8_POTION_GATHER",
       "tier": 8,
       "prices": {
-        "Lymhurst": 29978,
-        "Martlock": 27999,
-        "Fort Sterling": 25433,
-        "Thetford": 28988,
-        "Bridgewatch": 24688,
-        "Brecilien": 24874
+        "Lymhurst": 29415,
+        "Martlock": 26981,
+        "Fort Sterling": 24882,
+        "Thetford": 26997,
+        "Bridgewatch": 24700,
+        "Caerleon": 22776,
+        "Brecilien": 24801
       },
-      "sold": 4988
+      "sold": 5357
     },
     {
       "itemId": "T8_POTION_LAVA",
       "tier": 8,
       "prices": {
-        "Lymhurst": 25947,
-        "Martlock": 25974,
-        "Fort Sterling": 25698,
-        "Bridgewatch": 22848,
-        "Caerleon": 29980,
-        "Brecilien": 24431
+        "Lymhurst": 25776,
+        "Martlock": 25943,
+        "Fort Sterling": 25661,
+        "Thetford": 25409,
+        "Bridgewatch": 22883,
+        "Caerleon": 33298,
+        "Brecilien": 24411
       },
-      "sold": 10525
+      "sold": 10799
     },
     {
       "itemId": "T8_POTION_COOLDOWN",
       "tier": 8,
       "prices": {
-        "Lymhurst": 11892,
-        "Martlock": 14141,
-        "Fort Sterling": 13398,
-        "Thetford": 21110111,
-        "Bridgewatch": 13494,
+        "Lymhurst": 13922,
+        "Martlock": 14119,
+        "Fort Sterling": 13779,
+        "Thetford": 13500,
+        "Bridgewatch": 13491,
         "Caerleon": 12500,
-        "Brecilien": 13451
+        "Brecilien": 13497
       },
-      "sold": 32914
+      "sold": 34790
     },
     {
       "itemId": "T8_POTION_TORNADO",
       "tier": 8,
       "prices": {
-        "Lymhurst": 19998,
-        "Martlock": 19927,
-        "Fort Sterling": 35975,
-        "Thetford": 15940,
-        "Brecilien": 23346
+        "Lymhurst": 19983,
+        "Fort Sterling": 22963,
+        "Brecilien": 22953
       },
-      "sold": 2330
+      "sold": 2378
     },
     {
       "itemId": "T8_ALCOHOL",
       "tier": 8,
       "prices": {
         "Lymhurst": 447,
-        "Martlock": 599,
-        "Fort Sterling": 389,
-        "Thetford": 548,
-        "Bridgewatch": 344,
-        "Caerleon": 350,
+        "Fort Sterling": 383,
+        "Caerleon": 394,
         "Brecilien": 303
       },
-      "sold": 39787
+      "sold": 39908
     },
     {
       "itemId": "T2_POTION_ENERGY@1",
       "tier": 2,
       "prices": {
-        "Martlock": 22222
+        "Lymhurst": 4500
       },
       "sold": 8
     },
     {
       "itemId": "T2_POTION_ENERGY@2",
       "tier": 2,
-      "prices": {
-        "Martlock": 35000
-      },
+      "prices": {},
       "sold": 2
     },
     {
       "itemId": "T2_POTION_ENERGY@3",
       "tier": 2,
-      "prices": {},
+      "prices": {
+        "Brecilien": 13450
+      },
       "sold": 1
     },
     {
       "itemId": "T2_POTION_HEAL@1",
       "tier": 2,
       "prices": {
-        "Martlock": 4500,
         "Fort Sterling": 6000,
         "Brecilien": 5000
       },
@@ -589,7 +599,7 @@
       "itemId": "T2_POTION_HEAL@2",
       "tier": 2,
       "prices": {
-        "Martlock": 22222
+        "Brecilien": 5500
       },
       "sold": 17
     },
@@ -597,9 +607,8 @@
       "itemId": "T2_POTION_HEAL@3",
       "tier": 2,
       "prices": {
-        "Martlock": 11109,
         "Thetford": 9952,
-        "Brecilien": 8000
+        "Brecilien": 7999
       },
       "sold": 3
     },
@@ -607,6 +616,8 @@
       "itemId": "T3_POTION_ACID@1",
       "tier": 3,
       "prices": {
+        "Lymhurst": 9990,
+        "Fort Sterling": 18886,
         "Brecilien": 4999
       },
       "sold": 5
@@ -619,40 +630,44 @@
     {
       "itemId": "T3_POTION_ACID@3",
       "tier": 3,
-      "prices": {}
+      "prices": {
+        "Lymhurst": 20000
+      }
     },
     {
       "itemId": "T3_POTION_MOB_RESET@1",
       "tier": 3,
       "prices": {
-        "Lymhurst": 7963,
+        "Lymhurst": 7921,
         "Martlock": 8223,
         "Fort Sterling": 8398000,
-        "Thetford": 8106,
-        "Bridgewatch": 8297,
-        "Caerleon": 12485000,
-        "Brecilien": 6993
+        "Thetford": 8104,
+        "Caerleon": 11075,
+        "Brecilien": 7000
       },
-      "sold": 14213
+      "sold": 14992
     },
     {
       "itemId": "T3_POTION_MOB_RESET@2",
       "tier": 3,
       "prices": {
-        "Lymhurst": 9952,
+        "Lymhurst": 9947,
         "Martlock": 10496,
-        "Fort Sterling": 10908,
-        "Thetford": 10098,
+        "Fort Sterling": 10915,
+        "Thetford": 10092,
         "Bridgewatch": 9895,
-        "Brecilien": 9593
+        "Brecilien": 9597
       },
-      "sold": 14458
+      "sold": 15390
     },
     {
       "itemId": "T3_POTION_MOB_RESET@3",
       "tier": 3,
       "prices": {
-        "Fort Sterling": 47995
+        "Lymhurst": 28957,
+        "Fort Sterling": 47995,
+        "Thetford": 28389,
+        "Brecilien": 22220
       },
       "sold": 12
     },
@@ -661,9 +676,10 @@
       "tier": 3,
       "prices": {
         "Fort Sterling": 9994,
-        "Thetford": 7990
+        "Thetford": 7988,
+        "Caerleon": 25000
       },
-      "sold": 4
+      "sold": 5
     },
     {
       "itemId": "T3_POTION_CLEANSE2@2",
@@ -680,11 +696,11 @@
       "itemId": "T3_POTION_REVIVE@1",
       "tier": 3,
       "prices": {
+        "Lymhurst": 4796,
         "Martlock": 22222,
-        "Fort Sterling": 4724,
+        "Fort Sterling": 4723,
         "Thetford": 9999,
-        "Caerleon": 4993,
-        "Brecilien": 13182
+        "Caerleon": 4993
       },
       "sold": 9
     },
@@ -692,25 +708,24 @@
       "itemId": "T3_POTION_REVIVE@2",
       "tier": 3,
       "prices": {
-        "Lymhurst": 20892,
-        "Brecilien": 11986
+        "Fort Sterling": 10000
       },
       "sold": 7
     },
     {
       "itemId": "T3_POTION_REVIVE@3",
       "tier": 3,
-      "prices": {},
-      "sold": 1
+      "prices": {
+        "Brecilien": 21999
+      }
     },
     {
       "itemId": "T3_POTION_STONESKIN@1",
       "tier": 3,
       "prices": {
-        "Fort Sterling": 3996,
-        "Thetford": 4879,
-        "Bridgewatch": 7990,
-        "Brecilien": 2500
+        "Lymhurst": 7988,
+        "Fort Sterling": 3998,
+        "Brecilien": 2499
       },
       "sold": 2
     },
@@ -718,7 +733,7 @@
       "itemId": "T3_POTION_STONESKIN@2",
       "tier": 3,
       "prices": {
-        "Brecilien": 5000
+        "Thetford": 11099
       },
       "sold": 4
     },
@@ -726,15 +741,18 @@
       "itemId": "T3_POTION_STONESKIN@3",
       "tier": 3,
       "prices": {
-        "Fort Sterling": 9999
+        "Lymhurst": 88875,
+        "Brecilien": 99998
       }
     },
     {
       "itemId": "T3_POTION_SLOWFIELD@1",
       "tier": 3,
       "prices": {
+        "Lymhurst": 1763,
+        "Fort Sterling": 2000,
         "Thetford": 1465,
-        "Bridgewatch": 2441
+        "Caerleon": 13994
       },
       "sold": 40
     },
@@ -755,6 +773,7 @@
       "itemId": "T4_POTION_ENERGY@1",
       "tier": 4,
       "prices": {
+        "Fort Sterling": 29992,
         "Thetford": 9000
       },
       "sold": 8
@@ -773,17 +792,20 @@
       "itemId": "T4_POTION_HEAL@1",
       "tier": 4,
       "prices": {
-        "Lymhurst": 22222,
         "Fort Sterling": 30997,
+        "Thetford": 21254,
         "Bridgewatch": 22222,
         "Brecilien": 19900
       },
-      "sold": 17
+      "sold": 18
     },
     {
       "itemId": "T4_POTION_HEAL@2",
       "tier": 4,
-      "prices": {},
+      "prices": {
+        "Thetford": 190000,
+        "Brecilien": 24998
+      },
       "sold": 7
     },
     {
@@ -794,10 +816,7 @@
     {
       "itemId": "T4_POTION_BERSERK@1",
       "tier": 4,
-      "prices": {
-        "Martlock": 9999,
-        "Bridgewatch": 12995
-      },
+      "prices": {},
       "sold": 1
     },
     {
@@ -814,17 +833,19 @@
       "itemId": "T4_POTION_GATHER@1",
       "tier": 4,
       "prices": {
-        "Fort Sterling": 6666,
+        "Martlock": 9016,
         "Thetford": 13984,
+        "Bridgewatch": 16999,
         "Brecilien": 9015
       },
-      "sold": 6
+      "sold": 7
     },
     {
       "itemId": "T4_POTION_GATHER@2",
       "tier": 4,
       "prices": {
-        "Fort Sterling": 23563,
+        "Lymhurst": 25960,
+        "Martlock": 49998,
         "Thetford": 50000
       },
       "sold": 3
@@ -833,45 +854,51 @@
       "itemId": "T4_POTION_GATHER@3",
       "tier": 4,
       "prices": {
-        "Thetford": 80000
+        "Lymhurst": 44444
       }
     },
     {
       "itemId": "T4_POTION_LAVA@1",
       "tier": 4,
       "prices": {
-        "Fort Sterling": 8990,
-        "Bridgewatch": 7998
+        "Lymhurst": 10997
       },
-      "sold": 10
+      "sold": 11
     },
     {
       "itemId": "T4_POTION_LAVA@2",
       "tier": 4,
-      "prices": {},
+      "prices": {
+        "Thetford": 18000
+      },
       "sold": 1
     },
     {
       "itemId": "T4_POTION_LAVA@3",
       "tier": 4,
-      "prices": {}
+      "prices": {
+        "Lymhurst": 44999
+      }
     },
     {
       "itemId": "T4_POTION_COOLDOWN@1",
       "tier": 4,
       "prices": {
-        "Martlock": 4443,
+        "Lymhurst": 4199,
         "Fort Sterling": 20956,
-        "Bridgewatch": 4999,
-        "Brecilien": 4495
+        "Bridgewatch": 4997,
+        "Caerleon": 3996,
+        "Brecilien": 4792
       },
-      "sold": 147
+      "sold": 149
     },
     {
       "itemId": "T4_POTION_COOLDOWN@2",
       "tier": 4,
       "prices": {
-        "Fort Sterling": 40000
+        "Fort Sterling": 40000,
+        "Thetford": 129999,
+        "Brecilien": 26991
       },
       "sold": 11
     },
@@ -887,14 +914,16 @@
       "itemId": "T4_POTION_TORNADO@1",
       "tier": 4,
       "prices": {
-        "Brecilien": 6661
+        "Caerleon": 34997
       },
-      "sold": 12
+      "sold": 13
     },
     {
       "itemId": "T4_POTION_TORNADO@2",
       "tier": 4,
-      "prices": {},
+      "prices": {
+        "Lymhurst": 107998
+      },
       "sold": 1
     },
     {
@@ -906,7 +935,10 @@
       "itemId": "T5_POTION_ACID@1",
       "tier": 5,
       "prices": {
-        "Lymhurst": 19993
+        "Lymhurst": 19984,
+        "Fort Sterling": 19998,
+        "Thetford": 22221,
+        "Brecilien": 19997
       },
       "sold": 68
     },
@@ -914,9 +946,9 @@
       "itemId": "T5_POTION_ACID@2",
       "tier": 5,
       "prices": {
-        "Lymhurst": 39986
+        "Lymhurst": 39985
       },
-      "sold": 7
+      "sold": 14
     },
     {
       "itemId": "T5_POTION_ACID@3",
@@ -930,17 +962,20 @@
       "tier": 5,
       "prices": {
         "Lymhurst": 18996,
+        "Martlock": 44958,
+        "Fort Sterling": 21995,
         "Brecilien": 21993
       },
-      "sold": 257
+      "sold": 262
     },
     {
       "itemId": "T5_POTION_MOB_RESET@2",
       "tier": 5,
       "prices": {
-        "Lymhurst": 39799
+        "Lymhurst": 39799,
+        "Brecilien": 33000
       },
-      "sold": 32
+      "sold": 33
     },
     {
       "itemId": "T5_POTION_MOB_RESET@3",
@@ -956,9 +991,10 @@
       "tier": 5,
       "prices": {
         "Lymhurst": 17000,
-        "Fort Sterling": 19996
+        "Caerleon": 21752,
+        "Brecilien": 19979
       },
-      "sold": 234
+      "sold": 237
     },
     {
       "itemId": "T5_POTION_CLEANSE2@2",
@@ -976,7 +1012,7 @@
       "tier": 5,
       "prices": {
         "Lymhurst": 22222,
-        "Martlock": 28999,
+        "Martlock": 30000,
         "Fort Sterling": 16946,
         "Brecilien": 16998
       },
@@ -986,7 +1022,7 @@
       "itemId": "T5_POTION_REVIVE@2",
       "tier": 5,
       "prices": {
-        "Lymhurst": 55546
+        "Fort Sterling": 21000
       },
       "sold": 4
     },
@@ -994,16 +1030,16 @@
       "itemId": "T5_POTION_REVIVE@3",
       "tier": 5,
       "prices": {
-        "Thetford": 500000,
-        "Brecilien": 156000
+        "Thetford": 500000
       }
     },
     {
       "itemId": "T5_POTION_STONESKIN@1",
       "tier": 5,
       "prices": {
-        "Lymhurst": 55527,
-        "Fort Sterling": 16999
+        "Lymhurst": 55526,
+        "Caerleon": 15000,
+        "Brecilien": 16999
       },
       "sold": 6
     },
@@ -1011,10 +1047,9 @@
       "itemId": "T5_POTION_STONESKIN@2",
       "tier": 5,
       "prices": {
-        "Fort Sterling": 59999,
-        "Brecilien": 23967
+        "Fort Sterling": 59999
       },
-      "sold": 10
+      "sold": 11
     },
     {
       "itemId": "T5_POTION_STONESKIN@3",
@@ -1027,7 +1062,8 @@
       "tier": 5,
       "prices": {
         "Lymhurst": 19993,
-        "Thetford": 25497
+        "Thetford": 25497,
+        "Brecilien": 17499
       },
       "sold": 7
     },
@@ -1044,10 +1080,7 @@
     {
       "itemId": "T6_POTION_BERSERK@1",
       "tier": 6,
-      "prices": {
-        "Bridgewatch": 18500,
-        "Brecilien": 19992
-      },
+      "prices": {},
       "sold": 1
     },
     {
@@ -1058,26 +1091,27 @@
     {
       "itemId": "T6_POTION_BERSERK@3",
       "tier": 6,
-      "prices": {},
+      "prices": {
+        "Caerleon": 99999
+      },
       "sold": 5
     },
     {
       "itemId": "T6_POTION_GATHER@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 16666,
-        "Fort Sterling": 24337,
+        "Lymhurst": 16902,
         "Bridgewatch": 16988,
         "Caerleon": 19995,
         "Brecilien": 14499
       },
-      "sold": 138
+      "sold": 143
     },
     {
       "itemId": "T6_POTION_GATHER@2",
       "tier": 6,
       "prices": {
-        "Lymhurst": 70904,
+        "Bridgewatch": 79891,
         "Caerleon": 299990,
         "Brecilien": 34998
       },
@@ -1087,7 +1121,8 @@
       "itemId": "T6_POTION_GATHER@3",
       "tier": 6,
       "prices": {
-        "Lymhurst": 69988,
+        "Lymhurst": 65999,
+        "Bridgewatch": 100000,
         "Caerleon": 80000
       },
       "sold": 1
@@ -1096,41 +1131,44 @@
       "itemId": "T6_POTION_LAVA@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 19982,
+        "Lymhurst": 19977,
         "Fort Sterling": 17899,
-        "Bridgewatch": 19754,
-        "Brecilien": 18999
+        "Caerleon": 12222
       },
-      "sold": 287
+      "sold": 291
     },
     {
       "itemId": "T6_POTION_LAVA@2",
       "tier": 6,
       "prices": {
-        "Lymhurst": 29997,
-        "Fort Sterling": 29998
+        "Fort Sterling": 29998,
+        "Thetford": 29997,
+        "Caerleon": 29464
       },
       "sold": 11
     },
     {
       "itemId": "T6_POTION_LAVA@3",
       "tier": 6,
-      "prices": {}
+      "prices": {
+        "Lymhurst": 99994,
+        "Caerleon": 88884
+      }
     },
     {
       "itemId": "T6_POTION_ENERGY@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 43987
+        "Lymhurst": 43986,
+        "Caerleon": 40003
       },
-      "sold": 46
+      "sold": 44
     },
     {
       "itemId": "T6_POTION_ENERGY@2",
       "tier": 6,
       "prices": {
-        "Lymhurst": 88886,
-        "Thetford": 89996
+        "Lymhurst": 89999
       },
       "sold": 10
     },
@@ -1145,45 +1183,47 @@
       "itemId": "T6_POTION_HEAL@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 44110111,
-        "Martlock": 30000,
-        "Fort Sterling": 30999,
+        "Lymhurst": 29478,
+        "Fort Sterling": 30991,
         "Thetford": 31649,
-        "Caerleon": 49973,
-        "Brecilien": 26919
+        "Bridgewatch": 31042,
+        "Caerleon": 49957,
+        "Brecilien": 26823
       },
-      "sold": 9794
+      "sold": 9919
     },
     {
       "itemId": "T6_POTION_HEAL@2",
       "tier": 6,
       "prices": {
-        "Lymhurst": 80994,
-        "Martlock": 65983,
-        "Fort Sterling": 64000,
-        "Caerleon": 64952,
-        "Brecilien": 62882
+        "Lymhurst": 80981,
+        "Martlock": 65982,
+        "Fort Sterling": 67997,
+        "Thetford": 88888,
+        "Caerleon": 64956,
+        "Brecilien": 58995
       },
-      "sold": 4033
+      "sold": 4062
     },
     {
       "itemId": "T6_POTION_HEAL@3",
       "tier": 6,
       "prices": {
-        "Lymhurst": 150991,
+        "Lymhurst": 159992,
         "Fort Sterling": 173989,
-        "Brecilien": 154992
+        "Caerleon": 215799
       },
-      "sold": 466
+      "sold": 474
     },
     {
       "itemId": "T6_POTION_COOLDOWN@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 16990,
-        "Martlock": 15000,
-        "Bridgewatch": 16996,
-        "Brecilien": 14969
+        "Lymhurst": 16987,
+        "Martlock": 17999,
+        "Bridgewatch": 16999,
+        "Caerleon": 15000,
+        "Brecilien": 14971
       },
       "sold": 28
     },
@@ -1191,6 +1231,7 @@
       "itemId": "T6_POTION_COOLDOWN@2",
       "tier": 6,
       "prices": {
+        "Martlock": 127000,
         "Thetford": 222214,
         "Bridgewatch": 99969
       },
@@ -1199,25 +1240,19 @@
     {
       "itemId": "T6_POTION_COOLDOWN@3",
       "tier": 6,
-      "prices": {
-        "Fort Sterling": 99999,
-        "Thetford": 90000
-      }
+      "prices": {}
     },
     {
       "itemId": "T6_POTION_TORNADO@1",
       "tier": 6,
-      "prices": {
-        "Thetford": 59998
-      },
+      "prices": {},
       "sold": 4
     },
     {
       "itemId": "T6_POTION_TORNADO@2",
       "tier": 6,
       "prices": {
-        "Lymhurst": 70000,
-        "Thetford": 50000
+        "Lymhurst": 50000
       },
       "sold": 7
     },
@@ -1230,8 +1265,7 @@
       "itemId": "T7_POTION_ACID@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 67960,
-        "Brecilien": 64991
+        "Fort Sterling": 60997
       },
       "sold": 14
     },
@@ -1239,8 +1273,7 @@
       "itemId": "T7_POTION_ACID@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 118932,
-        "Brecilien": 119920
+        "Caerleon": 177764
       },
       "sold": 27
     },
@@ -1248,18 +1281,18 @@
       "itemId": "T7_POTION_ACID@3",
       "tier": 7,
       "prices": {
-        "Lymhurst": 220998,
-        "Brecilien": 239975
+        "Lymhurst": 200000,
+        "Fort Sterling": 225955,
+        "Caerleon": 300000
       },
-      "sold": 18
+      "sold": 23
     },
     {
       "itemId": "T7_POTION_MOB_RESET@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 40000,
-        "Thetford": 76992,
-        "Brecilien": 41110
+        "Fort Sterling": 89723,
+        "Thetford": 76992
       },
       "sold": 8
     },
@@ -1268,6 +1301,7 @@
       "tier": 7,
       "prices": {
         "Lymhurst": 80000,
+        "Bridgewatch": 128447,
         "Brecilien": 112430
       },
       "sold": 5
@@ -1276,9 +1310,8 @@
       "itemId": "T7_POTION_MOB_RESET@3",
       "tier": 7,
       "prices": {
-        "Lymhurst": 342453,
         "Fort Sterling": 372453,
-        "Brecilien": 188888
+        "Bridgewatch": 342453
       },
       "sold": 2
     },
@@ -1286,7 +1319,7 @@
       "itemId": "T7_POTION_CLEANSE2@1",
       "tier": 7,
       "prices": {
-        "Brecilien": 64999
+        "Caerleon": 64997
       },
       "sold": 18
     },
@@ -1294,8 +1327,7 @@
       "itemId": "T7_POTION_CLEANSE2@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 111000,
-        "Brecilien": 111091
+        "Caerleon": 99999
       },
       "sold": 10
     },
@@ -1303,7 +1335,8 @@
       "itemId": "T7_POTION_CLEANSE2@3",
       "tier": 7,
       "prices": {
-        "Lymhurst": 239930
+        "Lymhurst": 179999,
+        "Caerleon": 325000
       },
       "sold": 6
     },
@@ -1311,62 +1344,67 @@
       "itemId": "T7_POTION_REVIVE@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 38098627,
-        "Martlock": 39989,
-        "Fort Sterling": 33000,
-        "Bridgewatch": 34363745,
-        "Brecilien": 30499
+        "Lymhurst": 34999,
+        "Martlock": 39992,
+        "Fort Sterling": 32998,
+        "Thetford": 29993,
+        "Bridgewatch": 33883,
+        "Caerleon": 54997
       },
-      "sold": 1051
+      "sold": 1261
     },
     {
       "itemId": "T7_POTION_REVIVE@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 80000,
-        "Martlock": 59999,
-        "Bridgewatch": 70000,
-        "Brecilien": 61000
+        "Lymhurst": 79997,
+        "Fort Sterling": 90993,
+        "Bridgewatch": 78997,
+        "Caerleon": 99991,
+        "Brecilien": 62988
       },
-      "sold": 65
+      "sold": 71
     },
     {
       "itemId": "T7_POTION_REVIVE@3",
       "tier": 7,
       "prices": {
-        "Lymhurst": 209982,
-        "Martlock": 219995,
-        "Brecilien": 149000
+        "Lymhurst": 209981,
+        "Bridgewatch": 414997,
+        "Caerleon": 249981,
+        "Brecilien": 144997
       },
-      "sold": 25
+      "sold": 26
     },
     {
       "itemId": "T7_POTION_STONESKIN@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 10000000,
-        "Fort Sterling": 67766,
-        "Thetford": 35425,
-        "Bridgewatch": 29892,
+        "Lymhurst": 68986,
+        "Fort Sterling": 67764,
+        "Thetford": 35415,
+        "Caerleon": 49986,
         "Brecilien": 39380
       },
-      "sold": 1048
+      "sold": 1054
     },
     {
       "itemId": "T7_POTION_STONESKIN@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 83849,
-        "Brecilien": 66937
+        "Lymhurst": 83850,
+        "Fort Sterling": 99977,
+        "Thetford": 89986,
+        "Caerleon": 86999
       },
-      "sold": 118
+      "sold": 89
     },
     {
       "itemId": "T7_POTION_STONESKIN@3",
       "tier": 7,
       "prices": {
         "Lymhurst": 198000,
-        "Brecilien": 312439
+        "Caerleon": 199995
       },
       "sold": 5
     },
@@ -1374,37 +1412,45 @@
       "itemId": "T7_POTION_SLOWFIELD@1",
       "tier": 7,
       "prices": {
-        "Fort Sterling": 35999
+        "Caerleon": 30000
       }
     },
     {
       "itemId": "T7_POTION_SLOWFIELD@2",
       "tier": 7,
-      "prices": {},
+      "prices": {
+        "Thetford": 129998,
+        "Bridgewatch": 94998
+      },
       "sold": 3
     },
     {
       "itemId": "T7_POTION_SLOWFIELD@3",
       "tier": 7,
-      "prices": {}
+      "prices": {
+        "Bridgewatch": 92531,
+        "Caerleon": 342453
+      }
     },
     {
       "itemId": "T8_POTION_CLEANSE@1",
       "tier": 8,
       "prices": {
+        "Lymhurst": 39988,
+        "Martlock": 46999,
+        "Fort Sterling": 39983,
         "Caerleon": 68978,
-        "Brecilien": 45000
+        "Brecilien": 42000
       },
-      "sold": 127
+      "sold": 130
     },
     {
       "itemId": "T8_POTION_CLEANSE@2",
       "tier": 8,
       "prices": {
-        "Fort Sterling": 99982,
-        "Brecilien": 99993
+        "Fort Sterling": 99982
       },
-      "sold": 10
+      "sold": 9
     },
     {
       "itemId": "T8_POTION_CLEANSE@3",
@@ -1412,7 +1458,7 @@
       "prices": {
         "Lymhurst": 199987,
         "Thetford": 198986,
-        "Brecilien": 199990
+        "Caerleon": 286800
       },
       "sold": 4
     },
@@ -1420,76 +1466,78 @@
       "itemId": "T8_POTION_BERSERK@1",
       "tier": 8,
       "prices": {
-        "Bridgewatch": 40000,
-        "Brecilien": 44981
+        "Caerleon": 49999
       }
     },
     {
       "itemId": "T8_POTION_BERSERK@2",
       "tier": 8,
-      "prices": {
-        "Brecilien": 99979
-      }
+      "prices": {}
     },
     {
       "itemId": "T8_POTION_BERSERK@3",
       "tier": 8,
       "prices": {
-        "Lymhurst": 179996
+        "Lymhurst": 179995
       }
     },
     {
       "itemId": "T8_POTION_GATHER@1",
       "tier": 8,
       "prices": {
-        "Bridgewatch": 44999,
+        "Bridgewatch": 45000,
         "Brecilien": 39977
       },
-      "sold": 152
+      "sold": 155
     },
     {
       "itemId": "T8_POTION_GATHER@2",
       "tier": 8,
       "prices": {
+        "Lymhurst": 84480,
+        "Caerleon": 140000,
         "Brecilien": 84967
       },
-      "sold": 56
+      "sold": 57
     },
     {
       "itemId": "T8_POTION_GATHER@3",
       "tier": 8,
       "prices": {
-        "Lymhurst": 175491,
-        "Thetford": 179976,
-        "Brecilien": 249999
+        "Lymhurst": 175482,
+        "Thetford": 179976
       },
-      "sold": 56
+      "sold": 58
     },
     {
       "itemId": "T8_POTION_LAVA@1",
       "tier": 8,
       "prices": {
-        "Bridgewatch": 57899,
-        "Caerleon": 67850,
-        "Brecilien": 49890
+        "Lymhurst": 54972,
+        "Martlock": 44098,
+        "Caerleon": 67834
       },
-      "sold": 171
+      "sold": 177
     },
     {
       "itemId": "T8_POTION_LAVA@2",
       "tier": 8,
       "prices": {
-        "Brecilien": 80772
+        "Martlock": 119828,
+        "Thetford": 95973,
+        "Caerleon": 116977,
+        "Brecilien": 80769
       },
-      "sold": 16
+      "sold": 17
     },
     {
       "itemId": "T8_POTION_LAVA@3",
       "tier": 8,
       "prices": {
-        "Lymhurst": 199991,
+        "Lymhurst": 197418,
+        "Fort Sterling": 199981,
         "Thetford": 184874,
-        "Brecilien": 239997
+        "Caerleon": 199986
       },
       "sold": 10
     },
@@ -1497,51 +1545,52 @@
       "itemId": "T8_POTION_COOLDOWN@1",
       "tier": 8,
       "prices": {
-        "Lymhurst": 39500,
-        "Martlock": 34999,
+        "Lymhurst": 39368,
+        "Martlock": 34998,
         "Fort Sterling": 33994,
-        "Bridgewatch": 36000,
-        "Brecilien": 38800
+        "Bridgewatch": 36995,
+        "Caerleon": 39422,
+        "Brecilien": 38790
       },
-      "sold": 1934
+      "sold": 1967
     },
     {
       "itemId": "T8_POTION_COOLDOWN@2",
       "tier": 8,
       "prices": {
         "Fort Sterling": 99998,
-        "Brecilien": 91062
+        "Thetford": 79999,
+        "Caerleon": 111511,
+        "Brecilien": 89994
       },
-      "sold": 316
+      "sold": 324
     },
     {
       "itemId": "T8_POTION_COOLDOWN@3",
       "tier": 8,
       "prices": {
-        "Lymhurst": 189988,
+        "Lymhurst": 189987,
         "Fort Sterling": 199966,
-        "Thetford": 169996,
-        "Brecilien": 19999999
+        "Caerleon": 265997,
+        "Brecilien": 239999
       },
-      "sold": 52
+      "sold": 53
     },
     {
       "itemId": "T8_POTION_TORNADO@1",
       "tier": 8,
       "prices": {
         "Fort Sterling": 55555,
-        "Bridgewatch": 50000,
-        "Caerleon": 30000,
-        "Brecilien": 81191
+        "Thetford": 72237,
+        "Caerleon": 30000
       },
-      "sold": 4
+      "sold": 2
     },
     {
       "itemId": "T8_POTION_TORNADO@2",
       "tier": 8,
       "prices": {
-        "Fort Sterling": 168452,
-        "Brecilien": 132529
+        "Fort Sterling": 168452
       },
       "sold": 5
     },
