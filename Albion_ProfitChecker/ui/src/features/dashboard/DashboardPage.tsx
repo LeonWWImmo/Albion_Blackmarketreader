@@ -14,6 +14,7 @@ import { PremiumSection } from "@shared/premium/PremiumSection";
 import { premiumVisible } from "@shared/premium/premium";
 import { ToolRail } from "@shared/ui/ToolRail";
 import { LiveMarket } from "./live/LiveMarket";
+import { AccountSecurity } from "@shared/account/AccountSecurity";
 
 type Region = "us" | "eu";
 type City = "ALL" | "Lymhurst" | "Martlock" | "Fort Sterling" | "Thetford" | "Bridgewatch" | "Caerleon";
@@ -641,7 +642,6 @@ export function DashboardPage() {
   const [showRegionModal, setShowRegionModal] = useState(false);
   const [showMaintenanceModal, setShowMaintenanceModal] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
-  const [accountActionMsg, setAccountActionMsg] = useState("");
   const [toastText, setToastText] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const [showPremiumPreview, setShowPremiumPreview] = useState(false);
@@ -1071,21 +1071,6 @@ export function DashboardPage() {
     window.location.href = "/login?next=%2Fdashboard";
   }
 
-  async function onResetPassword() {
-    if (!authService || !user?.email) return;
-    setAccountActionMsg("");
-    const { error: resetError } = await authService.client.auth.resetPasswordForEmail(user.email, {
-      redirectTo: `${window.location.origin}/login?next=%2Fdashboard`
-    });
-    if (resetError) {
-      setAccountActionMsg(resetError.message || "Password reset failed.");
-      showToast(resetError.message || "Password reset failed.");
-      return;
-    }
-    setAccountActionMsg("Email sent");
-    showToast("Reset email sent");
-    window.setTimeout(() => setAccountActionMsg(""), 3000);
-  }
 
   async function onRegionSave(next: Region) {
     regionService?.setRegion(next);
@@ -1232,9 +1217,7 @@ export function DashboardPage() {
 
         <div className="account-actions">
             {!isGuest() && (
-              <button className="btn primary" onClick={onResetPassword}>
-                {accountActionMsg === "Email sent" ? "Email sent" : "Change password"}
-              </button>
+              <AccountSecurity client={authService?.client ?? null} email={user?.email ?? null} />
             )}
             <button className="btn danger" onClick={onLogout}>{isGuest() ? "Exit guest mode" : "Logout"}</button>
           </div>

@@ -7,6 +7,8 @@ const LoginPage = lazy(() => import("./pages/LoginPage").then((m) => ({ default:
 const DashboardPage = lazy(() => import("./features/dashboard").then((m) => ({ default: m.DashboardPage })));
 const CommunityPage = lazy(() => import("./pages/CommunityPage").then((m) => ({ default: m.CommunityPage })));
 const PremiumPage = lazy(() => import("./pages/PremiumPage").then((m) => ({ default: m.PremiumPage })));
+const AccountPasswordPage = lazy(() => import("./pages/AccountPage").then((m) => ({ default: m.AccountPasswordPage })));
+const AccountEmailPage = lazy(() => import("./pages/AccountPage").then((m) => ({ default: m.AccountEmailPage })));
 const LegalPage = lazy(() => import("./pages/LegalPage").then((m) => ({ default: m.LegalPage })));
 const GuidesIndexPage = lazy(() => import("./pages/GuidesIndexPage").then((m) => ({ default: m.GuidesIndexPage })));
 const GuidePage = lazy(() => import("./pages/GuidePage").then((m) => ({ default: m.GuidePage })));
@@ -38,6 +40,8 @@ export function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/account/password" element={<AccountPasswordPage />} />
+          <Route path="/account/email" element={<AccountEmailPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/community" element={<CommunityPage />} />
           <Route path="/legal" element={<LegalPage />} />

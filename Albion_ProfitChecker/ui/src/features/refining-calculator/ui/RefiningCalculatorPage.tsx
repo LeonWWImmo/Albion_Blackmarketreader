@@ -21,6 +21,7 @@ import { PremiumSection } from "@shared/premium/PremiumSection";
 import { premiumVisible } from "@shared/premium/premium";
 import { overlayLive, useLiveMode } from "@shared/live/liveData";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
+import { AccountSecurity } from "@shared/account/AccountSecurity";
 
 type UserState = { id: string; email: string | null; avatar: string; region: MarketRegion | null };
 type ManualOverrides = {
@@ -323,7 +324,6 @@ export function RefiningCalculatorPage() {
   const [showAccount, setShowAccount] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
   const [pendingRegion, setPendingRegion] = useState<MarketRegion | null>(null);
-  const [accountActionMsg, setAccountActionMsg] = useState("");
   const [selectedRowKey, setSelectedRowKey] = useState(`${REFINE_VARIANTS[0].id}:standard`);
   const [logicFilter, setLogicFilter] = useSessionState<"all" | "standard" | "stacking">("rc:logicFilter", "all");
   const [stackModalKey, setStackModalKey] = useState<string | null>(null);
@@ -921,13 +921,6 @@ export function RefiningCalculatorPage() {
     if (authService) await authService.updateUserMetadata({ region: next }).catch(() => undefined);
   }
 
-  async function onResetPassword() {
-    if (!authService || !user?.email) return;
-    setAccountActionMsg("");
-    const { error } = await authService.client.auth.resetPasswordForEmail(user.email, { redirectTo: `${window.location.origin}/login?next=%2Frefining-calculator` });
-    setAccountActionMsg(error ? error.message || "Password reset failed." : "Email sent");
-    if (!error) window.setTimeout(() => setAccountActionMsg(""), 3000);
-  }
 
   async function onLogout() {
     if (isGuest()) {
@@ -1091,7 +1084,7 @@ export function RefiningCalculatorPage() {
             <button className="btn danger" onClick={() => void onLogout()}>Exit guest mode</button>
           ) : user ? (
             <>
-              <button className="btn primary" onClick={() => void onResetPassword()}>{accountActionMsg === "Email sent" ? "Email sent" : "Change password"}</button>
+              <AccountSecurity client={authService?.client ?? null} email={user?.email ?? null} />
               <button className="btn danger" onClick={() => void onLogout()}>Logout</button>
             </>
           ) : (

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { assetUrl, createAuthService, enterGuest, exitGuest } from "@shared/index";
 import type { AuthService } from "@shared/index";
+import { sendPasswordLink } from "@shared/account/accountMail";
 import "./login.css";
 
-type AuthMode = "login" | "register";
+type AuthMode = "login" | "register" | "forgot";
 
 const ALLOWED_NEXT_PATHS = new Set([
   "/",
@@ -67,6 +68,8 @@ export function LoginPage() {
   const [regPassword, setRegPassword] = useState("");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [forgotSent, setForgotSent] = useState("");
+  const [forgotBusy, setForgotBusy] = useState(false);
 
   const nextPath = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
@@ -239,6 +242,31 @@ export function LoginPage() {
     });
   }
 
+  /** "Forgot password?": the same answer whether the address has an account or not. */
+  async function onForgot() {
+    if (!authService || forgotBusy) return;
+    const email = authEmail.trim();
+    setAuthError("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      setAuthError("Enter the email address of your account.");
+      return;
+    }
+    setForgotBusy(true);
+    const failed = await sendPasswordLink(authService.client, email, window.location.origin);
+    setForgotBusy(false);
+    if (failed) {
+      setAuthError(failed);
+      return;
+    }
+    setForgotSent(email);
+  }
+
+  function showMode(mode: AuthMode) {
+    setAuthMode(mode);
+    setAuthError("");
+    setForgotSent("");
+  }
+
   function onGuest() {
     enterGuest();
     navigateToInternalPath(nextPath);
@@ -256,13 +284,30 @@ export function LoginPage() {
           </div>
           {checkingSession ? <div className="auth-hint">Checking session...</div> : null}
           <div className="auth-tabs">
-            <button className={`tab ${authMode === "login" ? "active" : ""}`} onClick={() => setAuthMode("login")}>Login</button>
-            <button className={`tab ${authMode === "register" ? "active" : ""}`} onClick={() => setAuthMode("register")}>Register</button>
+            <button className={`tab ${authMode !== "register" ? "active" : ""}`} onClick={() => showMode("login")}>Login</button>
+            <button className={`tab ${authMode === "register" ? "active" : ""}`} onClick={() => showMode("register")}>Register</button>
           </div>
-          {authMode === "login" ? (
+          {authMode === "forgot" ? (
+            forgotSent ? (
+              <>
+                <p className="auth-ok">If an account uses {forgotSent}, we sent it a link to set a new password. It can take a minute; look in the spam folder too.</p>
+                <button type="button" className="auth-guest-link" onClick={() => showMode("login")}>Back to login</button>
+              </>
+            ) : (
+              <>
+                <p className="auth-hint">Enter your account's email address. We send you a link to set a new password.</p>
+                <input placeholder="Email" type="email" autoComplete="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onForgot(); } }} />
+                <div className="auth-actions">
+                  <button className="cta" onClick={() => void onForgot()} disabled={forgotBusy}>{forgotBusy ? "Sending…" : "Send link"}</button>
+                </div>
+                <button type="button" className="auth-guest-link" onClick={() => showMode("login")}>Back to login</button>
+              </>
+            )
+          ) : authMode === "login" ? (
             <>
               <input placeholder="Email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onLogin(); } }} />
               <input placeholder="Password" type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onLogin(); } }} />
+              <button type="button" className="auth-guest-link auth-forgot" onClick={() => showMode("forgot")}>Forgot password?</button>
               <div className="auth-actions">
                 <button className="cta" onClick={onLogin}>Login</button>
                 <button className="ghost btn-google" onClick={onGoogle}>

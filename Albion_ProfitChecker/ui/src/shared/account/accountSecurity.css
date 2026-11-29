@@ -1,0 +1,58 @@
+/* AccountSecurity: change password / email in every tool's account panel (inside .account-actions) */
+
+/* the panel is as high as the window: with the email form open (and coverage, premium) its end can
+   lie below it, so it scrolls instead of cutting the rest off */
+.account-panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.acc-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.acc-sec .btn.acc-sec-ghost {
+  background: transparent;
+  color: var(--fx-accent2, #e3b45a);
+  border: 1px solid rgba(var(--fx-accent-rgb, 227, 180, 90), 0.35);
+}
+.acc-sec .btn.acc-sec-ghost:hover {
+  background: rgba(var(--fx-accent-rgb, 227, 180, 90), 0.08);
+}
+.acc-sec .btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+.acc-sec-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.acc-sec-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+.acc-sec-form input:focus {
+  outline: none;
+  border-color: rgba(var(--fx-accent-rgb, 227, 180, 90), 0.6);
+}
+.acc-sec-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.acc-sec-note.is-ok {
+  color: #9fd8a8;
+}
+.acc-sec-note.is-bad {
+  color: #ff8a8a;
+}

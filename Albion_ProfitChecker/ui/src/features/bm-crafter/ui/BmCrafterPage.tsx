@@ -30,6 +30,7 @@ import { RegionSwitch } from "@shared/ui/RegionSwitch";
 import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
+import { AccountSecurity } from "@shared/account/AccountSecurity";
 
 function useRegion(): [MarketRegion, (next: MarketRegion) => void] {
   const [service] = useState(() => new RegionService("eu"));
@@ -147,7 +148,6 @@ export function BmCrafterPage() {
     if (user && !hasChosenFaction()) setShowStylePicker(true);
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
-  const [accountActionMsg, setAccountActionMsg] = useState("");
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
   const [pendingRegion, setPendingRegion] = useState<MarketRegion | null>(null);
   const [visibleRows, setVisibleRows] = useState(INITIAL_ROWS);
@@ -393,19 +393,6 @@ export function BmCrafterPage() {
     window.location.href = "/login?next=%2Fbm-crafter";
   }
 
-  async function onResetPassword() {
-    if (!authService || !user?.email) return;
-    setAccountActionMsg("");
-    const { error: resetError } = await authService.client.auth.resetPasswordForEmail(user.email, {
-      redirectTo: `${window.location.origin}/login?next=%2Fbm-crafter`
-    });
-    if (resetError) {
-      setAccountActionMsg(resetError.message || "Password reset failed.");
-      return;
-    }
-    setAccountActionMsg("Email sent");
-    window.setTimeout(() => setAccountActionMsg(""), 3000);
-  }
 
   async function onAvatarChange(next: string) {
     if (!authService || !user) return;
@@ -574,9 +561,7 @@ export function BmCrafterPage() {
 
         <div className="account-actions">
           {!isGuest() && (
-            <button className="btn primary" onClick={onResetPassword}>
-              {accountActionMsg === "Email sent" ? "Email sent" : "Change password"}
-            </button>
+            <AccountSecurity client={authService?.client ?? null} email={user?.email ?? null} />
           )}
           <button className="btn danger" onClick={onLogout}>{isGuest() ? "Exit guest mode" : "Logout"}</button>
         </div>

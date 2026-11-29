@@ -235,6 +235,35 @@ body.login-body {
   color: #a7e3ff;
 }
 
+/* "Forgot password?" and the account pages (AccountPage.tsx) */
+.login-page .auth-forgot {
+  align-self: flex-end;
+  margin: -4px 0 4px;
+  font-size: 12.5px;
+}
+.login-page .auth-form {
+  display: flex;
+  flex-direction: column;
+}
+.login-page .auth-form .cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.login-page .auth-ok {
+  margin: 0;
+  color: #b8e6c0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.login-page .auth-link-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+.login-page .auth-card > .auth-guest-link {
+  align-self: center;
+}
+
 .login-page .auth-guest-note {
   font-size: 11px;
   color: #7c8698;

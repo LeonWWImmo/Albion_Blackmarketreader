@@ -25,6 +25,7 @@ import { PremiumSection } from "@shared/premium/PremiumSection";
 import { premiumVisible } from "@shared/premium/premium";
 import { overlayLive, useLiveMode } from "@shared/live/liveData";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
+import { AccountSecurity } from "@shared/account/AccountSecurity";
 
 const KNOWN_CITIES: City[] = ["Caerleon", "Brecilien", "Bridgewatch", "Lymhurst", "Fort Sterling", "Martlock", "Thetford"];
 const PRICE_STORAGE_KEY = "food-potion-prices-v1";
@@ -235,7 +236,6 @@ export function FoodPotionCrafterPage() {
     if (user && !hasChosenFaction()) setShowStylePicker(true);
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
-  const [accountActionMsg, setAccountActionMsg] = useState("");
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
   const profileChannelRef = useRef<BroadcastChannel | null>(null);
@@ -387,19 +387,6 @@ export function FoodPotionCrafterPage() {
     [authService]
   );
 
-  const onResetPassword = useCallback(async () => {
-    if (!authService || !user?.email) return;
-    setAccountActionMsg("");
-    const { error } = await authService.client.auth.resetPasswordForEmail(user.email, {
-      redirectTo: `${window.location.origin}/login?next=%2Ffood-potion-crafter`,
-    });
-    if (error) {
-      setAccountActionMsg(error.message || "Password reset failed.");
-      return;
-    }
-    setAccountActionMsg("Email sent");
-    window.setTimeout(() => setAccountActionMsg(""), 3000);
-  }, [authService, user]);
 
   const onLogout = useCallback(async () => {
     if (isGuest()) {
@@ -645,7 +632,7 @@ export function FoodPotionCrafterPage() {
 
         <div className="account-actions">
             {!isGuest() && (
-              <button className="btn primary" onClick={onResetPassword}>{accountActionMsg === "Email sent" ? "Email sent" : "Change password"}</button>
+              <AccountSecurity client={authService?.client ?? null} email={user?.email ?? null} />
             )}
             <button className="btn danger" onClick={onLogout}>{isGuest() ? "Exit guest mode" : "Logout"}</button>
           </div>

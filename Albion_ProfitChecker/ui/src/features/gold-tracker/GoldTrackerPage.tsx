@@ -44,6 +44,7 @@ import { RegionSwitch } from "@shared/ui/RegionSwitch";
 import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
+import { AccountSecurity } from "@shared/account/AccountSecurity";
 
 const RANGES: ReadonlyArray<{ key: GoldRange; label: string }> = [
   { key: "24h", label: "24H" },
@@ -123,7 +124,6 @@ export function GoldTrackerPage() {
     if (user && !hasChosenFaction()) setShowStylePicker(true);
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
-  const [accountActionMsg, setAccountActionMsg] = useState("");
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
   const [pendingRegion, setPendingRegion] = useState<GoldRegion | null>(null);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
@@ -298,19 +298,6 @@ export function GoldTrackerPage() {
     window.location.href = "/login?next=%2Fgold-tracker";
   }
 
-  async function onResetPassword() {
-    if (!authService || !user?.email) return;
-    setAccountActionMsg("");
-    const { error: resetError } = await authService.client.auth.resetPasswordForEmail(user.email, {
-      redirectTo: `${window.location.origin}/login?next=%2Fgold-tracker`
-    });
-    if (resetError) {
-      setAccountActionMsg(resetError.message || "Password reset failed.");
-      return;
-    }
-    setAccountActionMsg("Email sent");
-    window.setTimeout(() => setAccountActionMsg(""), 3000);
-  }
 
   async function onAvatarChange(next: string) {
     if (!authService || !user) return;
@@ -504,9 +491,7 @@ export function GoldTrackerPage() {
 
         <div className="account-actions">
           {!isGuest() && (
-            <button className="btn primary" onClick={onResetPassword}>
-              {accountActionMsg === "Email sent" ? "Email sent" : "Change password"}
-            </button>
+            <AccountSecurity client={authService?.client ?? null} email={user?.email ?? null} />
           )}
           <button className="btn danger" onClick={onLogout}>{isGuest() ? "Exit guest mode" : "Logout"}</button>
         </div>
