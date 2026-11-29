@@ -233,10 +233,11 @@ export function useLiveMode(tool: string, region: string) {
     void loadLive(region).then((next) => {
       if (!alive) return;
       setStatus(next);
-      // a remembered live mode after premium ended (or signed out): back to daily
+      // a remembered live mode after premium ended (or signed out): back to daily. Only "locked" is
+      // remembered: "guest" can be a session that failed to load once and must not erase the choice
       if (denied(next)) {
         setModeState("daily");
-        remember("daily");
+        if (next.kind === "locked") remember("daily");
       }
     });
     return () => {
@@ -257,10 +258,16 @@ export function useLiveMode(tool: string, region: string) {
       setStatus({ kind: "loading" });
       void loadLive(region).then((answer) => {
         if (id !== click.current) return;
+        // always show the answer: the effect does not run again when the mode stays the same
+        setStatus(answer);
         if (denied(answer)) {
-          setStatus(answer);
+          // the switch stays on (or goes back to) daily
+          setModeState("daily");
+          if (answer.kind === "locked") remember("daily");
           return;
         }
+        // an error (server, network) leaves the switch where it was: the notice says "showing daily"
+        if (answer.kind !== "ok") return;
         setModeState(next);
         remember(next);
       });

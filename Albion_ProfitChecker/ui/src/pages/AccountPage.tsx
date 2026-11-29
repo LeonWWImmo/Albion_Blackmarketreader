@@ -85,7 +85,8 @@ export function AccountPasswordPage() {
       if (session?.user?.email) setEmail(session.user.email);
       if (link.kind === "error") return;
       if (link.kind === "recovery") {
-        if (session) setPhase("form");
+        // a session that was there before (signed in) is not the link's: a bad token must not open the form
+        if (session && (!link.token || session.access_token === link.token)) setPhase("form");
         else {
           setPhase("broken");
           setError("This link has expired or was used already. Ask for a new one.");

@@ -25,7 +25,7 @@ describe("checkNewEmail", () => {
 
 describe("readLink", () => {
   it("knows a password reset and an email change", () => {
-    expect(readLink("#access_token=x&type=recovery", "")).toEqual({ kind: "recovery" });
+    expect(readLink("#access_token=x&type=recovery", "")).toEqual({ kind: "recovery", token: "x" });
     expect(readLink("", "?code=abc&type=recovery")).toEqual({ kind: "recovery" });
     expect(readLink("#access_token=x&type=email_change", "")).toEqual({ kind: "email" });
   });
@@ -74,6 +74,6 @@ describe("account mail calls", () => {
     const c = client({ error: null });
     expect(await requestEmailChange(c, "new@x.ch", "https://blackmarketreader.com")).toBeNull();
     expect(c.auth.updateUser).toHaveBeenCalledWith({ email: "new@x.ch" }, { emailRedirectTo: "https://blackmarketreader.com/account/email" });
-    expect(await requestEmailChange(client({ error: { code: "email_exists", message: "x" } }), "a@b.ch", "o")).toMatch(/Another account/);
+    expect(await requestEmailChange(client({ error: { code: "email_exists", message: "x" } }), "a@b.ch", "o")).toMatch(/cannot be used/);
   });
 });

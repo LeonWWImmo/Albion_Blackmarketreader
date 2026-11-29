@@ -32,7 +32,7 @@ export function checkNewEmail(next: string, current: string | null): string | nu
  * What a link from one of our mails says, read from the address before the Supabase client clears it:
  * a password reset, an email change step, or why the link did not work (expired, used).
  */
-export type LinkState = { kind: "recovery" } | { kind: "email" } | { kind: "message"; text: string } | { kind: "error"; text: string } | { kind: "none" };
+export type LinkState = { kind: "recovery"; token?: string } | { kind: "email" } | { kind: "message"; text: string } | { kind: "error"; text: string } | { kind: "none" };
 
 export function readLink(hash: string, search: string): LinkState {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
@@ -46,7 +46,9 @@ export function readLink(hash: string, search: string): LinkState {
   const message = params.get("message");
   if (message) return { kind: "message", text: message.replace(/\+/g, " ") };
   const type = params.get("type") || query.get("type");
-  if (type === "recovery") return { kind: "recovery" };
+  // the token lets the page check that the session really comes from this link
+  const token = params.get("access_token");
+  if (type === "recovery") return token ? { kind: "recovery", token } : { kind: "recovery" };
   if (type === "email_change") return { kind: "email" };
   return { kind: "none" };
 }
@@ -59,7 +61,8 @@ export async function sendPasswordLink(client: SupabaseClient, email: string, or
   const { error } = await client.auth.resetPasswordForEmail(email.trim(), { redirectTo: passwordLinkTarget(origin) });
   if (!error) return null;
   if (tooOften(error)) return "Too many emails in a short time. Wait a few minutes and try again.";
-  return error.message || "The email could not be sent.";
+  // any other answer gets one text: an error only for real accounts would tell them apart
+  return "The email could not be sent. Try again in a few minutes, or ask us on Discord.";
 }
 
 export async function setNewPassword(client: SupabaseClient, password: string): Promise<string | null> {
@@ -75,6 +78,6 @@ export async function requestEmailChange(client: SupabaseClient, email: string, 
   const { error } = await client.auth.updateUser({ email: email.trim() }, { emailRedirectTo: emailLinkTarget(origin) });
   if (!error) return null;
   if (tooOften(error)) return "Too many emails in a short time. Wait a few minutes and try again.";
-  if ((error as { code?: string }).code === "email_exists") return "Another account uses this email address.";
+  if ((error as { code?: string }).code === "email_exists") return "This address cannot be used. Try another one.";
   return error.message || "The email address could not be changed.";
 }
