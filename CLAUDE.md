@@ -56,6 +56,8 @@ of Guild Pro (premium), `/api/guild/pro-fights` keeps the fights of guilds Guild
 re-runs the daily sync for guilds it missed (the Americas killboard is slow at 03:30 UTC); authorized with `ACTIONS_CRON_SECRET`
 (same value in Vercel and GitHub). Guild Pro also marks up to 5 guilds per server; the oldest mark is
 the main one (Discord and ZvZ report).
+`db-backup.yml` (Sunday 03:00 UTC): encrypted dump of the database as a 90-day artifact (secrets
+`SUPABASE_DB_URL`, `BACKUP_PASSPHRASE`; restore steps in the file).
 `market-live.yml` (:07 and :37): the live market snapshot, same secret; the volume when the stored
 one is older than 6 hours (the ingest answer says its age). AODP throttles requests without gzip.
 The same job then runs `/api/market/alerts-run`: price alerts (premium, `api/_lib/priceAlerts.js`).
@@ -83,6 +85,21 @@ The same job then runs `/api/market/alerts-run`: price alerts (premium, `api/_li
    then the live check: `E2E_BASE=https://blackmarketreader.com node scripts/e2e/guild.e2e.mjs`.
 4. Changelog posts are manual only, never automatic: when the user asks, run the "Discord Changelog"
    workflow with target `tester`, and with target `public` only after the user approved that preview.
+
+## Premium launch (only after the user said "live schalten")
+
+Everything premium is built and hidden; the launch is these switches, in this order:
+
+1. Vercel env (Production) with `../tools/vercel/env.mjs set NAME <file> production`, values from
+   the OneDrive folder `Token/Stripe/`: `STRIPE_SECRET_KEY` = `stripe-live-server`,
+   `STRIPE_WEBHOOK_SECRET` = `stripe-live-webhook-secret`, `STRIPE_PRICE_ID` = the live price
+   (`price_1Ug6L5RqAJOrSmOsFsocg5Rf`), `PREMIUM_LAUNCHED` = `1`. Remove `STRIPE_TEST_MODE` by hand in
+   the Vercel dashboard (env.mjs has no delete).
+2. Code: `PREMIUM_OPEN = true` in `src/shared/premium/premium.ts` (shows the premium UI, the Premium
+   part of `/legal` and points the city crafting guide at the City Crafter); add `/premium`,
+   `/city-crafter`, `/focus-planner` to `public/sitemap.xml`.
+3. Release (steps above), then a real purchase and a cancel with the test account.
+4. The Impressum on `/legal` needs the operator's real name and address before money is taken.
 
 ## Conventions
 

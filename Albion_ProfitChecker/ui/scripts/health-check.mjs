@@ -28,6 +28,9 @@ const COVERAGE_FILE = path.join(ROOT, "coverage-card.png");
 const HOUR = 36e5;
 // a daily job runs every ~24 h, but GitHub's schedule can start it up to ~9 h late
 const STALE_HOURS = 48;
+// weekly workflows may be a week (and a bit) old
+const WEEKLY = new Set(["db-backup.yml"]);
+const staleHours = (file) => (WEEKLY.has(file) ? 8 * 24 : STALE_HOURS);
 const SITE_PATH = "Albion_ProfitChecker/ui";
 // the website check stops retrying after this, so the report is always written in time
 const WEBSITE_BUDGET_MS = 10 * 60000;
@@ -103,7 +106,7 @@ async function checkGithub(now) {
     if (w.scheduled) {
       const success = done.find((r) => r.conclusion === "success");
       const age = success ? now - Date.parse(success.updated_at) : Infinity;
-      if (age > STALE_HOURS * HOUR) found.push(`${w.name}: no successful run for ${success ? ago(age) : "a long time"}`);
+      if (age > staleHours(w.file) * HOUR) found.push(`${w.name}: no successful run for ${success ? ago(age) : "a long time"}`);
     }
     problems.push(...found);
     if (!found.length) healthy++;

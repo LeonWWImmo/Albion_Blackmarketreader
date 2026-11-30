@@ -25,7 +25,9 @@ export const JOBS = {
   "merge-results-eu": ["merge-results-eu.yml", {}],
   "crafting-results-prices": ["crafting-results-prices.yml", {}],
   "materials-prices-by-city": ["materials-prices-by-city.yml", {}],
-  "journal-prices": ["journal-prices.yml", {}]
+  "journal-prices": ["journal-prices.yml", {}],
+  // weekly: the encrypted database backup
+  "db-backup": ["db-backup.yml", {}]
 };
 
 export default function handler(req, res) {

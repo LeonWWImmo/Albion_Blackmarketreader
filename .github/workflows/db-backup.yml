@@ -1,0 +1,66 @@
+name: Database Backup (weekly)
+
+# Weekly backup of the Supabase database, started by Vercel Cron (/api/cron/db-backup, Sunday
+# 03:00 UTC). The free Supabase plan keeps no backups of its own.
+#
+# What: the public schema (tables and data) and the accounts (auth.users, auth.identities: data
+# only). The dump is encrypted with BACKUP_PASSPHRASE before it is stored, because the artifacts of
+# a public repo can be downloaded by anyone signed in to GitHub. Kept 90 days (GitHub's limit).
+#
+# Secrets: SUPABASE_DB_URL = the session pooler connection string with the database password,
+#   postgresql://postgres.wmfnwvedrhvqeodzzhkm:<password>@aws-1-us-east-1.pooler.supabase.com:5432/postgres
+# BACKUP_PASSPHRASE = the key; a copy lives in the owner's OneDrive. Without it a backup is useless.
+#
+# Restore (needs the passphrase and PostgreSQL 17 tools):
+#   gpg --decrypt db-backup-<date>.tar.gpg | tar -x
+#   pg_restore --no-owner --no-privileges -d "<db url>" public.dump
+#   psql "<db url>" -f auth-users.sql
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Dump and encrypt
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::error::Secret SUPABASE_DB_URL or BACKUP_PASSPHRASE is missing"
+            exit 1
+          fi
+          mkdir -p dump
+          # pg_dump must match the server's major version (17); the runner's own client is older.
+          # The container runs as the runner's user, so the files stay readable for tar.
+          pg() { docker run --rm --user "$(id -u):$(id -g)" -e DB_URL -v "$PWD/dump:/dump" postgres:17 "$@"; }
+          # the connection string stays in the container's environment, out of every command line
+          pgdump() { pg sh -c 'pg_dump "$DB_URL" "$@"' pg_dump --no-owner --no-privileges "$@"; }
+          pgdump --schema=public --format=custom --file=/dump/public.dump
+          pgdump --data-only --table=auth.users --table=auth.identities --file=/dump/auth-users.sql
+          ls -l dump
+          # a dump without the guild tables would be a broken backup
+          pg pg_restore --list /dump/public.dump > contents.txt
+          grep -q "TABLE DATA public guilds" contents.txt
+          tar -C dump -cf - . | gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase-fd 3 3<<<"$PASSPHRASE" -o "db-backup-$(date -u +%F).tar.gpg"
+          ls -l db-backup-*.tar.gpg
+
+      - name: Keep the encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: db-backup-*.tar.gpg
+          retention-days: 90
+          if-no-files-found: error
