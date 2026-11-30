@@ -14,3 +14,4 @@ export * from "./DemoVideo";
 export * from "./ToolNav";
 export * from "./DailyBonusInfo";
 
+export * from "./InfoTip";

@@ -1,6 +1,7 @@
 // The Daily / Live / Live + fill switch of a tool (premium, hidden until the launch), with what the
 // mode needs: sign in, premium, or when the live prices are from. See liveData.ts.
 import type { LiveMode, LiveStatus } from "./liveData";
+import { InfoTip } from "@shared/ui/InfoTip";
 import "./live.css";
 
 const MODES: Array<{ key: LiveMode; label: string; hint: string }> = [
@@ -16,6 +17,10 @@ export function LiveModeSwitch({ mode, setMode, status }: { mode: LiveMode; setM
     <div className="lv-switch">
       <span className="lv-title">
         <span aria-hidden="true">✦</span> Live prices <b className="lv-badge">Premium</b>
+        <InfoTip label="About live prices">
+          Daily: the market data refreshed once a day, for every item. Live: only prices from the snapshot taken every 30 minutes. Live +
+          fill: live where there is a live price, daily for the rest; the dot next to a price shows where it comes from.
+        </InfoTip>
       </span>
       <div className="lv-seg" role="group" aria-label="Prices">
         {MODES.map((m) => (
