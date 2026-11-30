@@ -1,6 +1,6 @@
 // City Crafter (premium, hidden until the launch): craft and sell in one city, the materials from
-// there or from wherever they are cheapest. Live, daily or mixed prices (core/books.ts) for every
-// recipe in the picked city (core/cityCraft.ts), ranked by profit a day.
+// there, from wherever they are cheapest or from one picked city. Live, daily or mixed prices
+// (core/books.ts) for every recipe in the picked city (core/cityCraft.ts), ranked by profit a day.
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
@@ -37,6 +37,7 @@ export function CityCrafterPage() {
   const [city, setCity] = useSessionState<string>("cc-city", "Lymhurst");
   const [dataMode, setDataMode] = useSessionState<DataMode>("cc-data", "fill");
   const [matFrom, setMatFrom] = useSessionState<MatFrom>("cc-mat-from", "cheapest");
+  const [matCity, setMatCity] = useSessionState<string>("cc-mat-city", "Caerleon");
   const [buy, setBuy] = useSessionState<BuyMode>("cc-buy", "instant");
   const [sell, setSell] = useSessionState<SellMode>("cc-sell", "order");
   const [focus, setFocus] = useSessionState("cc-focus", false);
@@ -88,13 +89,14 @@ export function CityCrafterPage() {
     };
   }, [region, visible, dataMode]);
 
-  useEffect(() => setShown(PAGE), [city, dataMode, matFrom, buy, sell, focus, premiumTax, usageFee, tiers, enchants, minSold, minRoi, search, sort]);
+  useEffect(() => setShown(PAGE), [city, dataMode, matFrom, matCity, buy, sell, focus, premiumTax, usageFee, tiers, enchants, minSold, minRoi, search, sort]);
 
   const snap = live.kind === "ok" ? live.snap : null;
   const now = useMemo(() => nowMinute(), [snap]); // eslint-disable-line react-hooks/exhaustive-deps
   const options: Omit<CityCraftOptions, "city"> = useMemo(
     () => ({
       matFrom,
+      matCity,
       buy,
       sell,
       focus,
@@ -105,7 +107,7 @@ export function CityCrafterPage() {
       bonuses: festivities.craftBonuses,
       journal: fillJournals ? journalFiller(journals.owned, journals.data) : undefined
     }),
-    [matFrom, buy, sell, focus, premiumTax, usageFee, tiers, enchants, festivities.craftBonuses, fillJournals, journals.owned, journals.data]
+    [matFrom, matCity, buy, sell, focus, premiumTax, usageFee, tiers, enchants, festivities.craftBonuses, fillJournals, journals.owned, journals.data]
   );
   // the prices: live, daily, or live filled with daily (the sales a day always come from the snapshot)
   const book: PriceBook | null = useMemo(() => {
@@ -156,7 +158,7 @@ export function CityCrafterPage() {
           <span className="cc-kicker">✦ Premium · City Crafter</span>
           <h2>Craft where you sell.</h2>
           <p>
-            Craft and sell in one city, the materials from there or from wherever they are cheapest. Every craft priced and ranked by what
+            Craft and sell in one city, the materials from there, from wherever they are cheapest or from a city you pick. Every craft priced and ranked by what
             it earns a day.
           </p>
           <span className="cc-badges">
@@ -204,7 +206,26 @@ export function CityCrafterPage() {
 
             <section className="cc-filters" aria-label="Settings">
               <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
-              <Seg label="Materials from" value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", `Only ${city}`]]} />
+              <Seg label="Materials from" value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", `Only ${city}`]]}>
+                <select
+                  className={`cc-seg-pick${matFrom === "pick" ? " is-on" : ""}`}
+                  aria-label="Materials from one city"
+                  value={matFrom === "pick" ? matCity : ""}
+                  onChange={(e) => {
+                    setMatCity(e.target.value);
+                    setMatFrom("pick");
+                  }}
+                >
+                  <option value="" disabled hidden>
+                    Other city
+                  </option>
+                  {CRAFT_CITIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </Seg>
               <Seg label="Materials" value={buy} onChange={setBuy} options={[["instant", "Buy instantly"], ["order", "Buy orders"]]} />
               <Seg label="Sell" value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant sell"]]} />
               <Seg label="Focus" value={focus ? "on" : "off"} onChange={(v) => setFocus(v === "on")} options={[["off", "No focus"], ["on", "Focus"]]} />

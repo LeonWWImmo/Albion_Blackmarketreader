@@ -4,7 +4,7 @@
 // Both use the login page's card. The new-password form only opens from a reset link.
 import { useEffect, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createAuthService } from "@shared/index";
+import { assetUrl, createAuthService } from "@shared/index";
 import { checkNewPassword, PASSWORD_MIN, readLink, sendPasswordLink, setNewPassword, type LinkState } from "@shared/account/accountMail";
 import { MailHint } from "@shared/account/MailHint";
 import "./login.css";
@@ -40,7 +40,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
       <div className="auth-modal">
         <div className="auth-card">
           <div className="auth-header">
-            <span className="material-symbols-outlined auth-logo" aria-hidden="true">terminal</span>
+            <img src={assetUrl("apple-touch-icon.png")} className="auth-logo" alt="" />
             <h2>{title}</h2>
             <p>Blackmarket Reader account</p>
           </div>

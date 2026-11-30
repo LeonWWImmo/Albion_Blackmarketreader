@@ -207,9 +207,30 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.cc-seg button.is-on {
+.cc-seg button.is-on,
+.cc-seg .cc-seg-pick.is-on {
   color: #1a1204;
   background: linear-gradient(135deg, #c9973b, var(--cc-gold-hi) 60%, var(--cc-gold));
+}
+/* the last choice of a group as a select (materials from one picked city) */
+.cc-seg .cc-seg-pick {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cc-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cc-seg .cc-seg-pick:focus-visible {
+  outline: 1px solid rgba(var(--cc-gold-rgb), 0.7);
+}
+.cc-seg .cc-seg-pick option {
+  color: #e8e2d4;
+  background: #12151b;
 }
 .cc-field input {
   height: 36px;

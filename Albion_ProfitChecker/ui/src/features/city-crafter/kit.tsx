@@ -108,7 +108,8 @@ export const Label = ({ text, info }: { text: string; info?: ReactNode }) => (
   </span>
 );
 
-export function Seg<T extends string>({ label, value, onChange, options, info }: { label: string; value: T; onChange: (v: T) => void; options: Array<[T, string]>; info?: ReactNode }) {
+/** Buttons for one choice; `children` go at the end of the group (a select for one more choice). */
+export function Seg<T extends string>({ label, value, onChange, options, info, children }: { label: string; value: T; onChange: (v: T) => void; options: Array<[T, string]>; info?: ReactNode; children?: ReactNode }) {
   return (
     <div className="cc-field">
       <Label text={label} info={info} />
@@ -118,6 +119,7 @@ export function Seg<T extends string>({ label, value, onChange, options, info }:
             {text}
           </button>
         ))}
+        {children}
       </div>
     </div>
   );

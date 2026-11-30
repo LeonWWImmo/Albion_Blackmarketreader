@@ -1,8 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap");
 
 /* /premium (PremiumPage.tsx): obsidian and gold. A spotlight that reveals the market under the
-   pointer, gold foil type, a magnetic button, a deal tape, cards that stack while scrolling and the
-   price in a turning ring. Every effect stops for prefers-reduced-motion. */
+   pointer, gold foil type, a magnetic button, a deal tape, the showcase (chapters beside a framed
+   stage) and the price in a turning ring. Every effect stops for prefers-reduced-motion. */
 
 @property --x { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
 @property --y { syntax: "<length-percentage>"; inherits: true; initial-value: 42%; }
@@ -256,68 +256,134 @@ h1.ob-foil {
   to { transform: translateX(-50%); }
 }
 
-/* ---------- 3. the stack ---------- */
-.ob-stack {
-  max-width: 1120px;
+/* ---------- 3. the showcase ---------- */
+.ob-show {
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 14vh clamp(16px, 4vw, 40px) 10vh;
+  padding: 16vh clamp(16px, 4vw, 40px) 6vh;
+}
+.ob-show-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 9vh; }
+.ob-show-head h2 { margin: 18px 0 0; font-size: clamp(34px, 5vw, 64px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; }
+
+.ob-show-grid { display: grid; }
+.ob-show-grid.is-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(36px, 5vw, 80px); align-items: start; }
+
+/* the chapters: on wide screens only the one being read is lit, a thread on the left marks it */
+.ob-chapters { list-style: none; margin: 0; padding: 0; display: grid; gap: 8vh; }
+.ob-chapter { --hue: var(--ob-gold-rgb); position: relative; }
+.is-wide .ob-chapters { gap: 0; padding-bottom: 12vh; }
+.is-wide .ob-chapter {
+  min-height: 72vh;
   display: flex;
   flex-direction: column;
-  gap: 10vh;
+  justify-content: center;
+  padding-left: clamp(24px, 3vw, 40px);
+  opacity: 0.26;
+  transition: opacity 500ms ease;
 }
-.ob-card {
-  --hue: var(--ob-gold-rgb);
-  position: sticky;
-  top: calc(9vh + var(--i) * 26px);
-  min-height: 62vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: clamp(20px, 4vw, 56px);
-  align-items: center;
-  padding: clamp(26px, 4vw, 56px);
-  border-radius: 32px;
-  border: 1px solid rgba(var(--hue), 0.28);
-  background:
-    radial-gradient(circle at 0% 0%, rgba(var(--hue), 0.16), transparent 45%),
-    radial-gradient(circle at 100% 100%, rgba(var(--hue), 0.08), transparent 50%),
-    linear-gradient(160deg, #11131a, #08090d 70%);
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.55), 0 40px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  /* --sink (set while the next card slides over): the card leans back into the dark */
-  transform: scale(calc(1 - var(--sink, 0) * 0.07));
-  filter: brightness(calc(1 - var(--sink, 0) * 0.5));
-  transform-origin: 50% 0%;
-  will-change: transform;
+.is-wide .ob-chapter.is-on { opacity: 1; }
+.is-wide .ob-chapter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 1px; background: rgba(var(--ob-gold-rgb), 0.18); }
+.is-wide .ob-chapter::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 3px;
+  background: rgb(var(--hue));
+  box-shadow: 0 0 18px rgb(var(--hue));
+  transform: translateY(-50%);
+  transition: height 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.ob-card.is-market { --hue: 95, 224, 160; }
-.ob-card.is-alerts { --hue: 224, 178, 82; }
-.ob-card.is-guild { --hue: 248, 113, 113; }
-.ob-card.is-craft { --hue: 255, 214, 130; }
+.is-wide .ob-chapter.is-on::after { height: 44%; }
 
 .ob-num {
   display: block;
   font-family: "Cinzel", serif;
   font-weight: 900;
-  font-size: clamp(64px, 9vw, 120px);
+  font-size: clamp(56px, 7vw, 96px);
   line-height: 0.85;
   color: transparent;
   -webkit-text-stroke: 1.5px rgba(var(--hue), 0.75);
-  opacity: 0.85;
 }
-.ob-card h2 { margin: 18px 0 12px; font-size: clamp(30px, 4.2vw, 52px); line-height: 1; letter-spacing: -0.02em; font-weight: 800; }
-.ob-card p { margin: 0 0 22px; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; color: var(--ob-muted); max-width: 440px; }
-.ob-card ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 10px; }
-.ob-card li { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
-.ob-card li::before { content: ""; width: 18px; height: 1px; background: rgb(var(--hue)); box-shadow: 0 0 10px rgb(var(--hue)); }
+/* the lit chapter's number fills with its light */
+.ob-chapter.is-on .ob-num {
+  background: linear-gradient(180deg, rgb(var(--hue)), rgba(var(--hue), 0.08));
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 24px rgba(var(--hue), 0.3));
+}
+.ob-chapter h3 { margin: 16px 0 12px; font-size: clamp(28px, 3.4vw, 46px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 800; }
+.ob-chapter p { margin: 0 0 22px; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.55; color: var(--ob-muted); max-width: 440px; }
+.ob-chapter ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 10px; }
+.ob-chapter li { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
+.ob-chapter li::before { content: ""; flex: none; width: 18px; height: 1px; background: rgb(var(--hue)); box-shadow: 0 0 10px rgb(var(--hue)); }
 .ob-where { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ob-faint); }
 
-.ob-card-visual {
-  position: relative;
-  padding: 22px;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(0, 0, 0, 0.35);
+/* narrow screens: each chapter shows its own picture on a plate */
+.ob-plate {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(var(--hue), 0.25);
+  background: radial-gradient(circle at 100% 0%, rgba(var(--hue), 0.12), transparent 55%), rgba(0, 0, 0, 0.35);
   box-shadow: inset 0 0 60px rgba(var(--hue), 0.06);
 }
+
+/* the stage: a gold-framed window that stays beside the chapters and shows the lit one */
+.ob-stage { position: sticky; top: 14vh; min-height: 72vh; display: grid; align-items: center; }
+.ob-stage-frame {
+  --hue: var(--ob-gold-rgb);
+  position: relative;
+  padding: 24px 26px 30px;
+  border-radius: 28px;
+  border: 1px solid rgba(var(--ob-gold-rgb), 0.32);
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(var(--hue), 0.13), transparent 60%),
+    linear-gradient(165deg, #12141b, #07080b 75%);
+  box-shadow:
+    0 50px 120px rgba(0, 0, 0, 0.65),
+    0 0 0 7px rgba(var(--ob-gold-rgb), 0.035),
+    0 0 90px rgba(var(--hue), 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: box-shadow 700ms ease;
+}
+/* two gold corners, like the clasps of a ledger */
+.ob-stage-frame::before,
+.ob-stage-frame::after {
+  content: "";
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border: 2px solid var(--ob-gold);
+  filter: drop-shadow(0 0 6px rgba(var(--ob-gold-rgb), 0.6));
+  pointer-events: none;
+}
+.ob-stage-frame::before { top: -8px; left: -8px; border-right: 0; border-bottom: 0; border-top-left-radius: 16px; }
+.ob-stage-frame::after { right: -8px; bottom: -8px; border-left: 0; border-top: 0; border-bottom-right-radius: 16px; }
+
+.ob-stage-top { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--ob-line); }
+.ob-stage-count { font: 900 22px "Cinzel", serif; color: var(--ob-gold-hi); white-space: nowrap; }
+.ob-stage-count small { font-size: 13px; color: var(--ob-faint); }
+.ob-stage-top b { font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ob-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-stage-ticks { display: flex; gap: 5px; margin-left: auto; }
+.ob-stage-ticks i { width: 14px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); transition: width 400ms ease, background 400ms ease; }
+.ob-stage-ticks i.is-past { background: rgba(var(--ob-gold-rgb), 0.45); }
+.ob-stage-ticks i.is-on { width: 30px; background: var(--ob-gold); box-shadow: 0 0 10px rgba(var(--ob-gold-rgb), 0.6); }
+
+/* the pictures lie on top of each other; the lit one comes up out of a blur */
+.ob-stage-slides { display: grid; }
+.ob-slide {
+  grid-area: 1 / 1;
+  align-self: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px) scale(0.97);
+  filter: blur(6px);
+  transition: opacity 450ms ease, transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 450ms ease, visibility 0s linear 450ms;
+}
+.ob-slide.is-on { opacity: 1; visibility: visible; transform: none; filter: none; transition-delay: 0s; }
 
 /* live market */
 .ov-market { display: grid; gap: 10px; }
@@ -386,7 +452,6 @@ h1.ob-foil {
 .ov-banner { width: 100%; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08); }
 
 /* city crafter */
-.ob-card.is-city { --hue: 120, 200, 255; }
 .ov-city { display: grid; gap: 10px; }
 .ov-city-row { display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); font-size: 14px; }
 .ov-city-row.is-on { background: rgba(var(--ob-gold-rgb), 0.12); box-shadow: inset 0 0 0 1px rgba(var(--ob-gold-rgb), 0.45); }
@@ -395,7 +460,6 @@ h1.ob-foil {
 .ov-city-row em { font-style: normal; font-family: "JetBrains Mono", monospace; color: var(--ob-gold-hi); }
 .ov-city-best { margin: 4px 0 0; font-size: 13px; color: var(--ob-muted); }
 .ov-city-best b { color: var(--ob-green); }
-.ob-card.is-focus { --hue: 224, 178, 82; }
 .ov-focus { display: grid; gap: 10px; }
 .ov-focus-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; color: var(--ob-muted); }
 .ov-focus-head b { font: 800 22px "JetBrains Mono", monospace; color: #fff; }
@@ -499,13 +563,7 @@ h1.ob-foil {
 
 /* ---------- phone ---------- */
 @media (max-width: 820px) {
-  .ob-card {
-    grid-template-columns: 1fr;
-    top: calc(64px + var(--i) * 14px);
-    min-height: 0;
-    border-radius: 24px;
-  }
-  .ob-stack { gap: 6vh; padding-top: 10vh; }
+  .ob-show { padding-top: 10vh; }
   .ob-field { font-size: 11px; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
   .ov-flip { grid-template-columns: minmax(0, 1fr) auto; }
   .ov-flip span { grid-column: 1 / -1; grid-row: 2; }
@@ -528,6 +586,6 @@ h1.ob-foil {
 
 @media (prefers-reduced-motion: reduce) {
   .ob-hero, .ob-foil, .ob-scroll, .ob-tape-row, .ov-live i, .ov-flip, .ov-ping, .ob-ring { animation: none !important; }
-  .ob-card { transform: none; filter: none; }
+  .ob-chapter, .ob-chapter::after, .ob-slide, .ob-stage-frame, .ob-stage-ticks i { transition: none !important; }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
 }

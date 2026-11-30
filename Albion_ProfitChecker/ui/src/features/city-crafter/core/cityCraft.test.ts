@@ -91,6 +91,15 @@ describe("priceCraft", () => {
     expect(priceCraft(tie, BOW, 4, 0, opt({ matFrom: "cheapest" }))!.materials[0].city).toBe("Lymhurst");
   });
 
+  it("materials from a picked city: bought there even when another city is cheaper", () => {
+    const picked = liveBook(snapOf({ T4_PLANKS: { ...both, Thetford: [70, 0] }, T4_2H_BOW: { Lymhurst: [4000, 0] } }), NOW);
+    const row = priceCraft(picked, BOW, 4, 0, opt({ matFrom: "pick", matCity: "Martlock" }))!;
+    expect(row.materials[0]).toMatchObject({ city: "Martlock", unit: 100 });
+    expect(row.imported).toBe(true);
+    // no price in the picked city: the craft is left out
+    expect(priceCraft(picked, BOW, 4, 0, opt({ matFrom: "pick", matCity: "Bridgewatch" }))).toBeNull();
+  });
+
   it("a missing or stale price leaves the craft out", () => {
     expect(priceCraft(book, BOW, 4, 0, opt({ city: "Thetford" }))).toBeNull();
     expect(priceCraft(liveBook(snap, NOW + 25 * 60), BOW, 4, 0, opt())).toBeNull();

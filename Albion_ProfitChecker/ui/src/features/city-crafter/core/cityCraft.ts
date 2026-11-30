@@ -31,12 +31,14 @@ export const tierName = (name: string, tier: number) => `${TIER_PREFIX[tier] ?? 
 
 export type BuyMode = "instant" | "order";
 export type SellMode = "order" | "instant";
-/** where the materials come from: the crafting city, or each from the city where it is cheapest */
-export type MatFrom = "city" | "cheapest";
+/** where the materials come from: the crafting city, each from the city where it is cheapest, or one picked city */
+export type MatFrom = "city" | "cheapest" | "pick";
 
 export type CityCraftOptions = {
   city: string;
   matFrom: MatFrom;
+  /** the city the materials come from when matFrom is "pick" */
+  matCity?: string;
   /** materials: buy the cheapest sell order (instant) or place a buy order (cheaper, waits, +setup fee) */
   buy: BuyMode;
   /** item: list it as a sell order (tax + setup fee) or sell instantly to the best buy order (tax only) */
@@ -114,9 +116,9 @@ function buyIn(book: PriceBook, id: string, city: string, mode: BuyMode): Quote 
   return book.sell(id, city);
 }
 
-/** Where to buy a material: the crafting city, or the city where it costs least. */
+/** Where to buy a material: the crafting city, the city where it costs least, or the picked city. */
 function buyPart(book: PriceBook, id: string, opt: CityCraftOptions): (Quote & { city: string }) | null {
-  const cities = opt.matFrom === "cheapest" ? CRAFT_CITIES : [opt.city];
+  const cities = opt.matFrom === "cheapest" ? CRAFT_CITIES : [opt.matFrom === "pick" && opt.matCity ? opt.matCity : opt.city];
   let best: (Quote & { city: string }) | null = null;
   for (const city of cities) {
     const quote = buyIn(book, id, city, opt.buy);

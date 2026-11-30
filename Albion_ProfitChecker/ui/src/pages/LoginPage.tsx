@@ -279,7 +279,7 @@ export function LoginPage() {
       <div className="auth-modal">
         <div className="auth-card">
           <div className="auth-header">
-            <span className="material-symbols-outlined auth-logo" aria-hidden="true">terminal</span>
+            <img src={assetUrl("apple-touch-icon.png")} className="auth-logo" alt="" />
             <h2>Blackmarket Reader</h2>
             <p>Albion Online market tools</p>
           </div>

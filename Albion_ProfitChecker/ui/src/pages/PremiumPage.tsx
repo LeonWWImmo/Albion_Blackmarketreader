@@ -1,10 +1,11 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useSeo } from "../shared/seo/useSeo";
 import { checkoutUrl, PREMIUM_OPEN, portalUrl, premiumVisible } from "../shared/premium/premium";
 import { premiumDay, usePremium, type PremiumState } from "../shared/premium/usePremium";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { useRegion } from "@shared/region/useRegion";
+import { useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { MobileNavBurger } from "@shared/ui/MobileNavBurger";
 import { ToolRail } from "@shared/ui/ToolRail";
 // the account panel, region pill and modals (as on every tool), then this page on top
@@ -12,10 +13,12 @@ import "../features/bm-crafter/ui/bmCrafter.css";
 import "./premium-page.css";
 
 // /premium: "obsidian and gold". Few words, a few effects: a spotlight that follows the pointer and
-// reveals the market underneath, gold foil type, a magnetic button, a live deal tape, feature cards
-// that stack while scrolling, and the price in a turning gold ring. Hidden until the launch.
+// reveals the market underneath, gold foil type, a magnetic button, a live deal tape, the showcase
+// (the features as chapters, beside them a gold-framed stage shows the one being read) and the
+// price in a turning gold ring. Hidden until the launch.
 
-type Feature = { key: string; title: string; line: string; points: string[]; where: string; visual: ReactNode };
+/** hue: the feature's light, "r, g, b" */
+type Feature = { key: string; title: string; line: string; points: string[]; where: string; hue: string; visual: ReactNode };
 
 const FEATURES: Feature[] = [
   {
@@ -24,6 +27,7 @@ const FEATURES: Feature[] = [
     line: "Every item, every city and the Black Market, fresh every 30 minutes.",
     points: ["City to city flips", "Black Market deals", "Price age and sales per day"],
     where: "Dashboard",
+    hue: "95, 224, 160",
     visual: <MarketVisual />
   },
   {
@@ -32,6 +36,7 @@ const FEATURES: Feature[] = [
     line: "Name your price. Discord pings you when the market hits it.",
     points: ["Up to 25 items, any tier, enchant and quality", "Instant buy (sell order below) or instant sell (buy order above)", "Straight to your own channel"],
     where: "Price Checker",
+    hue: "224, 178, 82",
     visual: <AlertVisual />
   },
   {
@@ -40,6 +45,7 @@ const FEATURES: Feature[] = [
     line: "A report in Discord after every big fight. Attendance over 90 days.",
     points: ["ZvZ report with MVP and regear", "Up to 5 guilds per server", "30 and 90 day attendance"],
     where: "Guild",
+    hue: "248, 113, 113",
     visual: <GuildVisual />
   },
   {
@@ -48,6 +54,7 @@ const FEATURES: Feature[] = [
     line: "All four calculators on live prices, each price marked live or daily.",
     points: ["Crafting and BM Crafter", "Refining and Food & Potion", "Live, or live filled with daily"],
     where: "Calculators",
+    hue: "255, 214, 130",
     visual: <CraftVisual />
   },
   {
@@ -56,6 +63,7 @@ const FEATURES: Feature[] = [
     line: "Buy, craft and sell in one city. No transport, nothing to lose on the road.",
     points: ["Every craft in every city, T4 to T8, .0 to .4", "Materials from the cheapest city, journals filled in", "Profit a day from what the city really sells"],
     where: "City Crafter",
+    hue: "120, 200, 255",
     visual: <CityVisual />
   },
   {
@@ -64,6 +72,7 @@ const FEATURES: Feature[] = [
     line: "Type your focus, get the day's plan: what to craft, where and how often.",
     points: ["Every craft ranked by silver per focus point", "Your specs from the Crafting Calculator, synced", "Never more than the city sells a day"],
     where: "Focus Planner",
+    hue: "224, 178, 82",
     visual: <FocusVisual />
   }
 ];
@@ -125,34 +134,23 @@ function usePointerLight(hero: React.RefObject<HTMLElement | null>) {
   }, [hero]);
 }
 
-/** While the next feature card slides over one, that one sinks back (--sink 0..1, CSS does the rest). */
-function useStackSink() {
+/** The showcase chapter in the middle of the screen (desktop: the stage shows its picture). */
+function useActiveChapter(on: boolean): number {
+  const [active, setActive] = useState(0);
   useEffect(() => {
-    if (calm()) return;
-    const cards = [...document.querySelectorAll<HTMLElement>(".ob-card")];
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      cards.forEach((card, i) => {
-        const next = cards[i + 1];
-        if (!next) return;
-        const gap = next.getBoundingClientRect().top - card.getBoundingClientRect().top;
-        const sink = Math.min(1, Math.max(0, 1 - gap / (window.innerHeight * 0.7)));
-        card.style.setProperty("--sink", sink.toFixed(3));
-      });
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
+    if (!on || !("IntersectionObserver" in window)) return;
+    const chapters = [...document.querySelectorAll<HTMLElement>(".ob-chapter")];
+    // a thin band across the middle of the screen: the chapter crossing it is the one being read
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(chapters.indexOf(e.target as HTMLElement));
+      },
+      { rootMargin: "-48% 0px -48% 0px" }
+    );
+    chapters.forEach((c) => watch.observe(c));
+    return () => watch.disconnect();
+  }, [on]);
+  return active;
 }
 
 /** Adds "is-in" to [data-reveal] blocks as they scroll into view (once). */
@@ -203,9 +201,12 @@ export function PremiumPage() {
     };
   }, []);
 
+  // the stage beside the chapters needs the width; narrower screens show each picture in its chapter
+  const wide = useMediaQuery("(min-width: 961px)");
+  const active = useActiveChapter(wide);
+
   useReveal();
   usePointerLight(hero);
-  useStackSink();
 
   // back from Stripe: the webhook can land a few seconds after the player, so ask again for a while
   const waiting = welcome && typeof state === "object" && state !== null && !state.premium && tries.current < 8;
@@ -275,26 +276,65 @@ export function PremiumPage() {
         ))}
       </div>
 
-      {/* 3. the stack */}
-      <section className="ob-stack" aria-label="What Premium adds">
-        {FEATURES.map((f, i) => (
-          <article key={f.key} className={`ob-card is-${f.key}`} style={{ "--i": i } as CSSProperties}>
-            <div className="ob-card-text">
-              <span className="ob-num">0{i + 1}</span>
-              <h2>{f.title}</h2>
-              <p>{f.line}</p>
-              <ul>
-                {f.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-              <span className="ob-where">In: {f.where}</span>
+      {/* 3. the showcase */}
+      <section className="ob-show" aria-labelledby="ob-show-title">
+        <header className="ob-show-head" data-reveal>
+          <p className="ob-kicker">
+            <i />
+            Six tools · one plan
+            <i />
+          </p>
+          <h2 id="ob-show-title">
+            What Premium <span className="ob-foil">unlocks</span>
+          </h2>
+        </header>
+        <div className={`ob-show-grid${wide ? " is-wide" : ""}`}>
+          <ol className="ob-chapters">
+            {FEATURES.map((f, i) => (
+              <li key={f.key} className={`ob-chapter${!wide || i === active ? " is-on" : ""}`} style={{ "--hue": f.hue } as CSSProperties}>
+                <span className="ob-num">0{i + 1}</span>
+                <h3>{f.title}</h3>
+                <p>{f.line}</p>
+                <ul>
+                  {f.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+                <span className="ob-where">In: {f.where}</span>
+                {wide ? null : (
+                  <div className="ob-plate" aria-hidden="true">
+                    {f.visual}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+          {wide ? (
+            <div className="ob-stage">
+              <div className="ob-stage-frame" style={{ "--hue": FEATURES[active].hue } as CSSProperties}>
+                <div className="ob-stage-top">
+                  <span className="ob-stage-count">
+                    0{active + 1}
+                    <small> / 0{FEATURES.length}</small>
+                  </span>
+                  <b>{FEATURES[active].title}</b>
+                  <span className="ob-stage-ticks" aria-hidden="true">
+                    {FEATURES.map((f, i) => (
+                      <i key={f.key} className={i === active ? "is-on" : i < active ? "is-past" : ""} />
+                    ))}
+                  </span>
+                </div>
+                <div className="ob-stage-slides" aria-hidden="true">
+                  {FEATURES.map((f, i) => (
+                    <div key={f.key} className={`ob-slide${i === active ? " is-on" : ""}`}>
+                      {f.visual}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-            <div className="ob-card-visual" aria-hidden="true">
-              {f.visual}
-            </div>
-          </article>
-        ))}
+          ) : null}
+        </div>
       </section>
 
       {/* 4. the price */}
