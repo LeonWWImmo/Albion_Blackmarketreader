@@ -10,8 +10,12 @@ import { accessToken, premiumVisible } from "@shared/premium/premium";
 export type LiveMode = "daily" | "live" | "fill";
 export type PriceSource = "live" | "daily";
 
-/** One market of one item: 0, or [sell, sellAt, buy, buyAt] (silver; minutes since 1970). */
-export type LiveCell = 0 | [number, number, number, number];
+/**
+ * One market of one item: 0, or [sell, sellAt, buy, buyAt] (silver; minutes since 1970). Gear listed
+ * better than Normal somewhere also has the cheapest sell order of each quality (Normal to
+ * Masterpiece, 0 where none) after that.
+ */
+export type LiveCell = 0 | [number, number, number, number] | [number, number, number, number, number, number, number, number, number];
 export type LiveSnapshot = {
   region: string;
   locations: string[];

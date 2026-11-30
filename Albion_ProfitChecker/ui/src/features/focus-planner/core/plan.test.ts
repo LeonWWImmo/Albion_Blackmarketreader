@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { BmRecipe } from "../../bm-crafter/domain";
 import type { LiveCell, LiveSnapshot } from "@shared/live/liveData";
 import { liveBook } from "../../city-crafter/core/books";
-import { focusCandidates, planFocus, type FocusCandidate, type FocusOptions } from "./plan";
+import { onlyQuality, withQuality } from "../../city-crafter/core/quality";
+import { focusCandidates, focusRows, planFocus, rankFocus, type FocusCandidate, type FocusOptions } from "./plan";
 
 const LOCATIONS = ["Black Market", "Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 const NOW = 29_000_000;
@@ -52,6 +53,31 @@ describe("focusCandidates", () => {
     const [c] = focusCandidates(book, [BOW], opt({ efficiencyOf: (baseId) => (baseId === "2H_BOW" ? 10000 : 0) }));
     expect(c.efficiency).toBe(10000);
     expect(c.focus).toBeCloseTo((32 * 54) / 2, 6);
+  });
+});
+
+describe("quality", () => {
+  // the bow loses money in Normal (1500) but sells for 9000 in Masterpiece
+  const graded = (normal: number, master: number): LiveCell[] =>
+    LOCATIONS.map((c) => (c === "Lymhurst" ? [normal, NOW - 5, 0, 0, normal, 0, 0, 0, master] : 0));
+  const snap = snapOf({ T4_PLANKS: { Lymhurst: 100 } }, { T4_2H_BOW: { Lymhurst: [3, 1500] } });
+  snap.prices.T4_2H_BOW = graded(1500, 9000);
+  const qualityBook = liveBook(snap, NOW);
+  const where = opt({ cities: ["Lymhurst"] });
+
+  it("keeps a craft that pays only in a better quality for the ranking to decide", () => {
+    const rows = focusRows(qualityBook, [BOW], where);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].row.qualityPrices).toEqual([1500, 1500, 1500, 1500, 9000]);
+    const asNormal = rankFocus(rows, undefined, (row) => withQuality(row, onlyQuality(0), "order", 0.04));
+    expect(asNormal).toHaveLength(0);
+    const asMasterpiece = rankFocus(rows, undefined, (row) => withQuality(row, onlyQuality(4), "order", 0.04));
+    expect(asMasterpiece).toHaveLength(1);
+    expect(asMasterpiece[0].row.sale.unit).toBe(9000);
+  });
+
+  it("instant selling ignores the quality", () => {
+    expect(focusRows(qualityBook, [BOW], opt({ cities: ["Lymhurst"], sell: "instant" }))).toHaveLength(0);
   });
 });
 

@@ -11,6 +11,7 @@ import { buildArtefactId, buildMaterialId, getFocusCost, getStationItemValue, ty
 import { addBonusToReturnRate, craftBonusPercentFor, type CraftBonus } from "@shared/albion/festivities";
 import { SETUP_FEE_RATE } from "@shared/albion/marketTax";
 import type { PriceBook, Quote } from "./books";
+import { fillQualityPrices } from "./quality";
 
 /** The cities with a market and crafting stations (the Black Market buys only). */
 export const CRAFT_CITIES = ["Bridgewatch", "Caerleon", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"] as const;
@@ -96,6 +97,13 @@ export type CityCraftRow = {
   oldestAt: number;
   /** a material comes from another city */
   imported: boolean;
+  /**
+   * gear sold by sell order: what each quality sells for, Normal to Masterpiece (unlisted ones filled
+   * from the next worse quality); null when the book has no quality prices
+   */
+  qualityPrices: number[] | null;
+  /** the quality shares the sale is priced at (quality.ts withQuality); missing: the cheapest listing */
+  qualityShares?: number[];
 };
 
 /** What buying one unit costs in a city: instantly (cheapest sell order) or by buy order (+setup fee). */
@@ -158,6 +166,7 @@ export function priceCraft(book: PriceBook, recipe: BmRecipe, tier: number, ench
   const profit = net - cost + journal;
   const { sold, avg } = book.volume(id, opt.city);
   const parts = [...materials, ...(artefact ? [artefact] : [])];
+  const listed = opt.sell === "order" ? (book.qualities?.(id, opt.city) ?? null) : null;
 
   return {
     id,
@@ -186,7 +195,8 @@ export function priceCraft(book: PriceBook, recipe: BmRecipe, tier: number, ench
     focusCost: opt.focus ? getFocusCost(tier, enchant, recipe) : null,
     spike: opt.sell === "order" && avg > 0 && sale.unit > avg * SPIKE_FACTOR,
     oldestAt: Math.min(sale.at, ...parts.map((p) => p.at)),
-    imported: parts.some((p) => p.city !== opt.city)
+    imported: parts.some((p) => p.city !== opt.city),
+    qualityPrices: listed ? fillQualityPrices(listed, sale.unit) : null
   };
 }
 

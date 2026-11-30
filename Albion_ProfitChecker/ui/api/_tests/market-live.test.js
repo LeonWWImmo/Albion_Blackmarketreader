@@ -59,9 +59,26 @@ describe("parseLivePrices", () => {
       ],
       NOW
     );
-    expect(out.T4_BAG[at("Martlock")]).toEqual([2800, minute("2026-11-21T19:00:00Z"), 2500, minute("2026-11-21T19:30:00Z")]);
-    expect(out.T4_BAG[at("Black Market")]).toEqual([0, 0, 5000, minute("2026-11-21T19:30:00Z")]);
+    // listed in Outstanding too: the cell also carries the cheapest sell order of each quality
+    expect(out.T4_BAG[at("Martlock")]).toEqual([2800, minute("2026-11-21T19:00:00Z"), 2500, minute("2026-11-21T19:30:00Z"), 3000, 0, 2800, 0, 0]);
+    expect(out.T4_BAG[at("Black Market")]).toEqual([0, 0, 5000, minute("2026-11-21T19:30:00Z"), 0, 0, 0, 0, 0]);
     expect(out.T4_BAG[at("Lymhurst")]).toBe(0);
+  });
+
+  it("keeps four numbers a city for items listed only in Normal quality", () => {
+    const out = parseLivePrices([row("Martlock", 1, 3000, 2500), row("Lymhurst", 1, 3100, 0)], NOW);
+    expect(out.T4_BAG[at("Martlock")]).toHaveLength(4);
+    expect(out.T4_BAG[at("Lymhurst")]).toEqual([3100, minute("2026-11-21T19:30:00Z"), 0, 0]);
+  });
+
+  it("drops a quality's listing far above the other cities' price of that quality", () => {
+    const out = parseLivePrices(
+      [row("Martlock", 1, 1000, 0), row("Martlock", 5, 20000, 0), row("Lymhurst", 1, 1000, 0), row("Lymhurst", 5, 21000, 0), row("Thetford", 1, 1000, 0), row("Thetford", 5, 90000, 0)],
+      NOW
+    );
+    expect(out.T4_BAG[at("Martlock")][8]).toBe(20000);
+    expect(out.T4_BAG[at("Thetford")][8]).toBe(0);
+    expect(out.T4_BAG[at("Thetford")][4]).toBe(1000);
   });
 
   it("drops orders older than 3 days and city listings far above the others", () => {
@@ -161,6 +178,9 @@ describe("handleMarket", () => {
     expect((await ingest({ region: "eu", prices: { T4_BAG: [1, 2] } })).status).toBe(400);
     expect((await ingest({ region: "eu", prices: { "../x": prices.T4_BAG } })).status).toBe(400);
     expect((await ingest({ region: "eu", volume: { T4_BAG: LIVE_LOCATIONS.map(() => [-1, 0]) } })).status).toBe(400);
+    // cells with the quality prices have 9 numbers, nothing in between
+    expect((await ingest({ region: "eu", prices: { T4_BAG: LIVE_LOCATIONS.map(() => [1, 2, 3, 4, 5]) } })).status).toBe(400);
+    expect((await ingest({ region: "eu", prices: { T4_BAG: LIVE_LOCATIONS.map(() => [1, 2, 3, 4, 5, 6, 7, 8, 9]) } })).status).toBe(200);
   });
 
   beforeEach(() => clearLiveCache());

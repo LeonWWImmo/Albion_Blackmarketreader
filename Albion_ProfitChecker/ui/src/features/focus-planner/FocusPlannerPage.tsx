@@ -1,7 +1,7 @@
 // Focus Planner (premium, hidden until the launch): how to spend a day's focus for the most silver.
 // The City Crafter's prices and engine with focus on (core/plan.ts), the player's specs from the
 // Crafting Calculator (same storage and account sync).
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
@@ -11,14 +11,16 @@ import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { loadLive, type LiveStatus } from "@shared/live/liveData";
-import { MobileNavBurger, ToolNav, useFestivities, useSessionState } from "../../shared";
+import { MobileNavBurger, ToolNav, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
 import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "../city-crafter/core/books";
-import { CRAFT_CITIES, type MatFrom, type SellMode } from "../city-crafter/core/cityCraft";
+import { CRAFT_CITIES, type CityCraftRow, type MatFrom, type SellMode } from "../city-crafter/core/cityCraft";
+import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "../city-crafter/core/quality";
 import { CraftDetail } from "../city-crafter/CraftDetail";
-import { Chips, CREST, ENCHANT_COLOR, ENCHANTS, loadDaily, loadRecipes, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
-import { computeFocusEfficiency, resolveSpecKey } from "../crafting-calculator/specs/data";
+import { InfoTip } from "@shared/ui/InfoTip";
+import { Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
+import { computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
 import { SpecsModal } from "../crafting-calculator/specs/SpecsModal";
 import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs";
 import { focusRows, planFocus, rankFocus, type FocusCandidate } from "./core/plan";
@@ -29,6 +31,8 @@ import "./focusPlanner.css";
 const BUDGETS = [10000, 20000, 30000];
 const MORE = 25;
 const ALL = "All cities";
+/** sell at the odds of the player's specs, or at one quality ("0" Normal to "4" Masterpiece) */
+const ODDS = "odds";
 
 type Line = FocusCandidate & { crafts?: number; total?: number };
 
@@ -38,6 +42,7 @@ export function FocusPlannerPage() {
   const [region, setRegion] = useRegion();
   const { meta, layers } = useToolAccount(pathname, null, region, setRegion);
   const festivities = useFestivities(region);
+  const journals = useJournals(region);
 
   const [budget, setBudget] = useSessionState("fp-budget", 10000);
   const [where, setWhere] = useSessionState<string>("fp-city", ALL);
@@ -49,6 +54,9 @@ export function FocusPlannerPage() {
   const [tiers, setTiers] = useSessionState<number[]>("fp-tiers", [4, 5, 6, 7, 8]);
   const [enchants, setEnchants] = useSessionState<number[]>("fp-enchants-v2", [0, 1, 2, 3, 4]);
   const [minSold, setMinSold] = useSessionState("fp-min-sold-v2", 1);
+  // on by default, as in the City Crafter: crafting fills journals anyway
+  const [fillJournals, setFillJournals] = useSessionState("fp-journals", true);
+  const [quality, setQuality] = useSessionState<string>("fp-quality", ODDS);
   const [open, setOpen] = useState<string | null>(null);
   const [shown, setShown] = useState(MORE);
   const [showSpecs, setShowSpecs] = useState(false);
@@ -123,21 +131,35 @@ export function FocusPlannerPage() {
       tiers,
       enchants,
       bonuses: festivities.craftBonuses,
+      journal: fillJournals ? journalFiller(journals.owned, journals.data) : undefined,
       minRoi: 0,
       minSold
     });
-  }, [book, recipes, where, matFrom, sell, premiumTax, usageFee, tiers, enchants, festivities.craftBonuses, minSold]);
+  }, [book, recipes, where, matFrom, sell, premiumTax, usageFee, tiers, enchants, festivities.craftBonuses, fillJournals, journals.owned, journals.data, minSold]);
+
+  // the quality a craft sells at: the odds of the player's specs (with focus), or the one picked
+  const taxRate = premiumTax ? 0.04 : 0.08;
+  const reprice = useCallback(
+    (row: CityCraftRow) => {
+      const shares =
+        quality === ODDS
+          ? qualityShares(computeQualityBonus(specs.progress, resolveSpecKey({ id: row.baseId }), { id: row.baseId, categoryKey: row.categoryKey }, specItems, true))
+          : onlyQuality(Number(quality));
+      return withQuality(row, shares, sell, taxRate);
+    },
+    [quality, specs.progress, specItems, sell, taxRate]
+  );
   const ranked = useMemo(
-    () => rankFocus(rows, (baseId, categoryKey) => computeFocusEfficiency(specs.progress, resolveSpecKey({ id: baseId }), { id: baseId, categoryKey }, specItems)),
-    [rows, specs.progress, specItems]
+    () => rankFocus(rows, (baseId, categoryKey) => computeFocusEfficiency(specs.progress, resolveSpecKey({ id: baseId }), { id: baseId, categoryKey }, specItems), reprice),
+    [rows, specs.progress, specItems, reprice]
   );
   const candidates: Line[] = ranked;
   const plan = useMemo(() => planFocus(candidates, budget), [candidates, budget]);
+  const rest = useMemo(() => candidates.filter((c) => !plan.lines.some((l) => l.row.id === c.row.id && l.city === c.city)), [candidates, plan]);
 
   if (!visible) return <Navigate to="/" replace />;
 
   const crafts = plan.lines.reduce((n, l) => n + l.crafts, 0);
-  const rest = useMemo(() => candidates.filter((c) => !plan.lines.some((l) => l.row.id === c.row.id && l.city === c.city)), [candidates, plan]);
 
   return (
     <div className="cc-root">
@@ -229,9 +251,27 @@ export function FocusPlannerPage() {
                   ))}
                 </select>
               </div>
-              <Seg label="Prices" value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
+              <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
               <Seg label="Materials" value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", "Crafting city"]]} />
               <Seg label="Sell" value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant"]]} />
+              <div className="cc-field">
+                <Label text="Sell as" info={INFO.sellAs} />
+                <select
+                  className="fp-select"
+                  value={quality}
+                  onChange={(e) => setQuality(e.target.value)}
+                  disabled={sell !== "order"}
+                  title={sell !== "order" ? "Instant sales go to a Normal buy order: the quality does not matter" : undefined}
+                >
+                  <option value={ODDS}>Your quality odds</option>
+                  {QUALITY_NAMES.map((name, q) => (
+                    <option key={name} value={String(q)}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
               <Chips label="Tier" all={TIERS} on={tiers} set={setTiers} text={(t) => `T${t}`} />
               <Chips label="Enchant" all={ENCHANTS} on={enchants} set={setEnchants} text={(e) => `.${e}`} />
               <Seg label="Tax" value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
@@ -255,8 +295,9 @@ export function FocusPlannerPage() {
                 </button>
               ) : null}
               <p className="cc-fine">
-                Focus with your specs from the Crafting Calculator. Sold / day: the city's 7-day average, all qualities; a plan crafts at most a
-                day's sales of an item.
+                Focus and quality odds with your specs from the Crafting Calculator (quality: one roll plus one per 100 quality points, the best
+                counts; with live prices of each quality, daily data has Normal only). Sold / day: the city's 7-day average, all qualities; a plan
+                crafts at most a day's sales of an item.
               </p>
             </section>
           </>
@@ -297,8 +338,12 @@ function PlanTable({ lines, plan = false, open, setOpen, sell, now, usageFee }: 
         {plan ? <span role="columnheader">Crafts</span> : null}
         <span role="columnheader">Focus</span>
         <span role="columnheader">Profit</span>
-        <span role="columnheader">Silver / focus</span>
-        <span role="columnheader">Sold / day</span>
+        <span role="columnheader">
+          Silver / focus<InfoTip label="About silver per focus">{INFO.perFocus}</InfoTip>
+        </span>
+        <span role="columnheader">
+          Sold / day<InfoTip label="About sold / day">{INFO.sold}</InfoTip>
+        </span>
         {plan ? <span role="columnheader">Total</span> : null}
       </div>
       {lines.map((l) => {

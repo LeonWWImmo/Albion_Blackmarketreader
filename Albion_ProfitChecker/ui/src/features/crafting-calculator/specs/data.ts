@@ -282,6 +282,42 @@ export function computeFocusEfficiency(
   return uniqueEff + mutualEff + masteryEff;
 }
 
+/**
+ * Crafting quality bonus (quality points) of an item, as Albion Free Market describes it: 0.75 per
+ * level of the group's mastery and of every spec in the group (the item's own included), 6 more per
+ * level of the item's own spec, and 50 for crafting with focus. Every 100 points is one more quality
+ * roll (city-crafter/core/quality.ts).
+ */
+export const QUALITY_PER_MASTERY_LEVEL = 0.75;
+export const QUALITY_PER_GROUP_SPEC_LEVEL = 0.75;
+export const QUALITY_PER_OWN_SPEC_LEVEL = 6;
+export const QUALITY_FOCUS_BONUS = 50;
+
+export function computeQualityBonus(
+  progress: CraftingProgress,
+  activeSpecKey: string | null,
+  activeItem: SpecItemRef | null,
+  items: ReadonlyArray<SpecItemRef>,
+  focus: boolean
+): number {
+  const focusBonus = focus ? QUALITY_FOCUS_BONUS : 0;
+  if (!activeSpecKey || !activeItem) return focusBonus;
+  const ownSpec = getSpecLevel(progress.specs, activeSpecKey);
+  const group = getMasteryGroup(activeItem);
+  let bonus = focusBonus + ownSpec * (QUALITY_PER_OWN_SPEC_LEVEL + QUALITY_PER_GROUP_SPEC_LEVEL);
+  if (!group) return bonus;
+  bonus += getMasteryLevel(progress.masteries, group) * QUALITY_PER_MASTERY_LEVEL;
+  // every other spec of the group, once each (several items share one spec key)
+  const counted = new Set([activeSpecKey]);
+  for (const item of items) {
+    const key = resolveSpecKey(item);
+    if (!key || counted.has(key) || getMasteryGroup(item) !== group) continue;
+    counted.add(key);
+    bonus += getSpecLevel(progress.specs, key) * QUALITY_PER_GROUP_SPEC_LEVEL;
+  }
+  return bonus;
+}
+
 /** Apply focus efficiency to a base focus cost: newCost = base * 0.5^(eff/10000). */
 export function applyFocusEfficiency(baseFocusCost: number, efficiency: number): number {
   if (!Number.isFinite(baseFocusCost) || baseFocusCost <= 0) return 0;

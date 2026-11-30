@@ -461,6 +461,16 @@
   color: rgba(148, 163, 184, 0.7);
   font-size: 11px;
 }
+/* the quality mix of a sale: one indented line per quality */
+.cc-detail li.cc-quality {
+  padding: 2px 0 2px 14px;
+  border-bottom: 0;
+  font-size: 12px;
+}
+.cc-detail li.cc-quality b {
+  font-weight: 500;
+  color: var(--cc-muted);
+}
 .cc-calc {
   display: inline-block;
   margin-top: 12px;

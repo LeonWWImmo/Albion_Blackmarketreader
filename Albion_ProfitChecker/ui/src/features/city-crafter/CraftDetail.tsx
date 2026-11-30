@@ -3,7 +3,34 @@
 import type { ReactNode } from "react";
 import type { Quote } from "./core/books";
 import type { CityCraftRow, SellMode } from "./core/cityCraft";
+import { QUALITY_NAMES } from "./core/quality";
 import { age, silver } from "./kit";
+
+/** "Good" when one quality is picked, else null (the price is the quality odds' mix). */
+const pickedQuality = (shares: readonly number[]) => {
+  const at = shares.indexOf(1);
+  return at >= 0 && shares.every((share, q) => q === at || share === 0) ? QUALITY_NAMES[at] : null;
+};
+
+/** What each quality sells for and how often the craft comes out in it. */
+function QualityLines({ shares, prices }: { shares: readonly number[]; prices: readonly number[] }) {
+  const picked = pickedQuality(shares);
+  if (picked) return null;
+  return (
+    <>
+      {QUALITY_NAMES.map((name, q) =>
+        shares[q] >= 0.0005 ? (
+          <li key={name} className="cc-quality">
+            <span>
+              {name} · {(shares[q] * 100).toFixed(shares[q] < 0.01 ? 2 : 1)} %
+            </span>
+            <b>{silver(prices[q])}</b>
+          </li>
+        ) : null
+      )}
+    </>
+  );
+}
 
 /** A price's age, and "daily" when it comes from the daily data. */
 export function QuoteAge({ quote, now }: { quote: Quote; now: number }) {
@@ -80,9 +107,13 @@ export function CraftDetail({ row, city, sell, now, usageFee, focus, extra }: Pr
         <h4>Selling it in {city}</h4>
         <ul>
           <li>
-            <span>{sell === "order" ? "Sell order" : "Buy order"} price</span>
+            <span>
+              {sell === "order" ? "Sell order" : "Buy order"} price
+              {row.qualityShares ? ` · ${pickedQuality(row.qualityShares) ?? "your quality odds"}` : ""}
+            </span>
             <b>{silver(row.sale.unit)}</b>
           </li>
+          {row.qualityShares && row.qualityPrices ? <QualityLines shares={row.qualityShares} prices={row.qualityPrices} /> : null}
           <li>
             <span>Tax{sell === "order" ? " and setup fee" : ""}</span>
             <b>−{silver(row.fees)}</b>

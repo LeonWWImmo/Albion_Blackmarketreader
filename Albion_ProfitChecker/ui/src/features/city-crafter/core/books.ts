@@ -12,6 +12,8 @@ export interface PriceBook {
   order(id: string, city: string): Quote | null;
   /** sold a day (7-day average) and the average price */
   volume(id: string, city: string): { sold: number; avg: number };
+  /** the cheapest sell order of each quality, Normal to Masterpiece (0 where none), if the book knows them */
+  qualities?(id: string, city: string): number[] | null;
 }
 
 const NO_VOLUME = { sold: 0, avg: 0 };
@@ -34,7 +36,12 @@ export function liveBook(snap: LiveSnapshot, now: number): PriceBook {
       const cell = cellOf(snap, id, city);
       return cell ? quote(cell[2], cell[3]) : null;
     },
-    volume: (id, city) => volumeOf(snap, id, city)
+    volume: (id, city) => volumeOf(snap, id, city),
+    // the job keeps only orders seen in the last 3 days; the qualities carry no time of their own
+    qualities(id, city) {
+      const cell = cellOf(snap, id, city);
+      return cell && cell.length > 4 ? cell.slice(4) : null;
+    }
   };
 }
 
@@ -75,6 +82,7 @@ export function mixBook(live: PriceBook, fill: PriceBook): PriceBook {
   return {
     sell: (id, city) => live.sell(id, city) ?? fill.sell(id, city),
     order: (id, city) => live.order(id, city) ?? fill.order(id, city),
-    volume: (id, city) => live.volume(id, city)
+    volume: (id, city) => live.volume(id, city),
+    qualities: (id, city) => live.qualities?.(id, city) ?? fill.qualities?.(id, city) ?? null
   };
 }

@@ -1,7 +1,32 @@
 // Shared by the City Crafter and the Focus Planner: city names and crests, number formats, the
 // recipe and daily-data loaders and the small setting controls.
+import type { ReactNode } from "react";
+import { resolveJournalProfit, type JournalData, type OwnedJournals } from "@shared/journals/useJournals";
+import { InfoTip } from "@shared/ui/InfoTip";
 import { normalizeRecipesPayload, type BmRecipe } from "../bm-crafter";
 import { dailyFromFiles, type DailyPrices } from "./core/books";
+import type { CityCraftOptions } from "./core/cityCraft";
+
+/**
+ * The `journal` option of a craft: the silver one craft adds by filling crafting journals, priced like
+ * in the BM Crafter (the journal prices of the crafting city).
+ */
+export function journalFiller(owned: OwnedJournals, data: JournalData | null): NonNullable<CityCraftOptions["journal"]> {
+  return (recipe, tier, city) =>
+    resolveJournalProfit(
+      {
+        categoryKey: recipe.categoryKey,
+        itemId: `T${tier}_${recipe.itemId}`,
+        tier,
+        artifactId: recipe.artifactId,
+        totalResourceCount: recipe.materials.reduce((sum, m) => sum + Number(m.qty || 0), 0),
+        city
+      },
+      true,
+      owned,
+      data
+    )?.journalProfit ?? 0;
+}
 
 export const CREST: Record<string, string> = {
   Bridgewatch: "picture/Bridgewatch.png",
@@ -62,10 +87,31 @@ export function loadDaily(region: string): Promise<DailyPrices | null> {
   return load;
 }
 
-export function Seg<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: Array<[T, string]> }) {
+/** The short explanations behind the "i" of the City Crafter and the Focus Planner. */
+export const INFO = {
+  prices:
+    "Live: only prices from the snapshot taken every 30 minutes. Live + daily: live where there is a live price, the daily data for the rest. Daily: the data refreshed once a day (sell orders only).",
+  sold: "What this city sold a day over the last 7 days, all qualities together (Albion Online Data Project).",
+  journals:
+    "Crafting fills crafting journals. On: one craft's share of a full journal (sold in this city, minus the empty one) counts as profit.",
+  perDay: "Profit of one craft times what the city sells of it a day.",
+  perFocus: "Profit of one craft divided by the focus it costs with your specs: where one focus point earns the most.",
+  sellAs:
+    "Your quality odds: each quality's price, weighted by the chance your specs give (one roll, one more per 100 quality points, the best roll counts). Or pick one quality to see what that would pay."
+} as const;
+
+/** A label with its "i" (when there is something to explain). */
+export const Label = ({ text, info }: { text: string; info?: ReactNode }) => (
+  <span>
+    {text}
+    {info ? <InfoTip label={`About ${text}`}>{info}</InfoTip> : null}
+  </span>
+);
+
+export function Seg<T extends string>({ label, value, onChange, options, info }: { label: string; value: T; onChange: (v: T) => void; options: Array<[T, string]>; info?: ReactNode }) {
   return (
     <div className="cc-field">
-      <span>{label}</span>
+      <Label text={label} info={info} />
       <div className="cc-seg" role="group" aria-label={label}>
         {options.map(([key, text]) => (
           <button key={key} type="button" className={key === value ? "is-on" : ""} aria-pressed={key === value} onClick={() => onChange(key)}>

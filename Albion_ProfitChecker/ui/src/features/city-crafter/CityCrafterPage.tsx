@@ -9,12 +9,13 @@ import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { loadLive, type LiveStatus } from "@shared/live/liveData";
-import { MobileNavBurger, ToolNav, resolveJournalProfit, useFestivities, useJournals, useSessionState } from "../../shared";
+import { MobileNavBurger, ToolNav, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
 import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
 import { CraftDetail, QuoteAge } from "./CraftDetail";
-import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, loadDaily, loadRecipes, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
+import { InfoTip } from "@shared/ui/InfoTip";
+import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, loadDaily, loadRecipes, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
 import { CRAFT_CITIES, cityCraftRows, citySummary, worthIt, type BuyMode, type CityCraftOptions, type CityCraftRow, type MatFrom, type SellMode } from "./core/cityCraft";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./cityCrafter.css";
@@ -102,23 +103,7 @@ export function CityCrafterPage() {
       tiers,
       enchants,
       bonuses: festivities.craftBonuses,
-      // filled crafting journals, the same way as in the BM Crafter (journal prices of the crafting city)
-      journal: fillJournals
-        ? (recipe: BmRecipe, tier: number, at: string) =>
-            resolveJournalProfit(
-              {
-                categoryKey: recipe.categoryKey,
-                itemId: `T${tier}_${recipe.itemId}`,
-                tier,
-                artifactId: recipe.artifactId,
-                totalResourceCount: recipe.materials.reduce((sum, m) => sum + Number(m.qty || 0), 0),
-                city: at
-              },
-              true,
-              journals.owned,
-              journals.data
-            )?.journalProfit ?? 0
-        : undefined
+      journal: fillJournals ? journalFiller(journals.owned, journals.data) : undefined
     }),
     [matFrom, buy, sell, focus, premiumTax, usageFee, tiers, enchants, festivities.craftBonuses, fillJournals, journals.owned, journals.data]
   );
@@ -218,12 +203,12 @@ export function CityCrafterPage() {
             </section>
 
             <section className="cc-filters" aria-label="Settings">
-              <Seg label="Prices" value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
+              <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
               <Seg label="Materials from" value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", `Only ${city}`]]} />
               <Seg label="Materials" value={buy} onChange={setBuy} options={[["instant", "Buy instantly"], ["order", "Buy orders"]]} />
               <Seg label="Sell" value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant sell"]]} />
               <Seg label="Focus" value={focus ? "on" : "off"} onChange={(v) => setFocus(v === "on")} options={[["off", "No focus"], ["on", "Focus"]]} />
-              <Seg label="Journals" value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
+              <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
               <Seg label="Tax" value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
               <Chips label="Tier" all={TIERS} on={tiers} set={setTiers} text={(t) => `T${t}`} />
               <Chips label="Enchant" all={ENCHANTS} on={enchants} set={setEnchants} text={(e) => `.${e}`} />
@@ -252,8 +237,12 @@ export function CityCrafterPage() {
                   <span role="columnheader" title="Profit per silver you spend: 50 % means 1.000 silver in, 1.500 back">
                     Profit %
                   </span>
-                  <span role="columnheader">Sold / day</span>
-                  <span role="columnheader">Profit / day</span>
+                  <span role="columnheader">
+                    Sold / day<InfoTip label="About sold / day">{INFO.sold}</InfoTip>
+                  </span>
+                  <span role="columnheader">
+                    Profit / day<InfoTip label="About profit / day">{INFO.perDay}</InfoTip>
+                  </span>
                 </div>
                 {rows.slice(0, shown).map((row) => (
                   <Row

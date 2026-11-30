@@ -70,12 +70,28 @@ const stampMs = (stamp) => Date.parse(/[zZ]$/.test(String(stamp)) ? stamp : `${s
 /** Times in a snapshot are whole minutes since 1970 (smaller than ISO strings, enough precision). */
 const toMinute = (ms) => Math.round(ms / 60000);
 
+/** Qualities of gear: Normal, Good, Outstanding, Excellent, Masterpiece. */
+export const QUALITIES = 5;
+
+/** A city listing above this times the cities' median is dropped (a stale listing, not a deal). */
+const CAP = 1.5;
+
+/** Zeroes the listings above CAP x the median of the cities (the Black Market lists nothing). */
+function capListings(cells, priceAt, clear) {
+  const listed = cells.filter((cell, at) => at !== BM && cell[priceAt]).map((cell) => cell[priceAt]).sort((a, b) => a - b);
+  if (!listed.length) return;
+  const cap = listed[Math.floor((listed.length - 1) / 2)] * CAP;
+  for (const cell of cells) if (cell[priceAt] > cap) clear(cell);
+}
+
 /**
  * AODP price rows -> { [itemId]: cells }, one cell per LIVE_LOCATIONS entry: 0 for nothing, else
  * [sell, sellAt, buy, buyAt] (0 where that side is missing). sell: the cheapest sell order of any
  * quality (what buying costs); buy: the best quality-1 buy order (what selling instantly pays,
- * any quality fills it). A city listing above 1.5x the cities' median is dropped, so one stale
- * listing does not make a fake deal.
+ * any quality fills it). Gear listed in a better quality than Normal gets the cheapest sell order
+ * of each quality as well: [sell, sellAt, buy, buyAt, normal, good, outstanding, excellent,
+ * masterpiece] (what a crafted piece of that quality sells for). A city listing above 1.5x the
+ * cities' median is dropped, so one stale listing does not make a fake deal.
  */
 export function parseLivePrices(rows, now = new Date()) {
   const fresh = (price, stamp) => {
@@ -87,33 +103,32 @@ export function parseLivePrices(rows, now = new Date()) {
     const id = String(row?.item_id || "");
     const at = LIVE_LOCATIONS.indexOf(row?.city);
     if (!ITEM_ID.test(id) || at < 0) continue;
-    const cells = items.get(id) || LIVE_LOCATIONS.map(() => [0, 0, 0, 0]);
+    // [sell, sellAt, buy, buyAt, ...the cheapest sell order of each quality]
+    const cells = items.get(id) || LIVE_LOCATIONS.map(() => [0, 0, 0, 0, 0, 0, 0, 0, 0]);
     const cell = cells[at];
+    const quality = Number(row.quality);
     const sell = Number(row.sell_price_min);
     const sellMs = fresh(sell, row.sell_price_min_date);
     if (sellMs && (!cell[0] || sell < cell[0])) [cell[0], cell[1]] = [sell, toMinute(sellMs)];
+    const q = 3 + quality;
+    if (sellMs && at !== BM && quality >= 1 && quality <= QUALITIES && (!cell[q] || sell < cell[q])) cell[q] = sell;
     const buy = Number(row.buy_price_max);
-    const buyMs = Number(row.quality) === 1 ? fresh(buy, row.buy_price_max_date) : 0;
+    const buyMs = quality === 1 ? fresh(buy, row.buy_price_max_date) : 0;
     if (buyMs && buy > cell[2]) [cell[2], cell[3]] = [buy, toMinute(buyMs)];
     items.set(id, cells);
   }
   const out = {};
   for (const [id, cells] of items) {
-    const listed = cells.filter((cell, at) => at !== BM && cell[0]).map((cell) => cell[0]).sort((a, b) => a - b);
-    if (listed.length) {
-      const cap = listed[Math.floor((listed.length - 1) / 2)] * 1.5;
-      for (const cell of cells) if (cell[0] > cap) [cell[0], cell[1]] = [0, 0];
-    }
+    capListings(cells, 0, (cell) => ([cell[0], cell[1]] = [0, 0]));
+    for (let q = 4; q < 4 + QUALITIES; q++) capListings(cells, q, (cell) => (cell[q] = 0));
     if (cells.every((cell) => !cell[0] && !cell[2])) continue;
-    out[id] = cells.map((cell) => (cell[0] || cell[2] ? cell : 0));
+    // the qualities only for gear that is listed better than Normal somewhere (keeps the snapshot small)
+    const graded = cells.some((cell) => cell.slice(5).some(Boolean));
+    out[id] = cells.map((cell) => (cell[0] || cell[2] ? (graded ? cell : cell.slice(0, 4)) : 0));
   }
   return out;
 }
 
-/**
- * AODP daily history rows -> { [itemId]: cells }, one per LIVE_LOCATIONS entry: 0 or
- * [soldPerDay, avgPrice] over the last VOLUME_DAYS days, all qualities together.
- */
 export function parseLiveVolume(rows, now = new Date()) {
   const since = now.getTime() - VOLUME_DAYS * 86400000;
   const sums = new Map();
@@ -242,7 +257,7 @@ export async function teaserAnswer(store, region, nowMs = Date.now()) {
 /** The bounds an ingested snapshot must stay in (a broken job must not store garbage). */
 const MAX_ITEMS = 20000;
 
-function validCells(map, width) {
+function validCells(map, ...widths) {
   if (!map || typeof map !== "object" || Array.isArray(map)) return false;
   const entries = Object.entries(map);
   if (entries.length > MAX_ITEMS) return false;
@@ -251,7 +266,7 @@ function validCells(map, width) {
       ITEM_ID.test(id) &&
       Array.isArray(cells) &&
       cells.length === LIVE_LOCATIONS.length &&
-      cells.every((cell) => cell === 0 || (Array.isArray(cell) && cell.length === width && cell.every((n) => Number.isFinite(n) && n >= 0)))
+      cells.every((cell) => cell === 0 || (Array.isArray(cell) && widths.includes(cell.length) && cell.every((n) => Number.isFinite(n) && n >= 0)))
   );
 }
 
@@ -270,7 +285,7 @@ export async function handleMarket(action, req, deps) {
     if (!LIVE_REGIONS.includes(body.region)) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
     const { prices, volume } = body;
     if (prices === undefined && volume === undefined) return { status: 400, body: { error: "nothing to store" }, maxAge: 0 };
-    if ((prices !== undefined && !validCells(prices, 4)) || (volume !== undefined && !validCells(volume, 2))) {
+    if ((prices !== undefined && !validCells(prices, 4, 4 + QUALITIES)) || (volume !== undefined && !validCells(volume, 2))) {
       return { status: 400, body: { error: "bad snapshot" }, maxAge: 0 };
     }
     if (!deps.store) return { status: 503, body: { error: "storage not configured" }, maxAge: 0 };

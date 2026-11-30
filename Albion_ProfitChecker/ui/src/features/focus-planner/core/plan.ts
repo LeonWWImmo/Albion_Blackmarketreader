@@ -5,6 +5,7 @@ import type { BmRecipe } from "../../bm-crafter/domain";
 import type { PriceBook } from "../../city-crafter/core/books";
 import { priceCraft, worthIt, type CityCraftOptions, type CityCraftRow } from "../../city-crafter/core/cityCraft";
 import { applyFocusEfficiency } from "../../crafting-calculator/specs/data";
+import { SETUP_FEE_RATE } from "@shared/albion/marketTax";
 
 export type FocusOptions = Omit<CityCraftOptions, "city" | "focus"> & {
   /** the cities to craft in (each craft is sold where it is made) */
@@ -31,12 +32,23 @@ const SKIP = /_ROYAL(\b|_)|SHAPESHIFTER/i;
 
 export type FocusLine = FocusCandidate & { crafts: number; focusUsed: number; total: number };
 
+/**
+ * Could the craft pay once it is priced at the quality it comes out in (rankFocus reprices it)? The
+ * best quality's price is the most it can bring in.
+ */
+function mayPay(row: CityCraftRow, opt: Pick<FocusOptions, "minRoi" | "minSold" | "taxRate">): boolean {
+  if (worthIt(row, opt.minRoi, opt.minSold)) return true;
+  if (!row.qualityPrices || row.spike || row.sold < opt.minSold) return false;
+  return Math.max(...row.qualityPrices) * (1 - opt.taxRate - SETUP_FEE_RATE) - row.cost + row.journal > 0;
+}
+
 /** A priced craft that pays with focus, before the player's specs. */
 export type FocusRow = { row: CityCraftRow; city: string };
 
 /**
  * Every craft that pays with focus in the cities (the slow part: run it again only when prices or
- * filters change, not when specs do). A craft the city sells too little of is not priced at all.
+ * filters change, not when specs do). A craft the city sells too little of is not priced at all; one
+ * that pays only in a better quality stays in for rankFocus to decide.
  */
 export function focusRows(book: PriceBook, recipes: readonly BmRecipe[], opt: Omit<FocusOptions, "efficiencyOf">): FocusRow[] {
   const out: FocusRow[] = [];
@@ -48,7 +60,7 @@ export function focusRows(book: PriceBook, recipes: readonly BmRecipe[], opt: Om
         for (const enchant of opt.enchants) {
           if (book.volume(`T${tier}_${recipe.itemId}${enchant ? `@${enchant}` : ""}`, city).sold < opt.minSold) continue;
           const row = priceCraft(book, recipe, tier, enchant, cityOpt);
-          if (row && row.focusCost && worthIt(row, opt.minRoi, opt.minSold)) out.push({ row, city });
+          if (row && row.focusCost && mayPay(row, opt)) out.push({ row, city });
         }
       }
     }
@@ -56,11 +68,17 @@ export function focusRows(book: PriceBook, recipes: readonly BmRecipe[], opt: Om
   return out;
 }
 
-/** The rows with the player's focus per craft, best silver per focus point first. */
-export function rankFocus(rows: readonly FocusRow[], efficiencyOf?: FocusOptions["efficiencyOf"]): FocusCandidate[] {
+/**
+ * The rows with the player's focus per craft, best silver per focus point first. `reprice` prices a
+ * row again for the player (the quality it sells at, quality.ts withQuality); a craft that no longer
+ * pays drops out.
+ */
+export function rankFocus(rows: readonly FocusRow[], efficiencyOf?: FocusOptions["efficiencyOf"], reprice?: (row: CityCraftRow) => CityCraftRow): FocusCandidate[] {
   const efficiencies = new Map<string, number>();
   const out: FocusCandidate[] = [];
-  for (const { row, city } of rows) {
+  for (const { row: priced, city } of rows) {
+    const row = reprice ? reprice(priced) : priced;
+    if (!(row.profit > 0)) continue;
     let efficiency = efficiencies.get(row.baseId);
     if (efficiency === undefined) {
       efficiency = efficiencyOf?.(row.baseId, row.categoryKey) ?? 0;
