@@ -1718,11 +1718,12 @@ body.panel-open::before {
   }
 }
 
-/* Below about 1260px even that does not fit and the header ran off the right edge (by up to
-   160px at 1101). There, and only there, the meta row wraps under the tabs, right-aligned.
-   Wrapping is limited to this band because a wrapping row measures the tabs at their one-line
-   width and would wrap at every laptop width. Below 1101px the header stacks anyway. */
-@media (min-width: 1101px) and (max-width: 1260px) {
+/* Below about 1380px even that does not fit and the header ran off the right edge (by up to
+   160px at 1101; with seven tabs still by 90px at 1280). There, and only there, the meta row
+   wraps under the tabs, right-aligned. Wrapping is limited to this band because a wrapping row
+   measures the tabs at their one-line width and would wrap at every laptop width. Below 1101px
+   the header stacks anyway. */
+@media (min-width: 1101px) and (max-width: 1380px) {
   .bm-header-row {
     flex-wrap: wrap;
     row-gap: 12px;

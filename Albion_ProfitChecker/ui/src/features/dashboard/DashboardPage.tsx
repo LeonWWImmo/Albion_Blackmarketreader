@@ -606,7 +606,6 @@ export function DashboardPage() {
   const CARD_BATCH_SIZE = 60;
   const TOAST_HIDE_MS = 4000;
   const TOAST_CLEAR_MS = 4500;
-  const MAINTENANCE_SESSION_KEY = "rk-maintenance-shown";
   const [authService, setAuthService] = useState<AuthService | null>(null);
   const [regionService, setRegionService] = useState<RegionService | null>(null);
   const [user, setUser] = useState<UserState | null>(null);
@@ -640,7 +639,6 @@ export function DashboardPage() {
     if (!isPhone) setDealSheetOpen(false);
   }, [isPhone]);
   const [showRegionModal, setShowRegionModal] = useState(false);
-  const [showMaintenanceModal, setShowMaintenanceModal] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
   const [toastText, setToastText] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
@@ -707,12 +705,6 @@ export function DashboardPage() {
       if (toastHideTimerRef.current) window.clearTimeout(toastHideTimerRef.current);
       if (toastClearTimerRef.current) window.clearTimeout(toastClearTimerRef.current);
     };
-  }, []);
-
-  useEffect(() => {
-    if (sessionStorage.getItem(MAINTENANCE_SESSION_KEY) === "1") return;
-    setShowMaintenanceModal(true);
-    sessionStorage.setItem(MAINTENANCE_SESSION_KEY, "1");
   }, []);
 
   useEffect(() => {
@@ -1100,15 +1092,6 @@ export function DashboardPage() {
         <div className="loading-text">Loading data...</div>
       </div>
       {showRegionModal ? <RegionPicker onPick={(next) => void onRegionConfirm(next)} /> : null}
-      {showMaintenanceModal ? (
-        <div className="modal-overlay" onClick={() => setShowMaintenanceModal(false)}>
-          <div className="modal-card" onClick={(event) => event.stopPropagation()}>
-            <h3>Free Trial</h3>
-            <p>This version is running in Free Trial mode. Live data is still being verified, so results may differ from the final release.</p>
-            <button className="cta" type="button" onClick={() => setShowMaintenanceModal(false)}>OK</button>
-          </div>
-        </div>
-      ) : null}
       <div className="page">
       <img src={assetUrl("picture/testo ohne background.png")} alt="Logo" className="logo-fixed" onClick={() => { window.location.href = "/"; }} />
       <button className="mobile-back" onClick={() => { window.location.href = "/"; }}>Back</button>

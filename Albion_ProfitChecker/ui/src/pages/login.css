@@ -55,8 +55,9 @@ body.login-body {
 }
 
 .login-page .auth-logo {
-  height: 54px;
   margin: 0 auto;
+  font-size: 46px;
+  color: #d9a441;
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
 }
 

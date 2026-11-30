@@ -1551,13 +1551,14 @@ body {
   }
 }
 
-/* Portrait tablet: der JS-getriebene 3D-Tilt des Showcase-Mockups (inline transform, per
-   getBoundingClientRect ~17px über den Rand) bleibt erhalten — nur seine Section clippt den
-   Überstand weg. ≤640 und ≥769 unberührt. */
-@media (min-width: 641px) and (max-width: 768px) {
-  #platform-overview {
-    overflow-x: hidden;
-  }
+/* The 3D tilt of the showcase mockup, the tilted demo frames and the side cards of the tool
+   carousel reach past the window's edge (up to ~190px at 1024px wide): their sections clip the
+   overhang so the page never scrolls sideways. `clip` (not `hidden`) keeps the 3D transforms
+   inside intact. */
+#platform-overview,
+.demo-section,
+#bm-crafter-access {
+  overflow-x: clip;
 }
 
 /* ===========================================================================

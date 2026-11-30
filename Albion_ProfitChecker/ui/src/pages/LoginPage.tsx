@@ -279,9 +279,9 @@ export function LoginPage() {
       <div className="auth-modal">
         <div className="auth-card">
           <div className="auth-header">
-            <img src={assetUrl("picture/testo ohne background.png")} className="auth-logo" alt="Logo" />
-            <h2>RomulusKings Market Reader</h2>
-            <p>Black Market Profit Tool</p>
+            <span className="material-symbols-outlined auth-logo" aria-hidden="true">terminal</span>
+            <h2>Blackmarket Reader</h2>
+            <p>Albion Online market tools</p>
           </div>
           {checkingSession ? <div className="auth-hint">Checking session...</div> : null}
           <div className="auth-tabs">
