@@ -37,6 +37,11 @@ export type GuideMeta = {
   toolPath?: string;
   /** The guide this one is part of (each guild tab's guide belongs to "guild"). */
   parent?: string;
+  /**
+   * A premium tool that does this guide's job: once premium is visible (launch, or the preview flag)
+   * the guide opens it instead of the free tool and says so in `note`. Hidden until then.
+   */
+  premiumTool?: { label: string; path: string; note: string };
 };
 
 /** One picture step of a guide's quick start. Paths are relative to the site root. */

@@ -4,6 +4,7 @@ import { childGuides, findGuideBySlug, GUIDES, TOOL_CONTENT } from "@shared/cont
 import { assetUrl } from "@shared/assets/assets";
 import { DemoVideo } from "@shared/ui/DemoVideo";
 import { useSeo } from "../shared/seo/useSeo";
+import { premiumVisible } from "../shared/premium/premium";
 import "./guides.css";
 
 const SITE = "https://blackmarketreader.com";
@@ -127,8 +128,9 @@ export function GuidePage() {
 
   const { toolSlug, entry } = found;
   const { sections, faq, quick } = entry;
-  const toolLabel = entry.guide.toolLabel;
-  const toolPath = entry.guide.toolPath ?? `/${toolSlug}`;
+  const premiumTool = premiumVisible() ? entry.guide.premiumTool : undefined;
+  const toolLabel = premiumTool?.label ?? entry.guide.toolLabel;
+  const toolPath = premiumTool?.path ?? entry.guide.toolPath ?? `/${toolSlug}`;
   // a guide with a guide per part (the guild tools and their tabs): all of them, on each of them
   const family = entry.guide.parent ?? toolSlug;
   const parts = childGuides(family);
@@ -159,6 +161,7 @@ export function GuidePage() {
           <span className="guide-kicker">{toolLabel} guide</span>
           <h1>{entry.guide.h1}</h1>
           <p className="guide-lede">{quick.tagline}</p>
+          {premiumTool ? <p className="guide-lede guide-premium-note">{premiumTool.note}</p> : null}
           <Link className="guide-cta" to={toolPath}>
             Open the {toolLabel}
             <span aria-hidden="true"> &rarr;</span>

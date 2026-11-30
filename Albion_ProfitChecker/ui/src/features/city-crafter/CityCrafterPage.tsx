@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from
 import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
-import { premiumVisible } from "@shared/premium/premium";
+import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { loadLive, type LiveStatus } from "@shared/live/liveData";
@@ -58,7 +58,7 @@ export function CityCrafterPage() {
     title: "City Crafter | Blackmarket Reader",
     description: "Buy, craft and sell in one Albion Online city: every craft priced live, ranked by what it earns a day.",
     canonical: "https://blackmarketreader.com/city-crafter",
-    noindex: true
+    noindex: !PREMIUM_OPEN
   });
 
   useEffect(() => {

@@ -1,9 +1,12 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useSeo } from "../shared/seo/useSeo";
+import { premiumVisible } from "../shared/premium/premium";
 import "./legal.css";
 
 export function LegalPage() {
+  // the premium terms are shown once premium is (hidden until the launch)
+  const showPremium = premiumVisible();
   useSeo({
     title: "Legal | RomulusKings Market Reader",
     description: "Legal and compliance information for RomulusKings Market Reader.",
@@ -47,7 +50,11 @@ export function LegalPage() {
             <li>Error reports: when something breaks on a page, your browser sends us a technical error report (the error message, the page and your browser name and system) so we can fix it. We don't add your account details or IP address to it, mask email addresses in it, and delete it once the problem is fixed.</li>
             <li>Guild tools: what you save there (see Guild Tools below).</li>
             <li>No advertising: the site shows no ads and sells no data.</li>
-            <li>Service providers: Supabase (accounts and database), Vercel (hosting, anonymous visitor statistics) and, only if you connect a webhook, Discord.</li>
+            <li>
+              Service providers: Supabase (accounts and database), Vercel (hosting, anonymous visitor statistics),
+              Resend (sends the account emails, such as password reset links){showPremium ? ", Stripe (Premium payments, see Premium below)" : ""} and,
+              only if you connect a webhook, Discord.
+            </li>
             <li>Retention: kept only as long as needed for account operation or legal duties.</li>
             <li>Rights: you can request access, correction, or deletion of your data.</li>
           </ul>
@@ -85,6 +92,45 @@ export function LegalPage() {
             your name removed from a stored snapshot, write to us.
           </p>
         </section>
+
+        {showPremium ? (
+          <section className="legal-section" id="premium">
+            <h2>Premium</h2>
+            <p>
+              Premium is an optional monthly subscription. Every free tool stays free; Premium adds convenience on
+              top: live prices every 30 minutes, the City Crafter, the Focus Planner, price alerts and Guild Pro.
+            </p>
+            <ul>
+              <li>
+                Price: shown on the Premium page and at checkout, taxes included. Premium belongs to your account
+                and is not shared with other accounts.
+              </li>
+              <li>
+                Payment: handled by Stripe. With Stripe Managed Payments the seller of record shown at checkout
+                sells you the subscription, takes the payment, charges sales tax or VAT and sends the receipt. We
+                never see your card or bank details.
+              </li>
+              <li>
+                Renewal and cancelling: the subscription renews every month until you cancel it. Cancel at any time
+                in your account panel (Premium, Manage subscription): Premium stays active until the end of the
+                month you paid for, and nothing is charged after that.
+              </li>
+              <li>
+                Refunds and the right of withdrawal follow the seller of record's terms of sale shown at checkout
+                and the law of your country. A problem with a payment? Write to us.
+              </li>
+              <li>
+                What we store: your Stripe customer number, the subscription's status and its dates, so the site
+                knows that your account has Premium.
+              </li>
+              <li>
+                Premium uses data from third parties (Albion Online Data Project, Albion Online's game data). If a
+                source stops, a feature can change or end. If Premium ends as a whole, running subscriptions are
+                cancelled and not charged again.
+              </li>
+            </ul>
+          </section>
+        ) : null}
 
         <section className="legal-section" id="terms">
           <h2>Terms of Service</h2>

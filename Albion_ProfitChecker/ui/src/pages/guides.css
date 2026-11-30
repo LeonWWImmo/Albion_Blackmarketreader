@@ -136,6 +136,12 @@ body.guide-body {
   color: #b4bccb;
 }
 
+/* a premium tool that does the guide's job (shown once premium is visible) */
+.guide-hero .guide-premium-note {
+  font-size: 15px;
+  color: #e3b45a;
+}
+
 .guide-cta {
   display: inline-flex;
   align-items: center;

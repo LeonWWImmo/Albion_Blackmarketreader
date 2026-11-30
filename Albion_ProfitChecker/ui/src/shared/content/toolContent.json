@@ -1788,7 +1788,12 @@
       "description": "How city crafting works in Albion Online: bonus cities, return rates with and without focus, where to buy materials, sell orders against instant sells, and how many to craft.",
       "keywords": "Albion Online city crafting, Albion crafting bonus city, Albion local production bonus, Albion crafting profit, Albion return rate",
       "toolLabel": "Crafting Calculator",
-      "toolPath": "/crafting-calculator"
+      "toolPath": "/crafting-calculator",
+      "premiumTool": {
+        "label": "City Crafter",
+        "path": "/city-crafter",
+        "note": "The City Crafter (Premium) does this for you: it ranks every craft in one city by profit a day, with the materials bought there or in the cheapest city. The Focus Planner (Premium) plans what to craft with a day's focus."
+      }
     },
     "summary": {
       "intro": "City crafting means crafting in a royal city and selling the result on that city's market. You use the city's crafting bonus, you never carry finished gear through a red zone, and you know the price before you start.",

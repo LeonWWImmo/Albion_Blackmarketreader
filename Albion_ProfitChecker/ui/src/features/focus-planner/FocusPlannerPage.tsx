@@ -7,7 +7,7 @@ import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
 import { isGuest } from "@shared/auth/guestMode";
-import { premiumVisible } from "@shared/premium/premium";
+import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { loadLive, type LiveStatus } from "@shared/live/liveData";
@@ -71,7 +71,7 @@ export function FocusPlannerPage() {
     title: "Focus Planner | Blackmarket Reader",
     description: "Spend your Albion Online focus where it pays most: every craft priced with focus and your specs, ranked by silver per focus point.",
     canonical: "https://blackmarketreader.com/focus-planner",
-    noindex: true
+    noindex: !PREMIUM_OPEN
   });
 
   useEffect(() => {

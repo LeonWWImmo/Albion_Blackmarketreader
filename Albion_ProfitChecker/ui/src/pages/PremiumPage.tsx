@@ -314,7 +314,7 @@ export function PremiumPage() {
             <PlanAction state={state} busy={busy} waiting={waiting} onBuy={() => void go(checkoutUrl)} onManage={() => void go(portalUrl)} onRetry={reload} />
             {error ? <p className="ob-error">{error}</p> : null}
           </div>
-          <p className="ob-fine">Cancel any time · Paid through Stripe</p>
+          <p className="ob-fine">Cancel any time · Paid through Stripe · <a href="/legal#premium">Premium terms</a></p>
           <div className="ob-free">
             <span>Always free</span>
             {FREE.map((tool) => (
