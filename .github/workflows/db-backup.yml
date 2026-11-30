@@ -12,7 +12,7 @@ name: Database Backup (weekly)
 # BACKUP_PASSPHRASE = the key; a copy lives in the owner's OneDrive. Without it a backup is useless.
 #
 # Restore (needs the passphrase and PostgreSQL 17 tools):
-#   gpg --decrypt db-backup-<date>.tar.gpg | tar -x
+#   gpg --pinentry-mode loopback --decrypt db-backup-<date>.tar.gpg | tar -x
 #   pg_restore --no-owner --no-privileges -d "<db url>" public.dump
 #   psql "<db url>" -f auth-users.sql
 
@@ -53,7 +53,7 @@ jobs:
           # a dump without the guild tables would be a broken backup
           pg pg_restore --list /dump/public.dump > contents.txt
           grep -q "TABLE DATA public guilds" contents.txt
-          tar -C dump -cf - . | gpg --batch --yes --symmetric --cipher-algo AES256 \
+          tar -C dump -cf - . | gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
             --passphrase-fd 3 3<<<"$PASSPHRASE" -o "db-backup-$(date -u +%F).tar.gpg"
           ls -l db-backup-*.tar.gpg
 

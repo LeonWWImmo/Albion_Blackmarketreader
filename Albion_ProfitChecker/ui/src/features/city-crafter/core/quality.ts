@@ -46,11 +46,12 @@ export const onlyQuality = (quality: number): number[] => QUALITY_NAMES.map((_, 
 
 /**
  * The price of each quality for selling: a quality nobody lists takes the price of the next worse one
- * that is listed (a better piece sells for at least that), Normal falls back to `base` (the cheapest
- * listing of any quality).
+ * that is listed (a better piece sells for at least that). Without a Normal listing nothing is known
+ * about the common outcome, so there is no quality pricing (null): the row keeps its plain price.
  */
-export function fillQualityPrices(prices: readonly number[], base: number): number[] {
-  let last = base;
+export function fillQualityPrices(prices: readonly number[]): number[] | null {
+  if (!(prices[0] > 0)) return null;
+  let last = prices[0];
   return QUALITY_NAMES.map((_, q) => (last = prices[q] > 0 ? prices[q] : last));
 }
 

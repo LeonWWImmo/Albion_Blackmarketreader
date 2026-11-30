@@ -60,7 +60,11 @@ describe("pricing a craft at its quality", () => {
   } as unknown as CityCraftRow;
 
   it("fills an unlisted quality from the next worse one", () => {
-    expect(fillQualityPrices([0, 1400, 0, 5000, 0], 900)).toEqual([900, 1400, 1400, 5000, 5000]);
+    expect(fillQualityPrices([900, 1400, 0, 5000, 0])).toEqual([900, 1400, 1400, 5000, 5000]);
+  });
+
+  it("prices no quality without a Normal listing (only a Masterpiece listed says nothing about Normal)", () => {
+    expect(fillQualityPrices([0, 0, 0, 0, 9000])).toBeNull();
   });
 
   it("prices the sell order at the shares and leaves instant sales alone", () => {

@@ -29,6 +29,11 @@ const toolContent = JSON.parse(
   await fs.readFile(path.join(process.cwd(), "src", "shared", "content", "toolContent.json"), "utf8")
 );
 
+/** Premium is visible (src/shared/premium/premium.ts): guides then name their premium tool too. */
+const PREMIUM_OPEN = /export const PREMIUM_OPEN = true\b/.test(
+  await fs.readFile(path.join(process.cwd(), "src", "shared", "premium", "premium.ts"), "utf8")
+);
+
 /** Tool pages with their own share image; the rest use OG_IMAGE. Guides use their tool's. */
 const TOOL_OG_IMAGE = {
   "gold-tracker": `${SITE}/picture/gold-tracker-preview.png`,
@@ -239,8 +244,10 @@ function guideLinkHtml(route) {
 /** The full article body a guide page shows (mirrors GuidePage), including the formula cards. */
 function guideHtml(entry) {
   // the quick layer the page opens with: the sentence and the three picture steps
+  // once premium is open, the premium tool that does the guide's job (GuidePage shows the same note)
+  const premiumNote = PREMIUM_OPEN && entry.guide?.premiumTool ? `        <p>${escText(entry.guide.premiumTool.note)}</p>\n` : "";
   const quick = entry.quick
-    ? `        <p>${escText(entry.quick.tagline)}</p>\n        <h2>How it works</h2>\n        <ol>\n${entry.quick.steps
+    ? `        <p>${escText(entry.quick.tagline)}</p>\n${premiumNote}        <h2>How it works</h2>\n        <ol>\n${entry.quick.steps
         .map((step) => `          <li><strong>${escText(step.title)}</strong>: ${escText(step.text)}</li>`)
         .join("\n")}\n        </ol>\n`
     : "";
