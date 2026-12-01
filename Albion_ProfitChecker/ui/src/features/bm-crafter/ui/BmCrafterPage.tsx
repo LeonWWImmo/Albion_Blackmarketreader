@@ -31,6 +31,7 @@ import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 function useRegion(): [MarketRegion, (next: MarketRegion) => void] {
   const [service] = useState(() => new RegionService("eu"));
@@ -660,7 +661,7 @@ export function BmCrafterPage() {
 
         <div className="filter-block">
           <div className="filter-head">
-            <p>Journal Profit</p>
+            <p>Journal Profit<InfoTip label="About journal profit">Crafting fills crafting journals. On: one craft's share of a full journal (sold in the craft city, minus the empty one) counts as profit.</InfoTip></p>
             <span className="filter-value">{journals.enabled ? "On" : "Off"}</span>
           </div>
           <JournalControls
@@ -676,7 +677,7 @@ export function BmCrafterPage() {
 
         <div className="filter-block">
           <div className="filter-head">
-            <p>Return Rate</p>
+            <p>Return Rate<InfoTip label="About the return rate">Share of the materials you get back. 15.25 % at a royal station, 24.81 % for the city's bonus category (Bonus city); today's crafting bonus comes on top. Crafting with focus: type your own rate (up to 60 %).</InfoTip></p>
             <span className="filter-value">{filters.returnRatePercent.toFixed(2)}%</span>
           </div>
           <div className="return-rate">
@@ -740,7 +741,7 @@ export function BmCrafterPage() {
 
         <div className="filter-block">
           <div className="filter-head">
-            <p>Usage Fee / 100</p>
+            <p>Usage Fee / 100<InfoTip label="About the usage fee">What the station owner asks: silver per 100 nutrition. A craft costs item value × 0.1125 × fee / 100.</InfoTip></p>
             <span className="filter-value">{filters.usageFeePer100}</span>
           </div>
           <div className="bm-fee-field">
@@ -797,11 +798,11 @@ export function BmCrafterPage() {
               <thead>
                 <tr>
                   <th className="bm-cell-item">Item Specification</th>
-                  <th className="num bm-cell-bm">BM Price</th>
+                  <th className="num bm-cell-bm">BM Price<InfoTip label="About the BM price">What the Black Market's buy order pays for one. Selling to it costs the sales tax only, no setup fee.</InfoTip></th>
                   <th className="num bm-cell-cost">Craft Cost</th>
-                  <th className="num bm-cell-profit">Net Profit / U</th>
+                  <th className="num bm-cell-profit">Net Profit / U<InfoTip label="About net profit">Per item: BM price minus sales tax minus the craft cost (materials after the return, artefact, station fee), plus the journal share when Journal Profit is on.</InfoTip></th>
                   <th className="center bm-cell-sold">Sold/Day</th>
-                  <th className="num bm-cell-daily">Daily Potential</th>
+                  <th className="num bm-cell-daily">Daily Potential<InfoTip label="About daily potential">Net profit per item times what the Black Market buys of it a day.</InfoTip></th>
                   <th className="num bm-cell-pct">Profit %</th>
                 </tr>
               </thead>

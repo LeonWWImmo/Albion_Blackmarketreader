@@ -27,6 +27,7 @@ import { RunPicker, rangeLabel } from "./RunPicker";
 import { CopyGuide } from "./CopyGuide";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { useRegion } from "@shared/region/useRegion";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 type Region = "eu" | "us";
 type Player = { name: string; share: number; repair: number; added?: boolean };
@@ -473,6 +474,9 @@ export function LootSplitPage() {
                     💰 Max
                   </button>
                 </div>
+                <InfoTip label="About fast and max">
+                  Fast: everything sold instantly, to the Black Market or city buy orders (sales tax only). Max: a sell order where it pays more after tax and the 2.5 % setup fee, but you wait for buyers.
+                </InfoTip>
                 <label className={`ls-market${market !== "best" ? " is-set" : ""}`} title="Where to sell. Items this market does not take go to the best other one.">
                   <span className="material-symbols-outlined" aria-hidden="true">storefront</span>
                   <select value={market} onChange={(e) => setMarket(e.target.value as Market)} aria-label="Sell at">
@@ -497,7 +501,9 @@ export function LootSplitPage() {
             <p className="sr-only" aria-live="polite">{pricing ? "" : `Chest value ${fmt(total)} silver`}</p>
             <section className="ls-hero">
               <div className="ls-total">
-                <p className="ls-label">Chest value</p>
+                <p className="ls-label">
+                  Chest value<InfoTip label="About the chest value">What the items still in the chest bring, each sold the best way after tax. Items taken out again do not count.</InfoTip>
+                </p>
                 <p className="ls-big">{pricing ? <span className="ls-shimmer">Pricing…</span> : shortSilver(shown)}</p>
                 <p className="ls-sub">
                   {fmt(total)} silver · {itemCount} items · {players.length} {players.length === 1 ? "player" : "players"}

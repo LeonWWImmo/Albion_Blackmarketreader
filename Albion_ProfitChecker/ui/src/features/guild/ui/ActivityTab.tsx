@@ -4,6 +4,7 @@ import type { ActivityMember, FameGain, GuildPageData } from "../api";
 import { FAME_KINDS, STATUS_LABEL, daysAgo, filterMembers, joinedAndLeft, kickListText, kindLabel, searchMembers, shareBars, sparkHeights, type MemberFilter } from "../core/view";
 import { CopyButton } from "./CopyButton";
 import { TrackingNote } from "./TrackingNote";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 const SHOWN_AT_FIRST = 25;
 const STATUS_HINT = "Active: played in the last 3 days. Quiet: 3 to 13 days. Inactive: 14 days or more. Played = fame grew, Albion updated their statistics, or a guild fight.";
@@ -85,7 +86,9 @@ export function ActivityTab({ data }: { data: GuildPageData }) {
         </div>
         <div className="gd-row is-head">
           <span>MEMBER</span>
-          <span title={STATUS_HINT}>STATUS ⓘ</span>
+          <span>
+            STATUS<InfoTip label="About the status">{STATUS_HINT}</InfoTip>
+          </span>
           <span className="gd-num">7 DAYS</span>
           <span className="gd-num gd-col-mid">30 DAYS</span>
           <span className="gd-num gd-col-mid">ALL TIME</span>

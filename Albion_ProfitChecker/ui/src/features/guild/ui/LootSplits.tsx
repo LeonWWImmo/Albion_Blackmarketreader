@@ -6,6 +6,7 @@ import { payouts } from "../../loot-split/core/valuation";
 import { GuildApiError, fetchSplits, itemIcon, removeSplit, saveSplit, type SavedSplit, type SplitData } from "../api";
 import { CopyButton } from "./CopyButton";
 import { Loading } from "./Loading";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 const RUNS_SHOWN = 8;
 const ITEMS_SHOWN = 18;
@@ -428,7 +429,9 @@ function NewSplit({
 
       <div className="gd-split-sum">
         <div>
-          <small>LOOT</small>
+          <small>
+            LOOT<InfoTip label="About the loot value">The items still in the chest, each at what selling it instantly brings (Black Market or city buy order, 8 % tax).</InfoTip>
+          </small>
           <b className="is-gold">{priced ? shortPrice(total) : "–"}</b>
         </div>
         <div>

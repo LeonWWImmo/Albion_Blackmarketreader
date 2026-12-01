@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { ageLabel, type Best, type Flip } from "../core/quotes";
 import { MARKET_COLOR } from "./badges";
 import { signedPercent, silver } from "./format";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 type Props = {
   cheapest: Best;
@@ -53,7 +54,9 @@ export function StatCards({ cheapest, bestSell, flip, premium, onPremium, now, l
         )}
       </article>
       <article className={`pc-stat is-flip${flip ? " has-flip" : ""}`}>
-        <h2>Flip</h2>
+        <h2>
+          Flip<InfoTip label="About the flip">Buy the cheapest sell order in one market and sell it straight into the best buy order of another: profit after sales tax, no setup fee. Brecilien is left out (too few orders).</InfoTip>
+        </h2>
         {flip ? (
           <>
             <p className="pc-stat-value">

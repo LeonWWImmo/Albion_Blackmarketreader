@@ -22,6 +22,7 @@ import { premiumVisible } from "@shared/premium/premium";
 import { overlayLive, useLiveMode } from "@shared/live/liveData";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 type UserState = { id: string; email: string | null; avatar: string; region: MarketRegion | null };
 type ManualOverrides = {
@@ -821,7 +822,7 @@ export function RefiningCalculatorPage() {
           <input className="rc-input" value={amount} onChange={(event) => setAmount(event.target.value)} />
         </div>
         <div className="filter-block">
-          <p>Usage Fee / 100</p>
+          <p>Usage Fee / 100<InfoTip label="About the usage fee">What the station owner asks: silver per 100 nutrition.</InfoTip></p>
           <input className="rc-input" value={usageFeePer100} onChange={(event) => setUsageFeePer100(event.target.value)} />
         </div>
         <div className="filter-block">
@@ -848,7 +849,7 @@ export function RefiningCalculatorPage() {
           </div>
         ) : null}
         <div className="filter-block">
-          <p>Return Profile</p>
+          <p>Return Profile<InfoTip label="About the return profile">Royal base: production bonus 18 (15.25 % back). Auto city bonus: +40 when you refine in the material's bonus city. Auto city + focus: +59 more. Custom: your own rate.</InfoTip></p>
           <select className="rc-input" value={returnRatePreset} onChange={(event) => setReturnRatePreset(event.target.value as ReturnRatePreset)}>
             <option value="base">Royal Base</option>
             <option value="city">Auto City Bonus</option>
@@ -885,7 +886,7 @@ export function RefiningCalculatorPage() {
           <input className="rc-input" value={taxMode === "custom" ? customMarketTaxRate : String(TAX_PRESETS[taxMode].totalRate)} onChange={(event) => setCustomMarketTaxRate(event.target.value)} disabled={taxMode !== "custom"} />
         </div>
         <div className="filter-block">
-          <p>{materialDisplayName(editorMaterial)} Bonus City</p>
+          <p>{materialDisplayName(editorMaterial)} Bonus City<InfoTip label="About the bonus city">The city with the +40 refining bonus for this material. It only counts when you refine there.</InfoTip></p>
           <select className="rc-input" value={bonusCityOverrides[editorMaterial]} onChange={(event) => updateBonusCityOverride(editorMaterial, normalizeCityName(event.target.value))}>
             {KNOWN_CITIES.map((city) => (<option key={city} value={city}>{city}</option>))}
           </select>
@@ -1163,7 +1164,7 @@ export function RefiningCalculatorPage() {
           </p>
           <div className="table-wrap custom-scrollbar" onScroll={onResultsScroll}>
             <table>
-              <thead><tr><th>Variant</th><th className="num">Return</th><th className="num">Gross Cost</th><th className="num">Return Save</th><th className="num">Fee</th><th className="num">Tax</th><th className="num">Net Cost</th><th className="num">Net Revenue</th><th className="num">Focus</th><th className="num">Profit/Focus</th><th className="num">Profit</th><th className="num">Profit %</th></tr></thead>
+              <thead><tr><th>Variant</th><th className="num">Return</th><th className="num">Gross Cost</th><th className="num">Return Save<InfoTip label="About return save">Silver worth of the materials that come back.</InfoTip></th><th className="num">Fee</th><th className="num">Tax</th><th className="num">Net Cost</th><th className="num">Net Revenue</th><th className="num">Focus</th><th className="num">Profit/Focus<InfoTip label="About profit per focus">Profit divided by the focus the runs cost with your refining spec.</InfoTip></th><th className="num">Profit</th><th className="num">Profit %</th></tr></thead>
               <tbody>
                 {!hasDisplayData || !filteredRows.length ? (<tr><td colSpan={12}>{resultSearchTerm ? "No matching refining rows." : "No refining data available for the selected region/city."}</td></tr>) : null}
                 {visibleRows.map((row, index) => {

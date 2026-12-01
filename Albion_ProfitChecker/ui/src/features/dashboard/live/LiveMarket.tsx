@@ -5,6 +5,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { accessToken } from "@shared/premium/premium";
 import { ageLabel, BLACK_MARKET, computeFlips, SALES_TAX, SETUP_FEE, tierOf, type Flip, type FlipOptions, type LiveSnapshot } from "./flips";
 import "./live-market.css";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 type Load =
   | { kind: "loading" }
@@ -226,6 +227,7 @@ export function LiveMarket({ region, nameOf }: { region: "eu" | "us"; nameOf: (i
                       Sell instantly
                     </button>
                   </div>
+                  <InfoTip label="About how you sell">Sell order: you list it, pay the 2.5 % setup fee and the tax, and wait for a buyer. Sell instantly: into the best buy order, tax only.</InfoTip>
                 </>
               ) : (
                 <span className="lm-fixed">
@@ -271,7 +273,9 @@ export function LiveMarket({ region, nameOf }: { region: "eu" | "us"; nameOf: (i
                 <input type="number" min={0} value={opts.minSold} onChange={(e) => set("minSold", Math.max(0, Number(e.target.value) || 0))} />
               </label>
               <label className="lm-field is-small">
-                <span>Prices max</span>
+                <span>
+                  Prices max<InfoTip label="About the price age">Prices older than this are ignored: an old order may be gone already.</InfoTip>
+                </span>
                 <select value={opts.maxAgeH} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
                   {[1, 3, 6, 24, 72].map((h) => (
                     <option key={h} value={h}>

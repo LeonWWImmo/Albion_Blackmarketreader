@@ -1,11 +1,12 @@
-/* InfoTip: one look in every tool (the accent of the page, a dark bubble above the "i") */
+/* InfoTip: one look in every tool (the accent of the page, a dark bubble above the "i"); ".itip >" so
+   a tool's own "label span" or "group button" rules do not reach it */
 .itip {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
   margin-left: 6px;
 }
-.itip-btn {
+.itip > .itip-btn {
   display: inline-grid;
   place-items: center;
   width: 16px;
@@ -26,7 +27,7 @@
   background: rgba(var(--fx-accent-rgb, 227, 180, 90), 0.16);
   outline: none;
 }
-.itip-text {
+.itip > .itip-text {
   position: absolute;
   z-index: 60;
   bottom: calc(100% + 8px);
@@ -44,7 +45,7 @@
   text-align: left;
   text-transform: none;
   white-space: normal;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--itip-shift, 0px)));
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -56,9 +57,14 @@
   opacity: 1;
   visibility: visible;
 }
+/* near the top of the screen: under the "i" (InfoTip.tsx place) */
+.itip.is-below > .itip-text {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
 /* phones: under the "i", kept on screen */
 @media (max-width: 640px) {
-  .itip-text {
+  .itip > .itip-text {
     position: fixed;
     bottom: auto;
     top: auto;

@@ -53,6 +53,7 @@ import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 type MarketRegion = "eu" | "us";
 
@@ -1699,7 +1700,7 @@ export function CraftingCalculatorPage() {
           <table className="spreadsheet-table">
             <thead ref={tableHeadRef}>
               <tr>
-                <th className="cc-cell-uid">UID</th><th className="cc-cell-mat1">Material 1</th><th className="cc-cell-mat2">Material 2</th><th className="cc-cell-art">Artefact</th><th className="cc-cell-market">Market Value</th><th className="cc-cell-sold">Sold/Day</th><th className="cc-cell-profit">Profit</th><th className="cc-cell-gain">Gain %</th><th className="cc-cell-spf">Silver / Focus</th>
+                <th className="cc-cell-uid">UID</th><th className="cc-cell-mat1">Material 1</th><th className="cc-cell-mat2">Material 2</th><th className="cc-cell-art">Artefact</th><th className="cc-cell-market">Market Value</th><th className="cc-cell-sold">Sold/Day</th><th className="cc-cell-profit">Profit</th><th className="cc-cell-gain">Gain %</th><th className="cc-cell-spf">Silver / Focus<InfoTip label="About silver per focus">Profit of one craft divided by the focus it costs with your specs: where a focus point earns the most.</InfoTip></th>
               </tr>
             </thead>
             <tbody>
@@ -1914,14 +1915,14 @@ export function CraftingCalculatorPage() {
                 <input className="detail-input" type="number" min={0} step={1} value={Math.round(selectedRowValues.market)} onChange={(e) => updateRowField(selectedRow.key, "market", e.target.value)} />
               </div>
               <div>
-                <div className="cc-caption">Item Value (Craft)</div>
+                <div className="cc-caption">Item Value (Craft)<InfoTip label="About the item value">Albion's hidden item value (not its price) the station fee is worked out from: fee = item value × 0.1125 × station fee / 100.</InfoTip></div>
                 <input className="detail-input" type="number" min={0} step={1} value={Math.round(itemValue)} onChange={(e) => setItemValue(Math.max(0, Number(e.target.value) || 0))} />
               </div>
             </div>
 
             <div className="cc-grid-2">
               <div>
-                <div className="cc-caption">Station Usage Fee</div>
+                <div className="cc-caption">Station Usage Fee<InfoTip label="About the station fee">What the station owner asks: silver per 100 nutrition.</InfoTip></div>
                 <input className="detail-input" type="number" min={0} step={1} value={Math.round(stationFee)} onChange={(e) => setStationFee(Math.max(0, Number(e.target.value) || 0))} />
               </div>
               <div>
@@ -1932,7 +1933,7 @@ export function CraftingCalculatorPage() {
 
             <div className="bonus-section">
               <div>
-                <div className="cc-caption">Return Bonuses</div>
+                <div className="cc-caption">Return Bonuses<InfoTip label="About return bonuses">Production bonuses add up and become the return rate (the share of materials you get back): royal station 18, bonus city +15, today's bonus +10 or +20, focus +59. A hideout uses its power and zone bonus instead; an island station gives nothing back.</InfoTip></div>
                 <div className="bonus-grid">
                   <button
                     type="button"
@@ -2058,7 +2059,7 @@ export function CraftingCalculatorPage() {
 
             <div className="cc-grid-2">
               <div>
-                <div className="cc-caption">Market Setup Fee %</div>
+                <div className="cc-caption">Market Setup Fee %<InfoTip label="About the setup fee">Paid when you list a sell order (2.5 % in Albion). Selling to the Black Market or into a buy order has none.</InfoTip></div>
                 <input
                   className="detail-input"
                   type="number"
@@ -2121,7 +2122,7 @@ export function CraftingCalculatorPage() {
 
           <div className="bento-card totals">
             <div><span>Gross Resource Cost</span><strong>{formatMaybeNumber(totals.canCalculate ? totals.grossResourceCost : null)}</strong></div>
-            <div><span>Net Resource Cost (after RRR)</span><strong>{formatMaybeNumber(totals.netResourceCost)}</strong></div>
+            <div><span>Net Resource Cost (after RRR)<InfoTip label="About RRR">RRR = resource return rate: the materials minus the share that comes back after the craft.</InfoTip></span><strong>{formatMaybeNumber(totals.netResourceCost)}</strong></div>
             <div><span>Crafting Usage Fee</span><strong>{formatMaybeNumber(totals.craftingUsageFee)}</strong></div>
             <div><span>Market Setup + Tax</span><strong>{formatMaybeNumber(
               typeof totals.marketSetupFee === "number" && typeof totals.marketTransactionTax === "number"

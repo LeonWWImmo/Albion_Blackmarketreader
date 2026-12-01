@@ -252,8 +252,8 @@ export function FocusPlannerPage() {
                 </select>
               </div>
               <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
-              <Seg label="Materials" value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", "Crafting city"]]} />
-              <Seg label="Sell" value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant"]]} />
+              <Seg label="Materials" info={INFO.matFromPlanner} value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", "Crafting city"]]} />
+              <Seg label="Sell" info={INFO.sell} value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant"]]} />
               <div className="cc-field">
                 <Label text="Sell as" info={INFO.sellAs} />
                 <select
@@ -274,9 +274,9 @@ export function FocusPlannerPage() {
               <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
               <Chips label="Tier" all={TIERS} on={tiers} set={setTiers} text={(t) => `T${t}`} />
               <Chips label="Enchant" all={ENCHANTS} on={enchants} set={setEnchants} text={(e) => `.${e}`} />
-              <Seg label="Tax" value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
-              <NumberField label="Station fee" value={usageFee} onChange={setUsageFee} hint="silver per 100 nutrition" />
-              <NumberField label="Sold / day ≥" value={minSold} onChange={setMinSold} />
+              <Seg label="Tax" info={INFO.tax} value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
+              <NumberField label="Station fee" info={INFO.stationFee} value={usageFee} onChange={setUsageFee} hint="silver per 100 nutrition" />
+              <NumberField label="Sold / day ≥" info={INFO.plannerMinSold} value={minSold} onChange={setMinSold} />
             </section>
 
             <section className="cc-results" aria-label="Today's plan">
@@ -336,7 +336,9 @@ function PlanTable({ lines, plan = false, open, setOpen, sell, now, usageFee }: 
         <span role="columnheader">{plan ? "Today's plan" : "Item"}</span>
         <span role="columnheader">City</span>
         {plan ? <span role="columnheader">Crafts</span> : null}
-        <span role="columnheader">Focus</span>
+        <span role="columnheader">
+          Focus<InfoTip label="About focus">{INFO.focusCost}</InfoTip>
+        </span>
         <span role="columnheader">Profit</span>
         <span role="columnheader">
           Silver / focus<InfoTip label="About silver per focus">{INFO.perFocus}</InfoTip>

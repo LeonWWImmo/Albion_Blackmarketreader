@@ -3,6 +3,10 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import "./infoTip.css";
 
+/** the phone breakpoint of infoTip.css, and the room kept to the screen's edge */
+const PHONE = "(max-width: 640px)";
+const EDGE = 8;
+
 export function InfoTip({ children, label = "More about this" }: { children: ReactNode; label?: string }) {
   const id = useId();
   const [pinned, setPinned] = useState(false);
@@ -22,8 +26,22 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
     };
   }, [pinned]);
 
+  // the bubble stays on screen: pushed left or right near an edge, below the "i" near the top
+  // (phones place it with CSS: fixed across the screen)
+  const place = () => {
+    const el = root.current;
+    const tip = el?.lastElementChild as HTMLElement | null;
+    if (!el || !tip || window.matchMedia(PHONE).matches) return;
+    el.style.removeProperty("--itip-shift");
+    el.classList.remove("is-below");
+    const box = tip.getBoundingClientRect();
+    const shift = box.right > window.innerWidth - EDGE ? window.innerWidth - EDGE - box.right : box.left < EDGE ? EDGE - box.left : 0;
+    if (shift) el.style.setProperty("--itip-shift", `${Math.round(shift)}px`);
+    if (box.top < EDGE) el.classList.add("is-below");
+  };
+
   return (
-    <span ref={root} className={`itip${pinned ? " is-pinned" : ""}`}>
+    <span ref={root} className={`itip${pinned ? " is-pinned" : ""}`} onMouseEnter={place} onFocus={place}>
       <button
         type="button"
         className="itip-btn"
@@ -34,6 +52,7 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
           // inside a clickable row or label the tap is only for the explanation
           event.preventDefault();
           event.stopPropagation();
+          place();
           setPinned((open) => !open);
         }}
       >

@@ -77,6 +77,11 @@ const FEATURES: Feature[] = [
   }
 ];
 
+/** Each feature's picture and clip of the real tool, recorded by scripts/e2e/record-premium-demos.mjs. */
+const media = (key: string) => ({ picture: `/picture/premium/${key}.webp`, clip: `/video/premium/${key}.mp4`, poster: `/video/premium/${key}.jpg` });
+
+type Shown = { feature: Feature; kind: "picture" | "clip" };
+
 /** What stays free, said once more next to the price. */
 const FREE: string[] = ["Dashboard", "Price Checker", "All calculators", "Loot Split", "Gold Tracker", "Guild tools"];
 
@@ -204,6 +209,7 @@ export function PremiumPage() {
   // the stage beside the chapters needs the width; narrower screens show each picture in its chapter
   const wide = useMediaQuery("(min-width: 961px)");
   const active = useActiveChapter(wide);
+  const [shown, setShown] = useState<Shown | null>(null);
 
   useReveal();
   usePointerLight(hero);
@@ -301,6 +307,7 @@ export function PremiumPage() {
                   ))}
                 </ul>
                 <span className="ob-where">In: {f.where}</span>
+                <Shots feature={f} onOpen={(kind) => setShown({ feature: f, kind })} />
                 {wide ? null : (
                   <div className="ob-plate" aria-hidden="true">
                     {f.visual}
@@ -368,8 +375,77 @@ export function PremiumPage() {
         <a href="/">blackmarketreader.com</a>
         <span>Data from the Albion Online Data Project and Albion's killboard.</span>
       </footer>
+      {shown ? <Lightbox shown={shown} onPick={(kind) => setShown({ ...shown, kind })} onClose={() => setShown(null)} /> : null}
       {layers}
     </div>
+  );
+}
+
+/* ---------- the real tool: picture and clip, larger on a click ---------- */
+
+/** Two cards laid over each other: the picture and the clip of the tool. */
+function Shots({ feature, onOpen }: { feature: Feature; onOpen: (kind: Shown["kind"]) => void }) {
+  const { picture, poster } = media(feature.key);
+  return (
+    <div className="ob-shots">
+      <button type="button" className="ob-shot is-picture" onClick={() => onOpen("picture")} aria-label={`${feature.title}: see the screenshot larger`}>
+        <img src={picture} alt="" loading="lazy" decoding="async" />
+        <span className="ob-shot-tag">⤢ Screenshot</span>
+      </button>
+      <button type="button" className="ob-shot is-clip" onClick={() => onOpen("clip")} aria-label={`${feature.title}: play the clip`}>
+        <img src={poster} alt="" loading="lazy" decoding="async" />
+        <span className="ob-play" aria-hidden="true" />
+        <span className="ob-shot-tag">▶ Clip</span>
+      </button>
+    </div>
+  );
+}
+
+/** The picture or clip over the page (a modal dialog: Escape or a click beside it closes it). */
+function Lightbox({ shown, onPick, onClose }: { shown: Shown; onPick: (kind: Shown["kind"]) => void; onClose: () => void }) {
+  const box = useRef<HTMLDialogElement | null>(null);
+  const { picture, clip, poster } = media(shown.feature.key);
+
+  useEffect(() => {
+    const dialog = box.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add("ob-locked");
+    // no close() here: its "close" event would call onClose again (the dialog leaves with the page part)
+    return () => document.body.classList.remove("ob-locked");
+  }, []);
+
+  return (
+    <dialog
+      ref={box}
+      className="ob-box"
+      aria-label={`${shown.feature.title}: ${shown.kind === "clip" ? "clip" : "screenshot"}`}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="ob-box-in">
+        <div className="ob-box-head">
+          <b>{shown.feature.title}</b>
+          <div className="ob-box-tabs" role="group" aria-label="Show">
+            <button type="button" className={shown.kind === "picture" ? "is-on" : ""} aria-pressed={shown.kind === "picture"} onClick={() => onPick("picture")}>
+              Screenshot
+            </button>
+            <button type="button" className={shown.kind === "clip" ? "is-on" : ""} aria-pressed={shown.kind === "clip"} onClick={() => onPick("clip")}>
+              Clip
+            </button>
+          </div>
+          <button type="button" className="ob-box-close" onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </div>
+        {shown.kind === "clip" ? (
+          <video key={clip} className="ob-box-media" src={clip} poster={poster} controls autoPlay muted playsInline loop />
+        ) : (
+          <img className="ob-box-media" src={picture} alt={`${shown.feature.title} in the tool`} />
+        )}
+        <p className="ob-box-note">The real tool with live prices{shown.kind === "clip" ? " · pause and scrub with the controls" : ""}</p>
+      </div>
+    </dialog>
   );
 }
 

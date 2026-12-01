@@ -26,6 +26,7 @@ import { premiumVisible } from "@shared/premium/premium";
 import { overlayLive, useLiveMode } from "@shared/live/liveData";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 const KNOWN_CITIES: City[] = ["Caerleon", "Brecilien", "Bridgewatch", "Lymhurst", "Fort Sterling", "Martlock", "Thetford"];
 const PRICE_STORAGE_KEY = "food-potion-prices-v1";
@@ -685,7 +686,7 @@ export function FoodPotionCrafterPage() {
             <input className="fp-control" inputMode="numeric" value={filters.amount} onChange={(e) => filters.setAmount(Math.max(1, Number(e.target.value) || 1))} />
           </div>
           <div className="fp-field">
-            <label>Usage Fee</label>
+            <label>Usage Fee<InfoTip label="About the usage fee">What the station owner asks: silver per 100 nutrition.</InfoTip></label>
             <input className="fp-control" inputMode="numeric" value={filters.usageFee} onChange={(e) => filters.setUsageFee(Math.max(0, Number(e.target.value) || 0))} />
           </div>
           <div className="fp-field">
@@ -712,7 +713,7 @@ export function FoodPotionCrafterPage() {
             </div>
           ) : null}
           <div className="fp-field">
-            <label>Return Profile</label>
+            <label>Return Profile<InfoTip label="About the return profile">Production bonus 18, +15 in the bonus city (Caerleon for food, Brecilien for potions), +59 with focus. Some ingredients never come back.</InfoTip></label>
             <select className="fp-control" value={filters.returnRatePreset} onChange={(e) => filters.setReturnRatePreset(e.target.value as typeof filters.returnRatePreset)}>
               <option value="base">Royal Base</option>
               <option value="city">Auto City Bonus</option>
@@ -727,7 +728,7 @@ export function FoodPotionCrafterPage() {
             </div>
           ) : null}
           <div className="fp-field">
-            <label>Market Tax %</label>
+            <label>Market Tax %<InfoTip label="About market tax">One rate for selling: 2.5 % setup fee + 4 % sales tax with Albion Premium = 6.5 (10.5 without Premium).</InfoTip></label>
             <input className="fp-control" inputMode="decimal" value={(filters.marketTaxRate * 100).toFixed(1)} onChange={(e) => filters.setMarketTaxRate(Math.max(0, Math.min(100, Number(e.target.value) || 0)) / 100)} />
           </div>
           {mode === "scanner" ? (
@@ -807,7 +808,7 @@ export function FoodPotionCrafterPage() {
                   <tr>
                     <th>Recipe</th><th className="num">Output</th><th className="num">Return</th>
                     <th className="num">Craft Cost</th><th className="num">Sell Price</th>
-                    <th className="num">Profit</th><th className="num">Profit %</th><th className="num">Silver / Focus</th><th className="num">Sold / Day (all cities)</th>
+                    <th className="num">Profit</th><th className="num">Profit %</th><th className="num">Silver / Focus</th><th className="num">Sold / Day (all cities)<InfoTip label="About sold per day">Sold a day in all cities together, not only in the sell city.</InfoTip></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -891,7 +892,7 @@ export function FoodPotionCrafterPage() {
                     <th>Tier</th><th>Recipe</th>
                     <th className="num">Yield / craft</th><th className="num">Return</th>
                     <th className="num">Ingredient Cost</th><th className="num">Station Fee</th><th className="num">Sell Price</th>
-                    <th className="num">Profit</th><th className="num">Profit %</th><th className="num">Silver / Focus</th><th className="num">Sold / Day (all cities)</th>
+                    <th className="num">Profit</th><th className="num">Profit %</th><th className="num">Silver / Focus</th><th className="num">Sold / Day (all cities)<InfoTip label="About sold per day">Sold a day in all cities together, not only in the sell city.</InfoTip></th>
                   </tr>
                 </thead>
                 <tbody>

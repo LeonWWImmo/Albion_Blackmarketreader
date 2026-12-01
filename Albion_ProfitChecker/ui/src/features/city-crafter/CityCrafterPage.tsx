@@ -206,7 +206,7 @@ export function CityCrafterPage() {
 
             <section className="cc-filters" aria-label="Settings">
               <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
-              <Seg label="Materials from" value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", `Only ${city}`]]}>
+              <Seg label="Materials from" info={INFO.matFrom} value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", `Only ${city}`]]}>
                 <select
                   className={`cc-seg-pick${matFrom === "pick" ? " is-on" : ""}`}
                   aria-label="Materials from one city"
@@ -226,16 +226,16 @@ export function CityCrafterPage() {
                   ))}
                 </select>
               </Seg>
-              <Seg label="Materials" value={buy} onChange={setBuy} options={[["instant", "Buy instantly"], ["order", "Buy orders"]]} />
-              <Seg label="Sell" value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant sell"]]} />
-              <Seg label="Focus" value={focus ? "on" : "off"} onChange={(v) => setFocus(v === "on")} options={[["off", "No focus"], ["on", "Focus"]]} />
+              <Seg label="Materials" info={INFO.buy} value={buy} onChange={setBuy} options={[["instant", "Buy instantly"], ["order", "Buy orders"]]} />
+              <Seg label="Sell" info={INFO.sell} value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant sell"]]} />
+              <Seg label="Focus" info={INFO.focus} value={focus ? "on" : "off"} onChange={(v) => setFocus(v === "on")} options={[["off", "No focus"], ["on", "Focus"]]} />
               <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
-              <Seg label="Tax" value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
+              <Seg label="Tax" info={INFO.tax} value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
               <Chips label="Tier" all={TIERS} on={tiers} set={setTiers} text={(t) => `T${t}`} />
               <Chips label="Enchant" all={ENCHANTS} on={enchants} set={setEnchants} text={(e) => `.${e}`} />
-              <NumberField label="Station fee" value={usageFee} onChange={setUsageFee} hint="per 100 nutrition" />
-              <NumberField label="Sold / day ≥" value={minSold} onChange={setMinSold} />
-              <NumberField label="Profit % ≥" value={minRoi} onChange={setMinRoi} hint="profit per silver spent" />
+              <NumberField label="Station fee" info={INFO.stationFee} value={usageFee} onChange={setUsageFee} hint="per 100 nutrition" />
+              <NumberField label="Sold / day ≥" info={INFO.minSold} value={minSold} onChange={setMinSold} />
+              <NumberField label="Profit % ≥" info={INFO.minRoi} value={minRoi} onChange={setMinRoi} hint="profit per silver spent" />
               <label className="cc-field cc-search">
                 <span>Search</span>
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Item name" />

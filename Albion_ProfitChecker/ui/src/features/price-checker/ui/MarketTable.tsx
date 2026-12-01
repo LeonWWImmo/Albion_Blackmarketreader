@@ -4,6 +4,7 @@ import { ageLabel, freshness, type Best, type MarketQuote, type Price } from "..
 import { MARKET_COLOR } from "./badges";
 import { silver } from "./format";
 import { Sparkline } from "./PriceChart";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 type Props = {
   quotes: MarketQuote[];
@@ -38,9 +39,15 @@ export function MarketTable({ quotes, cheapest, bestSell, soldPerDay, week, now 
     <div className="pc-table" role="table" aria-label="Prices per market">
       <div className="pc-row pc-head-row" role="row">
         <span role="columnheader">Market</span>
-        <span role="columnheader" title="Lowest sell order: what buying one costs right now">Buy for</span>
-        <span role="columnheader" title="Highest buy order: what selling one straight away brings">Sell now for</span>
-        <span role="columnheader">Sold / day</span>
+        <span role="columnheader">
+          Buy for<InfoTip label="About buy for">The lowest sell order: what buying one costs right now.</InfoTip>
+        </span>
+        <span role="columnheader">
+          Sell now for<InfoTip label="About sell now for">The highest buy order: what selling one straight away brings, before tax.</InfoTip>
+        </span>
+        <span role="columnheader">
+          Sold / day<InfoTip label="About sold per day">Average sold a day in this market over the last 7 days (Albion Online Data Project).</InfoTip>
+        </span>
         <span role="columnheader">7 days</span>
       </div>
       {quotes.map(({ market, sell, buy }) => {

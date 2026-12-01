@@ -24,6 +24,7 @@ import { areaLabel, itemName, tierOf, timeAgo } from "../core/view";
 import type { MyGuild } from "../useMyGuild";
 import { CopyButton } from "./CopyButton";
 import { Loading } from "./Loading";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 /** The gear a death costs, in the order of Albion's kill screen. */
 const SLOTS: { key: GearSlot; label: string }[] = [
@@ -447,7 +448,9 @@ function RegearList({ data, battleId, mine, isMarked, onMark }: { data: GuildPag
           <span>PLAYER</span>
           <span className="gd-num">IP</span>
           <span className="gd-num gd-col-mid">KILLED BY</span>
-          <span className="gd-num">REGEAR</span>
+          <span className="gd-num">
+            REGEAR<InfoTip label="About the regear value">What the lost gear is worth: each item at the cheapest believable sell order in the cities for its quality (orders far below the usual price are ignored), the bag too when it is counted.</InfoTip>
+          </span>
           <span className="gd-num">PAID</span>
         </div>
         {deaths.map((e) => {

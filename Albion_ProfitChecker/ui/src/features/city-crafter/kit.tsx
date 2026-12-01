@@ -97,7 +97,20 @@ export const INFO = {
   perDay: "Profit of one craft times what the city sells of it a day.",
   perFocus: "Profit of one craft divided by the focus it costs with your specs: where one focus point earns the most.",
   sellAs:
-    "Your quality odds: each quality's price, weighted by the chance your specs give (one roll, one more per 100 quality points, the best roll counts). Or pick one quality to see what that would pay."
+    "Your quality odds: each quality's price, weighted by the chance your specs give (one roll, one more per 100 quality points, the best roll counts). Or pick one quality to see what that would pay.",
+  matFrom:
+    "Cheapest city: each material from the crafting city where it costs least (a tie stays in the crafting city), so you carry it over. Only the crafting city: nothing to carry. Other city: everything from the one city you pick.",
+  matFromPlanner:
+    "Cheapest city: each material from the crafting city where it costs least, so you carry it over. Crafting city: everything bought where you craft. Materials are always bought instantly here.",
+  buy: "Buy instantly: the cheapest sell order. Buy orders: the best buy order's price plus the 2.5 % setup fee; cheaper, but you wait until it fills. Without a buy order the instant price counts.",
+  sell: "Sell order: you list the item, pay the sales tax and the 2.5 % setup fee, and wait for a buyer. A listing more than 1.3 × the 7-day average counts as a spike and is left out. Instant sell: to the best buy order, sales tax only.",
+  focus: "Focus raises the return rate: production bonus 18 (+15 in the city's bonus category) + 59 with focus. More materials come back, each craft costs focus.",
+  tax: "Sales tax on what you sell: 4 % with Albion Premium, 8 % without.",
+  stationFee: "What the station owner asks: silver per 100 nutrition. A craft costs item value × 0.1125 × fee / 100.",
+  minSold: "Crafts the city sells fewer of a day (7-day average) are left out: they would not sell.",
+  minRoi: "Profit per silver you spend: 50 % means 1.000 silver in, 1.500 back. Crafts below it are left out.",
+  focusCost: "Focus one craft costs with your specs (from the Crafting Calculator).",
+  plannerMinSold: "Crafts the city sells fewer of a day are left out, and the plan never crafts more than one day's sales."
 } as const;
 
 /** A label with its "i" (when there is something to explain). */
@@ -144,10 +157,10 @@ export function Chips({ label, all, on, set, text }: { label: string; all: numbe
   );
 }
 
-export function NumberField({ label, value, onChange, hint }: { label: string; value: number; onChange: (v: number) => void; hint?: string }) {
+export function NumberField({ label, value, onChange, hint, info }: { label: string; value: number; onChange: (v: number) => void; hint?: string; info?: ReactNode }) {
   return (
     <label className="cc-field cc-num">
-      <span>{label}</span>
+      <Label text={label} info={info} />
       <input inputMode="numeric" value={String(value)} onChange={(e) => onChange(Math.max(0, Number(e.target.value.replace(/\D/g, "")) || 0))} title={hint} />
     </label>
   );

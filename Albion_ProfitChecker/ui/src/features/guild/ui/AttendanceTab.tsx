@@ -7,6 +7,7 @@ import { cachedFights, loadFights } from "../core/guildData";
 import { timeAgo } from "../core/view";
 import { CopyButton } from "./CopyButton";
 import { Loading } from "./Loading";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 const RANGES = [
   { days: 1, label: "24 hours", pro: false },
@@ -180,6 +181,7 @@ export function AttendanceTab({ data }: { data: GuildPageData }) {
           {chips}
           <label className="gd-check">
             Count fights with
+            <InfoTip label="About counted fights">Only fights with at least this many players count: it changes FIGHTS and % OF FIGHTS.</InfoTip>
             <select className="gd-select" value={minPlayers} onChange={(e) => setMinPlayers(Number(e.target.value))} aria-label="Count fights with">
               {MIN_PLAYERS.map((n) => (
                 <option key={n} value={n}>

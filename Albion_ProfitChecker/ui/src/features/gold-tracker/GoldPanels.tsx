@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { formatGold, formatSignedPct, formatSilver, parseAmount } from "./format";
 import { goldToSilver, silverToGold, type PriceChange, type PricePosition, type Profile } from "./goldStats";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 /* ------------------------------------------------------------------ buy or wait */
 
@@ -22,7 +23,9 @@ export function BuySignal({ position, low, high, price }: BuySignalProps) {
   if (!position || low === null || high === null || price === null) {
     return (
       <section className="gt-panel gt-signal">
-        <h2 className="gt-panel-title">Buy or wait?</h2>
+        <h2 className="gt-panel-title">
+        Buy or wait?<InfoTip label="About buy or wait">Where today's gold price stands among the last 30 days: among the cheapest 30 % it is a good time to buy, among the dearest 30 % a good time to sell, otherwise fair.</InfoTip>
+      </h2>
         <p className="gt-muted">Not enough price history yet.</p>
       </section>
     );
@@ -38,7 +41,9 @@ export function BuySignal({ position, low, high, price }: BuySignalProps) {
 
   return (
     <section className="gt-panel gt-signal" data-tone={copy.tone}>
-      <h2 className="gt-panel-title">Buy or wait?</h2>
+      <h2 className="gt-panel-title">
+        Buy or wait?<InfoTip label="About buy or wait">Where today's gold price stands among the last 30 days: among the cheapest 30 % it is a good time to buy, among the dearest 30 % a good time to sell, otherwise fair.</InfoTip>
+      </h2>
       <p className="gt-signal-verdict">
         <span className="gt-signal-dot" aria-hidden="true" />
         {copy.title}
