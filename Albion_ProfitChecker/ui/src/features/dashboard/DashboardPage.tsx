@@ -15,6 +15,7 @@ import { premiumVisible } from "@shared/premium/premium";
 import { ToolRail } from "@shared/ui/ToolRail";
 import { LiveMarket } from "./live/LiveMarket";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 type Region = "us" | "eu";
 type City = "ALL" | "Lymhurst" | "Martlock" | "Fort Sterling" | "Thetford" | "Bridgewatch" | "Caerleon";
@@ -1239,8 +1240,8 @@ export function DashboardPage() {
             updated={stamp.relative || ""}
             deals={kpis.deals}
             best={kpis.best}
-            median={kpis.avg}
-            liquidity={kpis.silver}
+            avg={kpis.avg}
+            topSilver={kpis.silver}
             chart={chartStats.best > 0 ? chart : null}
             chartAvg={chartStats.avg}
             chartPeak={chartStats.best}
@@ -1260,9 +1261,9 @@ export function DashboardPage() {
 
         <section className="kpi-row">
           <article className="kpi-card"><span className="kpi-label">Signals</span><strong className="kpi-value">{kpis.deals}</strong></article>
-          <article className="kpi-card"><span className="kpi-label">Top Spread</span><strong className="kpi-value">{kpis.best}</strong></article>
-          <article className="kpi-card"><span className="kpi-label">Median ROI</span><strong className="kpi-value">{kpis.avg}</strong></article>
-          <article className="kpi-card"><span className="kpi-label">Max Liquidity</span><strong className="kpi-value">{kpis.silver}</strong></article>
+          <article className="kpi-card"><span className="kpi-label">Top Spread<InfoTip label="About the top spread">The highest profit % among the cards below.</InfoTip></span><strong className="kpi-value">{kpis.best}</strong></article>
+          <article className="kpi-card"><span className="kpi-label">Avg ROI<InfoTip label="About the average ROI">The average profit % of the cards below.</InfoTip></span><strong className="kpi-value">{kpis.avg}</strong></article>
+          <article className="kpi-card"><span className="kpi-label">Top Silver / Item<InfoTip label="About top silver per item">The biggest gap between the Black Market price and the city price among the cards below, in silver per item.</InfoTip></span><strong className="kpi-value">{kpis.silver}</strong></article>
         </section>
 
         <div className="chart-layout">

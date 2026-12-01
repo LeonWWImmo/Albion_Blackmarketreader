@@ -35,8 +35,8 @@ type PhoneOverviewProps = {
   updated: string;
   deals: number;
   best: string;
-  median: string;
-  liquidity: string;
+  avg: string;
+  topSilver: string;
   chart: { line: string; area: string } | null;
   chartAvg: number;
   chartPeak: number;
@@ -57,7 +57,7 @@ type PhoneOverviewProps = {
  * hero, KPI tiles, chart panel and city dropdown, which do not fit a phone.
  */
 export function PhoneOverview({
-  regionLabel, updated, deals, best, median, liquidity, chart, chartAvg, chartPeak, ranges, range, onRange,
+  regionLabel, updated, deals, best, avg, topSilver, chart, chartAvg, chartPeak, ranges, range, onRange,
   cities, city, cityLabel, onCity, sortBySilver, onSort
 }: PhoneOverviewProps) {
   return (
@@ -107,12 +107,12 @@ export function PhoneOverview({
           <strong>{best}</strong>
         </div>
         <div className="dbm-kpi">
-          <span>Median ROI</span>
-          <strong>{median}</strong>
+          <span>Avg ROI</span>
+          <strong>{avg}</strong>
         </div>
         <div className="dbm-kpi">
-          <span>Max liquidity</span>
-          <strong>{liquidity}</strong>
+          <span>Top silver / item</span>
+          <strong>{topSilver}</strong>
         </div>
       </div>
 

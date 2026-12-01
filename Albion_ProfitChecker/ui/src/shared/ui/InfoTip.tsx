@@ -7,6 +7,14 @@ import "./infoTip.css";
 const PHONE = "(max-width: 640px)";
 const EDGE = 8;
 
+/** Whether a fixed or sticky element (not one the "i" sits in) lies over the top edge of the bubble. */
+function coveredByBar(root: HTMLElement, box: DOMRect): boolean {
+  const y = box.top + 4;
+  return [box.left + 12, box.right - 12].some((x) =>
+    document.elementsFromPoint(x, y).some((el) => !el.contains(root) && /fixed|sticky/.test(getComputedStyle(el).position))
+  );
+}
+
 export function InfoTip({ children, label = "More about this" }: { children: ReactNode; label?: string }) {
   const id = useId();
   const [pinned, setPinned] = useState(false);
@@ -26,8 +34,8 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
     };
   }, [pinned]);
 
-  // the bubble stays on screen: pushed left or right near an edge, below the "i" near the top
-  // (phones place it with CSS: fixed across the screen)
+  // the bubble stays on screen: pushed left or right near an edge, below the "i" near the top or
+  // where a fixed or sticky bar (a tool's tab navigation) would cover it (phones: CSS, fixed across)
   const place = () => {
     const el = root.current;
     const tip = el?.lastElementChild as HTMLElement | null;
@@ -37,7 +45,7 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
     const box = tip.getBoundingClientRect();
     const shift = box.right > window.innerWidth - EDGE ? window.innerWidth - EDGE - box.right : box.left < EDGE ? EDGE - box.left : 0;
     if (shift) el.style.setProperty("--itip-shift", `${Math.round(shift)}px`);
-    if (box.top < EDGE) el.classList.add("is-below");
+    if (box.top < EDGE || coveredByBar(el, box)) el.classList.add("is-below");
   };
 
   return (
