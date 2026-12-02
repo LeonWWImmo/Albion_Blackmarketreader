@@ -7,11 +7,12 @@ run the "Discord Changelog" workflow by hand with target `tester` to preview the
 **newly added** bullets in the private Discord tester channel, and once text and banner
 are approved, run it again with target `public` to post them to the updates channel.
 Keep them short and player-friendly (not technical), and without emoji.
-- Journal profit is now much more accurate: higher tiers and enchanted items fill journals far faster than the tools used to count, and the journal sale now follows your tax setting.
-- Small "i" icons next to more settings and columns explain what a number means, in every tool.
 
 ## Unreleased
 
+- Journal profit is now much more accurate: higher tiers and enchanted items fill journals far faster than the tools used to count, and the journal sale now follows your tax setting.
+- Small "i" icons next to more settings and columns explain what a number means, in every tool.
+- City Crafter: add your crafting specs. Your quality odds now set the sell price, and with focus you see what each craft really costs in focus.
 - Every tool now opens straight away without an account. No more login screen in the way - sign in only if you want your settings carried to another device.
 - Choose your style: pick the city you ride for and its colours light up the background in every tool. All six royal cities are in, and Caerleon finally gets its own molten obsidian look instead of plain black.
 - Your crest doubles as your account icon. Swap it in the account panel whenever you want and every tool changes with you.

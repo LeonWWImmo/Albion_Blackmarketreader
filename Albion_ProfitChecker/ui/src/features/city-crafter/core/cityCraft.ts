@@ -224,10 +224,22 @@ export function cityCraftRows(book: PriceBook, recipes: readonly BmRecipe[], opt
 /** Is the row worth showing: profit, enough profit on the silver, and a market that sells it. */
 export const worthIt = (row: CityCraftRow, minRoi: number, minSold: number) => row.profit > 0 && row.roi >= minRoi && row.sold >= minSold && !row.spike;
 
-/** How each city does: its good crafts and what the best ten of them earn a day together. */
-export function citySummary(book: PriceBook, recipes: readonly BmRecipe[], opt: Omit<CityCraftOptions, "city">, minRoi: number, minSold: number) {
+/**
+ * How each city does: its good crafts and what the best ten of them earn a day together. `adjust`
+ * reprices each row first (the player's quality odds).
+ */
+export function citySummary(
+  book: PriceBook,
+  recipes: readonly BmRecipe[],
+  opt: Omit<CityCraftOptions, "city">,
+  minRoi: number,
+  minSold: number,
+  adjust?: (row: CityCraftRow) => CityCraftRow
+) {
   return CRAFT_CITIES.map((city) => {
-    const good = cityCraftRows(book, recipes, { ...opt, city }).filter((row) => worthIt(row, minRoi, minSold));
+    const rows = cityCraftRows(book, recipes, { ...opt, city });
+    const priced = adjust ? rows.map(adjust).sort((a, b) => b.dailyProfit - a.dailyProfit || b.profit - a.profit) : rows;
+    const good = priced.filter((row) => worthIt(row, minRoi, minSold));
     const top = good.slice(0, 10);
     return { city, count: good.length, topDaily: top.reduce((sum, row) => sum + row.dailyProfit, 0), best: top[0] ?? null };
   });

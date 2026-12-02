@@ -642,3 +642,9 @@
     white-space: normal;
   }
 }
+
+/* the specs button in the filters (styled by focusPlanner.css .fp-specs) */
+.cc-filters .cc-specs {
+  margin-left: 0;
+  height: 36px;
+}

@@ -1,10 +1,12 @@
 // City Crafter (premium, hidden until the launch): craft and sell in one city, the materials from
 // there, from wherever they are cheapest or from one picked city. Live, daily or mixed prices
 // (core/books.ts) for every recipe in the picked city (core/cityCraft.ts), ranked by profit a day.
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
+import { createAuthService, type AuthService } from "@shared/auth/authService";
+import { isGuest } from "@shared/auth/guestMode";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
@@ -15,12 +17,19 @@ import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
 import { CraftDetail, QuoteAge } from "./CraftDetail";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, loadDaily, loadRecipes, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
+import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
 import { CRAFT_CITIES, cityCraftRows, citySummary, worthIt, type BuyMode, type CityCraftOptions, type CityCraftRow, type MatFrom, type SellMode } from "./core/cityCraft";
+import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "./core/quality";
+import { applyFocusEfficiency, computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
+import { SpecsModal } from "../crafting-calculator/specs/SpecsModal";
+import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs";
 import "../bm-crafter/ui/bmCrafter.css";
+import "../focus-planner/focusPlanner.css";
 import "./cityCrafter.css";
 
 const PAGE = 40;
+/** sell at the odds of the player's specs, or at one quality ("0" Normal to "4" Masterpiece) */
+const ODDS = "odds";
 
 type SortKey = "daily" | "profit" | "roi";
 
@@ -49,12 +58,24 @@ export function CityCrafterPage() {
   const [minRoi, setMinRoi] = useSessionState("cc-min-roi", 10);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useSessionState<SortKey>("cc-sort", "daily");
+  const [quality, setQuality] = useSessionState<string>("cc-quality", ODDS);
   const [open, setOpen] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
+  const [showSpecs, setShowSpecs] = useState(false);
 
   const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
   const [recipes, setRecipes] = useState<BmRecipe[]>([]);
   const [daily, setDaily] = useState<DailyPrices | null>(null);
+
+  // the specs of the Crafting Calculator: same browser storage and the same account sync
+  const [authService, setAuthService] = useState<AuthService | null>(null);
+  useEffect(() => {
+    const cfg = window.env;
+    if (cfg?.SUPABASE_URL && cfg?.SUPABASE_ANON_KEY) setAuthService(createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY }));
+  }, []);
+  const specs = useCraftingSpecs({ authService, enabled: Boolean(authService) && !isGuest() });
+  const specItems = useMemo(() => recipes.map((r) => ({ id: r.itemId, name: r.name, categoryKey: r.categoryKey })), [recipes]);
+  const specsSet = Object.values(specs.progress.specs).filter((n) => n > 0).length + Object.values(specs.progress.masteries).filter((n) => n > 0).length;
 
   useSeo({
     title: "City Crafter | Blackmarket Reader",
@@ -89,7 +110,7 @@ export function CityCrafterPage() {
     };
   }, [region, visible, dataMode]);
 
-  useEffect(() => setShown(PAGE), [city, dataMode, matFrom, matCity, buy, sell, focus, premiumTax, usageFee, tiers, enchants, minSold, minRoi, search, sort]);
+  useEffect(() => setShown(PAGE), [city, dataMode, matFrom, matCity, buy, sell, focus, premiumTax, usageFee, tiers, enchants, minSold, minRoi, search, sort, quality]);
 
   const snap = live.kind === "ok" ? live.snap : null;
   const now = useMemo(() => nowMinute(), [snap]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -118,17 +139,39 @@ export function CityCrafterPage() {
     return dataMode === "daily" ? dailyBook(daily, snap) : mixBook(live, dailyBook(daily, snap));
   }, [snap, now, daily, dataMode]);
 
-  const summary = useMemo(() => (book && recipes.length ? citySummary(book, recipes, options, minRoi, minSold) : []), [book, recipes, options, minRoi, minSold]);
+  // the quality a craft sells at: the odds of the player's specs (and focus), or the one picked
+  const taxRate = premiumTax ? 0.04 : 0.08;
+  const reprice = useMemo(() => {
+    const shares = new Map<string, number[]>();
+    const sharesOf = (row: CityCraftRow) => {
+      let s = shares.get(row.baseId);
+      if (!s) {
+        s = qualityShares(computeQualityBonus(specs.progress, resolveSpecKey({ id: row.baseId }), { id: row.baseId, categoryKey: row.categoryKey }, specItems, focus));
+        shares.set(row.baseId, s);
+      }
+      return s;
+    };
+    return (row: CityCraftRow) => withQuality(row, quality === ODDS ? sharesOf(row) : onlyQuality(Number(quality)), sell, taxRate);
+  }, [quality, specs.progress, specItems, focus, sell, taxRate]);
+  // focus cost efficiency of a recipe with the player's specs and masteries
+  const efficiencyOf = useCallback(
+    (row: CityCraftRow) => computeFocusEfficiency(specs.progress, resolveSpecKey({ id: row.baseId }), { id: row.baseId, categoryKey: row.categoryKey }, specItems),
+    [specs.progress, specItems]
+  );
+
+  const summary = useMemo(() => (book && recipes.length ? citySummary(book, recipes, options, minRoi, minSold, reprice) : []), [book, recipes, options, minRoi, minSold, reprice]);
   const rows = useMemo(() => {
     if (!book || !recipes.length) return [];
     const needle = search.trim().toLowerCase();
     const list = cityCraftRows(book, recipes, { ...options, city })
+      .map(reprice)
       .filter((row) => worthIt(row, minRoi, minSold))
       .filter((row) => !needle || row.name.toLowerCase().includes(needle));
+    if (sort === "daily") list.sort((a, b) => b.dailyProfit - a.dailyProfit || b.profit - a.profit);
     if (sort === "profit") list.sort((a, b) => b.profit - a.profit);
     if (sort === "roi") list.sort((a, b) => b.roi - a.roi);
     return list;
-  }, [book, recipes, options, city, minRoi, minSold, search, sort]);
+  }, [book, recipes, options, city, minRoi, minSold, search, sort, reprice]);
 
   if (!visible) return <Navigate to="/" replace />;
 
@@ -228,6 +271,29 @@ export function CityCrafterPage() {
               </Seg>
               <Seg label="Materials" info={INFO.buy} value={buy} onChange={setBuy} options={[["instant", "Buy instantly"], ["order", "Buy orders"]]} />
               <Seg label="Sell" info={INFO.sell} value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant sell"]]} />
+              <div className="cc-field">
+                <Label text="Sell as" info={INFO.sellAs} />
+                <select
+                  className="fp-select"
+                  value={quality}
+                  onChange={(e) => setQuality(e.target.value)}
+                  disabled={sell !== "order"}
+                  title={sell !== "order" ? "Instant sales go to a Normal buy order: the quality does not matter" : undefined}
+                >
+                  <option value={ODDS}>Your quality odds</option>
+                  {QUALITY_NAMES.map((name, q) => (
+                    <option key={name} value={String(q)}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="cc-field">
+                <Label text="Specs" info={INFO.specs} />
+                <button type="button" className={`fp-specs cc-specs${specsSet ? " is-set" : ""}`} onClick={() => setShowSpecs(true)}>
+                  {specsSet ? `✓ Specs (${specsSet})` : "Add your specs"}
+                </button>
+              </div>
               <Seg label="Focus" info={INFO.focus} value={focus ? "on" : "off"} onChange={(v) => setFocus(v === "on")} options={[["off", "No focus"], ["on", "Focus"]]} />
               <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
               <Seg label="Tax" info={INFO.tax} value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
@@ -275,6 +341,7 @@ export function CityCrafterPage() {
                     sell={sell}
                     now={now}
                     usageFee={usageFee}
+                    efficiency={focus ? efficiencyOf(row) : 0}
                     open={open === row.id}
                     onToggle={() => setOpen(open === row.id ? null : row.id)}
                   />
@@ -294,20 +361,44 @@ export function CityCrafterPage() {
               <p className="cc-fine">
                 Profit %: the profit on the silver you put in (50 % = 1.000 in, 1.500 back). Prices: live every 30 minutes, daily once a day
                 (marked "daily"), or live filled with daily where live has none. Sold / day: the city's 7-day average, all qualities. Listings far above that average are left out. Profit / day assumes you
-                get the city's whole daily sales: with other crafters it is less.
+                get the city's whole daily sales: with other crafters it is less. Quality odds and focus cost with your specs from the Crafting
+                Calculator (each quality's live price; daily data has Normal only).
               </p>
             </section>
           </>
         )}
       </main>
+      <SpecsModal
+        open={showSpecs}
+        progress={specs.progress}
+        items={specItems}
+        pendingSync={specs.pendingSync}
+        readOnly={isGuest()}
+        onChange={specs.setSpecLevel}
+        onMasteryChange={specs.setMasteryLevel}
+        onReset={specs.resetAll}
+        onClose={() => setShowSpecs(false)}
+      />
       {layers}
     </div>
   );
 }
 
-type RowProps = { row: CityCraftRow; city: string; sell: SellMode; now: number; usageFee: number; open: boolean; onToggle: () => void };
+type RowProps = {
+  row: CityCraftRow;
+  city: string;
+  sell: SellMode;
+  now: number;
+  usageFee: number;
+  /** focus cost efficiency with the player's specs (0 without focus or specs) */
+  efficiency: number;
+  open: boolean;
+  onToggle: () => void;
+};
 
-function Row({ row, city, sell, now, usageFee, open, onToggle }: RowProps) {
+function Row({ row, city, sell, now, usageFee, efficiency, open, onToggle }: RowProps) {
+  const perCraft = row.focusCost ? applyFocusEfficiency(row.focusCost, efficiency) : 0;
+  const focusInfo = perCraft > 0 ? { perCraft, perFocus: row.profit / perCraft, efficiency } : undefined;
   return (
     <div className={`cc-item${open ? " is-open" : ""}`} role="rowgroup">
       <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
@@ -336,7 +427,7 @@ function Row({ row, city, sell, now, usageFee, open, onToggle }: RowProps) {
         <span role="cell" data-label="Profit / day" className="cc-daily">+{short(row.dailyProfit)}</span>
       </button>
       {open ? (
-        <CraftDetail row={row} city={city} sell={sell} now={now} usageFee={usageFee} />
+        <CraftDetail row={row} city={city} sell={sell} now={now} usageFee={usageFee} focus={focusInfo} />
       ) : null}
     </div>
   );

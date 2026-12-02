@@ -112,6 +112,8 @@ export const INFO = {
   minSold: "Crafts the city sells fewer of a day (7-day average) are left out: they would not sell.",
   minRoi: "Profit per silver you spend: 50 % means 1.000 silver in, 1.500 back. Crafts below it are left out.",
   focusCost: "Focus one craft costs with your specs (from the Crafting Calculator).",
+  specs:
+    "Your crafting specs and masteries, the same as in the Crafting Calculator (saved to your account). They raise your quality odds and lower the focus a craft costs.",
   plannerMinSold: "Crafts the city sells fewer of a day are left out, and the plan never crafts more than one day's sales.",
   budget: "Focus you want to spend today. Albion Premium gives 10,000 focus a day and stores up to 30,000.",
   cost: "Materials after the return rate, plus artefact and station fee.",
