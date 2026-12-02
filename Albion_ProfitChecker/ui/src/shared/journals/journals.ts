@@ -31,20 +31,21 @@ export const JOURNAL_CAPACITY: Record<number, number> = {
 };
 
 /**
- * Crafting fame earned per unit of resource consumed, by tier (doubles per tier, like item value).
- * Hard-coded in the reference workbook (T4 = 22.5); lower tiers extrapolated by the same doubling.
+ * Crafting fame earned per unit of resource consumed, by tier, for an unenchanted craft; every
+ * enchantment level doubles it. T4-T8 are the Crafting Calculator's verified factors
+ * (2H Bow, 32 materials: T4.0 = 720, T7.0 = 20640, T8.4 = 714240); T2/T3 are extrapolated.
  */
 export const FAME_PER_RESOURCE: Record<number, number> = {
   2: 5.625,
   3: 11.25,
   4: 22.5,
-  5: 45,
-  6: 90,
-  7: 180,
-  8: 360,
+  5: 90,
+  6: 270,
+  7: 645,
+  8: 1395,
 };
 
-/** Full-journal sales tax kept by the crafter: 6.5% premium sales tax (0.935), per the workbook. */
+/** Full-journal sale kept by the crafter with Albion Premium: 4% sales tax + 2.5% setup fee (0.935). */
 export const JOURNAL_SALE_KEEP = 0.935;
 
 /**
@@ -119,6 +120,10 @@ export interface JournalProfitInput {
   totalResourceCount: number;
   /** Artifact fame multiplier (see resolveCraftFameFactor); 1 for plain items. */
   craftFameFactor?: number;
+  /** Enchantment level of the crafted item (0-4); each level doubles the fame. */
+  enchant?: number;
+  /** Share of the full journal's price kept after sales tax and setup fee (default JOURNAL_SALE_KEEP). */
+  saleKeep?: number;
   /** Market price of the empty journal (what you pay to slot it). */
   journalEmptyBuy: number;
   /** Market price of the full journal (what you sell it for). */
@@ -149,9 +154,9 @@ const EMPTY_RESULT: JournalProfitResult = {
 /**
  * Extra profit per single craft from filling journals with the fame that craft generates.
  *
- *   famePerCraft      = totalResourceCount × famePerResource[tier] × craftFameFactor
+ *   famePerCraft      = totalResourceCount × famePerResource[tier] × 2^enchant × craftFameFactor
  *   journalsFilled    = famePerCraft / journalCapacity[tier]
- *   profitPerJournal  = fullSell × 0.935 − emptyBuy
+ *   profitPerJournal  = fullSell × saleKeep (0.935 with premium tax) − emptyBuy
  *   journalProfit     = journalsFilled × profitPerJournal
  */
 export function computeJournalProfit(input: JournalProfitInput): JournalProfitResult {
@@ -159,7 +164,9 @@ export function computeJournalProfit(input: JournalProfitInput): JournalProfitRe
   const capacity = JOURNAL_CAPACITY[tier];
   const famePerResource = FAME_PER_RESOURCE[tier];
   const resources = Math.max(0, input.totalResourceCount);
-  const factor = input.craftFameFactor && input.craftFameFactor > 0 ? input.craftFameFactor : 1;
+  const factor =
+    (input.craftFameFactor && input.craftFameFactor > 0 ? input.craftFameFactor : 1) * 2 ** Math.max(0, Math.floor(input.enchant ?? 0));
+  const saleKeep = input.saleKeep && input.saleKeep > 0 ? input.saleKeep : JOURNAL_SALE_KEEP;
 
   if (!capacity || !famePerResource || resources <= 0) return EMPTY_RESULT;
 
@@ -172,7 +179,7 @@ export function computeJournalProfit(input: JournalProfitInput): JournalProfitRe
 
   const famePerCraft = resources * famePerResource * factor;
   const journalsFilled = famePerCraft / capacity;
-  const profitPerJournal = fullSell * JOURNAL_SALE_KEEP - emptyBuy;
+  const profitPerJournal = fullSell * saleKeep - emptyBuy;
   // Filling a journal is optional: if a full journal sells for less than the empty one costs,
   // you simply don't fill it, so it never subtracts from the craft's profit.
   const journalProfit = journalsFilled * Math.max(0, profitPerJournal);

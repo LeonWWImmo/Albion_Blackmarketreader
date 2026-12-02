@@ -7,6 +7,7 @@ import {
   parseTier
 } from "../domain";
 import { addBonusToReturnRate, craftBonusPercentFor, resolveJournalProfit } from "../../../shared";
+import { SETUP_FEE_RATE } from "@shared/albion/marketTax";
 import type { BmCrafterDataBundle } from "../data";
 import type { BmCrafterFilters, BmCrafterRow } from "./types";
 
@@ -86,7 +87,16 @@ export function deriveBmCrafterRows(bundle: BmCrafterDataBundle | null, filters:
     if (filters.journal?.enabled && tier !== null) {
       const totalResourceCount = recipe.materials.reduce((sum, mat) => sum + Number(mat.qty || 0), 0);
       const jr = resolveJournalProfit(
-        { categoryKey: recipe.categoryKey, itemId: id, tier, artifactId: recipe.artifactId, totalResourceCount, city: filters.craftCity },
+        {
+          categoryKey: recipe.categoryKey,
+          itemId: id,
+          tier,
+          enchant,
+          artifactId: recipe.artifactId,
+          totalResourceCount,
+          city: filters.craftCity,
+          saleKeep: 1 - filters.salesTaxRate - SETUP_FEE_RATE
+        },
         true,
         filters.journal.owned,
         filters.journal.data

@@ -70,9 +70,9 @@ export function JournalControls({ enabled, owned, onToggleEnabled, onToggleOwned
             city if it does not sell there).
           </p>
           <ul className="jrnl-formula">
-            <li>fame = total resources × fame-per-resource (by tier) × artifact factor</li>
+            <li>fame = total resources × fame-per-resource (by tier) × 2^enchant × artifact factor</li>
             <li>journals filled = fame ÷ capacity (T4 = 3600 … T8 = 58590)</li>
-            <li>profit per journal = full × 0.935 (6.5% tax) − empty</li>
+            <li>profit per journal = full × (1 − sales tax − 2.5% setup fee) − empty</li>
             <li>added profit = journals filled × profit per journal</li>
           </ul>
         </details>

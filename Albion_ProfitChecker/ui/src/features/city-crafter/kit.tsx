@@ -12,15 +12,17 @@ import type { CityCraftOptions } from "./core/cityCraft";
  * in the BM Crafter (the journal prices of the crafting city).
  */
 export function journalFiller(owned: OwnedJournals, data: JournalData | null): NonNullable<CityCraftOptions["journal"]> {
-  return (recipe, tier, city) =>
+  return (recipe, tier, city, enchant, saleKeep) =>
     resolveJournalProfit(
       {
         categoryKey: recipe.categoryKey,
         itemId: `T${tier}_${recipe.itemId}`,
         tier,
+        enchant,
         artifactId: recipe.artifactId,
         totalResourceCount: recipe.materials.reduce((sum, m) => sum + Number(m.qty || 0), 0),
-        city
+        city,
+        saleKeep
       },
       true,
       owned,
@@ -93,7 +95,7 @@ export const INFO = {
     "Live: only prices from the snapshot taken every 30 minutes. Live + daily: live where there is a live price, the daily data for the rest. Daily: the data refreshed once a day (sell orders only).",
   sold: "What this city sold a day over the last 7 days, all qualities together (Albion Online Data Project).",
   journals:
-    "Crafting fills crafting journals. On: one craft's share of a full journal (sold in this city, minus the empty one) counts as profit.",
+    "Crafting fills crafting journals. On: one craft's share of a full journal (sold in this city, or the best journal city when this one has no journal prices, minus the empty one) counts as profit.",
   perDay: "Profit of one craft times what the city sells of it a day.",
   perFocus: "Profit of one craft divided by the focus it costs with your specs: where one focus point earns the most.",
   sellAs:
@@ -110,7 +112,10 @@ export const INFO = {
   minSold: "Crafts the city sells fewer of a day (7-day average) are left out: they would not sell.",
   minRoi: "Profit per silver you spend: 50 % means 1.000 silver in, 1.500 back. Crafts below it are left out.",
   focusCost: "Focus one craft costs with your specs (from the Crafting Calculator).",
-  plannerMinSold: "Crafts the city sells fewer of a day are left out, and the plan never crafts more than one day's sales."
+  plannerMinSold: "Crafts the city sells fewer of a day are left out, and the plan never crafts more than one day's sales.",
+  budget: "Focus you want to spend today. Albion Premium gives 10,000 focus a day and stores up to 30,000.",
+  cost: "Materials after the return rate, plus artefact and station fee.",
+  roi: "Profit per silver spent: 50 % = 1,000 in, 1,500 back."
 } as const;
 
 /** A label with its "i" (when there is something to explain). */

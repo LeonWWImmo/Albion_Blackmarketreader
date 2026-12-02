@@ -57,23 +57,35 @@ describe("focusCandidates", () => {
 });
 
 describe("quality", () => {
-  // the bow loses money in Normal (1500) but sells for 9000 in Masterpiece
+  // the bow loses money in Normal (1500) but sells for 4500 in Masterpiece
   const graded = (normal: number, master: number): LiveCell[] =>
     LOCATIONS.map((c) => (c === "Lymhurst" ? [normal, NOW - 5, 0, 0, normal, 0, 0, 0, master] : 0));
   const snap = snapOf({ T4_PLANKS: { Lymhurst: 100 } }, { T4_2H_BOW: { Lymhurst: [3, 1500] } });
-  snap.prices.T4_2H_BOW = graded(1500, 9000);
+  snap.prices.T4_2H_BOW = graded(1500, 4500);
   const qualityBook = liveBook(snap, NOW);
   const where = opt({ cities: ["Lymhurst"] });
 
   it("keeps a craft that pays only in a better quality for the ranking to decide", () => {
     const rows = focusRows(qualityBook, [BOW], where);
     expect(rows).toHaveLength(1);
-    expect(rows[0].row.qualityPrices).toEqual([1500, 1500, 1500, 1500, 9000]);
+    expect(rows[0].row.qualityPrices).toEqual([1500, 1500, 1500, 1500, 4500]);
     const asNormal = rankFocus(rows, undefined, (row) => withQuality(row, onlyQuality(0), "order", 0.04));
     expect(asNormal).toHaveLength(0);
     const asMasterpiece = rankFocus(rows, undefined, (row) => withQuality(row, onlyQuality(4), "order", 0.04));
     expect(asMasterpiece).toHaveLength(1);
-    expect(asMasterpiece[0].row.sale.unit).toBe(9000);
+    expect(asMasterpiece[0].row.sale.unit).toBe(4500);
+  });
+
+  it("a Masterpiece listed at a troll price (above 3 × Normal) does not make the craft pay", () => {
+    const troll = snapOf({ T4_PLANKS: { Lymhurst: 100 } }, { T4_2H_BOW: { Lymhurst: [3, 1500] } });
+    troll.prices.T4_2H_BOW = graded(1500, 5_000_000);
+    expect(focusRows(liveBook(troll, NOW), [BOW], where)).toHaveLength(0);
+  });
+
+  it("quality prices count only while the cell's sell order is fresh", () => {
+    const old = snapOf({ T4_PLANKS: { Lymhurst: 100 } }, { T4_2H_BOW: { Lymhurst: [3, 1500] } });
+    old.prices.T4_2H_BOW = LOCATIONS.map((c) => (c === "Lymhurst" ? [1500, NOW - 48 * 60, 0, 0, 1500, 0, 0, 0, 4500] : 0));
+    expect(liveBook(old, NOW).qualities?.("T4_2H_BOW", "Lymhurst")).toBeNull();
   });
 
   it("instant selling ignores the quality", () => {

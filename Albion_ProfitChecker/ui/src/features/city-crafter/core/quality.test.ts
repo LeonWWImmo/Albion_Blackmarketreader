@@ -60,7 +60,12 @@ describe("pricing a craft at its quality", () => {
   } as unknown as CityCraftRow;
 
   it("fills an unlisted quality from the next worse one", () => {
-    expect(fillQualityPrices([900, 1400, 0, 5000, 0])).toEqual([900, 1400, 1400, 5000, 5000]);
+    expect(fillQualityPrices([900, 1400, 0, 2500, 0])).toEqual([900, 1400, 1400, 2500, 2500]);
+  });
+
+  it("takes a listing above 3 × Normal for a troll listing and ignores it", () => {
+    expect(fillQualityPrices([900, 1400, 0, 5000, 0])).toEqual([900, 1400, 1400, 1400, 1400]);
+    expect(fillQualityPrices([1500, 0, 0, 0, 5_000_000])).toEqual([1500, 1500, 1500, 1500, 1500]);
   });
 
   it("prices no quality without a Normal listing (only a Masterpiece listed says nothing about Normal)", () => {

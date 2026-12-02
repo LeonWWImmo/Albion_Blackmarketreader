@@ -1247,16 +1247,19 @@ export function CraftingCalculatorPage() {
   );
   // Per-craft journal ("book") profit for the selected item at a given tier, or 0 when off.
   const getJournalProfit = useCallback(
-    (tier: number) => {
+    (tier: number, enchant: number) => {
       if (!journals.enabled) return 0;
       const jr = resolveJournalProfit(
         {
           categoryKey: selectedItem?.categoryKey,
           itemId: selectedItem?.id ?? "",
           tier,
+          enchant,
           artifactId: selectedItem?.artifactId,
           totalResourceCount,
-          city: craftCity
+          city: craftCity,
+          // full journals are sold with a sell order: the tax set here plus the setup fee
+          saleKeep: 1 - (Number(transactionTaxPercent) || 0) / 100 - 0.025
         },
         journals.enabled,
         // The single item's own journal always applies here (no per-profession opt-out in the
@@ -1266,7 +1269,7 @@ export function CraftingCalculatorPage() {
       );
       return jr?.journalProfit ?? 0;
     },
-    [journals.enabled, journals.data, selectedItem, totalResourceCount, craftCity]
+    [journals.enabled, journals.data, selectedItem, totalResourceCount, craftCity, transactionTaxPercent]
   );
 
   const totals = useMemo(() => {
@@ -1300,7 +1303,8 @@ export function CraftingCalculatorPage() {
 
     // Fold journal profit into the headline profit/ROI (silver-per-focus stays on the base
     // craft profit, since journal profit is a separate revenue stream, not a focus efficiency).
-    const journalProfit = getJournalProfit(parseTierEnchant(selectedRow.uid).tier);
+    const selectedTierEnchant = parseTierEnchant(selectedRow.uid);
+    const journalProfit = getJournalProfit(selectedTierEnchant.tier, selectedTierEnchant.enchant);
     const profitWithJournal = typeof calculation.profit === "number" ? calculation.profit + journalProfit : calculation.profit;
     const roiWithJournal =
       typeof calculation.totalCost === "number" && calculation.totalCost > 0 && typeof profitWithJournal === "number"
@@ -1468,7 +1472,7 @@ export function CraftingCalculatorPage() {
       setupFeePercent: effectiveSetupFeePercent,
       transactionTaxPercent
     });
-    const rowJournalProfit = getJournalProfit(rowTier);
+    const rowJournalProfit = getJournalProfit(rowTier, rowEnchant);
     const profit = typeof rowEconomics.profit === "number" ? rowEconomics.profit + rowJournalProfit : rowEconomics.profit;
     const gain = typeof rowEconomics.totalCost === "number" && rowEconomics.totalCost > 0 && typeof profit === "number"
       ? (profit / rowEconomics.totalCost) * 100
@@ -1700,7 +1704,7 @@ export function CraftingCalculatorPage() {
           <table className="spreadsheet-table">
             <thead ref={tableHeadRef}>
               <tr>
-                <th className="cc-cell-uid">UID</th><th className="cc-cell-mat1">Material 1</th><th className="cc-cell-mat2">Material 2</th><th className="cc-cell-art">Artefact</th><th className="cc-cell-market">Market Value</th><th className="cc-cell-sold">Sold/Day</th><th className="cc-cell-profit">Profit</th><th className="cc-cell-gain">Gain %</th><th className="cc-cell-spf">Silver / Focus<InfoTip label="About silver per focus">Profit of one craft divided by the focus it costs with your specs: where a focus point earns the most.</InfoTip></th>
+                <th className="cc-cell-uid">UID</th><th className="cc-cell-mat1">Material 1</th><th className="cc-cell-mat2">Material 2</th><th className="cc-cell-art">Artefact</th><th className="cc-cell-market">Market Value</th><th className="cc-cell-sold">Sold/Day<InfoTip label="About sold per day">What the Black Market buys of this item a day (14-day average).</InfoTip></th><th className="cc-cell-profit">Profit</th><th className="cc-cell-gain">Gain %<InfoTip label="About gain %">Profit per silver spent.</InfoTip></th><th className="cc-cell-spf">Silver / Focus<InfoTip label="About silver per focus">Profit of one craft divided by the focus it costs with your specs: where a focus point earns the most.</InfoTip></th>
               </tr>
             </thead>
             <tbody>
@@ -1959,14 +1963,17 @@ export function CraftingCalculatorPage() {
                     <span>Daily Bonus{autoDailyBonus === 20 ? " · today" : ""}</span>
                     <strong>+20%</strong>
                   </button>
-                  <button
-                    type="button"
-                    className={`bonus-tile ${useFocus ? "active" : ""}`}
-                    onClick={() => setUseFocus((prev) => !prev)}
-                  >
-                    <span>Focus</span>
-                    <strong>{useFocus ? "Active" : "Off"}</strong>
-                  </button>
+                  <div className="bonus-tile-wrap">
+                    <button
+                      type="button"
+                      className={`bonus-tile ${useFocus ? "active" : ""}`}
+                      onClick={() => setUseFocus((prev) => !prev)}
+                    >
+                      <span>Focus</span>
+                      <strong>{useFocus ? "Active" : "Off"}</strong>
+                    </button>
+                    <InfoTip label="About focus">Crafting with focus adds +59 production bonus: more materials come back, but each craft costs focus.</InfoTip>
+                  </div>
                   <button
                     type="button"
                     className={`bonus-tile ${stationKind === "hideout" ? "active" : ""}`}
@@ -2072,7 +2079,7 @@ export function CraftingCalculatorPage() {
                 />
               </div>
               <div>
-                <div className="cc-caption">Market Tax %</div>
+                <div className="cc-caption">Market Tax %<InfoTip label="About market tax">Sales tax: 4 % with Albion Premium, 8 % without.</InfoTip></div>
                 <input
                   className="detail-input"
                   type="number"
@@ -2146,17 +2153,17 @@ export function CraftingCalculatorPage() {
               </strong>
             </div>
             <div>
-              <span>Focus Cost</span>
+              <span>Focus Cost<InfoTip label="About the focus cost">Focus one craft costs with your specs. It halves for every 10,000 focus efficiency.</InfoTip></span>
               <strong>{selectedFocusCost > 0 ? formatNumber(Math.round(selectedFocusCost)) : "-"}</strong>
             </div>
             <div>
-              <span>Silver per Focus</span>
+              <span>Silver per Focus<InfoTip label="About silver per focus">Profit of one craft divided by its focus cost: where one focus point earns the most.</InfoTip></span>
               <strong className={typeof totals.silverPerFocus === "number" ? (totals.silverPerFocus >= 0 ? "profit-cell" : "loss-cell") : ""}>
                 {typeof totals.silverPerFocus === "number" ? formatNumber(totals.silverPerFocus) : "-"}
               </strong>
             </div>
             <div>
-              <span>Fame / Craft</span>
+              <span>Fame / Craft<InfoTip label="About fame per craft">Crafting fame one craft gives; it fills crafting journals.</InfoTip></span>
               <strong title="Crafting fame = total material count × tier factor × 2^enchant">
                 {(() => {
                   const { tier, enchant } = parseTierEnchant(selectedRow.uid);

@@ -52,8 +52,11 @@ export type CityCraftOptions = {
   enchants: readonly number[];
   /** today's crafting bonuses (empty when unknown) */
   bonuses?: ReadonlyArray<CraftBonus>;
-  /** silver one craft adds by filling crafting journals (0 or missing: journals off) */
-  journal?: (recipe: BmRecipe, tier: number, city: string) => number;
+  /**
+   * silver one craft adds by filling crafting journals (0 or missing: journals off); saleKeep = share of
+   * a full journal's price kept after tax and setup fee
+   */
+  journal?: (recipe: BmRecipe, tier: number, city: string, enchant: number, saleKeep: number) => number;
 };
 
 export type PricedPart = Quote & { id: string; name: string; qty: number; city: string };
@@ -164,7 +167,7 @@ export function priceCraft(book: PriceBook, recipe: BmRecipe, tier: number, ench
 
   const fees = sale.unit * (opt.taxRate + (opt.sell === "order" ? SETUP_FEE_RATE : 0));
   const net = sale.unit - fees;
-  const journal = opt.journal?.(recipe, tier, opt.city) ?? 0;
+  const journal = opt.journal?.(recipe, tier, opt.city, enchant, 1 - opt.taxRate - SETUP_FEE_RATE) ?? 0;
   const profit = net - cost + journal;
   const { sold, avg } = book.volume(id, opt.city);
   const parts = [...materials, ...(artefact ? [artefact] : [])];

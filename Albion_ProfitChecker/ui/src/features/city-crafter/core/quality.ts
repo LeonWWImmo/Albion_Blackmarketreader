@@ -44,15 +44,21 @@ export function qualityShares(bonus: number): number[] {
 /** A share that sells only one quality: picked by the player. */
 export const onlyQuality = (quality: number): number[] => QUALITY_NAMES.map((_, q) => (q === quality ? 1 : 0));
 
+/** A better quality listed above this many times the Normal price is taken for a troll listing. */
+export const QUALITY_PRICE_CAP = 3;
+
 /**
  * The price of each quality for selling: a quality nobody lists takes the price of the next worse one
- * that is listed (a better piece sells for at least that). Without a Normal listing nothing is known
- * about the common outcome, so there is no quality pricing (null): the row keeps its plain price.
+ * that is listed (a better piece sells for at least that). A listing above QUALITY_PRICE_CAP × Normal
+ * counts as not listed (one city's lone Masterpiece listing at a fantasy price would top the ranking).
+ * Without a Normal listing nothing is known about the common outcome, so there is no quality pricing
+ * (null): the row keeps its plain price.
  */
 export function fillQualityPrices(prices: readonly number[]): number[] | null {
   if (!(prices[0] > 0)) return null;
+  const cap = prices[0] * QUALITY_PRICE_CAP;
   let last = prices[0];
-  return QUALITY_NAMES.map((_, q) => (last = prices[q] > 0 ? prices[q] : last));
+  return QUALITY_NAMES.map((_, q) => (last = prices[q] > 0 && prices[q] <= cap ? prices[q] : last));
 }
 
 /**

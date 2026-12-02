@@ -91,6 +91,10 @@ export interface JournalProfitQuery {
   totalResourceCount: number;
   /** City where journals are bought/sold (the craft city). */
   city: string;
+  /** Enchantment level of the crafted item (0-4). */
+  enchant?: number;
+  /** Share of the full journal's price kept after tax and setup fee (default 0.935 = premium tax). */
+  saleKeep?: number;
 }
 
 /**
@@ -116,6 +120,8 @@ export function resolveJournalProfit(
     tier: query.tier,
     totalResourceCount: query.totalResourceCount,
     craftFameFactor: resolveCraftFameFactor(query.artifactId),
+    enchant: query.enchant,
+    saleKeep: query.saleKeep,
     journalEmptyBuy: emptyBuy,
     journalFullSell: fullSell,
   });

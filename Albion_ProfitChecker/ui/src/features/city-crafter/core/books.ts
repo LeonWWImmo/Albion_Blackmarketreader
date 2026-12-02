@@ -37,10 +37,11 @@ export function liveBook(snap: LiveSnapshot, now: number): PriceBook {
       return cell ? quote(cell[2], cell[3]) : null;
     },
     volume: (id, city) => volumeOf(snap, id, city),
-    // the job keeps only orders seen in the last 3 days; the qualities carry no time of their own
+    // the job keeps orders seen in the last 3 days and the qualities carry no time of their own: they
+    // count only while the cell's cheapest sell order is fresh
     qualities(id, city) {
       const cell = cellOf(snap, id, city);
-      return cell && cell.length > 4 ? cell.slice(4) : null;
+      return cell && cell.length > 4 && now - cell[1] <= LIVE_MAX_AGE_MIN ? cell.slice(4) : null;
     }
   };
 }
@@ -83,6 +84,7 @@ export function mixBook(live: PriceBook, fill: PriceBook): PriceBook {
     sell: (id, city) => live.sell(id, city) ?? fill.sell(id, city),
     order: (id, city) => live.order(id, city) ?? fill.order(id, city),
     volume: (id, city) => live.volume(id, city),
-    qualities: (id, city) => live.qualities?.(id, city) ?? fill.qualities?.(id, city) ?? null
+    // the qualities belong to whichever book gave the sell price, so stale live ones never override a daily price
+    qualities: (id, city) => (live.sell(id, city) ? live.qualities?.(id, city) ?? null : fill.qualities?.(id, city) ?? null)
   };
 }

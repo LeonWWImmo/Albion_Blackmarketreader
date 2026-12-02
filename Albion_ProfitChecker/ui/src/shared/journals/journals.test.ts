@@ -77,6 +77,19 @@ describe("computeJournalProfit", () => {
     expect(r.journalsFilled).toBeCloseTo(0.28, 6);
   });
 
+  it("matches the Crafting Calculator's fame: higher tiers and every enchantment level", () => {
+    const fame = (tier: number, enchant = 0) =>
+      computeJournalProfit({ tier, enchant, totalResourceCount: 32, journalEmptyBuy: 0, journalFullSell: 0 }).famePerCraft;
+    expect(fame(7)).toBeCloseTo(20640, 6);
+    expect(fame(8, 4)).toBeCloseTo(714240, 6);
+    expect(fame(6, 2)).toBeCloseTo(32 * 270 * 4, 6);
+  });
+
+  it("keeps the share of the full journal the seller's tax leaves", () => {
+    const r = computeJournalProfit({ tier: 4, totalResourceCount: 32, journalEmptyBuy: 100, journalFullSell: 1000, saleKeep: 1 - 0.08 - 0.025 });
+    expect(r.profitPerJournal).toBeCloseTo(1000 * 0.895 - 100, 6);
+  });
+
   it("still reports fame but is unavailable when journal prices are missing", () => {
     const r = computeJournalProfit({ tier: 4, totalResourceCount: 32, journalEmptyBuy: 0, journalFullSell: 0 });
     expect(r.famePerCraft).toBeCloseTo(720, 6);
