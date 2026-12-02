@@ -143,3 +143,8 @@
     margin-right: 0;
   }
 }
+
+/* a premium tab with its own mark (the City Flipper's arrows) instead of the star */
+.bm-nav .nav-tab.is-premium[data-icon]::before {
+  content: attr(data-icon);
+}

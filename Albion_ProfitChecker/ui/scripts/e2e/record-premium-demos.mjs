@@ -142,7 +142,7 @@ async function reportReady(p) {
 /** Each feature: where it opens, what must be there before the clip starts, then what the clip shows. */
 const SCENES = {
   async market(p) {
-    await p.goto(`${BASE}/dashboard`, { waitUntil: "domcontentloaded" });
+    await p.goto(`${BASE}/city-flipper`, { waitUntil: "domcontentloaded" });
     await p.locator(".lm-list").first().waitFor({ timeout: 60000 });
     await bringUp(p, p.locator(".lm"), 70);
     await p.waitForTimeout(1200);

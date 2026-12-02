@@ -23,10 +23,10 @@ type Feature = { key: string; title: string; line: string; points: string[]; whe
 const FEATURES: Feature[] = [
   {
     key: "market",
-    title: "Live market",
+    title: "City Flipper",
     line: "Every item, every city and the Black Market, fresh every 30 minutes.",
     points: ["City to city flips", "Black Market deals", "Price age and sales per day"],
-    where: "Dashboard",
+    where: "City Flipper",
     hue: "95, 224, 160",
     visual: <MarketVisual />
   },
@@ -83,7 +83,7 @@ const media = (key: string) => ({ picture: `/picture/premium/${key}.webp`, clip:
 type Shown = { feature: Feature; kind: "picture" | "clip" };
 
 /** What stays free, said once more next to the price. */
-const FREE: string[] = ["Dashboard", "Price Checker", "All calculators", "Loot Split", "Gold Tracker", "Guild tools"];
+const FREE: string[] = ["Blackmarket Flipper", "Price Checker", "All calculators", "Loot Split", "Gold Tracker", "Guild tools"];
 
 /** The tape: example deals as the live market finds them. */
 const TAPE: Array<[string, string, string]> = [

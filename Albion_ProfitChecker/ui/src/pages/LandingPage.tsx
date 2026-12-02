@@ -118,11 +118,11 @@ export function LandingPage() {
     keywords:
       "Albion Online Tool, Albion Online price checker, Albion loot split, Blackmarket Reader, Blackmarket Crafter, Albion Black Market, Albion Blackmarket",
     canonical: "https://blackmarketreader.com/",
-    ogTitle: "Albion Online Tool | Blackmarket Reader Dashboard & Blackmarket Crafter",
+    ogTitle: "Albion Online Tool | Blackmarket Flipper & Blackmarket Crafter",
     ogDescription: "Free Albion Online tools: a Price Checker for every item in every city and the Black Market, Black Market Crafter, crafting and refining calculators, Loot Split and a live Gold Tracker.",
     ogUrl: "https://blackmarketreader.com/",
     ogImage: "https://blackmarketreader.com/picture/bm-crafter-table.png",
-    twitterTitle: "Albion Online Tool | Blackmarket Reader Dashboard & Blackmarket Crafter",
+    twitterTitle: "Albion Online Tool | Blackmarket Flipper & Blackmarket Crafter",
     twitterDescription: "Free Albion Online tools: a Price Checker for every item in every city and the Black Market, Black Market Crafter, crafting and refining calculators, Loot Split and a live Gold Tracker.",
     twitterImage: "https://blackmarketreader.com/picture/bm-crafter-table.png",
     structuredData: {

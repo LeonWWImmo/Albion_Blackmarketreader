@@ -10,6 +10,7 @@ Keep them short and player-friendly (not technical), and without emoji.
 
 ## Unreleased
 
+- The Dashboard is now called Blackmarket Flipper: same Black Market deals, a clearer name.
 - Journal profit is now much more accurate: higher tiers and enchanted items fill journals far faster than the tools used to count, and the journal sale now follows your tax setting.
 - Small "i" icons next to more settings and columns explain what a number means, in every tool.
 - City Crafter: add your crafting specs. Your quality odds now set the sell price, and with focus you see what each craft really costs in focus.

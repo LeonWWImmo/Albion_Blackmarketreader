@@ -7,7 +7,13 @@ type RailLink = { to: string; label: string; icon: string; premium?: true };
 
 const RAIL: ReadonlyArray<RailLink> = [
   { to: "/", label: "Home", icon: "M12 3 3 10v10h6v-6h6v6h6V10l-9-7Z" },
-  { to: "/dashboard", label: "Blackmarket Reader", icon: "M4 5h16v14H4zM7 15h2v3H7zm4-4h2v7h-2zm4-2h2v9h-2z" },
+  { to: "/dashboard", label: "Blackmarket Flipper", icon: "M4 5h16v14H4zM7 15h2v3H7zm4-4h2v7h-2zm4-2h2v9h-2z" },
+  {
+    to: "/city-flipper",
+    label: "City Flipper",
+    icon: "M7 4 3 8l4 4V9h7V7H7V4Zm10 8v3h-7v2h7v3l4-4-4-4Z",
+    premium: true
+  },
   { to: "/bm-crafter", label: "Blackmarket Crafter", icon: "M14 3 4 9l6 3.5 8-4.7V14h2V6L14 3Zm-4 11-6-3.5V15l6 3.5V14Zm2 4.5L18 15v-2.5L12 16v2.5Z" },
   {
     to: "/crafting-calculator",

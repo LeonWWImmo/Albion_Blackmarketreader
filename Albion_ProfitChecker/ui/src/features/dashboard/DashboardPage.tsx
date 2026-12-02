@@ -13,7 +13,7 @@ import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
 import { premiumVisible } from "@shared/premium/premium";
 import { ToolRail } from "@shared/ui/ToolRail";
-import { LiveMarket } from "./live/LiveMarket";
+import { baseName, nameMap } from "@shared/albion/itemNames";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
 
@@ -69,263 +69,6 @@ const crestMap: Record<City, string> = {
   Thetford: "/picture/Thefortwappen.png",
   Bridgewatch: "/picture/Bridgewatch.png",
   Caerleon: "/picture/Carleon.png"
-};
-
-const nameMap: Record<string, string> = {
-  OFF_SHIELD: "Beginner's Shield",
-  OFF_TOWERSHIELD_UNDEAD: "Sarcophagus",
-  OFF_SHIELD_HELL: "Caitiff Shield",
-  OFF_SPIKEDSHIELD_MORGANA: "Facebreaker",
-  OFF_SHIELD_AVALON: "Astral Aegis",
-  OFF_SHIELD_CRYSTAL: "Unbreakable Ward",
-  OFF_BOOK: "Tome of Spells",
-  OFF_ORB_MORGANA: "Eye of Secrets",
-  OFF_DEMONSKULL_HELL: "Muisak",
-  OFF_TOTEM_KEEPER: "Taproot",
-  OFF_CENSER_AVALON: "Celestial Censer",
-  OFF_TOME_CRYSTAL: "Timelocked Grimoire",
-  OFF_TORCH: "Torch",
-  OFF_HORN_KEEPER: "Mistcaller",
-  OFF_TALISMAN_AVALON: "Sacred Scepter",
-  OFF_LAMP_UNDEAD: "Cryptcandle",
-  OFF_JESTERCANE_HELL: "Leering Cane",
-  OFF_TORCH_CRYSTAL: "Blueflame Torch",
-  HEAD_PLATE_SET1: "Soldier Helmet",
-  ARMOR_PLATE_SET1: "Soldier Armor",
-  SHOES_PLATE_SET1: "Soldier Boots",
-  HEAD_PLATE_SET2: "Knight Helmet",
-  ARMOR_PLATE_SET2: "Knight Armor",
-  SHOES_PLATE_SET2: "Knight Boots",
-  HEAD_PLATE_SET3: "Guardian Helmet",
-  ARMOR_PLATE_SET3: "Guardian Armor",
-  SHOES_PLATE_SET3: "Guardian Boots",
-  HEAD_PLATE_UNDEAD: "Graveguard Helmet",
-  ARMOR_PLATE_UNDEAD: "Graveguard Armor",
-  SHOES_PLATE_UNDEAD: "Graveguard Boots",
-  HEAD_PLATE_HELL: "Demon Helmet",
-  ARMOR_PLATE_HELL: "Demon Armor",
-  SHOES_PLATE_HELL: "Demon Boots",
-  HEAD_PLATE_KEEPER: "Judicator Helmet",
-  ARMOR_PLATE_KEEPER: "Judicator Armor",
-  SHOES_PLATE_KEEPER: "Judicator Boots",
-  HEAD_PLATE_FEY: "Duskweaver Helmet",
-  ARMOR_PLATE_FEY: "Duskweaver Armor",
-  SHOES_PLATE_FEY: "Duskweaver Boots",
-  HEAD_PLATE_AVALON: "Helmet of Valor",
-  ARMOR_PLATE_AVALON: "Armor of Valor",
-  SHOES_PLATE_AVALON: "Boots of Valor",
-  HEAD_LEATHER_SET1: "Beginner's Mercenary Hood",
-  ARMOR_LEATHER_SET1: "Beginner's Mercenary Jacket",
-  SHOES_LEATHER_SET1: "Beginner's Mercenary Shoes",
-  HEAD_LEATHER_SET2: "Hunter Hood",
-  ARMOR_LEATHER_SET2: "Hunter Jacket",
-  SHOES_LEATHER_SET2: "Hunter Shoes",
-  HEAD_LEATHER_SET3: "Assassin Hood",
-  ARMOR_LEATHER_SET3: "Assassin Jacket",
-  SHOES_LEATHER_SET3: "Assassin Shoes",
-  HEAD_LEATHER_MORGANA: "Stalker Hood",
-  ARMOR_LEATHER_MORGANA: "Stalker Jacket",
-  SHOES_LEATHER_MORGANA: "Stalker Shoes",
-  HEAD_LEATHER_HELL: "Hellion Hood",
-  ARMOR_LEATHER_HELL: "Hellion Jacket",
-  SHOES_LEATHER_HELL: "Hellion Shoes",
-  HEAD_LEATHER_UNDEAD: "Specter Hood",
-  ARMOR_LEATHER_UNDEAD: "Specter Jacket",
-  SHOES_LEATHER_UNDEAD: "Specter Shoes",
-  HEAD_LEATHER_FEY: "Mistwalker Hood",
-  ARMOR_LEATHER_FEY: "Mistwalker Jacket",
-  SHOES_LEATHER_FEY: "Mistwalker Shoes",
-  HEAD_LEATHER_AVALON: "Hood of Tenacity",
-  ARMOR_LEATHER_AVALON: "Jacket of Tenacity",
-  SHOES_LEATHER_AVALON: "Shoes of Tenacity",
-  HEAD_CLOTH_SET1: "Scholar Cowl",
-  ARMOR_CLOTH_SET1: "Scholar Robe",
-  SHOES_CLOTH_SET1: "Scholar Sandals",
-  HEAD_CLOTH_SET2: "Cleric Cowl",
-  ARMOR_CLOTH_SET2: "Cleric Robe",
-  SHOES_CLOTH_SET2: "Cleric Sandals",
-  HEAD_CLOTH_SET3: "Mage Cowl",
-  ARMOR_CLOTH_SET3: "Mage Robe",
-  SHOES_CLOTH_SET3: "Mage Sandals",
-  HEAD_CLOTH_KEEPER: "Druid Cowl",
-  ARMOR_CLOTH_KEEPER: "Druid Robe",
-  SHOES_CLOTH_KEEPER: "Druid Sandals",
-  HEAD_CLOTH_HELL: "Fiend Cowl",
-  ARMOR_CLOTH_HELL: "Fiend Robe",
-  SHOES_CLOTH_HELL: "Fiend Sandals",
-  HEAD_CLOTH_MORGANA: "Cultist Cowl",
-  ARMOR_CLOTH_MORGANA: "Cultist Robe",
-  SHOES_CLOTH_MORGANA: "Cultist Sandals",
-  HEAD_CLOTH_FEY: "Feyscale Hat",
-  ARMOR_CLOTH_FEY: "Feyscale Robe",
-  SHOES_CLOTH_FEY: "Feyscale Sandals",
-  HEAD_CLOTH_AVALON: "Cowl of Purity",
-  ARMOR_CLOTH_AVALON: "Robe of Purity",
-  SHOES_CLOTH_AVALON: "Sandals of Purity",
-  HEAD_CLOTH_ROYAL: "Royal Cowl",
-  ARMOR_CLOTH_ROYAL: "Royal Robe",
-  SHOES_CLOTH_ROYAL: "Royal Sandals",
-  HEAD_LEATHER_ROYAL: "Royal Hood",
-  ARMOR_LEATHER_ROYAL: "Royal Jacket",
-  SHOES_LEATHER_ROYAL: "Royal Shoes",
-  HEAD_PLATE_ROYAL: "Royal Helmet",
-  ARMOR_PLATE_ROYAL: "Royal Armor",
-  SHOES_PLATE_ROYAL: "Royal Boots",
-  HEAD_GATHERER_FIBER: "Harvester Cap",
-  ARMOR_GATHERER_FIBER: "Harvester Garb",
-  SHOES_GATHERER_FIBER: "Harvester Workboots",
-  HEAD_GATHERER_HIDE: "Skinner Cap",
-  ARMOR_GATHERER_HIDE: "Skinner Garb",
-  SHOES_GATHERER_HIDE: "Skinner Workboots",
-  HEAD_GATHERER_ORE: "Miner Cap",
-  ARMOR_GATHERER_ORE: "Miner Garb",
-  SHOES_GATHERER_ORE: "Miner Workboots",
-  HEAD_GATHERER_ROCK: "Quarrier Cap",
-  ARMOR_GATHERER_ROCK: "Quarrier Garb",
-  SHOES_GATHERER_ROCK: "Quarrier Workboots",
-  HEAD_GATHERER_WOOD: "Lumberjack Cap",
-  ARMOR_GATHERER_WOOD: "Lumberjack Garb",
-  SHOES_GATHERER_WOOD: "Lumberjack Workboots",
-  HEAD_GATHERER_FISH: "Fisherman Cap",
-  ARMOR_GATHERER_FISH: "Fisherman Garb",
-  SHOES_GATHERER_FISH: "Fisherman Workboots",
-  "2H_BOW": "Bow",
-  "2H_WARBOW": "Warbow",
-  "2H_LONGBOW": "Longbow",
-  "2H_LONGBOW_UNDEAD": "Whispering Bow",
-  "2H_BOW_HELL": "Wailing Bow",
-  "2H_BOW_KEEPER": "Bow of Badon",
-  "2H_BOW_AVALON": "Mistpiercer",
-  "2H_BOW_CRYSTAL": "Skystrider Bow",
-  "2H_CROSSBOW": "Crossbow",
-  "2H_CROSSBOWLARGE": "Heavy Crossbow",
-  MAIN_1HCROSSBOW: "Light Crossbow",
-  "2H_REPEATINGCROSSBOW_UNDEAD": "Weeping Repeater",
-  "2H_DUALCROSSBOW_HELL": "Boltcasters",
-  "2H_CROSSBOWLARGE_MORGANA": "Siegebow",
-  "2H_CROSSBOW_CANNON_AVALON": "Energy Shaper",
-  "2H_DUALCROSSBOW_CRYSTAL": "Arclight Blasters",
-  MAIN_CURSEDSTAFF: "Cursed Staff",
-  "2H_CURSEDSTAFF": "Great Cursed Staff",
-  "2H_DEMONICSTAFF": "Demonic Staff",
-  MAIN_CURSEDSTAFF_UNDEAD: "Lifecurse Staff",
-  "2H_SKULLORB_HELL": "Cursed Skull",
-  "2H_CURSEDSTAFF_MORGANA": "Damnation Staff",
-  MAIN_CURSEDSTAFF_AVALON: "Shadowcaller",
-  MAIN_CURSEDSTAFF_CRYSTAL: "Rotcaller Staff",
-  MAIN_FIRESTAFF: "Fire Staff",
-  "2H_FIRESTAFF": "Great Fire Staff",
-  "2H_INFERNOSTAFF": "Infernal Staff",
-  MAIN_FIRESTAFF_KEEPER: "Wildfire Staff",
-  "2H_FIRESTAFF_HELL": "Brimstone Staff",
-  "2H_INFERNOSTAFF_MORGANA": "Blazing Staff",
-  "2H_FIRE_RINGPAIR_AVALON": "Dawnsong",
-  MAIN_FIRESTAFF_CRYSTAL: "Flamewalker Staff",
-  MAIN_FROSTSTAFF: "Frost Staff",
-  "2H_FROSTSTAFF": "Great Frost Staff",
-  "2H_GLACIALSTAFF": "Glacial Staff",
-  MAIN_FROSTSTAFF_KEEPER: "Hoarfrost Staff",
-  "2H_ICEGAUNTLETS_HELL": "Icicle Staff",
-  "2H_ICECRYSTAL_UNDEAD": "Permafrost Prism",
-  MAIN_FROSTSTAFF_AVALON: "Chillhowl",
-  "2H_FROSTSTAFF_CRYSTAL": "Arctic Staff",
-  MAIN_ARCANESTAFF: "Arcane Staff",
-  "2H_ARCANESTAFF": "Great Arcane Staff",
-  "2H_ENIGMATICSTAFF": "Enigmatic Staff",
-  MAIN_ARCANESTAFF_UNDEAD: "Witchwork Staff",
-  "2H_ARCANESTAFF_HELL": "Occult Staff",
-  "2H_ENIGMATICORB_MORGANA": "Malevolent Locus",
-  "2H_ARCANE_RINGPAIR_AVALON": "Evensong",
-  "2H_ARCANESTAFF_CRYSTAL": "Astral Staff",
-  MAIN_HOLYSTAFF: "Holy Staff",
-  "2H_HOLYSTAFF": "Great Holy Staff",
-  "2H_DIVINESTAFF": "Divine Staff",
-  MAIN_HOLYSTAFF_MORGANA: "Lifetouch Staff",
-  "2H_HOLYSTAFF_HELL": "Fallen Staff",
-  "2H_HOLYSTAFF_UNDEAD": "Redemption Staff",
-  MAIN_HOLYSTAFF_AVALON: "Hallowfall",
-  "2H_HOLYSTAFF_CRYSTAL": "Exalted Staff",
-  MAIN_NATURESTAFF: "Nature Staff",
-  "2H_NATURESTAFF": "Great Nature Staff",
-  "2H_WILDSTAFF": "Wild Staff",
-  MAIN_NATURESTAFF_KEEPER: "Druidic Staff",
-  "2H_NATURESTAFF_HELL": "Blight Staff",
-  "2H_NATURESTAFF_KEEPER": "Rampant Staff",
-  MAIN_NATURESTAFF_AVALON: "Ironroot Staff",
-  MAIN_NATURESTAFF_CRYSTAL: "Forgebark Staff",
-  MAIN_DAGGER: "Dagger",
-  "2H_DAGGERPAIR": "Dagger Pair",
-  "2H_CLAWPAIR": "Claws",
-  MAIN_RAPIER_MORGANA: "Bloodletter",
-  MAIN_DAGGER_HELL: "Demonfang",
-  "2H_IRONGAUNTLETS_HELL": "Black Hands",
-  "2H_DUALSICKLE_UNDEAD": "Deathgivers",
-  "2H_DAGGER_KATAR_AVALON": "Bridled Fury",
-  "2H_DAGGERPAIR_CRYSTAL": "Twin Slayers",
-  MAIN_SPEAR: "Spear",
-  "2H_SPEAR": "Pike",
-  "2H_GLAIVE": "Glaive",
-  MAIN_SPEAR_KEEPER: "Heron Spear",
-  "2H_HARPOON_HELL": "Spirithunter",
-  "2H_TRIDENT_UNDEAD": "Trinity Spear",
-  MAIN_SPEAR_LANCE_AVALON: "Daybreaker",
-  "2H_GLAIVE_CRYSTAL": "Rift Glaive",
-  MAIN_AXE: "Battleaxe",
-  "2H_AXE": "Greataxe",
-  "2H_HALBERD": "Halberd",
-  "2H_HALBERD_MORGANA": "Carrioncaller",
-  "2H_SCYTHE_HELL": "Infernal Scythe",
-  "2H_DUALAXE_KEEPER": "Bear Paws",
-  "2H_AXE_AVALON": "Realmbreaker",
-  "2H_SCYTHE_CRYSTAL": "Crystal Reaper",
-  MAIN_SWORD: "Beginner's Broadsword",
-  "2H_CLAYMORE": "Claymore",
-  "2H_DUALSWORD": "Dual Swords",
-  MAIN_SCIMITAR_MORGANA: "Clarent Blade",
-  "2H_CLEAVER_HELL": "Carving Sword",
-  "2H_DUALSCIMITAR_UNDEAD": "Galatine Pair",
-  "2H_CLAYMORE_AVALON": "Kingmaker",
-  MAIN_SWORD_CRYSTAL: "Infinity Blade",
-  "2H_QUARTERSTAFF": "Quarterstaff",
-  "2H_IRONCLADEDSTAFF": "Iron-clad Staff",
-  "2H_DOUBLEBLADEDSTAFF": "Double Bladed Staff",
-  "2H_COMBATSTAFF_MORGANA": "Black Monk Stave",
-  "2H_TWINSCYTHE_HELL": "Soulscythe",
-  "2H_ROCKSTAFF_KEEPER": "Staff of Balance",
-  "2H_QUARTERSTAFF_AVALON": "Grailseeker",
-  "2H_DOUBLEBLADEDSTAFF_CRYSTAL": "Phantom Twinblade",
-  MAIN_HAMMER: "Hammer",
-  "2H_POLEHAMMER": "Polehammer",
-  "2H_HAMMER": "Great Hammer",
-  "2H_HAMMER_UNDEAD": "Tombhammer",
-  "2H_DUALHAMMER_HELL": "Forge Hammers",
-  "2H_RAM_KEEPER": "Grovekeeper",
-  "2H_HAMMER_AVALON": "Hand of Justice",
-  "2H_HAMMER_CRYSTAL": "Truebolt Hammer",
-  MAIN_MACE: "Mace",
-  "2H_MACE": "Heavy Mace",
-  "2H_FLAIL": "Morning Star",
-  MAIN_ROCKMACE_KEEPER: "Bedrock Mace",
-  MAIN_MACE_HELL: "Incubus Mace",
-  "2H_MACE_MORGANA": "Camlann Mace",
-  "2H_DUALMACE_AVALON": "Oathkeepers",
-  MAIN_MACE_CRYSTAL: "Dreadstorm Monarch",
-  "2H_KNUCKLES_SET1": "Brawler Gloves",
-  "2H_KNUCKLES_SET2": "Battle Bracers",
-  "2H_KNUCKLES_SET3": "Spiked Gauntlets",
-  "2H_KNUCKLES_KEEPER": "Ursine Maulers",
-  "2H_KNUCKLES_HELL": "Hellfire Hands",
-  "2H_KNUCKLES_MORGANA": "Ravenstrike Cestus",
-  "2H_KNUCKLES_AVALON": "Fists of Avalon",
-  "2H_KNUCKLES_CRYSTAL": "Forcepulse Bracers",
-  "2H_SHAPESHIFTER_SET1": "Prowling Staff",
-  "2H_SHAPESHIFTER_SET2": "Rootbound Staff",
-  "2H_SHAPESHIFTER_SET3": "Primal Staff",
-  "2H_SHAPESHIFTER_MORGANA": "Bloodmoon Staff",
-  "2H_SHAPESHIFTER_HELL": "Hellspawn Staff",
-  "2H_SHAPESHIFTER_KEEPER": "Earthrune Staff",
-  "2H_SHAPESHIFTER_AVALON": "Lightcaller",
-  "2H_SHAPESHIFTER_CRYSTAL": "Stillgaze Staff"
 };
 
 function readStoredRegion(): Region | null {
@@ -411,14 +154,6 @@ function parseNumericInput(raw: string): number | null {
 function getItemTier(id: string): string {
   const match = String(id || "").toUpperCase().match(/^(T\d+)_/);
   return match ? match[1] : "";
-}
-
-function baseName(id: string): string {
-  const baseNoEnchant = id.split("@")[0];
-  const parts = baseNoEnchant.split("_");
-  if (parts.length < 2) return id;
-  const key = parts.slice(1).join("_");
-  return nameMap[key] || key.replace(/_/g, " ");
 }
 
 function getEnchantLevel(id: string): 0 | 1 | 2 | 3 | 4 {
@@ -656,25 +391,25 @@ export function DashboardPage() {
   const toastClearTimerRef = useRef<number | null>(null);
   const [chartHover, setChartHover] = useState<{ index: number; left: number; top: number } | null>(null);
   useSeo({
-    title: "Blackmarket Reader Dashboard | Albion Online Tool",
+    title: "Blackmarket Flipper | Albion Online Black Market Deals",
     description:
-      "Blackmarket Reader Dashboard, a free Albion Online community tool: Black Market profit scans, city filters, tiers, and fast deal discovery, synced once per day.",
+      "Blackmarket Flipper, a free Albion Online community tool: Black Market profit scans, city filters, tiers, and fast deal discovery, synced once per day.",
     keywords:
       "Blackmarket Reader, Albion Online Tool, Albion Black Market Dashboard, Albion Blackmarket, Market Reader",
     canonical: "https://blackmarketreader.com/dashboard",
-    ogTitle: "Blackmarket Reader Dashboard | Albion Online Tool",
+    ogTitle: "Blackmarket Flipper | Albion Online Black Market Deals",
     ogDescription:
       "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Reader dashboard. Synced once per day.",
     ogUrl: "https://blackmarketreader.com/dashboard",
     ogImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
-    twitterTitle: "Blackmarket Reader Dashboard | Albion Online Tool",
+    twitterTitle: "Blackmarket Flipper | Albion Online Black Market Deals",
     twitterDescription:
       "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Reader dashboard. Synced once per day.",
     twitterImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
     structuredData: {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "Blackmarket Reader Dashboard",
+      name: "Blackmarket Flipper",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       url: "https://blackmarketreader.com/dashboard",
@@ -1113,7 +848,7 @@ export function DashboardPage() {
           </datalist>
         </div>
         <nav className="topbar-nav">
-          <a className="nav-link active" href="/dashboard">Markets</a>
+          <a className="nav-link active" href="/dashboard">Blackmarket Flipper</a>
           <a className="nav-link" href="/#bm-crafter-access">Crafting-Tools</a>
           <a className="nav-link" href="/gold-tracker">Gold Tracker</a>
           <a className="nav-link" href="/loot-split">Loot Split</a>
@@ -1218,7 +953,7 @@ export function DashboardPage() {
         <section className="dash-hero">
           <div className="hero-badge">
             <span className="hero-dot" />
-            Blackmarket data
+            Blackmarket Flipper
           </div>
           <h1>
             Black Market Profits.
@@ -1256,8 +991,6 @@ export function DashboardPage() {
             onSort={setSortBySilver}
           />
         ) : null}
-
-        {premiumVisible() ? <LiveMarket region={region} nameOf={baseName} /> : null}
 
         <section className="kpi-row">
           <article className="kpi-card"><span className="kpi-label">Signals<InfoTip label="About signals">How many deals your filters and search leave in the cards below.</InfoTip></span><strong className="kpi-value">{kpis.deals}</strong></article>

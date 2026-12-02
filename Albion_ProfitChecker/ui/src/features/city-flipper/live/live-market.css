@@ -5,6 +5,10 @@
   --lm-gold-rgb: 245, 201, 106;
   --lm-green: #5fe0a0;
   --lm-line: rgba(255, 255, 255, 0.07);
+  /* the dashboard defined these for the whole page; the City Flipper page has no dashboard.css */
+  --text: #e9edf5;
+  --muted: #9aa3b5;
+  --danger: #f56f89;
   position: relative;
   isolation: isolate;
   margin: 0 0 22px;

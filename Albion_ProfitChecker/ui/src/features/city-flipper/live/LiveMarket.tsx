@@ -1,4 +1,4 @@
-// The dashboard's live market (premium): city flips and Black Market deals from the prices as they
+// The City Flipper's live market (premium): city flips and Black Market deals from the prices as they
 // stand now, every market, refreshed every 30 minutes (api/_lib/marketLive.js). Hidden until the
 // premium launch (premiumVisible); the server only answers premium players.
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
@@ -143,7 +143,7 @@ export function LiveMarket({ region, nameOf }: { region: "eu" | "us"; nameOf: (i
         <div>
           <span className="lm-kicker">
             <i className="lm-dot" aria-hidden="true" />
-            Live market
+            City Flipper
             <b className="lm-badge">Premium</b>
           </span>
           <h2 id="lm-title">
@@ -461,7 +461,7 @@ function Locked({ guest }: { guest: boolean }) {
         <b>Live flips across all 8 markets</b>
         <p>Every item, every city and the Black Market, fresh every 30 minutes, with the price age and how much sells per day.</p>
         {guest ? (
-          <a className="lm-cta" href="/login?next=%2Fdashboard">
+          <a className="lm-cta" href="/login?next=%2Fcity-flipper">
             Sign in
           </a>
         ) : (

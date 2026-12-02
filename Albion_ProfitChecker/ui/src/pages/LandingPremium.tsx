@@ -31,7 +31,7 @@ export function LandingPremium() {
                 </div>
               ))}
             </div>
-            <h3>Live market</h3>
+            <h3>City Flipper</h3>
             <p>Every city and the Black Market, fresh every 30 minutes.</p>
           </article>
 

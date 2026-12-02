@@ -3,12 +3,14 @@ import { Link, useLocation } from "react-router-dom";
 import { premiumVisible } from "@shared/premium/premium";
 import "./toolNav.css";
 
-type Tab = { to: string; label: string; hint?: string; crafting?: true; premium?: true };
+/** icon: a premium tab's own mark instead of the star (narrow desktops show the mark alone) */
+type Tab = { to: string; label: string; hint?: string; crafting?: true; premium?: true; icon?: string };
 
 /** Every page in the tool switcher, in order: the desktop tabs and the phone menu both use this list. */
 export const TOOL_TABS: ReadonlyArray<Tab> = [
   { to: "/", label: "Home" },
-  { to: "/dashboard", label: "Dashboard" },
+  { to: "/dashboard", label: "Blackmarket Flipper" },
+  { to: "/city-flipper", label: "City Flipper", premium: true, icon: "⇄" },
   { to: "/bm-crafter", label: "Blackmarket Crafter", hint: "What pays to craft for the Black Market", crafting: true },
   { to: "/crafting-calculator", label: "Crafting Calculator", hint: "Cost and profit of any craft", crafting: true },
   { to: "/refining-calculator", label: "Refining Calculator", hint: "Ore, wood, fiber, hide and stone", crafting: true },
@@ -96,23 +98,24 @@ function CraftingMenu({ pathname }: { pathname: string }) {
 /** The tabs in a tool page's header (desktop; phones get MobileNavBurger with the full list). */
 export function ToolNav() {
   const { pathname } = useLocation();
-  const tab = ({ to, label, premium }: Tab) =>
+  const tab = ({ to, label, premium, icon }: Tab) =>
     isActiveTab(to, pathname) ? (
-      <span key={to} className={`nav-tab active${premium ? " is-premium" : ""}`} aria-current="page" title={premium ? label : undefined}>
+      <span key={to} className={`nav-tab active${premium ? " is-premium" : ""}`} aria-current="page" title={premium ? label : undefined} data-icon={icon}>
         {premium ? <span className="nav-tab-text">{label}</span> : label}
       </span>
     ) : (
-      <Link key={to} className={`nav-tab${premium ? " is-premium" : ""}`} to={to} title={premium ? label : undefined}>
+      <Link key={to} className={`nav-tab${premium ? " is-premium" : ""}`} to={to} title={premium ? label : undefined} data-icon={icon}>
         {premium ? <span className="nav-tab-text">{label}</span> : label}
       </Link>
     );
-  const [home, dashboard, ...rest] = toolTabs().filter((t) => !t.crafting);
+  // Home and the flippers, the crafting menu, then the rest
+  const plain = toolTabs().filter((t) => !t.crafting);
+  const split = plain.findIndex((t) => t.to === "/prices");
   return (
     <nav className="bm-nav bm-nav-switch" aria-label="Tools">
-      {tab(home)}
-      {tab(dashboard)}
+      {plain.slice(0, split).map(tab)}
       <CraftingMenu pathname={pathname} />
-      {rest.map(tab)}
+      {plain.slice(split).map(tab)}
     </nav>
   );
 }
