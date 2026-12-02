@@ -7,6 +7,8 @@ run the "Discord Changelog" workflow by hand with target `tester` to preview the
 **newly added** bullets in the private Discord tester channel, and once text and banner
 are approved, run it again with target `public` to post them to the updates channel.
 Keep them short and player-friendly (not technical), and without emoji.
+- Journal profit is now much more accurate: higher tiers and enchanted items fill journals far faster than the tools used to count, and the journal sale now follows your tax setting.
+- Small "i" icons next to more settings and columns explain what a number means, in every tool.
 
 ## Unreleased
 
