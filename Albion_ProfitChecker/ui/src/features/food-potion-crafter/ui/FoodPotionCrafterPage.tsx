@@ -806,9 +806,9 @@ export function FoodPotionCrafterPage() {
               <table>
                 <thead>
                   <tr>
-                    <th>Recipe</th><th className="num">Output</th><th className="num">Return</th>
+                    <th>Recipe</th><th className="num">Output</th><th className="num">Return<InfoTip label="About the return">Share of the ingredients you get back (return rate). Some ingredients never come back.</InfoTip></th>
                     <th className="num">Craft Cost</th><th className="num">Sell Price</th>
-                    <th className="num">Profit</th><th className="num">Profit %</th><th className="num">Silver / Focus</th><th className="num">Sold / Day (all cities)<InfoTip label="About sold per day">Sold a day in all cities together, not only in the sell city.</InfoTip></th>
+                    <th className="num">Profit</th><th className="num">Profit %</th><th className="num">Silver / Focus<InfoTip label="About silver per focus">Profit of one craft divided by the focus it costs with your specs.</InfoTip></th><th className="num">Sold / Day (all cities)<InfoTip label="About sold per day">Sold a day in all cities together, not only in the sell city.</InfoTip></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -890,9 +890,9 @@ export function FoodPotionCrafterPage() {
                 <thead>
                   <tr>
                     <th>Tier</th><th>Recipe</th>
-                    <th className="num">Yield / craft</th><th className="num">Return</th>
+                    <th className="num">Yield / craft</th><th className="num">Return<InfoTip label="About the return">Share of the ingredients you get back (return rate). Some ingredients never come back.</InfoTip></th>
                     <th className="num">Ingredient Cost</th><th className="num">Station Fee</th><th className="num">Sell Price</th>
-                    <th className="num">Profit</th><th className="num">Profit %</th><th className="num">Silver / Focus</th><th className="num">Sold / Day (all cities)<InfoTip label="About sold per day">Sold a day in all cities together, not only in the sell city.</InfoTip></th>
+                    <th className="num">Profit</th><th className="num">Profit %</th><th className="num">Silver / Focus<InfoTip label="About silver per focus">Profit of one craft divided by the focus it costs with your specs.</InfoTip></th><th className="num">Sold / Day (all cities)<InfoTip label="About sold per day">Sold a day in all cities together, not only in the sell city.</InfoTip></th>
                   </tr>
                 </thead>
                 <tbody>

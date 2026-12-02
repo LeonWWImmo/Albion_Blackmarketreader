@@ -252,11 +252,13 @@ export function CityCrafterPage() {
               <div className="cc-table" role="table">
                 <div className="cc-row cc-row-head" role="row">
                   <span role="columnheader">Item</span>
-                  <span role="columnheader">Cost</span>
+                  <span role="columnheader">
+                    Cost<InfoTip label="About the cost">{INFO.cost}</InfoTip>
+                  </span>
                   <span role="columnheader">{sell === "order" ? "Sell order" : "Buy order"}</span>
                   <span role="columnheader">Profit</span>
-                  <span role="columnheader" title="Profit per silver you spend: 50 % means 1.000 silver in, 1.500 back">
-                    Profit %
+                  <span role="columnheader">
+                    Profit %<InfoTip label="About profit %">{INFO.roi}</InfoTip>
                   </span>
                   <span role="columnheader">
                     Sold / day<InfoTip label="About sold / day">{INFO.sold}</InfoTip>

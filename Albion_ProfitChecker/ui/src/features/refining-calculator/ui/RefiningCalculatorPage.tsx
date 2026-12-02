@@ -1164,7 +1164,7 @@ export function RefiningCalculatorPage() {
           </p>
           <div className="table-wrap custom-scrollbar" onScroll={onResultsScroll}>
             <table>
-              <thead><tr><th>Variant</th><th className="num">Return</th><th className="num">Gross Cost</th><th className="num">Return Save<InfoTip label="About return save">Silver worth of the materials that come back.</InfoTip></th><th className="num">Fee</th><th className="num">Tax</th><th className="num">Net Cost</th><th className="num">Net Revenue</th><th className="num">Focus</th><th className="num">Profit/Focus<InfoTip label="About profit per focus">Profit divided by the focus the runs cost with your refining spec.</InfoTip></th><th className="num">Profit</th><th className="num">Profit %</th></tr></thead>
+              <thead><tr><th>Variant</th><th className="num">Return</th><th className="num">Gross Cost</th><th className="num">Return Save<InfoTip label="About return save">Silver worth of the materials that come back.</InfoTip></th><th className="num">Fee</th><th className="num">Tax</th><th className="num">Net Cost</th><th className="num">Net Revenue</th><th className="num">Focus<InfoTip label="About focus">Focus your runs (Amount) cost with your refining spec.</InfoTip></th><th className="num">Profit/Focus<InfoTip label="About profit per focus">Profit divided by the focus the runs cost with your refining spec.</InfoTip></th><th className="num">Profit</th><th className="num">Profit %</th></tr></thead>
               <tbody>
                 {!hasDisplayData || !filteredRows.length ? (<tr><td colSpan={12}>{resultSearchTerm ? "No matching refining rows." : "No refining data available for the selected region/city."}</td></tr>) : null}
                 {visibleRows.map((row, index) => {
@@ -1218,9 +1218,9 @@ export function RefiningCalculatorPage() {
               <div><span>Net Revenue</span><strong>{formatNumber(selectedRow?.netRevenue || 0)}</strong></div>
               <div><span>Output Amount</span><strong>{formatNumber(selectedRow?.outputAmount || 0)}</strong></div>
               <div><span>Focus Cost</span><strong>{formatNumber(selectedRow?.focusCost || 0)}</strong></div>
-              <div><span>Runs By Focus</span><strong>{selectedRow?.focusCost ? formatNumber(selectedRow.maxRunsByFocus) : "--"}</strong></div>
+              <div><span>Runs By Focus<InfoTip label="About runs by focus">How many runs 10,000 focus pays for with your refining spec.</InfoTip></span><strong>{selectedRow?.focusCost ? formatNumber(selectedRow.maxRunsByFocus) : "--"}</strong></div>
               <div><span>Bonus City</span><strong>{selectedRow ? bonusCityOverrides[selectedRow.variant.materialKey] || MATERIAL_BY_KEY[selectedRow.variant.materialKey].bonusCity : "--"}</strong></div>
-              <div><span>Logic</span><strong className={selectedRow?.logic === "stacking" ? "rc-logic-stacking-text" : ""}>{selectedRow?.logic === "stacking" ? "Stacking" : "Standard"}</strong></div>
+              <div><span>Logic<InfoTip label="About the logic">Stacking: you refine the lower tiers yourself wherever that is cheaper than buying them. Standard: the lower-tier refined material is bought at market price.</InfoTip></span><strong className={selectedRow?.logic === "stacking" ? "rc-logic-stacking-text" : ""}>{selectedRow?.logic === "stacking" ? "Stacking" : "Standard"}</strong></div>
             </div>
             {selectedRow?.logic === "stacking" ? (
               <button type="button" className="rc-show-path-btn" onClick={() => setStackModalKey(selectedRow.rowKey)}>

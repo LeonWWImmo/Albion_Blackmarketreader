@@ -7,7 +7,7 @@ import { TrackingNote } from "./TrackingNote";
 import { InfoTip } from "@shared/ui/InfoTip";
 
 const SHOWN_AT_FIRST = 25;
-const STATUS_HINT = "Active: played in the last 3 days. Quiet: 3 to 13 days. Inactive: 14 days or more. Played = fame grew, Albion updated their statistics, or a guild fight.";
+export const STATUS_HINT = "Active: played in the last 3 days. Quiet: 3 to 13 days. Inactive: 14 days or more. Played = fame grew, Albion updated their statistics, or a guild fight.";
 
 const gain = (fame: FameGain | null) => (fame === null ? "–" : fame.total ? `+${shortPrice(fame.total)}` : "0");
 

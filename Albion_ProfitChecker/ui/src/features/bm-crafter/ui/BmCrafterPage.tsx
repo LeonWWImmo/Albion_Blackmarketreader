@@ -773,7 +773,7 @@ export function BmCrafterPage() {
 
         <div className="filter-block bm-bonus-block">
           <div className="filter-head">
-            <p>Daily Bonus</p>
+            <p>Daily Bonus<InfoTip label="About the daily bonus">Today's crafting bonus for some categories; it raises the return rate.</InfoTip></p>
             <span className="filter-value">{filters.onlyBonusItems && hasRelevantBonus ? "Only" : "Auto"}</span>
           </div>
           <DailyBonusInfo festivities={festivities} relevant={BM_BONUS_CATEGORIES} noneLabel="No gear bonus today." />
@@ -799,9 +799,9 @@ export function BmCrafterPage() {
                 <tr>
                   <th className="bm-cell-item">Item Specification</th>
                   <th className="num bm-cell-bm">BM Price<InfoTip label="About the BM price">What the Black Market's buy order pays for one. Selling to it costs the sales tax only, no setup fee.</InfoTip></th>
-                  <th className="num bm-cell-cost">Craft Cost</th>
+                  <th className="num bm-cell-cost">Craft Cost<InfoTip label="About the craft cost">Materials after the return rate, plus artefact and station fee.</InfoTip></th>
                   <th className="num bm-cell-profit">Net Profit / U<InfoTip label="About net profit">Per item: BM price minus sales tax minus the craft cost (materials after the return, artefact, station fee), plus the journal share when Journal Profit is on.</InfoTip></th>
-                  <th className="center bm-cell-sold">Sold/Day</th>
+                  <th className="center bm-cell-sold">Sold/Day<InfoTip label="About sold per day">What the Black Market buys of this item a day: the 14-day average (7 days with live prices).</InfoTip></th>
                   <th className="num bm-cell-daily">Daily Potential<InfoTip label="About daily potential">Net profit per item times what the Black Market buys of it a day.</InfoTip></th>
                   <th className="num bm-cell-pct">Profit %</th>
                 </tr>

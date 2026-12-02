@@ -1,4 +1,5 @@
 import { assetUrl, onItemIconError } from "@shared/assets/assets";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 /** The Black Market sits in Caerleon, so its crest marks the sell side of a deal. */
 const BM_CREST = assetUrl("picture/crests-small/caerleon.png");
@@ -103,15 +104,15 @@ export function PhoneOverview({
 
       <div className="dbm-kpis">
         <div className="dbm-kpi">
-          <span>Top spread</span>
+          <span>Top spread<InfoTip label="About the top spread">The highest profit % among the deals below.</InfoTip></span>
           <strong>{best}</strong>
         </div>
         <div className="dbm-kpi">
-          <span>Avg ROI</span>
+          <span>Avg ROI<InfoTip label="About the average ROI">The average profit % of the deals below.</InfoTip></span>
           <strong>{avg}</strong>
         </div>
         <div className="dbm-kpi">
-          <span>Top silver / item</span>
+          <span>Top silver / item<InfoTip label="About top silver per item">The biggest gap between the Black Market price and the city price among the deals below, in silver per item.</InfoTip></span>
           <strong>{topSilver}</strong>
         </div>
       </div>

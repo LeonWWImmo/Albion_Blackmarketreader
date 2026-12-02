@@ -410,6 +410,19 @@ body.crafting-calculator-body {
   transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
 }
 
+/* the Focus tile's "i" sits in its corner, outside the button */
+.bonus-tile-wrap {
+  position: relative;
+  display: grid;
+}
+
+.bonus-tile-wrap > .itip {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  margin: 0;
+}
+
 .bonus-tile:hover {
   border-color: rgba(var(--fx-accent-rgb), 0.42);
   background: rgba(8, 14, 18, 0.82);

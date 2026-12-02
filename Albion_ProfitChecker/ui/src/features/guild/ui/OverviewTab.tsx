@@ -3,6 +3,8 @@ import { shortPrice } from "../../price-checker/ui/format";
 import { fightPath, guildPath, type GuildPageData } from "../api";
 import { joinedAndLeft, timeAgo } from "../core/view";
 import { TrackingNote } from "./TrackingNote";
+import { STATUS_HINT } from "./ActivityTab";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 /** The guild at a glance: who is active, what needs attention, the latest fights. */
 export function OverviewTab({ data }: { data: GuildPageData }) {
@@ -34,12 +36,12 @@ export function OverviewTab({ data }: { data: GuildPageData }) {
           <span>played in the last 3 days</span>
         </div>
         <div className="gd-card gd-stat">
-          <small>QUIET</small>
+          <small>QUIET<InfoTip label="About the status">{STATUS_HINT}</InfoTip></small>
           <b className="is-gold">{activity.counts.quiet}</b>
           <span>3 to 13 days</span>
         </div>
         <div className="gd-card gd-stat">
-          <small>INACTIVE</small>
+          <small>INACTIVE<InfoTip label="About the status">{STATUS_HINT}</InfoTip></small>
           <b className="is-red">{activity.counts.inactive}</b>
           <span>14 days or more</span>
         </div>

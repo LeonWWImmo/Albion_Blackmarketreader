@@ -215,7 +215,7 @@ export function FocusPlannerPage() {
                     value={silver(budget)}
                     onChange={(e) => setBudget(Math.max(0, Number(e.target.value.replace(/\D/g, "")) || 0))}
                   />
-                  focus
+                  focus<InfoTip label="About the focus to spend">{INFO.budget}</InfoTip>
                 </span>
                 <i aria-hidden="true">→</i>
                 <strong>+{silver(plan.total)}</strong>

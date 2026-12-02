@@ -597,10 +597,10 @@ export function LootSplitPage() {
                     {shortSilver(split.pool)} to share{split.repairs > 0 && <> · {shortSilver(split.repairs)} repairs back</>}
                   </span>
                 </div>
-                <div className="ls-cols" aria-hidden="true">
+                <div className="ls-cols">
                   <span>Player</span>
-                  <span>Share</span>
-                  <span>Repairs</span>
+                  <span>Share<InfoTip label="About the share">100 % = a full cut, 50 % = half.</InfoTip></span>
+                  <span>Repairs<InfoTip label="About repairs">Paid back to this player before the split.</InfoTip></span>
                   <span>Gets</span>
                 </div>
                 <ul className="ls-players">

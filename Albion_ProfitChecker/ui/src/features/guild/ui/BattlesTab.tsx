@@ -6,6 +6,7 @@ import { GuildApiError, battlePath, fightPath, guildPath, type AttendanceFight, 
 import { cachedFights, loadFights } from "../core/guildData";
 import { timeAgo } from "../core/view";
 import { Loading } from "./Loading";
+import { InfoTip } from "@shared/ui/InfoTip";
 
 const SIZES = [
   { min: 0, label: "All fights" },
@@ -75,7 +76,7 @@ function FightList({ data }: { data: GuildPageData }) {
       </div>
       <div className="gd-row is-head">
         <span>FIGHT</span>
-        <span className="gd-num">OF US</span>
+        <span className="gd-num">OF US<InfoTip label="About of us">How many members of this guild were in the fight.</InfoTip></span>
         <span className="gd-num">KILLS / DEATHS</span>
         <span className="gd-num gd-col-mid">FAME</span>
         <span className="gd-num gd-col-mid">RESULT</span>

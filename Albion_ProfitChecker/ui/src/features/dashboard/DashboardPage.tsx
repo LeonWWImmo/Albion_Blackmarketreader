@@ -1260,7 +1260,7 @@ export function DashboardPage() {
         {premiumVisible() ? <LiveMarket region={region} nameOf={baseName} /> : null}
 
         <section className="kpi-row">
-          <article className="kpi-card"><span className="kpi-label">Signals</span><strong className="kpi-value">{kpis.deals}</strong></article>
+          <article className="kpi-card"><span className="kpi-label">Signals<InfoTip label="About signals">How many deals your filters and search leave in the cards below.</InfoTip></span><strong className="kpi-value">{kpis.deals}</strong></article>
           <article className="kpi-card"><span className="kpi-label">Top Spread<InfoTip label="About the top spread">The highest profit % among the cards below.</InfoTip></span><strong className="kpi-value">{kpis.best}</strong></article>
           <article className="kpi-card"><span className="kpi-label">Avg ROI<InfoTip label="About the average ROI">The average profit % of the cards below.</InfoTip></span><strong className="kpi-value">{kpis.avg}</strong></article>
           <article className="kpi-card"><span className="kpi-label">Top Silver / Item<InfoTip label="About top silver per item">The biggest gap between the Black Market price and the city price among the cards below, in silver per item.</InfoTip></span><strong className="kpi-value">{kpis.silver}</strong></article>
