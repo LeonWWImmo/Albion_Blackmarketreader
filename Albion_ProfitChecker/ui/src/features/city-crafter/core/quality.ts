@@ -48,17 +48,19 @@ export const onlyQuality = (quality: number): number[] => QUALITY_NAMES.map((_, 
 export const QUALITY_PRICE_CAP = 3;
 
 /**
- * The price of each quality for selling: a quality nobody lists takes the price of the next worse one
- * that is listed (a better piece sells for at least that). A listing above QUALITY_PRICE_CAP × Normal
- * counts as not listed (one city's lone Masterpiece listing at a fantasy price would top the ranking).
- * Without a Normal listing nothing is known about the common outcome, so there is no quality pricing
- * (null): the row keeps its plain price.
+ * The price of each quality for selling. A better piece sells for at least what the next worse
+ * quality sells for (listed at that price it is the better buy), so a quality nobody lists, or one
+ * listed cheaper, takes the worse quality's price: more quality never lowers the price. A listing
+ * above QUALITY_PRICE_CAP × Normal counts as not listed (one city's lone Masterpiece listing at a
+ * fantasy price would top the ranking). Without a Normal listing, `normal` (the cheapest listing of
+ * any quality) stands in; without either there is no quality pricing (null).
  */
-export function fillQualityPrices(prices: readonly number[]): number[] | null {
-  if (!(prices[0] > 0)) return null;
-  const cap = prices[0] * QUALITY_PRICE_CAP;
-  let last = prices[0];
-  return QUALITY_NAMES.map((_, q) => (last = prices[q] > 0 && prices[q] <= cap ? prices[q] : last));
+export function fillQualityPrices(prices: readonly number[], normal = 0): number[] | null {
+  const base = prices[0] > 0 ? prices[0] : normal;
+  if (!(base > 0)) return null;
+  const cap = base * QUALITY_PRICE_CAP;
+  let last = base;
+  return QUALITY_NAMES.map((_, q) => (q === 0 ? base : (last = prices[q] > 0 && prices[q] <= cap ? Math.max(prices[q], last) : last)));
 }
 
 /**

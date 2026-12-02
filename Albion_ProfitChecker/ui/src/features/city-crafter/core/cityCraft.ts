@@ -201,7 +201,7 @@ export function priceCraft(book: PriceBook, recipe: BmRecipe, tier: number, ench
     spike: opt.sell === "order" && avg > 0 && sale.unit > avg * SPIKE_FACTOR,
     oldestAt: Math.min(sale.at, ...parts.map((p) => p.at)),
     imported: parts.some((p) => p.city !== opt.city),
-    qualityPrices: listed ? fillQualityPrices(listed) : null
+    qualityPrices: listed ? fillQualityPrices(listed, sale.unit) : null
   };
 }
 

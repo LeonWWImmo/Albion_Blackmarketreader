@@ -68,8 +68,16 @@ describe("pricing a craft at its quality", () => {
     expect(fillQualityPrices([1500, 0, 0, 0, 5_000_000])).toEqual([1500, 1500, 1500, 1500, 1500]);
   });
 
-  it("prices no quality without a Normal listing (only a Masterpiece listed says nothing about Normal)", () => {
+  it("prices no quality without a Normal listing or a stand-in (only a Masterpiece listed says nothing about Normal)", () => {
     expect(fillQualityPrices([0, 0, 0, 0, 9000])).toBeNull();
+  });
+
+  it("uses the cheapest listing of any quality when Normal is sold out", () => {
+    expect(fillQualityPrices([0, 1200, 0, 2000, 0], 1200)).toEqual([1200, 1200, 1200, 2000, 2000]);
+  });
+
+  it("never prices a better quality below a worse one", () => {
+    expect(fillQualityPrices([1000, 900, 1500, 1300, 0])).toEqual([1000, 1000, 1500, 1500, 1500]);
   });
 
   it("prices the sell order at the shares and leaves instant sales alone", () => {
