@@ -17,14 +17,12 @@ function nextWindow(now: number): number {
   hour.setUTCMinutes(0, 0, 0);
   for (let i = 0; i < 48; i++) {
     const at = hour.getTime() + i * 60 * MIN;
-    if (WINDOWS.includes(new Date(at).getUTCHours()) && at - LEAD > now)
-      return at;
+    if (WINDOWS.includes(new Date(at).getUTCHours()) && at - LEAD > now) return at;
   }
   return now;
 }
 
-const clock = (t: number) =>
-  new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 function countdown(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -47,17 +45,10 @@ function DiscordLogo() {
 
 function JoinButton() {
   return (
-    <a
-      className="cm-join"
-      href={INVITE}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+    <a className="cm-join" href={INVITE} target="_blank" rel="noopener noreferrer">
       <DiscordLogo />
       <span>Get the Bandit Ping</span>
-      <span className="material-symbols-outlined" aria-hidden="true">
-        north_east
-      </span>
+      <span className="material-symbols-outlined" aria-hidden="true">north_east</span>
     </a>
   );
 }
@@ -73,27 +64,9 @@ type Stage = {
 
 // The one Discord message of an assault edits itself through these.
 const STAGES: ReadonlyArray<Stage> = [
-  {
-    id: "p1",
-    label: "⚠️ Incoming",
-    color: "#e0453a",
-    title: "⚠️ Bandit Assault incoming",
-    at: 2,
-  },
-  {
-    id: "p2",
-    label: "⚔️ Running",
-    color: "#f08c2e",
-    title: "⚔️ Bandit Assault running",
-    at: 17,
-  },
-  {
-    id: "p3",
-    label: "⏳ Last phase",
-    color: "#8b5cf6",
-    title: "⏳ Bandit Assault · last phase",
-    at: 62,
-  },
+  { id: "p1", label: "⚠️ Incoming", color: "#e0453a", title: "⚠️ Bandit Assault incoming", at: 2 },
+  { id: "p2", label: "⚔️ Running", color: "#f08c2e", title: "⚔️ Bandit Assault running", at: 17 },
+  { id: "p3", label: "⏳ Last phase", color: "#8b5cf6", title: "⏳ Bandit Assault · last phase", at: 62 }
 ];
 
 const relative = (ms: number) => {
@@ -107,26 +80,17 @@ function PingCard({ stage, hour }: { stage: number; hour: number }) {
   const begin = hour - LEAD;
   const now = begin + s.at * MIN;
   const ends = [hour, hour + 45 * MIN, hour + FIGHT];
-  const lines = [
-    "🔴 Warning · fight starts",
-    "🟠 Fight · last phase",
-    "🟣 Last phase · ends",
-  ];
+  const lines = ["🔴 Warning · fight starts", "🟠 Fight · last phase", "🟣 Last phase · ends"];
   return (
     <div className="cm-msg">
-      <div className="cm-avatar cm-avatar-bot bp-avatar" aria-hidden="true">
-        ⚔
-      </div>
+      <div className="cm-avatar cm-avatar-bot bp-avatar" aria-hidden="true">⚔</div>
       <div className="cm-msg-body">
         <div className="cm-msg-head">
           <b>Bandit Ping</b>
           <span className="cm-app">APP</span>
           <span className="cm-time">Today at {clock(now)}</span>
         </div>
-        <div
-          className="cm-card bp-card"
-          style={{ ["--accent" as string]: s.color }}
-        >
+        <div className="cm-card bp-card" style={{ ["--accent" as string]: s.color }}>
           <p className="cm-kicker">BANDIT PING · EU</p>
           <p className="bp-card-title">{s.title}</p>
           {stage === 0 && (
@@ -142,16 +106,13 @@ function PingCard({ stage, hour }: { stage: number; hour: number }) {
               Running since {clock(hour)} · last phase {relative(ends[1] - now)}
             </p>
           )}
-          {stage === 2 && (
-            <p className="cm-big">Ends {relative(ends[2] - now)}</p>
-          )}
+          {stage === 2 && <p className="cm-big">Ends {relative(ends[2] - now)}</p>}
           <div className="bp-fields">
             <p>
               <small>Server</small>🇪🇺 Europe
             </p>
             <p>
-              <small>Starts</small>
-              {clock(hour)}
+              <small>Starts</small>{clock(hour)}
             </p>
           </div>
           <p className="cm-muted">Timeline</p>
@@ -172,15 +133,9 @@ export function BanditPingPage() {
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
-    document.title =
-      "Bandit Assault Ping for Albion Online · Blackmarket Reader";
+    document.title = "Bandit Assault Ping for Albion Online · Blackmarket Reader";
     document.body.classList.add("community-page");
-    document.body.classList.remove(
-      "landing-body",
-      "dashboard-body",
-      "bm-crafter",
-      "panel-open",
-    );
+    document.body.classList.remove("landing-body", "dashboard-body", "bm-crafter", "panel-open");
     return () => {
       document.body.classList.remove("community-page");
     };
@@ -193,15 +148,8 @@ export function BanditPingPage() {
 
   // the preview walks through the stages by itself until someone clicks one
   useEffect(() => {
-    if (
-      touched ||
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const timer = window.setInterval(
-      () => setStage((i) => (i + 1) % STAGES.length),
-      ROTATE_MS,
-    );
+    if (touched || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setStage((i) => (i + 1) % STAGES.length), ROTATE_MS);
     return () => window.clearInterval(timer);
   }, [touched]);
 
@@ -225,12 +173,7 @@ export function BanditPingPage() {
           <a className="nav-link" href="/community">
             Community
           </a>
-          <a
-            className="nav-link"
-            href={INVITE}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="nav-link" href={INVITE} target="_blank" rel="noopener noreferrer">
             Discord
           </a>
         </nav>
@@ -244,16 +187,14 @@ export function BanditPingPage() {
           <span className="bp-title-hot">Get pinged before it starts.</span>
         </h1>
         <p className="cm-sub">
-          Europe and the Americas. One ping the moment the game announces a
-          Bandit Assault, about 15 minutes before the fight. The message updates
-          itself until it is over.
+          Europe and the Americas. One ping the moment the game announces a Bandit Assault, about 15 minutes before
+          the fight. The message updates itself until it is over.
         </p>
         <div className="bp-next" aria-live="off">
           <p className="bp-next-label">Next possible assault</p>
           <p className="bp-next-time">{countdown(hour - now)}</p>
           <p className="bp-next-sub">
-            at <b>{clock(hour)}</b> your time · ping ~15 min earlier · not every
-            window has one
+            at <b>{clock(hour)}</b> your time · ping ~15 min earlier · not every window has one
           </p>
           <ul className="bp-windows" aria-label="Next possible starts">
             {upcoming.map((t, i) => (
@@ -271,11 +212,7 @@ export function BanditPingPage() {
       <section className="cm-preview" aria-label="What the ping looks like">
         <h2 className="cm-h2">What you get</h2>
         <div className="cm-window">
-          <div
-            className="cm-side"
-            role="tablist"
-            aria-label="Stages of an assault"
-          >
+          <div className="cm-side" role="tablist" aria-label="Stages of an assault">
             <p className="cm-server">Blackmarket Reader</p>
             <p className="cm-cat">🏴‍☠️ BANDIT</p>
             {STAGES.map((s, i) => (
@@ -311,16 +248,9 @@ export function BanditPingPage() {
         </div>
       </section>
 
-      <section
-        className="cm-preview bp-phases"
-        aria-label="How an assault runs"
-      >
+      <section className="cm-preview bp-phases" aria-label="How an assault runs">
         <h2 className="cm-h2">15 minutes warning, 60 minutes fight</h2>
-        <div
-          className="bp-bar"
-          role="img"
-          aria-label="Warning 15 minutes, fight 45 minutes, last phase 15 minutes"
-        >
+        <div className="bp-bar" role="img" aria-label="Warning 15 minutes, fight 45 minutes, last phase 15 minutes">
           <span className="bp-seg bp-seg-1" style={{ flex: 15 }}>
             <b>Warning</b>
             <small>15 min</small>
@@ -339,8 +269,7 @@ export function BanditPingPage() {
           </span>
         </div>
         <p className="bp-bar-note">
-          The ping arrives 1 to 4 minutes after the announcement, so you have
-          about 10 minutes to get there.
+          The ping arrives 1 to 4 minutes after the announcement, so you have about 10 minutes to get there.
         </p>
       </section>
 
@@ -350,26 +279,17 @@ export function BanditPingPage() {
           <li>
             <span aria-hidden="true">🛰️</span>
             <b>Players report it</b>
-            <p>
-              Players running the Albion Data Client send the assault to the
-              Albion Online Data Project.
-            </p>
+            <p>Players running the Albion Data Client send the assault to the Albion Online Data Project.</p>
           </li>
           <li>
             <span aria-hidden="true">👁️</span>
             <b>We watch every window</b>
-            <p>
-              Europe and the Americas, around every time an assault can start,
-              day and night.
-            </p>
+            <p>Europe and the Americas, around every time an assault can start, day and night.</p>
           </li>
           <li>
             <span aria-hidden="true">🔔</span>
             <b>Discord pings you</b>
-            <p>
-              One message per assault in #bandit-ping. It edits itself through
-              the phases, no spam.
-            </p>
+            <p>One message per assault in #bandit-ping. It edits itself through the phases, no spam.</p>
           </li>
         </ol>
       </section>
@@ -379,18 +299,15 @@ export function BanditPingPage() {
         <details>
           <summary>How early is the ping?</summary>
           <p>
-            The game announces an assault 15 minutes before the fight starts.
-            The ping comes as soon as enough players have seen that
-            announcement, usually within one to four minutes, so you have about
-            ten minutes to get ready.
+            The game announces an assault 15 minutes before the fight starts. The ping comes as soon as enough players
+            have seen that announcement, usually within one to four minutes, so you have about ten minutes to get ready.
           </p>
         </details>
         <details>
           <summary>How do I get notified?</summary>
           <p>
-            Join the Discord, open #bandit-ping and set its notifications to
-            &ldquo;All Messages&rdquo;. Each assault is one message, so your
-            phone buzzes once per assault.
+            Join the Discord, open #bandit-ping and set its notifications to &ldquo;All Messages&rdquo;. Each assault
+            is one message, so your phone buzzes once per assault.
           </p>
         </details>
         <details>
@@ -400,13 +317,8 @@ export function BanditPingPage() {
         <details>
           <summary>Does it cost anything?</summary>
           <p>
-            No. The Bandit Ping is free, like the Discord. It works because
-            players share game data: if you run the{" "}
-            <a
-              href="https://www.albion-online-data.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            No. The Bandit Ping is free, like the Discord. It works because players share game data: if you run the{" "}
+            <a href="https://www.albion-online-data.com/" target="_blank" rel="noopener noreferrer">
               Albion Data Client
             </a>
             , you help it, and every price tool here.
@@ -421,9 +333,7 @@ export function BanditPingPage() {
       </section>
 
       <footer className="community-footer">
-        <p className="metallic-text">
-          RomulusKings Marketreader &copy; {new Date().getFullYear()}
-        </p>
+        <p className="metallic-text">RomulusKings Marketreader &copy; {new Date().getFullYear()}</p>
       </footer>
     </>
   );
