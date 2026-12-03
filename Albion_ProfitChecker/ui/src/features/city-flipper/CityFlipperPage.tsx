@@ -78,7 +78,7 @@ function Odometer({ value }: { value: number }) {
   const chars = [...text];
   let digit = 0;
   return (
-    <span className="cf-odo" role="img" aria-label={`${text} silver a day`}>
+    <span className="cf-odo" role="img" aria-label={`${text} potential silver a day`}>
       {chars.map((ch, i) => {
         // keyed from the right, so a column keeps its place (and rolls) when the number changes
         const key = chars.length - i;
@@ -266,17 +266,17 @@ export function CityFlipperPage() {
               <p className="cf-label">
                 {picked ? (
                   <>
-                    What flipping out of <b>{picked.city}</b> could make today
+                    Potential flips out of <b>{picked.city}</b> today
                   </>
                 ) : (
                   <>
-                    Silver on the table today, <b>all 7 cities</b>
+                    Potential flips today, <b>all 7 cities</b>
                   </>
                 )}
               </p>
-              <div className="cf-odo-row" title="Profit per item × what the target market sells a day, for the 10 best items of each city. With other flippers it is less.">
+              <div className="cf-odo-row" title="Potential: profit per item × what the target market sells a day, for the 10 best items of each city. With other flippers it is less.">
                 <Odometer value={picked ? picked.perDay : total} />
-                <span className="cf-unit">silver / day</span>
+                <span className="cf-unit">potential silver / day</span>
               </div>
               <span className="cc-badges">
                 <span className="cc-live">
@@ -328,13 +328,16 @@ export function CityFlipperPage() {
                   aria-pressed={c.city === opts.from}
                   onClick={() => set("from", c.city === opts.from ? "ALL" : c.city)}
                   style={{ "--fill": best > 0 ? `${Math.round((c.perDay / best) * 100)}%` : "0%" } as CSSProperties}
-                  title="Profit per item × what the target market sells a day, for the 10 best items from here. With other flippers it is less."
+                  title="Potential: profit per item × what the target market sells a day, for the 10 best items from here. With other flippers it is less."
                 >
                   <span className="cf-city-head">
                     <Crest city={c.city} size={24} />
                     <b>{c.city}</b>
                   </span>
-                  <strong>{c.perDay ? short(c.perDay) : "–"}</strong>
+                  <strong>
+                    {c.perDay ? short(c.perDay) : "–"}
+                    <em> potential / day</em>
+                  </strong>
                   <small>
                     {c.count} items{c.mostlyTo ? ` · to ${c.mostlyTo}` : ""}
                   </small>

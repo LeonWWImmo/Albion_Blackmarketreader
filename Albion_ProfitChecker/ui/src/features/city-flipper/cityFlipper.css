@@ -155,6 +155,11 @@
   font: 800 17px "JetBrains Mono", ui-monospace, monospace;
   color: var(--cc-gold-hi);
 }
+.cf-city strong em {
+  font: 600 11px "Space Grotesk", sans-serif;
+  font-style: normal;
+  color: var(--cc-muted);
+}
 .cf-city small {
   color: var(--cc-muted);
   font-size: 12px;
