@@ -20,8 +20,11 @@ export function clearMemory() {
   hour.count = 0;
 }
 
-// error texts can echo what a visitor typed, so emails never reach Discord
-const clean = (value, max) => (typeof value === "string" ? value.slice(0, max).replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "[email]") : "");
+// error texts can echo what a visitor typed, so emails never reach Discord. Safari and Firefox write a
+// stack frame as "name@https://...": that is no email, and the frame is what says where it broke.
+const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/g;
+const FRAME = /@[a-z][\w+.-]*:\/\//i;
+const clean = (value, max) => (typeof value === "string" ? value.slice(0, max).replace(EMAIL, (hit) => (FRAME.test(hit) ? hit : "[email]")) : "");
 
 /** The same error from the same place gets the same key, whatever the visitor. */
 export function fingerprint(message, stack) {

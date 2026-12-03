@@ -84,6 +84,14 @@ describe("client error endpoint", () => {
     expect(content.split("\n")[0]).toContain("/x'**fake**");
   });
 
+  it("keeps Safari stack frames (name@https://...) while it masks emails", async () => {
+    const stack = "RangeError: Maximum call stack size exceeded.\nrender@https://blackmarketreader.com/assets/index-abc.js:1:2345\n@https://blackmarketreader.com/:198:39\nfrom a.b@example.org";
+    await call({ ...report("RangeError: Maximum call stack size exceeded."), stack });
+    const { content } = JSON.parse(posts[0].init.body);
+    expect(content).toContain("render@https://blackmarketreader.com/assets/index-abc.js:1:2345");
+    expect(content).not.toContain("a.b@example.org");
+  });
+
   it("still answers when Discord fails", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("down"); }));
     vi.spyOn(console, "error").mockImplementation(() => {});
