@@ -1,5 +1,5 @@
-// The live market's math (premium, see api/_lib/marketLive.js for the snapshot): the best route
-// per item from the prices as they stand now, after Albion's market fees.
+// The live market's math (premium, see api/_lib/marketLive.js for the snapshot): every route of
+// every item from the prices as they stand now, after Albion's market fees.
 
 /** One market of one item: 0 for nothing, else [sell, sellAt, buy, buyAt] (prices in silver, times in minutes since 1970). */
 export type PriceCell = 0 | [number, number, number, number];
@@ -21,12 +21,6 @@ export const SALES_TAX = { premium: 0.04, normal: 0.08 };
 export const SETUP_FEE = 0.025;
 
 export type FlipOptions = {
-  /** bm: city -> Black Market; city: city -> another city */
-  kind: "bm" | "city";
-  /** a city or "ALL" */
-  from: string;
-  /** a city or "ALL" (city flips only) */
-  to: string;
   /** instant: sell into the best buy order; order: list a sell order at the cheapest listing (the Black Market is always instant) */
   mode: "instant" | "order";
   albionPremium: boolean;
@@ -106,38 +100,44 @@ export function routeFor(
 const better = (sort: FlipOptions["sort"]) => (a: Flip, b: Flip) =>
   sort === "silver" ? b.profit - a.profit : sort === "sold" ? (b.sold ?? -1) - (a.sold ?? -1) || b.profitPct - a.profitPct : b.profitPct - a.profitPct;
 
+export type RouteOptions = Omit<FlipOptions, "sort">;
+
 /**
- * The best route of every item that passes the filters (one row per item; the detail shows all
- * markets), sorted by opts.sort. nameOf gives the readable name for the search.
+ * Every route of every item that passes the filters, not only the best one: each city to each
+ * other city (sold as `mode` says) and to the Black Market (always into its buy orders). The trade
+ * matrix groups these by route; the list takes the best per item from them.
  */
-export function computeFlips(snap: LiveSnapshot, opts: FlipOptions, nowMinute: number, nameOf: (id: string) => string): Flip[] {
-  const pick = better(opts.sort);
+export function computeRoutes(snap: LiveSnapshot, opts: RouteOptions, nowMinute: number, nameOf: (id: string) => string): Flip[] {
   const term = opts.search.trim().toLowerCase();
   const all = snap.locations.map((_, i) => i);
-  const sources = opts.from === "ALL" ? all : all.filter((i) => snap.locations[i] === opts.from);
-  const targets =
-    opts.kind === "bm"
-      ? all.filter((i) => snap.locations[i] === BLACK_MARKET)
-      : all.filter((i) => snap.locations[i] !== BLACK_MARKET && (opts.to === "ALL" || snap.locations[i] === opts.to));
-  // before the first volume run there are no sales numbers: then the filter would hide everything
+  const sources = all.filter((i) => snap.locations[i] !== BLACK_MARKET);
   const minSold = Object.keys(snap.volume).length ? opts.minSold : 0;
   const out: Flip[] = [];
   for (const id of Object.keys(snap.prices)) {
     if (opts.tier !== "ALL" && tierOf(id) !== opts.tier) continue;
     if (term && !id.toLowerCase().includes(term) && !nameOf(id).toLowerCase().includes(term)) continue;
-    let best: Flip | null = null;
     for (const s of sources) {
-      for (const t of targets) {
+      for (const t of all) {
         const flip = routeFor(id, snap, s, t, opts, nowMinute);
         if (!flip || flip.profit <= 0 || flip.profitPct < opts.minProfitPct) continue;
         if (opts.maxCost != null && flip.buy > opts.maxCost) continue;
         if (minSold > 0 && (flip.sold ?? 0) < minSold) continue;
-        if (!best || pick(flip, best) < 0) best = flip;
+        out.push(flip);
       }
     }
-    if (best) out.push(best);
   }
-  return out.sort(pick);
+  return out;
+}
+
+/** The best of each item's routes (by `sort`), best first. */
+export function bestPerItem(routes: readonly Flip[], sort: FlipOptions["sort"]): Flip[] {
+  const pick = better(sort);
+  const best = new Map<string, Flip>();
+  for (const r of routes) {
+    const hit = best.get(r.id);
+    if (!hit || pick(r, hit) < 0) best.set(r.id, r);
+  }
+  return [...best.values()].sort(pick);
 }
 
 /** "now", "12m", "3h", "2d" */

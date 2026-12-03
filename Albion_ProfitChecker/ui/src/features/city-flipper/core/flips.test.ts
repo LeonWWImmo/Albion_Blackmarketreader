@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageLabel, computeFlips, routeFor, type FlipOptions, type LiveSnapshot, type PriceCell } from "./flips";
+import { ageLabel, bestPerItem, computeRoutes, routeFor, type Flip, type FlipOptions, type LiveSnapshot, type PriceCell } from "./flips";
 
 const LOCATIONS = ["Black Market", "Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 const NOW = 1000000;
@@ -22,9 +22,6 @@ const snap = (prices: LiveSnapshot["prices"], volume: LiveSnapshot["volume"] = {
 });
 
 const OPTS: FlipOptions = {
-  kind: "city",
-  from: "ALL",
-  to: "ALL",
   mode: "instant",
   albionPremium: true,
   maxAgeH: 6,
@@ -59,7 +56,7 @@ describe("routeFor", () => {
   });
 });
 
-describe("computeFlips", () => {
+describe("computeRoutes", () => {
   const s = snap(
     {
       T4_BAG: cells({ Martlock: [1000, 900], "Black Market": [0, 2000], Lymhurst: [1500, 1300] }),
@@ -68,41 +65,43 @@ describe("computeFlips", () => {
     },
     { T5_BAG: LOCATIONS.map((n) => (n === "Black Market" ? [30, 11800] : 0)) }
   );
+  const routes = (opts: Partial<FlipOptions> = {}) => computeRoutes(s, { ...OPTS, ...opts }, NOW, name);
+  const ids = (list: Flip[]) => list.map((f) => `${f.id} ${f.from}>${f.to}`).sort();
 
-  it("Black Market: the best city per item into the Black Market, sorted by profit %", () => {
-    const flips = computeFlips(s, { ...OPTS, kind: "bm" }, NOW, name);
-    expect(flips.map((f) => [f.id, f.from, f.to])).toEqual([
-      ["T4_BAG", "Martlock", "Black Market"],
-      ["T5_BAG", "Thetford", "Black Market"]
-    ]);
-    expect(flips[1].sold).toBe(30);
+  it("every route of every item, the Black Market's included, never out of the Black Market", () => {
+    expect(ids(routes())).toEqual(["T4_BAG Lymhurst>Black Market", "T4_BAG Martlock>Black Market", "T4_BAG Martlock>Lymhurst", "T4_OTHER Martlock>Caerleon", "T5_BAG Thetford>Black Market"]);
   });
 
-  it("city to city: never the Black Market, the sell mode decides the price", () => {
-    const instant = computeFlips(s, OPTS, NOW, name);
-    expect(instant.map((f) => [f.id, f.from, f.to])).toEqual([
-      ["T4_OTHER", "Martlock", "Caerleon"],
-      ["T4_BAG", "Martlock", "Lymhurst"]
-    ]);
-    expect(instant[0].suspect).toBe(true);
-    const order = computeFlips(s, { ...OPTS, mode: "order" }, NOW, name);
-    expect(order.map((f) => [f.id, f.to, f.sell])).toEqual([["T4_BAG", "Lymhurst", 1500]]);
+  it("the sell mode sets the city price, the Black Market is always its buy order", () => {
+    const order = routes({ mode: "order" });
+    expect(ids(order)).toEqual(["T4_BAG Lymhurst>Black Market", "T4_BAG Martlock>Black Market", "T4_BAG Martlock>Lymhurst", "T5_BAG Thetford>Black Market"]);
+    expect(order.find((f) => f.to === "Lymhurst")).toMatchObject({ sell: 1500, instant: false });
+    expect(order.find((f) => f.id === "T5_BAG")).toMatchObject({ sell: 12000, instant: true, sold: 30 });
   });
 
-  it("sorts by silver and filters by markets, tier, cost, volume and name", () => {
-    const bm = { ...OPTS, kind: "bm" as const };
-    expect(computeFlips(s, { ...bm, sort: "silver" }, NOW, name)[0].id).toBe("T5_BAG");
-    expect(computeFlips(s, { ...OPTS, to: "Caerleon" }, NOW, name).map((f) => f.id)).toEqual(["T4_OTHER"]);
-    expect(computeFlips(s, { ...bm, from: "Thetford" }, NOW, name).map((f) => f.id)).toEqual(["T5_BAG"]);
-    expect(computeFlips(s, { ...bm, tier: "T5" }, NOW, name).map((f) => f.id)).toEqual(["T5_BAG"]);
-    expect(computeFlips(s, { ...bm, maxCost: 5000 }, NOW, name).map((f) => f.id)).not.toContain("T5_BAG");
-    expect(computeFlips(s, { ...bm, minSold: 10 }, NOW, name).map((f) => f.id)).toEqual(["T5_BAG"]);
-    expect(computeFlips(s, { ...bm, search: "bag" }, NOW, name).map((f) => f.id).sort()).toEqual(["T4_BAG", "T5_BAG"]);
-    expect(computeFlips(s, { ...bm, minProfitPct: 50 }, NOW, name).map((f) => f.id)).not.toContain("T5_BAG");
+  it("filters by tier, cost, volume, name and profit %", () => {
+    expect(ids(routes({ tier: "T5" }))).toEqual(["T5_BAG Thetford>Black Market"]);
+    expect(ids(routes({ maxCost: 5000 }))).not.toContain("T5_BAG Thetford>Black Market");
+    expect(ids(routes({ minSold: 10 }))).toEqual(["T5_BAG Thetford>Black Market"]);
+    expect(ids(routes({ search: "bag" }))).not.toContain("T4_OTHER Martlock>Caerleon");
+    expect(ids(routes({ minProfitPct: 50 }))).not.toContain("T5_BAG Thetford>Black Market");
   });
 
   it("ignores the sold/day filter while the snapshot has no sales numbers yet", () => {
-    expect(computeFlips({ ...s, volume: {} }, { ...OPTS, kind: "bm", minSold: 5 }, NOW, name)).toHaveLength(2);
+    expect(computeRoutes({ ...s, volume: {} }, { ...OPTS, minSold: 5 }, NOW, name)).toHaveLength(5);
+  });
+});
+
+describe("bestPerItem", () => {
+  it("keeps each item's best route and sorts them", () => {
+    const all = computeRoutes(
+      snap({ T4_BAG: cells({ Martlock: [1000, 900], "Black Market": [0, 2000], Lymhurst: [1500, 1300] }), T5_BAG: cells({ Thetford: [10000, 0], "Black Market": [0, 12000] }) }),
+      OPTS,
+      NOW,
+      name
+    );
+    expect(bestPerItem(all, "pct").map((f) => `${f.id} ${f.to}`)).toEqual(["T4_BAG Black Market", "T5_BAG Black Market"]);
+    expect(bestPerItem(all, "silver")[0].id).toBe("T5_BAG");
   });
 });
 
