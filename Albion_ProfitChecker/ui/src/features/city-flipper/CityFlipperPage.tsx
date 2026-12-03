@@ -64,6 +64,76 @@ function Crest({ city, size = 20 }: { city: string; size?: number }) {
   );
 }
 
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+/** A number whose digits roll into place like an odometer (and roll again when it changes). */
+function Odometer({ value }: { value: number }) {
+  const text = Math.round(value).toLocaleString("de-DE");
+  // start at 0 so the digits roll in on the first paint
+  const [rolled, setRolled] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setRolled(true), 60);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const chars = [...text];
+  let digit = 0;
+  return (
+    <span className="cf-odo" role="img" aria-label={`${text} silver a day`}>
+      {chars.map((ch, i) => {
+        // keyed from the right, so a column keeps its place (and rolls) when the number changes
+        const key = chars.length - i;
+        if (!/\d/.test(ch))
+          return (
+            <span key={`s${key}`} className="cf-odo-sep" aria-hidden="true">
+              {ch}
+            </span>
+          );
+        const delay = digit++ * 70;
+        return (
+          <span key={key} className="cf-odo-digit" aria-hidden="true">
+            <span style={{ transform: `translateY(-${rolled ? Number(ch) : 0}em)`, transitionDelay: `${delay}ms` }}>
+              {DIGITS.map((n) => (
+                <i key={n}>{n}</i>
+              ))}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** A ring that runs down to the next snapshot (one every 30 minutes). */
+function NextPrices({ pricesAt }: { pricesAt: number }) {
+  const [nowMs, setNowMs] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const left = Math.max(0, pricesAt + NEXT_AFTER_MIN * 60000 - nowMs);
+  const share = Math.min(1, left / (30 * 60000));
+  const r = 48;
+  const length = 2 * Math.PI * r;
+  return (
+    <div className="cf-next" aria-label="Time until the next prices">
+      <div className="cf-ring">
+        <svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
+          <defs>
+            <linearGradient id="cf-ring-gold">
+              <stop offset="0" stopColor="#b8862f" />
+              <stop offset="1" stopColor="#ffe7a8" />
+            </linearGradient>
+          </defs>
+          <circle cx="55" cy="55" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
+          <circle cx="55" cy="55" r={r} fill="none" stroke="url(#cf-ring-gold)" strokeWidth="6" strokeLinecap="round" strokeDasharray={length} strokeDashoffset={length * (1 - share)} />
+        </svg>
+        <b>{left > 0 ? `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}` : "soon"}</b>
+      </div>
+      new prices in
+    </div>
+  );
+}
+
 /** A price's age, green while fresh, red when old. */
 function Age({ at, now }: { at: number; now: number }) {
   const minutes = now - at;
@@ -165,6 +235,8 @@ export function CityFlipperPage() {
   if (!visible) return <Navigate to="/" replace />;
 
   const best = Math.max(0, ...cities.map((c) => c.perDay));
+  const total = cities.reduce((sum, c) => sum + c.perDay, 0);
+  const picked = cities.find((c) => c.city === opts.from) ?? null;
   const sinceMin = pricesAt ? now - pricesAt / 60000 : 0;
   const sellCities = (snap?.locations ?? BUY_CITIES).filter((m) => m !== BLACK_MARKET && m !== opts.from);
 
@@ -187,29 +259,52 @@ export function CityFlipperPage() {
       </header>
 
       <main className="cc-main">
-        <section className="cc-hero">
-          <span className="cc-kicker">✦ Premium · City Flipper</span>
-          <h2>Buy low, sell high.</h2>
-          <p>Buy in one city, carry it over and sell in another city or to the Black Market. Every item in all eight markets, after tax and fees.</p>
-          {snap && pricesAt ? (
-            <span className="cc-badges">
-              <span className="cc-live">
-                <i /> Live prices · {span(sinceMin)} ago
-              </span>
-              {medianAge != null ? (
-                <span
-                  className="cf-badge"
-                  title="Half the flips below have both prices younger than this. Players with the Albion Data Client report what they see, so quiet markets are seen less often."
-                >
-                  Prices seen ~{span(medianAge)} ago
+        {snap && pricesAt ? (
+          <section className="cc-hero cf-hero">
+            <div className="cf-hero-main">
+              <span className="cc-kicker">✦ Premium · City Flipper</span>
+              <p className="cf-label">
+                {picked ? (
+                  <>
+                    What flipping out of <b>{picked.city}</b> could make today
+                  </>
+                ) : (
+                  <>
+                    Silver on the table today, <b>all 7 cities</b>
+                  </>
+                )}
+              </p>
+              <div className="cf-odo-row" title="Profit per item × what the target market sells a day, for the 10 best items of each city. With other flippers it is less.">
+                <Odometer value={picked ? picked.perDay : total} />
+                <span className="cf-unit">silver / day</span>
+              </div>
+              <span className="cc-badges">
+                <span className="cc-live">
+                  <i /> Live prices · {span(sinceMin)} ago
                 </span>
-              ) : null}
-              <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
-                {busy ? "Loading…" : "↻ Refresh"}
-              </button>
-            </span>
-          ) : null}
-        </section>
+                {medianAge != null ? (
+                  <span
+                    className="cf-badge"
+                    title="Half the flips below have both prices younger than this. Players with the Albion Data Client report what they see, so quiet markets are seen less often."
+                  >
+                    Prices seen ~{span(medianAge)} ago
+                  </span>
+                ) : null}
+                <span className="cf-badge">After tax and fees</span>
+                <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
+                  {busy ? "Loading…" : "↻ Refresh"}
+                </button>
+              </span>
+            </div>
+            <NextPrices pricesAt={pricesAt} />
+          </section>
+        ) : (
+          <section className="cc-hero">
+            <span className="cc-kicker">✦ Premium · City Flipper</span>
+            <h2>Buy low, sell high.</h2>
+            <p>Buy in one city, carry it over and sell in another city or to the Black Market. Every item in all eight markets, after tax and fees.</p>
+          </section>
+        )}
 
         {live.kind === "guest" || live.kind === "locked" ? <Locked guest={live.kind === "guest"} /> : null}
         {live.kind === "loading" ? <p className="cc-note">Loading the live market…</p> : null}
@@ -224,29 +319,25 @@ export function CityFlipperPage() {
 
         {snap ? (
           <>
-            <section className="cc-cities" aria-label="The city you buy in">
+            <section className="cf-strip" aria-label="The city you buy in">
               {cities.map((c) => (
                 <button
                   key={c.city}
                   type="button"
-                  className={`cc-city${c.city === opts.from ? " is-on" : ""}`}
+                  className={`cf-city${c.city === opts.from ? " is-on" : ""}`}
                   aria-pressed={c.city === opts.from}
                   onClick={() => set("from", c.city === opts.from ? "ALL" : c.city)}
                   style={{ "--fill": best > 0 ? `${Math.round((c.perDay / best) * 100)}%` : "0%" } as CSSProperties}
                   title="Profit per item × what the target market sells a day, for the 10 best items from here. With other flippers it is less."
                 >
-                  <span className="cc-city-head">
-                    <Crest city={c.city} size={30} />
+                  <span className="cf-city-head">
+                    <Crest city={c.city} size={24} />
                     <b>{c.city}</b>
                   </span>
-                  <span className="cc-city-sum">
-                    <strong>{c.perDay ? short(c.perDay) : "–"}</strong> a day
-                  </span>
-                  <span className="cc-city-meta">{c.count} items pay</span>
-                  <span className="cc-city-bar" aria-hidden="true">
-                    <i />
-                  </span>
-                  <small>{c.mostlyTo ? `Most silver: to ${c.mostlyTo}` : "Nothing pays from here now"}</small>
+                  <strong>{c.perDay ? short(c.perDay) : "–"}</strong>
+                  <small>
+                    {c.count} items{c.mostlyTo ? ` · to ${c.mostlyTo}` : ""}
+                  </small>
                 </button>
               ))}
             </section>
