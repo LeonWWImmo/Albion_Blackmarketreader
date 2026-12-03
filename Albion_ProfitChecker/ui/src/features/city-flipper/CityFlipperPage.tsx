@@ -138,18 +138,20 @@ export function CityFlipperPage() {
     () => (snap ? computeRoutes(snap, { ...opts, search }, now, nameOf).filter((r) => opts.to === "ALL" || r.to === opts.to) : []),
     [snap, opts, search, now, nameOf]
   );
-  // per city you can buy in: how many items pay from there and the best of them (no suspect prices)
+  // per city you can buy in: how many items pay from there and what they could make a day, like the
+  // City Crafter's cards: profit × sold a day of the 10 best items (no suspect prices)
   const cities = useMemo(
     () =>
       BUY_CITIES.map((city) => {
-        const list = bestPerItem(
+        const top = bestPerItem(
           routes.filter((r) => r.from === city && !r.suspect),
           "silver"
         );
+        const daily = top.map((f) => ({ to: f.to, perDay: f.profit * (f.sold ?? 0) })).sort((a, b) => b.perDay - a.perDay).slice(0, 10);
         const byTarget = new Map<string, number>();
-        for (const f of list) byTarget.set(f.to, (byTarget.get(f.to) ?? 0) + f.profit);
+        for (const f of daily) byTarget.set(f.to, (byTarget.get(f.to) ?? 0) + f.perDay);
         const mostlyTo = [...byTarget].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-        return { city, count: list.length, best: list[0]?.profit ?? 0, mostlyTo };
+        return { city, count: top.length, perDay: daily.reduce((sum, f) => sum + f.perDay, 0), mostlyTo };
       }),
     [routes]
   );
@@ -162,7 +164,7 @@ export function CityFlipperPage() {
 
   if (!visible) return <Navigate to="/" replace />;
 
-  const best = Math.max(0, ...cities.map((c) => c.best));
+  const best = Math.max(0, ...cities.map((c) => c.perDay));
   const sinceMin = pricesAt ? now - pricesAt / 60000 : 0;
   const sellCities = (snap?.locations ?? BUY_CITIES).filter((m) => m !== BLACK_MARKET && m !== opts.from);
 
@@ -230,14 +232,15 @@ export function CityFlipperPage() {
                   className={`cc-city${c.city === opts.from ? " is-on" : ""}`}
                   aria-pressed={c.city === opts.from}
                   onClick={() => set("from", c.city === opts.from ? "ALL" : c.city)}
-                  style={{ "--fill": best > 0 ? `${Math.round((c.best / best) * 100)}%` : "0%" } as CSSProperties}
+                  style={{ "--fill": best > 0 ? `${Math.round((c.perDay / best) * 100)}%` : "0%" } as CSSProperties}
+                  title="Profit per item × what the target market sells a day, for the 10 best items from here. With other flippers it is less."
                 >
                   <span className="cc-city-head">
                     <Crest city={c.city} size={30} />
                     <b>{c.city}</b>
                   </span>
                   <span className="cc-city-sum">
-                    <strong>{c.best ? `+${short(c.best)}` : "–"}</strong> best flip
+                    <strong>{c.perDay ? short(c.perDay) : "–"}</strong> a day
                   </span>
                   <span className="cc-city-meta">{c.count} items pay</span>
                   <span className="cc-city-bar" aria-hidden="true">
