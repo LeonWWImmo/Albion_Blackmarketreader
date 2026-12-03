@@ -30,6 +30,16 @@ import "./cityCrafter.css";
 const PAGE = 40;
 /** sell at the odds of the player's specs, or at one quality ("0" Normal to "4" Masterpiece) */
 const ODDS = "odds";
+/** each city's banner colour */
+const CITY_COLOR: Record<string, string> = {
+  Caerleon: "#e0573f",
+  Bridgewatch: "#e3a23b",
+  "Fort Sterling": "#cfd8e3",
+  Lymhurst: "#7cc36a",
+  Martlock: "#5b9be0",
+  Thetford: "#b07ae0",
+  Brecilien: "#4fc2a8"
+};
 
 type SortKey = "daily" | "profit" | "roi";
 
@@ -198,53 +208,26 @@ export function CityCrafterPage() {
 
       <main className="cc-main">
         {live.kind === "ok" && book && recipes.length ? (
-          <section className="ccs-hero">
-            <div className="ccs-left">
+          <section className="ccb-hero">
+            <div className="ccb-head">
               <span className="cc-kicker">✦ Premium · City Crafter</span>
-              <h2 className="ccs-title">Craft where you sell.</h2>
-              <p>Buy the materials, craft and sell in one city. Every craft priced live and ranked by what it earns a day.</p>
+              <h2 className="ccb-title">Craft where you sell.</h2>
+              <p>Each banner is a city. The more gold, the more its best crafts earn a day. Pick the city you craft in.</p>
+            </div>
+            <Banners
+              picked={city}
+              onPick={setCity}
+              cities={summary.map((s) => ({ city: s.city, topDaily: s.topDaily, count: s.count, best: s.best }))}
+              best={best}
+            />
+            <div className="ccb-foot">
               {pricesAge !== null ? (
                 <span className="cc-live">
                   <i /> Live prices · {age(pricesAge)} ago
                 </span>
               ) : null}
-              <span className="ccs-step">Pick the city you craft in</span>
-              <div className="ccs-cities" role="group" aria-label="The city you craft in">
-                {summary.map((s) => {
-                  const on = s.city === city;
-                  return (
-                    <button
-                      key={s.city}
-                      type="button"
-                      className={`ccs-city${on ? " is-on" : ""}`}
-                      aria-pressed={on}
-                      onClick={() => setCity(s.city)}
-                      title={CITY_BONUS[s.city]}
-                      style={{ "--fill": best > 0 ? `${Math.round((s.topDaily / best) * 100)}%` : "0%" } as CSSProperties}
-                    >
-                      {CREST[s.city] ? <img src={assetUrl(CREST[s.city])} alt="" width={26} height={26} /> : <span className="cc-crest">B</span>}
-                      <span className="ccs-city-name">
-                        <b>{s.city}</b>
-                        {on ? <small>✓ Crafting here</small> : <small>{s.count} good crafts</small>}
-                      </span>
-                      <strong>{short(s.topDaily)}</strong>
-                    </button>
-                  );
-                })}
-              </div>
+              <span className="ccb-pill">Profit × sold a day, best 10 crafts</span>
             </div>
-            <Spotlight
-              key={city}
-              city={city}
-              count={rows.length}
-              rows={[...rows].sort((a, b) => b.dailyProfit - a.dailyProfit).slice(0, 5)}
-              onOpen={(id) => {
-                const at = rows.findIndex((row) => row.id === id);
-                if (at >= shown) setShown(at + 1);
-                setOpen(id);
-                window.setTimeout(() => document.getElementById(`cc-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-              }}
-            />
           </section>
         ) : (
           <section className="cc-hero">
@@ -419,7 +402,7 @@ function Row({ row, city, sell, now, usageFee, efficiency, open, onToggle }: Row
   const perCraft = row.focusCost ? applyFocusEfficiency(row.focusCost, efficiency) : 0;
   const focusInfo = perCraft > 0 ? { perCraft, perFocus: row.profit / perCraft, efficiency } : undefined;
   return (
-    <div id={`cc-${row.id}`} className={`cc-item${open ? " is-open" : ""}`} role="rowgroup">
+    <div className={`cc-item${open ? " is-open" : ""}`} role="rowgroup">
       <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
         <span className="cc-name" role="cell">
           <img src={iconUrl(row.id)} alt="" width={40} height={40} loading="lazy" />
@@ -452,94 +435,70 @@ function Row({ row, city, sell, now, usageFee, efficiency, open, onToggle }: Row
   );
 }
 
-/** A number that counts up from 0 when it appears. */
-function CountUp({ value, format }: { value: number; format: (n: number) => string }) {
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setShown(value);
-      return;
-    }
-    let frame = 0;
-    const start = performance.now();
-    const step = (t: number) => {
-      const p = Math.min(1, (t - start) / 900);
-      setShown(value * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [value]);
-  return <>{format(shown)}</>;
-}
-
-const SLIDE_MS = 4500;
+type BannerCity = { city: string; topDaily: number; count: number; best: { id: string; name: string } | null };
 
 /**
- * The hero's right side: the picked city, big, and its best crafts by profit a day, one after the
- * other (paused while the pointer is on it). A click opens that craft in the list below.
+ * One banner per city on a gold rod: the gold rising from its tip is what its best crafts could
+ * make a day. The picked city hangs lower and glows, the others step back. Without `onPick` the
+ * cities other than `picked` are locked links to `lockHref` (the free preview).
  */
-function Spotlight({ city, count, rows, onOpen }: { city: string; count: number; rows: CityCraftRow[]; onOpen: (id: string) => void }) {
-  const [slide, setSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (paused || rows.length < 2) return;
-    const timer = window.setTimeout(() => setSlide((s) => (s + 1) % rows.length), SLIDE_MS);
-    return () => window.clearTimeout(timer);
-  }, [slide, paused, rows.length]);
-
-  const at = rows.length ? slide % rows.length : 0;
-  const row = rows[at];
+function Banners({ cities, picked, best, onPick, lockHref }: { cities: BannerCity[]; picked: string; best: number; onPick?: (city: string) => void; lockHref?: string }) {
   return (
-    <div className="ccs-spot" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="ccs-spot-city">
-        {CREST[city] ? <img src={assetUrl(CREST[city])} alt="" width={44} height={44} /> : <span className="cc-crest">B</span>}
-        <span>
-          <small>You craft in</small>
-          <b>{city}</b>
-        </span>
-        <em>{count} crafts pay</em>
-      </div>
-      {row ? (
-        <button type="button" className="ccs-spot-body" onClick={() => onOpen(row.id)}>
-          <img key={row.id} className="ccs-art" src={iconUrl(row.id)} alt="" width={210} height={210} />
-          <span className="ccs-tag">
-            Best craft {at + 1} of {rows.length}
-          </span>
-          <span className="ccs-name">
-            {row.name}
-            <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[row.enchant] } as CSSProperties}>
-              T{row.tier}.{row.enchant}
-            </i>
-          </span>
-          <span className="ccs-big">
-            +<CountUp key={row.id} value={row.dailyProfit} format={short} /> <small>a day</small>
-          </span>
-          <span className="ccs-per">
-            <b>+{silver(row.profit)}</b> per craft × {Math.round(row.sold)} sold a day · costs {silver(row.cost)}, sells for {silver(row.sale.unit)}
-          </span>
-          <span className="ccs-open">See the shopping list ↓</span>
-        </button>
-      ) : (
-        <p className="ccs-empty">Nothing pays in {city} with these settings. Lower the profit % or sold-per-day floor below.</p>
-      )}
-      {rows.length > 1 ? (
-        <div className="ccs-dots" role="tablist" aria-label="Best crafts">
-          {rows.map((r, i) => (
+    <div>
+      <div className="ccb-rod" aria-hidden="true" />
+      <div className="ccb-banners has-pick" role="group" aria-label="The city you craft in">
+        {cities.map((c, i) => {
+          const on = c.city === picked;
+          const style = {
+            "--c": CITY_COLOR[c.city] ?? "#888",
+            "--fill": best > 0 ? `${Math.round((c.topDaily / best) * 100)}%` : "0%",
+            "--d": `${i * 90}ms`
+          } as CSSProperties;
+          const crest = CREST[c.city] ? (
+            <img src={assetUrl(CREST[c.city])} alt="" width={54} height={54} />
+          ) : (
+            <span className="cc-crest" style={{ width: 54, height: 54 }}>
+              B
+            </span>
+          );
+          if (!onPick && !on) {
+            return (
+              <a key={c.city} className="ccb is-locked" href={lockHref} style={{ ...style, "--fill": "0%" } as CSSProperties} title={CITY_BONUS[c.city]}>
+                {crest}
+                <span className="ccb-name">{c.city}</span>
+                <span className="ccb-lock">✦ Premium</span>
+              </a>
+            );
+          }
+          return (
             <button
-              key={r.id}
+              key={c.city}
               type="button"
-              role="tab"
-              aria-selected={i === at}
-              aria-label={r.name}
-              className={i < at ? "is-done" : i === at ? (paused ? "is-now is-paused" : "is-now") : ""}
-              onClick={() => setSlide(i)}
+              className={`ccb${on ? " is-on" : ""}`}
+              aria-pressed={on}
+              onClick={() => onPick?.(c.city)}
+              title={CITY_BONUS[c.city]}
+              style={style}
             >
-              <i key={i === at ? `${at}-${slide}` : undefined} />
+              {on ? <span className="ccb-flag">
+                  ✓ <span className="ccb-flag-long">Crafting </span>here
+                </span> : null}
+              {crest}
+              <span className="ccb-name">{c.city}</span>
+              <span className="ccb-num">{short(c.topDaily)}</span>
+              <span className="ccb-sub">
+                a day · {c.count} good crafts
+              </span>
+              {c.best ? (
+                <span className="ccb-best" title={`Best craft: ${c.best.name}`}>
+                  <img src={iconUrl(c.best.id)} alt="" width={22} height={22} loading="lazy" />
+                  <span>{c.best.name}</span>
+                </span>
+              ) : null}
             </button>
-          ))}
-        </div>
-      ) : null}
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -591,34 +550,13 @@ function Teaser({ region, guest }: { region: string; guest: boolean }) {
 
   return (
     <>
-      <section className="cc-cities" aria-label="Cities">
-        {CRAFT_CITIES.map((name) =>
-          name === city ? (
-            <div key={name} className="cc-city is-on" style={{ "--fill": "100%" } as CSSProperties}>
-              <span className="cc-city-head">
-                {CREST[name] ? <img src={assetUrl(CREST[name])} alt="" width={30} height={30} /> : <span className="cc-crest">B</span>}
-                <b>{name}</b>
-              </span>
-              <span className="cc-city-sum">
-                <strong>{short(here?.topDaily ?? 0)}</strong> a day
-              </span>
-              <span className="cc-city-meta">{here?.count ?? 0} good crafts</span>
-              <span className="cc-city-bar" aria-hidden="true">
-                <i />
-              </span>
-              <small>{CITY_BONUS[name]}</small>
-            </div>
-          ) : (
-            <a key={name} className="cc-city is-locked" href={guest ? `/login?next=${encodeURIComponent("/city-crafter")}` : "/premium"}>
-              <span className="cc-city-head">
-                {CREST[name] ? <img src={assetUrl(CREST[name])} alt="" width={30} height={30} /> : <span className="cc-crest">B</span>}
-                <b>{name}</b>
-              </span>
-              <span className="cc-city-lock">✦ Premium</span>
-              <small>{CITY_BONUS[name]}</small>
-            </a>
-          )
-        )}
+      <section className="ccb-hero is-teaser" aria-label="Cities">
+        <Banners
+          picked={city}
+          best={here?.topDaily ?? 0}
+          lockHref={guest ? `/login?next=${encodeURIComponent("/city-crafter")}` : "/premium"}
+          cities={CRAFT_CITIES.map((name) => ({ city: name, topDaily: name === city ? (here?.topDaily ?? 0) : 0, count: name === city ? (here?.count ?? 0) : 0, best: name === city ? (here?.top[0] ?? null) : null }))}
+        />
       </section>
 
       <section className="cc-results" aria-label={`Best crafts in ${city}`}>

@@ -143,18 +143,16 @@ async function reportReady(p) {
 const SCENES = {
   async market(p) {
     await p.goto(`${BASE}/city-flipper`, { waitUntil: "domcontentloaded" });
-    await p.locator(".lm-list").first().waitFor({ timeout: 60000 });
-    await bringUp(p, p.locator(".lm"), 70);
-    await p.waitForTimeout(1200);
+    await p.locator(".cc-item").first().waitFor({ timeout: 60000 });
+    await p.waitForTimeout(2200);
     return async () => {
-      await p.waitForTimeout(1200);
-      await glide(p, p.locator(".lm-tabs button").nth(1));
+      await p.waitForTimeout(1000);
+      await glide(p, p.locator(".cf-city").nth(4));
       await p.waitForTimeout(1600);
-      await scrollBy(p, 360);
-      await p.waitForTimeout(1400);
-      await scrollBy(p, -360, 800);
-      await glide(p, p.locator(".lm-tabs button").nth(0));
-      await p.waitForTimeout(1800);
+      await bringUp(p, p.locator(".cc-results"), 80);
+      await p.waitForTimeout(600);
+      await glide(p, p.locator(".cc-item button.cc-row").first());
+      await p.waitForTimeout(2600);
     };
   },
   async alerts(p) {
@@ -211,12 +209,12 @@ const SCENES = {
   async city(p) {
     await p.goto(`${BASE}/city-crafter`, { waitUntil: "domcontentloaded" });
     await p.locator(".cc-item").first().waitFor({ timeout: 60000 });
-    await p.waitForTimeout(1200);
+    await p.waitForTimeout(2000);
     return async () => {
       await p.waitForTimeout(1000);
-      await glide(p, p.locator(".cc-city").nth(1));
+      await glide(p, p.locator(".ccb").nth(4));
       await p.waitForTimeout(1500);
-      await glide(p, p.locator(".cc-city").nth(0));
+      await glide(p, p.locator(".ccb").nth(3));
       await p.waitForTimeout(1200);
       await bringUp(p, p.locator(".cc-results"), 80);
       await p.waitForTimeout(600);
@@ -244,7 +242,7 @@ const SCENES = {
 const ffmpeg = (...args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
 
 async function record(browser, key) {
-  // the picture: the tool as it opens (the guild: its biggest fight; the live market: the Black Market flips)
+  // the picture: the tool as it opens (the guild: its biggest fight)
   const guest = key === "guild";
   const still = await premiumContext(browser, { guest });
   const sp = await still.newPage();
@@ -253,10 +251,6 @@ async function record(browser, key) {
     await (await biggestFight(sp)).click();
     await reportReady(sp);
     await sp.waitForTimeout(1500);
-  }
-  if (key === "market") {
-    await sp.locator(".lm-tabs button").nth(1).click();
-    await sp.waitForTimeout(1200);
   }
   const png = path.join(TMP, `${key}.png`);
   await sp.screenshot({ path: png });
