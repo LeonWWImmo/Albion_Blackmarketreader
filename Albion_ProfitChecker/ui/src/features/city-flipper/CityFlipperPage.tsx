@@ -1,8 +1,8 @@
 // City Flipper (premium, hidden until the launch): buy in one market, carry it, sell in another,
-// from the live snapshot every 30 minutes (core/flips.ts). The trade matrix (TradeMatrix.tsx) shows
-// every route between the markets at once; the list below has each item's best route. The free
-// daily Black Market deals stay on the dashboard (the Blackmarket Flipper).
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+// from the live snapshot every 30 minutes (core/flips.ts). Built like the City Crafter: pick the city
+// you buy in, then each item's best route from there. The free daily Black Market deals stay on the
+// dashboard (the Blackmarket Flipper).
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
@@ -14,9 +14,8 @@ import { useSeo } from "@shared/seo/useSeo";
 import { MobileNavBurger, ToolNav, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
-import { CREST, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
+import { CREST, ENCHANT_COLOR, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
 import { ageLabel, BLACK_MARKET, bestPerItem, computeRoutes, SALES_TAX, SETUP_FEE, type Flip, type FlipOptions, type LiveSnapshot } from "./core/flips";
-import { pairKey, TradeMatrix, type Pair } from "./TradeMatrix";
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "./cityFlipper.css";
@@ -26,8 +25,10 @@ const PAGE = 40;
 const NEXT_AFTER_MIN = 32;
 const TIERS = ["ALL", "T4", "T5", "T6", "T7", "T8"];
 const AGES = [1, 3, 6, 24, 72];
+/** the markets you can buy in (the Black Market only buys) */
+const BUY_CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 
-/** the filters, and the route picked in the matrix (each side "ALL" when open) */
+/** the filters, the city you buy in and where you sell ("ALL" when open) */
 type Settings = Omit<FlipOptions, "search"> & { from: string; to: string };
 
 // city prices are seen less often than the Black Market's and city buy orders are thin, so city
@@ -47,26 +48,10 @@ const DEFAULTS: Settings = {
 
 const nowMinute = () => Math.round(Date.now() / 60000);
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const tierLabel = (id: string) => `${id.match(/^T(\d)/)?.[1] ?? "?"}.${id.match(/@([1-4])/)?.[1] ?? "0"}`;
+const tierOf = (id: string) => Number(id.match(/^T(\d)/)?.[1] ?? 0);
+const enchantOf = (id: string) => Number(id.match(/@([1-4])/)?.[1] ?? 0);
 /** minutes as "35 min" or "4 h" */
 const span = (minutes: number) => (minutes < 60 ? `${Math.max(0, Math.round(minutes))} min` : `${Math.round(minutes / 60)} h`);
-
-/** The routes of the matrix: how many items, the best and the summed profit per route (no suspect prices). */
-function groupPairs(routes: readonly Flip[]): Map<string, Pair> {
-  const pairs = new Map<string, Pair>();
-  for (const r of routes) {
-    if (r.suspect) continue;
-    const key = pairKey(r.from, r.to);
-    const p = pairs.get(key) ?? { count: 0, best: 0, total: 0, top: [] };
-    p.count += 1;
-    p.best = Math.max(p.best, r.profit);
-    p.total += r.profit;
-    p.top.push({ id: r.id, profit: r.profit });
-    pairs.set(key, p);
-  }
-  for (const p of pairs.values()) p.top = p.top.sort((a, b) => b.profit - a.profit).slice(0, 3);
-  return pairs;
-}
 
 /** A market's crest (the Black Market and Brecilien get a mark). */
 function Crest({ city, size = 20 }: { city: string; size?: number }) {
@@ -79,9 +64,10 @@ function Crest({ city, size = 20 }: { city: string; size?: number }) {
   );
 }
 
+/** A price's age, green while fresh, red when old. */
 function Age({ at, now }: { at: number; now: number }) {
   const minutes = now - at;
-  return <small className={`cf-age ${minutes <= 60 ? "is-fresh" : minutes <= 180 ? "is-ok" : "is-old"}`}>{ageLabel(at, now)}</small>;
+  return <small className={`cc-age cf-age ${minutes <= 60 ? "is-fresh" : minutes <= 180 ? "is-ok" : "is-old"}`}>{ageLabel(at, now)}</small>;
 }
 
 export function CityFlipperPage() {
@@ -147,12 +133,27 @@ export function CityFlipperPage() {
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setOpts((o) => ({ ...o, [key]: value }));
 
-  const routes = useMemo(() => (snap ? computeRoutes(snap, { ...opts, search }, now, nameOf) : []), [snap, opts, search, now, nameOf]);
-  const pairs = useMemo(() => groupPairs(routes), [routes]);
-  const flips = useMemo(
-    () => bestPerItem(routes.filter((r) => (opts.from === "ALL" || r.from === opts.from) && (opts.to === "ALL" || r.to === opts.to)), opts.sort),
-    [routes, opts.from, opts.to, opts.sort]
+  // every route that passes the filters and goes where the player sells
+  const routes = useMemo(
+    () => (snap ? computeRoutes(snap, { ...opts, search }, now, nameOf).filter((r) => opts.to === "ALL" || r.to === opts.to) : []),
+    [snap, opts, search, now, nameOf]
   );
+  // per city you can buy in: how many items pay from there and the best of them (no suspect prices)
+  const cities = useMemo(
+    () =>
+      BUY_CITIES.map((city) => {
+        const list = bestPerItem(
+          routes.filter((r) => r.from === city && !r.suspect),
+          "silver"
+        );
+        const byTarget = new Map<string, number>();
+        for (const f of list) byTarget.set(f.to, (byTarget.get(f.to) ?? 0) + f.profit);
+        const mostlyTo = [...byTarget].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+        return { city, count: list.length, best: list[0]?.profit ?? 0, mostlyTo };
+      }),
+    [routes]
+  );
+  const flips = useMemo(() => bestPerItem(opts.from === "ALL" ? routes : routes.filter((r) => r.from === opts.from), opts.sort), [routes, opts.from, opts.sort]);
   // how old the prices behind the flips are: the older of buy and sell, the middle one
   const medianAge = useMemo(() => {
     const ages = flips.map((f) => now - Math.min(f.buyAt, f.sellAt)).sort((a, b) => a - b);
@@ -161,11 +162,9 @@ export function CityFlipperPage() {
 
   if (!visible) return <Navigate to="/" replace />;
 
-  const markets = snap?.locations ?? [];
-  const cities = markets.filter((m) => m !== BLACK_MARKET);
+  const best = Math.max(0, ...cities.map((c) => c.best));
   const sinceMin = pricesAt ? now - pricesAt / 60000 : 0;
-  const pick = (from: string, to: string) => setOpts((o) => ({ ...o, from, to }));
-  const picked = opts.from !== "ALL" || opts.to !== "ALL";
+  const sellCities = (snap?.locations ?? BUY_CITIES).filter((m) => m !== BLACK_MARKET && m !== opts.from);
 
   return (
     <div className="cc-root cf-root">
@@ -185,32 +184,28 @@ export function CityFlipperPage() {
         </div>
       </header>
 
-      <main className="cc-main cf-main">
-        <section className="cf-top">
-          <div className="cf-title">
-            <h2>City Flipper</h2>
-            <p>Buy in one market, sell in another. Every item in all eight markets, after tax and fees.</p>
-          </div>
+      <main className="cc-main">
+        <section className="cc-hero">
+          <span className="cc-kicker">✦ Premium · City Flipper</span>
+          <h2>Buy low, sell high.</h2>
+          <p>Buy in one city, carry it over and sell in another city or to the Black Market. Every item in all eight markets, after tax and fees.</p>
           {snap && pricesAt ? (
-            <dl className="cf-facts">
-              <div>
-                <dt>Snapshot</dt>
-                <dd>
-                  {clock(pricesAt)} <small>{span(sinceMin)} ago</small>
-                </dd>
-              </div>
-              <div title="Half the flips below have both prices younger than this. Players with the Albion Data Client report what they see, so quiet markets are seen less often.">
-                <dt>Prices seen</dt>
-                <dd>{medianAge == null ? "–" : <>~{span(medianAge)} ago</>}</dd>
-              </div>
-              <div>
-                <dt>Flips</dt>
-                <dd>{flips.length.toLocaleString("de-DE")}</dd>
-              </div>
-              <button type="button" className="cf-refresh" onClick={() => void refresh()} disabled={busy}>
-                {busy ? "Loading…" : "Refresh"}
+            <span className="cc-badges">
+              <span className="cc-live">
+                <i /> Live prices · {span(sinceMin)} ago
+              </span>
+              {medianAge != null ? (
+                <span
+                  className="cf-badge"
+                  title="Half the flips below have both prices younger than this. Players with the Albion Data Client report what they see, so quiet markets are seen less often."
+                >
+                  Prices seen ~{span(medianAge)} ago
+                </span>
+              ) : null}
+              <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
+                {busy ? "Loading…" : "↻ Refresh"}
               </button>
-            </dl>
+            </span>
           ) : null}
         </section>
 
@@ -227,15 +222,58 @@ export function CityFlipperPage() {
 
         {snap ? (
           <>
-            <section className="cf-routes-sec" aria-label="Routes">
-              <div className="cf-sec-head">
-                <h3>Routes</h3>
-                <p>Brighter fields make more silver. Click a field, a city or a market to see only those flips.</p>
-              </div>
-              <TradeMatrix markets={markets} pairs={pairs} from={opts.from} to={opts.to} onPick={pick} nameOf={(id) => `${nameOf(id)} ${tierLabel(id)}`} iconOf={iconUrl} />
+            <section className="cc-cities" aria-label="The city you buy in">
+              {cities.map((c) => (
+                <button
+                  key={c.city}
+                  type="button"
+                  className={`cc-city${c.city === opts.from ? " is-on" : ""}`}
+                  aria-pressed={c.city === opts.from}
+                  onClick={() => set("from", c.city === opts.from ? "ALL" : c.city)}
+                  style={{ "--fill": best > 0 ? `${Math.round((c.best / best) * 100)}%` : "0%" } as CSSProperties}
+                >
+                  <span className="cc-city-head">
+                    <Crest city={c.city} size={30} />
+                    <b>{c.city}</b>
+                  </span>
+                  <span className="cc-city-sum">
+                    <strong>{c.best ? `+${short(c.best)}` : "–"}</strong> best flip
+                  </span>
+                  <span className="cc-city-meta">{c.count} items pay</span>
+                  <span className="cc-city-bar" aria-hidden="true">
+                    <i />
+                  </span>
+                  <small>{c.mostlyTo ? `Most silver: to ${c.mostlyTo}` : "Nothing pays from here now"}</small>
+                </button>
+              ))}
             </section>
 
             <section className="cc-filters" aria-label="Settings">
+              <Seg
+                label="Sell to"
+                value={opts.to}
+                onChange={(v) => set("to", v)}
+                options={[
+                  ["ALL", "Anywhere"],
+                  [BLACK_MARKET, "Black Market"]
+                ]}
+              >
+                <select
+                  className={`cc-seg-pick${opts.to !== "ALL" && opts.to !== BLACK_MARKET ? " is-on" : ""}`}
+                  aria-label="Sell in one city"
+                  value={opts.to !== "ALL" && opts.to !== BLACK_MARKET ? opts.to : ""}
+                  onChange={(e) => set("to", e.target.value)}
+                >
+                  <option value="" disabled hidden>
+                    One city
+                  </option>
+                  {sellCities.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </Seg>
               <Seg
                 label="Sell in cities"
                 info="Sell order: you list it, pay the 2.5 % setup fee and the tax, and wait for a buyer. Instantly: into the best buy order, tax only. The Black Market always buys instantly."
@@ -279,17 +317,14 @@ export function CityFlipperPage() {
               </label>
             </section>
 
-            <section className="cf-list" aria-label="Flips">
-              <div className="cf-list-head">
+            <section className="cc-results" aria-label="Flips">
+              <div className="cc-results-head">
                 <h3>
-                  {flips.length.toLocaleString("de-DE")} flips
-                  {picked ? (
-                    <span className="cf-pick">
-                      {opts.from === "ALL" ? "any city" : opts.from} → {opts.to === "ALL" ? "anywhere" : opts.to}
-                      <button type="button" className="cf-link" onClick={() => pick("ALL", "ALL")}>
-                        Show all
-                      </button>
-                    </span>
+                  {flips.length.toLocaleString("de-DE")} flips {opts.from === "ALL" ? "from every city" : <>buying in <b>{opts.from}</b></>}
+                  {opts.from !== "ALL" ? (
+                    <button type="button" className="cf-link" onClick={() => set("from", "ALL")}>
+                      All cities
+                    </button>
                   ) : null}
                 </h3>
                 <Seg
@@ -297,29 +332,36 @@ export function CityFlipperPage() {
                   value={opts.sort}
                   onChange={(v) => set("sort", v)}
                   options={[
-                    ["silver", "Silver"],
+                    ["silver", "Profit"],
                     ["pct", "Profit %"],
                     ["sold", "Sold / day"]
                   ]}
                 />
               </div>
-              <div className="cf-table" role="table">
-                <div className="cf-row cf-row-head" role="row">
+              <div className="cc-table" role="table">
+                <div className="cc-row cc-row-head" role="row">
                   <span role="columnheader">Item</span>
                   <span role="columnheader">Route</span>
                   <span role="columnheader">Buy</span>
                   <span role="columnheader">Sell</span>
                   <span role="columnheader">Profit</span>
+                  <span role="columnheader">Profit %</span>
                   <span role="columnheader">Sold / day</span>
                 </div>
                 {flips.slice(0, shown).map((f) => (
-                  <Fragment key={f.id}>
-                    <FlipRow flip={f} name={nameOf(f.id)} now={now} open={open === f.id} onToggle={() => setOpen(open === f.id ? null : f.id)} />
-                    {open === f.id ? <FlipDetail flip={f} snap={snap} now={now} albionPremium={opts.albionPremium} /> : null}
-                  </Fragment>
+                  <FlipRow
+                    key={f.id}
+                    flip={f}
+                    name={nameOf(f.id)}
+                    snap={snap}
+                    now={now}
+                    albionPremium={opts.albionPremium}
+                    open={open === f.id}
+                    onToggle={() => setOpen(open === f.id ? null : f.id)}
+                  />
                 ))}
               </div>
-              {!flips.length ? <p className="cc-note">No flip matches these filters right now. Try older prices or a lower profit.</p> : null}
+              {!flips.length ? <p className="cc-note">No flip matches these settings right now. Try older prices, a lower profit % or another city.</p> : null}
               {flips.length > shown ? (
                 <button type="button" className="cc-more" onClick={() => setShown(shown + PAGE)}>
                   Show more ({(flips.length - shown).toLocaleString("de-DE")})
@@ -339,108 +381,159 @@ export function CityFlipperPage() {
   );
 }
 
-function FlipRow({ flip, name, now, open, onToggle }: { flip: Flip; name: string; now: number; open: boolean; onToggle: () => void }) {
+type RowProps = { flip: Flip; name: string; snap: LiveSnapshot; now: number; albionPremium: boolean; open: boolean; onToggle: () => void };
+
+function FlipRow({ flip, name, snap, now, albionPremium, open, onToggle }: RowProps) {
+  const enchant = enchantOf(flip.id);
   return (
-    <button type="button" className={`cf-row${open ? " is-open" : ""}${flip.suspect ? " is-suspect" : ""}`} role="row" aria-expanded={open} onClick={onToggle}>
-      <span className="cf-item" role="cell">
-        <img src={iconUrl(flip.id)} alt="" width={40} height={40} loading="lazy" />
-        <span>
-          <b>{name}</b>
-          <small>
-            T{tierLabel(flip.id)}
-            {flip.suspect ? <em> · check the price</em> : null}
-          </small>
+    <div className={`cc-item${open ? " is-open" : ""}`} role="rowgroup">
+      <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
+        <span className="cc-name" role="cell">
+          <img src={iconUrl(flip.id)} alt="" width={40} height={40} loading="lazy" />
+          <span>
+            <b>{name}</b>
+            <span className="cc-chips">
+              <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[enchant] } as CSSProperties}>
+                T{tierOf(flip.id)}.{enchant}
+              </i>
+              {flip.suspect ? <i className="cc-chip is-red">Check the price</i> : null}
+            </span>
+          </span>
         </span>
-      </span>
-      <span className="cf-route" role="cell" data-label="Route">
-        <Crest city={flip.from} />
-        <span>{flip.from}</span>
-        <i aria-hidden="true">→</i>
-        <Crest city={flip.to} />
-        <span className={flip.to === BLACK_MARKET ? "is-bm" : ""}>{flip.to}</span>
-      </span>
-      <span role="cell" data-label="Buy">
-        {silver(flip.buy)} <Age at={flip.buyAt} now={now} />
-      </span>
-      <span role="cell" data-label={flip.instant ? "Sell (buy order)" : "Sell (order)"}>
-        {silver(flip.sell)} <Age at={flip.sellAt} now={now} />
-      </span>
-      <span role="cell" data-label="Profit" className="cf-profit">
-        +{silver(flip.profit)}
-        <small>{flip.profitPct.toFixed(1)} %</small>
-      </span>
-      <span role="cell" data-label="Sold / day">
-        {flip.sold == null ? "–" : Math.round(flip.sold).toLocaleString("de-DE")}
-      </span>
-    </button>
+        <span role="cell" data-label="Route" className="cf-route">
+          <Crest city={flip.from} />
+          <span>{flip.from}</span>
+          <i aria-hidden="true">→</i>
+          <Crest city={flip.to} />
+          <span>{flip.to}</span>
+        </span>
+        <span role="cell" data-label="Buy">
+          {silver(flip.buy)} <Age at={flip.buyAt} now={now} />
+        </span>
+        <span role="cell" data-label={flip.instant ? "Sell (buy order)" : "Sell (order)"}>
+          {silver(flip.sell)} <Age at={flip.sellAt} now={now} />
+        </span>
+        <span role="cell" data-label="Profit" className="cc-profit">
+          +{silver(flip.profit)}
+        </span>
+        <span role="cell" data-label="Profit %">
+          +{Math.round(flip.profitPct)} %
+        </span>
+        <span role="cell" data-label="Sold / day" className="cc-daily">
+          {flip.sold == null ? "–" : Math.round(flip.sold).toLocaleString("de-DE")}
+        </span>
+      </button>
+      {open ? <FlipDetail flip={flip} snap={snap} now={now} albionPremium={albionPremium} /> : null}
+    </div>
   );
 }
 
+/** One flip in detail, like the City Crafter's: the math on the left, every market on the right. */
 function FlipDetail({ flip, snap, now, albionPremium }: { flip: Flip; snap: LiveSnapshot; now: number; albionPremium: boolean }) {
   const cells = snap.prices[flip.id] ?? [];
   const volume = snap.volume[flip.id] ?? [];
   const fee = (albionPremium ? SALES_TAX.premium : SALES_TAX.normal) + (flip.instant ? 0 : SETUP_FEE);
+  const net = flip.sell * (1 - fee);
   return (
-    <div className="cf-detail">
-      <p className="cf-math">
-        <span>
-          Buy in {flip.from} <b>{silver(flip.buy)}</b>
-        </span>
-        <span>
-          {flip.instant ? "Sell into the buy order" : "Sell order"} in {flip.to} <b>{silver(flip.sell)}</b>
-        </span>
-        <span>
-          Fees {(fee * 100).toFixed(1)} % <b>−{silver(flip.sell * fee)}</b>
-        </span>
-        <span className="cf-plus">
-          Per item <b>+{silver(flip.profit)}</b>
-        </span>
-      </p>
-      <div className="cf-markets">
-        <div className="cf-mrow cf-mrow-head">
-          <span>Market</span>
-          <span>Cheapest listing</span>
-          <span>Best buy order</span>
-          <span>Sold / day</span>
-          <span>7-day avg</span>
+    <div className="cc-detail">
+      <div>
+        <h4>The trip · one item</h4>
+        <ul>
+          <li>
+            <span>Buy in {flip.from} (cheapest listing)</span>
+            <b>{silver(flip.buy)}</b>
+          </li>
+          <li>
+            <span>
+              {flip.instant ? "Sell into the best buy order" : "List a sell order"} in {flip.to}
+            </span>
+            <b>{silver(flip.sell)}</b>
+          </li>
+          <li>
+            <span>
+              Tax{flip.instant ? "" : " and setup fee"} ({(fee * 100).toFixed(1)} %)
+            </span>
+            <b>−{silver(flip.sell * fee)}</b>
+          </li>
+          <li>
+            <span>You get</span>
+            <b>{silver(net)}</b>
+          </li>
+          <li className="is-total">
+            <span>Profit per item</span>
+            <b className="cc-plus">+{silver(flip.profit)}</b>
+          </li>
+        </ul>
+        <p className="cc-explain">
+          You put in <b>{silver(flip.buy)}</b> and get <b>{silver(net)}</b> back: <b>+{silver(flip.profit)}</b>, that is <b>+{Math.round(flip.profitPct)} %</b> on
+          your silver.
+        </p>
+      </div>
+      <div>
+        <h4>Every market</h4>
+        <div className="cc-shop cf-markets">
+          <div className="cc-shop-row cc-shop-head">
+            <span>Market</span>
+            <span>Cheapest listing</span>
+            <span>Best buy order</span>
+            <span>Sold / day</span>
+          </div>
+          {snap.locations.map((market, i) => {
+            const cell = cells[i];
+            const vol = volume[i];
+            const role = market === flip.from ? "buy here" : market === flip.to ? "sell here" : null;
+            return (
+              <div key={market} className={`cc-shop-row${market === flip.from ? " is-from" : ""}${market === flip.to ? " is-to" : ""}`}>
+                <span>
+                  <b>
+                    <Crest city={market} size={18} /> {market}
+                  </b>
+                  {role ? <small>{role}</small> : null}
+                </span>
+                <span>{cell && cell[0] ? <>{silver(cell[0])} <Age at={cell[1]} now={now} /></> : "–"}</span>
+                <span>{cell && cell[2] ? <>{silver(cell[2])} <Age at={cell[3]} now={now} /></> : "–"}</span>
+                <span>{vol ? Math.round(vol[0]).toLocaleString("de-DE") : "–"}</span>
+              </div>
+            );
+          })}
         </div>
-        {snap.locations.map((market, i) => {
-          const cell = cells[i];
-          const vol = volume[i];
-          return (
-            <div key={market} className={`cf-mrow${market === flip.from ? " is-from" : ""}${market === flip.to ? " is-to" : ""}`}>
-              <span>
-                <Crest city={market} size={18} /> {market}
-                {market === flip.from ? <em>buy</em> : market === flip.to ? <em>sell</em> : null}
-              </span>
-              <span>{cell && cell[0] ? <>{silver(cell[0])} <Age at={cell[1]} now={now} /></> : "–"}</span>
-              <span>{cell && cell[2] ? <>{silver(cell[2])} <Age at={cell[3]} now={now} /></> : "–"}</span>
-              <span>{vol ? Math.round(vol[0]).toLocaleString("de-DE") : "–"}</span>
-              <span>{vol ? silver(vol[1]) : "–"}</span>
-            </div>
-          );
-        })}
       </div>
     </div>
   );
 }
 
-const LOCKED_MARKETS = [BLACK_MARKET, "Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
-
-/** What guests and players without premium see: the empty matrix and the way in. */
+/** What guests and players without premium see: the cities locked and the way in. */
 function Locked({ guest }: { guest: boolean }) {
+  const href = guest ? `/login?next=${encodeURIComponent("/city-flipper")}` : "/premium";
   return (
-    <section className="cf-locked">
-      <div aria-hidden="true">
-        <TradeMatrix markets={LOCKED_MARKETS} pairs={new Map()} from="ALL" to="ALL" onPick={() => undefined} locked />
-      </div>
-      <div className="cc-lock-card cf-locked-card">
-        <b>Every route between all 8 markets</b>
-        <p>Every item in every city and the Black Market, fresh every 30 minutes, with the price age and how much sells a day.</p>
-        <a className="cc-cta" href={guest ? `/login?next=${encodeURIComponent("/city-flipper")}` : "/premium"}>
-          {guest ? "Sign in" : "Get Premium"}
-        </a>
-      </div>
-    </section>
+    <>
+      <section className="cc-cities" aria-label="Cities">
+        {BUY_CITIES.map((city) => (
+          <a key={city} className="cc-city is-locked" href={href}>
+            <span className="cc-city-head">
+              <Crest city={city} size={30} />
+              <b>{city}</b>
+            </span>
+            <span className="cc-city-lock">✦ Premium</span>
+          </a>
+        ))}
+      </section>
+      <section className="cc-results">
+        <div className="cc-lock">
+          <div className="cc-lock-rows" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <span key={i} />
+            ))}
+          </div>
+          <div className="cc-lock-card">
+            <b>Every flip between all 8 markets</b>
+            <p>Every item in every city and the Black Market, fresh every 30 minutes, with the price age and how much sells a day.</p>
+            <a className="cc-cta" href={href}>
+              {guest ? "Sign in" : "Get Premium"}
+            </a>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

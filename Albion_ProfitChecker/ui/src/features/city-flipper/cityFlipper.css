@@ -1,752 +1,146 @@
-/* City Flipper (CityFlipperPage.tsx, TradeMatrix.tsx): plain black, hairlines, one heat colour.
-   The City Crafter's base (cityCrafter.css: .cc-root, .cc-filters, .cc-field ...) underneath. */
+/* City Flipper (CityFlipperPage.tsx): the City Crafter's look (cityCrafter.css), plus the route and
+   price-age bits only flips have. */
 
-.cc-root.cf-root {
-  --cf-text: #ecebe8;
-  --cf-muted: #8d9097;
-  --cf-faint: #5c6068;
-  --cf-line: rgba(255, 255, 255, 0.08);
-  --cf-heat: 224, 178, 82;
-  --cf-bm: 185, 166, 255;
-  --cf-green: #86dba0;
-  --cf-panel: #0d0e11;
-  background: #09090b;
-  color: var(--cf-text);
-}
-.cf-root b,
-.cf-row,
-.cf-mrow,
-.cf-facts dd {
-  font-variant-numeric: tabular-nums;
-}
-.cf-main {
-  gap: 28px;
-}
-
-/* ---------- title + facts ---------- */
-.cf-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px 40px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--cf-line);
-}
-.cf-title {
-  display: grid;
+/* ---------- head ---------- */
+.cf-badge {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-}
-.cf-top h2 {
-  margin: 0;
-  font-size: clamp(30px, 3.6vw, 42px);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: #f5f4f1;
-}
-.cf-title p {
-  margin: 0;
-  color: var(--cf-muted);
-  font-size: 15px;
-}
-.cf-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 0;
-  margin: 0;
-}
-.cf-facts > div {
-  display: grid;
-  gap: 3px;
-  padding: 0 22px;
-  border-left: 1px solid var(--cf-line);
-}
-.cf-facts > div:first-child {
-  border-left: 0;
-  padding-left: 0;
-}
-.cf-facts dt {
-  font: 500 10px "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--cf-faint);
-}
-.cf-facts dd {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-}
-.cf-facts dd small {
-  margin-left: 4px;
-  color: var(--cf-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-.cf-refresh {
-  margin-left: 22px;
-  padding: 7px 14px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--cc-line);
   background: none;
-  color: var(--cf-text);
+  color: var(--cc-muted);
   font: inherit;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
+}
+.cf-refresh {
   cursor: pointer;
-  transition: border-color 150ms ease;
+  transition: border-color 160ms ease, color 160ms ease;
 }
 .cf-refresh:hover {
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(var(--cc-gold-rgb), 0.6);
+  color: var(--cc-gold-hi);
 }
 .cf-refresh:disabled {
-  opacity: 0.55;
-  cursor: wait;
+  cursor: default;
+  opacity: 0.6;
 }
 .cf-link {
   margin-left: 10px;
   padding: 0;
   border: 0;
   background: none;
-  color: rgb(var(--cf-heat));
+  color: var(--cc-gold);
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.cf-sec-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 16px;
-  margin-bottom: 14px;
-}
-.cf-sec-head h3,
-.cf-list-head h3 {
-  margin: 0;
-  font-size: 17px;
   font-weight: 700;
-}
-.cf-sec-head p {
-  margin: 0;
-  color: var(--cf-muted);
-  font-size: 13px;
-}
-
-/* ---------- the trade matrix ---------- */
-.cf-matrix {
-  --cf-head: 150px;
-  --cf-gap: 4px;
-  display: grid;
-  gap: var(--cf-gap);
-}
-.cf-mx-row {
-  display: grid;
-  grid-template-columns: var(--cf-head) repeat(7, minmax(0, 1fr)) minmax(0, 1fr);
-  gap: var(--cf-gap);
-}
-/* the Black Market stands a little apart: it only buys */
-.cf-mx-row > :last-child {
-  margin-left: 10px;
-}
-.cf-mx-corner {
-  display: grid;
-  align-content: end;
-  gap: 2px;
-  padding-bottom: 8px;
-  font: 500 10px "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cf-faint);
-}
-.cf-mx-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--cf-muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
   cursor: pointer;
-  transition: color 120ms ease, background 120ms ease;
 }
-.cf-mx-head.is-col {
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 6px;
-  padding: 6px 2px 8px;
-}
-.cf-mx-head:disabled {
-  cursor: default;
-}
-.cf-mx-head:not(:disabled):hover,
-.cf-mx-head.is-cross {
-  color: var(--cf-text);
-}
-.cf-mx-head.is-on {
-  color: var(--cf-text);
-  background: rgba(255, 255, 255, 0.06);
-}
-.cf-mx-head.is-bm {
-  color: rgb(var(--cf-bm));
-}
-.cf-m-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-  letter-spacing: 0.02em;
-}
-.cf-m-code {
-  display: none;
-  font: 500 10px "JetBrains Mono", ui-monospace, monospace;
-}
-.cf-m-crest {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-.cf-m-crest.is-mark {
-  display: inline-grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--cf-text);
-  font: 500 10px "JetBrains Mono", ui-monospace, monospace;
-  font-style: normal;
-}
-.cf-m-crest.is-bm {
-  background: rgba(var(--cf-bm), 0.18);
-  color: rgb(var(--cf-bm));
-  font-size: 9px;
+.cf-link:hover {
+  color: var(--cc-gold-hi);
+  text-decoration: underline;
 }
 
-.cf-mx-cell {
-  --h: 0;
-  --c: var(--cf-heat);
-  position: relative;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 2px;
-  min-width: 0;
-  height: 62px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: rgba(var(--c), calc(0.04 + var(--h) * 0.56));
-  color: var(--cf-text);
-  font: inherit;
-  cursor: pointer;
-  /* backwards only: a kept end state would hold transform and block the hover lift */
-  animation: cf-in 460ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  animation-delay: var(--d);
-  transition: opacity 160ms ease, box-shadow 120ms ease, transform 120ms ease;
-}
-.cf-mx-cell.is-bm {
-  --c: var(--cf-bm);
-}
-.cf-mx-cell b {
-  font: 600 15px "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: -0.02em;
-}
-.cf-mx-cell small {
-  font-size: 11px;
-  color: var(--cf-muted);
-}
-.cf-mx-cell i {
-  display: none;
-  font: 600 12px "JetBrains Mono", ui-monospace, monospace;
-  font-style: normal;
-}
-.cf-mx-cell.is-hot {
-  color: #15110a;
-}
-.cf-mx-cell.is-hot small {
-  color: rgba(21, 17, 10, 0.7);
-}
-.cf-mx-cell.is-bm.is-hot {
-  color: #120f1f;
-}
-.cf-mx-cell.is-empty,
-.cf-mx-cell.is-self {
-  cursor: default;
-  background: none;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-}
-.cf-mx-cell.is-empty::after {
-  content: "";
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-}
-.cf-mx-cell.is-self {
-  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 8px);
-  box-shadow: none;
-}
-button.cf-mx-cell.is-cross {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
-}
-button.cf-mx-cell:hover,
-button.cf-mx-cell:focus-visible {
-  outline: none;
-  transform: scale(1.04);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 30px rgba(0, 0, 0, 0.5);
-  z-index: 3;
-}
-.cf-mx-cell.is-off {
-  opacity: 0.22;
-}
-.cf-mx-cell.is-on {
-  box-shadow: 0 0 0 2px #fff;
-  z-index: 1;
-}
-/* the preview of a route: its best items, on hover */
-.cf-peek {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  z-index: 4;
-  display: grid;
-  gap: 6px;
-  width: 250px;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #121317;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-  color: var(--cf-text);
-  text-align: left;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(-50%, -4px);
-  transition: opacity 140ms ease, transform 140ms ease, visibility 0s 140ms;
-  pointer-events: none;
-}
-.cf-peek.is-left {
-  left: auto;
-  right: 0;
-  transform: translate(0, -4px);
-}
-.cf-peek.is-right {
-  left: 0;
-  transform: translate(0, -4px);
-}
-.cf-peek.is-up {
-  top: auto;
-  bottom: calc(100% + 8px);
-}
-button.cf-mx-cell:hover .cf-peek,
-button.cf-mx-cell:focus-visible .cf-peek {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-  transition: opacity 140ms ease, transform 140ms ease;
-}
-button.cf-mx-cell:hover .cf-peek.is-left,
-button.cf-mx-cell:hover .cf-peek.is-right,
-button.cf-mx-cell:focus-visible .cf-peek.is-left,
-button.cf-mx-cell:focus-visible .cf-peek.is-right {
-  transform: none;
-}
-.cf-peek-head {
-  font: 500 10px "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--cf-faint);
-}
-.cf-peek-row {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-}
-.cf-peek-row span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cf-mx-cell .cf-peek-row b {
-  font-size: 13px;
-  color: var(--cf-green);
-}
-.cf-peek-more {
-  color: var(--cf-muted);
-  font-size: 11px;
-}
-
-@keyframes cf-in {
-  from {
-    opacity: 0;
-    transform: scale(0.82);
-  }
-}
-
-/* ---------- settings ---------- */
-.cf-root .cc-filters {
-  border-radius: 8px;
-  border-color: var(--cf-line);
-  background: var(--cf-panel);
-}
-.cf-select {
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 6px;
-  border: 1px solid var(--cf-line);
-  background: var(--cf-panel);
-  color: inherit;
-  font: inherit;
-}
-
-/* ---------- the list ---------- */
-.cf-list-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 18px;
-  margin-bottom: 10px;
-}
-.cf-pick {
-  margin-left: 12px;
-  color: var(--cf-muted);
-  font-size: 14px;
-  font-weight: 500;
-}
-.cf-table {
-  display: grid;
-  border-top: 1px solid var(--cf-line);
-}
-.cf-row {
-  display: grid;
-  grid-template-columns: minmax(200px, 1.6fr) minmax(220px, 1.5fr) 0.8fr 0.8fr 0.9fr 0.6fr;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 8px;
-  border: 0;
-  border-bottom: 1px solid var(--cf-line);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-  transition: background 120ms ease;
-}
-.cf-row:hover,
-.cf-row.is-open {
-  background: rgba(255, 255, 255, 0.03);
-}
-.cf-row-head {
-  cursor: default;
-  font: 500 10px "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--cf-faint);
-}
-.cf-row-head:hover {
-  background: none;
-}
-.cf-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.cf-item > span {
-  display: grid;
-  min-width: 0;
-}
-.cf-item b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-}
-.cf-item small {
-  color: var(--cf-muted);
-  font-size: 12px;
-}
-.cf-item em,
-.cf-row.is-suspect .cf-profit {
-  color: #e2b45a;
-  font-style: normal;
-}
-.cf-row > .cf-route {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 13px;
-}
-.cf-row > .cf-route > span:not(.cf-crest) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cf-row > .cf-route i {
-  color: var(--cf-faint);
-  font-style: normal;
-}
-.cf-row > .cf-route .is-bm {
-  color: rgb(var(--cf-bm));
-}
+/* ---------- crests: city crests as in the City Crafter, a mark for Brecilien and the Black Market ---------- */
 .cf-crest {
   flex: none;
-  border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
   vertical-align: middle;
 }
 .cf-crest.is-mark {
   display: inline-grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--cf-text);
-  font: 500 9px "JetBrains Mono", ui-monospace, monospace;
+  border-radius: 28%;
+  background: rgba(var(--cc-gold-rgb), 0.15);
+  color: var(--cc-gold);
+  font: 800 9px "JetBrains Mono", ui-monospace, monospace;
+}
+.cc-city-head .cf-crest.is-mark {
+  font-size: 14px;
 }
 .cf-crest.is-bm {
-  background: rgba(var(--cf-bm), 0.18);
-  color: rgb(var(--cf-bm));
-  font-size: 8px;
-}
-.cf-age {
-  margin-left: 4px;
-  font-size: 11px;
-  font-weight: 600;
-}
-.cf-age.is-fresh {
-  color: var(--cf-green);
-}
-.cf-age.is-ok {
-  color: #e2b45a;
-}
-.cf-age.is-old {
-  color: #ef8a8a;
-}
-.cf-profit {
-  display: grid;
-  font-weight: 700;
-  color: var(--cf-green);
-}
-.cf-profit small {
-  color: var(--cf-muted);
-  font-weight: 500;
-  font-size: 12px;
+  background: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
 }
 
-.cf-detail {
-  display: grid;
-  gap: 14px;
-  padding: 16px 16px 20px;
-  border-bottom: 1px solid var(--cf-line);
-  background: var(--cf-panel);
+/* ---------- settings ---------- */
+.cf-select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--cc-line);
+  background: rgba(0, 0, 0, 0.35);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
 }
-.cf-math {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 0;
-  margin: 0;
-  color: var(--cf-muted);
-  font-size: 13px;
+.cf-select option {
+  color: #e8e2d4;
+  background: #12151b;
 }
-.cf-math span {
-  padding: 0 16px;
-  border-left: 1px solid var(--cf-line);
+
+/* ---------- list: one more column (the route) than the City Crafter ---------- */
+.cf-root .cc-row {
+  grid-template-columns: minmax(220px, 2fr) minmax(220px, 1.9fr) repeat(5, minmax(76px, 1fr));
 }
-.cf-math span:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-.cf-math b {
-  margin-left: 6px;
-  color: var(--cf-text);
-}
-.cf-math .cf-plus b {
-  color: var(--cf-green);
-}
-.cf-markets {
-  display: grid;
-  border: 1px solid var(--cf-line);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.cf-mrow {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 0.7fr 0.8fr;
-  gap: 10px;
-  padding: 7px 12px;
-  border-top: 1px solid var(--cf-line);
-  font-size: 13px;
-}
-.cf-mrow span {
+.cf-route {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  text-align: left;
 }
-.cf-mrow-head {
-  border-top: 0;
-  font: 500 10px "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--cf-faint);
+.cf-route > span:not(.cf-crest) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.cf-mrow.is-from,
-.cf-mrow.is-to {
-  background: rgba(255, 255, 255, 0.035);
-}
-.cf-mrow em {
-  padding: 1px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--cf-line);
-  color: var(--cf-text);
-  font: 500 10px "JetBrains Mono", ui-monospace, monospace;
+.cf-route i {
+  color: var(--cc-muted);
   font-style: normal;
-  text-transform: uppercase;
+}
+.cc-chip.is-red {
+  --chip: #f87171;
+}
+.cf-age.is-fresh {
+  color: var(--cc-green);
+}
+.cf-age.is-ok {
+  color: #fbbf24;
+}
+.cf-age.is-old {
+  color: #f87171;
 }
 
-/* ---------- without premium ---------- */
-.cf-locked {
-  position: relative;
+/* ---------- detail: every market ---------- */
+.cf-markets .cc-shop-row {
+  grid-template-columns: minmax(0, 1.4fr) 1fr 1fr 0.7fr;
 }
-.cf-locked > div[aria-hidden] {
-  opacity: 0.5;
-  pointer-events: none;
+.cf-markets .cc-shop-row b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
 }
-.cc-lock-card.cf-locked-card {
-  inset: auto;
-  top: 50%;
-  left: 50%;
-  width: min(400px, calc(100% - 32px));
-  padding: 24px 22px;
-  border-radius: 8px;
-  border: 1px solid var(--cf-line);
-  background: rgba(13, 14, 17, 0.97);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
-  transform: translate(-50%, -50%);
+.cf-markets .cc-shop-row.is-from small {
+  color: var(--cc-green);
 }
-
-/* ---------- smaller screens ---------- */
-@media (max-width: 1100px) {
-  .cf-matrix {
-    --cf-head: 118px;
-  }
-  .cf-mx-cell b {
-    font-size: 13px;
-  }
-  .cf-row {
-    grid-template-columns: minmax(180px, 1.5fr) minmax(190px, 1.4fr) 0.8fr 0.8fr 0.9fr 0.5fr;
-  }
+.cf-markets .cc-shop-row.is-to small {
+  color: var(--cc-gold-hi);
+}
+.cf-markets .cc-shop-row.is-from,
+.cf-markets .cc-shop-row.is-to {
+  background: rgba(var(--cc-gold-rgb), 0.06);
 }
 
-@media (max-width: 860px) {
-  .cf-matrix {
-    --cf-head: 52px;
-    --cf-gap: 3px;
-  }
-  .cf-mx-row > :last-child {
-    margin-left: 4px;
-  }
-  .cf-mx-corner {
-    visibility: hidden;
-  }
-  .cf-mx-head.is-row {
-    justify-content: center;
-    flex-direction: column;
-    gap: 2px;
-    padding: 2px;
-  }
-  .cf-m-name {
-    display: none;
-  }
-  .cf-m-code {
-    display: block;
-  }
-  .cf-mx-cell {
-    height: 44px;
-  }
-  .cf-mx-cell b,
-  .cf-mx-cell small,
-  .cf-peek {
-    display: none;
-  }
-  .cf-mx-cell i {
-    display: block;
-  }
-}
-
-@media (max-width: 760px) {
-  .cf-facts > div {
-    padding: 0 14px;
-  }
-  .cf-refresh {
-    margin-left: 14px;
-  }
-  .cf-matrix {
-    --cf-head: 38px;
-    --cf-gap: 2px;
-  }
-  .cf-m-crest {
-    width: 18px;
-    height: 18px;
-  }
-  .cf-mx-cell {
-    height: 38px;
-    border-radius: 4px;
-  }
-  .cf-row-head {
-    display: none;
-  }
-  .cf-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 12px;
-  }
-  .cf-item,
-  .cf-row > .cf-route {
+@media (max-width: 900px) {
+  .cf-root .cc-item > .cc-row > .cf-route {
     grid-column: 1 / -1;
   }
-  .cf-row > span[data-label]:not(.cf-route)::before {
-    content: attr(data-label);
-    display: block;
-    font: 500 10px "JetBrains Mono", ui-monospace, monospace;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--cf-faint);
-  }
-  .cf-math span {
-    padding: 0 10px;
-  }
-  .cf-mrow {
-    grid-template-columns: 1.3fr 1fr 1fr;
-  }
-  .cf-mrow > span:nth-child(4),
-  .cf-mrow > span:nth-child(5) {
+  .cf-root .cc-item > .cc-row > .cf-route::before {
     display: none;
-  }
-  .cc-lock-card.cf-locked-card {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 100%;
-    margin-top: 16px;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cf-mx-cell {
-    animation: none;
-    transition: none;
   }
 }
