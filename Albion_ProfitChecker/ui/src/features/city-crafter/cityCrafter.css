@@ -811,23 +811,6 @@
 .ccb.is-on .ccb-sub {
   color: #f3e6c4;
 }
-.ccb-best {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  color: var(--cc-muted);
-  font-size: 11.5px;
-}
-.ccb-best span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ccb-best img {
-  flex: none;
-  filter: none;
-}
 .ccb-lock {
   margin-top: 14px;
   color: var(--cc-gold);
@@ -895,8 +878,7 @@
   .ccb-flag-long {
     display: none;
   }
-  .ccb-sub,
-  .ccb-best {
+  .ccb-sub {
     display: none;
   }
 }

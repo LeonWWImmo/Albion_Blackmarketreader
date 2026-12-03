@@ -208,7 +208,7 @@ export function CityFlipperPage() {
     () => (snap ? computeRoutes(snap, { ...opts, search }, now, nameOf).filter((r) => opts.to === "ALL" || r.to === opts.to) : []),
     [snap, opts, search, now, nameOf]
   );
-  // per city you can buy in: how many items pay from there and what they could make a day, like the
+  // per city you can buy in: what its flips could make a day, like the
   // City Crafter's cards: profit × sold a day of the 10 best items (no suspect prices)
   const cities = useMemo(
     () =>
@@ -217,11 +217,8 @@ export function CityFlipperPage() {
           routes.filter((r) => r.from === city && !r.suspect),
           "silver"
         );
-        const daily = top.map((f) => ({ to: f.to, perDay: f.profit * (f.sold ?? 0) })).sort((a, b) => b.perDay - a.perDay).slice(0, 10);
-        const byTarget = new Map<string, number>();
-        for (const f of daily) byTarget.set(f.to, (byTarget.get(f.to) ?? 0) + f.perDay);
-        const mostlyTo = [...byTarget].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-        return { city, count: top.length, perDay: daily.reduce((sum, f) => sum + f.perDay, 0), mostlyTo };
+        const daily = top.map((f) => f.profit * (f.sold ?? 0)).sort((a, b) => b - a).slice(0, 10);
+        return { city, perDay: daily.reduce((sum, perDay) => sum + perDay, 0) };
       }),
     [routes]
   );
@@ -338,9 +335,6 @@ export function CityFlipperPage() {
                     {c.perDay ? short(c.perDay) : "–"}
                     <em> potential / day</em>
                   </strong>
-                  <small>
-                    {c.count} items{c.mostlyTo ? ` · to ${c.mostlyTo}` : ""}
-                  </small>
                 </button>
               ))}
             </section>

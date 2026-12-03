@@ -217,7 +217,7 @@ export function CityCrafterPage() {
             <Banners
               picked={city}
               onPick={setCity}
-              cities={summary.map((s) => ({ city: s.city, topDaily: s.topDaily, count: s.count, best: s.best }))}
+              cities={summary}
               best={best}
             />
             <div className="ccb-foot">
@@ -435,7 +435,7 @@ function Row({ row, city, sell, now, usageFee, efficiency, open, onToggle }: Row
   );
 }
 
-type BannerCity = { city: string; topDaily: number; count: number; best: { id: string; name: string } | null };
+type BannerCity = { city: string; topDaily: number };
 
 /**
  * One banner per city on a gold rod: the gold rising from its tip is what its best crafts could
@@ -486,15 +486,7 @@ function Banners({ cities, picked, best, onPick, lockHref }: { cities: BannerCit
               {crest}
               <span className="ccb-name">{c.city}</span>
               <span className="ccb-num">{short(c.topDaily)}</span>
-              <span className="ccb-sub">
-                a day · {c.count} good crafts
-              </span>
-              {c.best ? (
-                <span className="ccb-best" title={`Best craft: ${c.best.name}`}>
-                  <img src={iconUrl(c.best.id)} alt="" width={22} height={22} loading="lazy" />
-                  <span>{c.best.name}</span>
-                </span>
-              ) : null}
+              <span className="ccb-sub">a day</span>
             </button>
           );
         })}
@@ -555,7 +547,7 @@ function Teaser({ region, guest }: { region: string; guest: boolean }) {
           picked={city}
           best={here?.topDaily ?? 0}
           lockHref={guest ? `/login?next=${encodeURIComponent("/city-crafter")}` : "/premium"}
-          cities={CRAFT_CITIES.map((name) => ({ city: name, topDaily: name === city ? (here?.topDaily ?? 0) : 0, count: name === city ? (here?.count ?? 0) : 0, best: name === city ? (here?.top[0] ?? null) : null }))}
+          cities={CRAFT_CITIES.map((name) => ({ city: name, topDaily: name === city ? (here?.topDaily ?? 0) : 0 }))}
         />
       </section>
 
