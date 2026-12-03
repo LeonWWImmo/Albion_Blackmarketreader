@@ -1,35 +1,39 @@
-// The City Flipper's route map: the markets as nodes (not to scale), the flips grouped by route as
-// glowing arcs. Thicker = more items take that route; the dashes run from where you buy to where
-// you sell. A click on a city buys only there.
+// The City Flipper's route map: the markets as nodes (not to scale), each item's best route as a
+// thin line with small carts running from where you buy to where you sell. More items on a route =
+// a thicker line and more carts. A click on a city buys only there; a row of the departure board
+// lights its route.
 import type { KeyboardEvent } from "react";
 import { assetUrl } from "@shared/assets/assets";
-import { CREST, short } from "../city-crafter/kit";
+import { CREST } from "../city-crafter/kit";
 import { BLACK_MARKET } from "./core/flips";
+import { codeOf } from "./FlapBoard";
 
 export type Route = { from: string; to: string; count: number; best: number; bestPct: number };
 
-/** Where each market sits on the map (viewBox 1000 x 500): the royal cities around Caerleon. */
+/** Where each market sits on the map (viewBox 600 x 470): the royal cities around Caerleon. */
 const POS: Record<string, [number, number]> = {
-  Thetford: [120, 250],
-  Lymhurst: [300, 86],
-  "Fort Sterling": [700, 86],
-  Martlock: [880, 250],
-  Bridgewatch: [700, 414],
-  Brecilien: [300, 414],
-  Caerleon: [500, 196],
-  [BLACK_MARKET]: [500, 330]
+  Thetford: [70, 230],
+  Lymhurst: [175, 70],
+  "Fort Sterling": [425, 70],
+  Martlock: [530, 230],
+  Bridgewatch: [425, 390],
+  Brecilien: [175, 390],
+  Caerleon: [300, 185],
+  [BLACK_MARKET]: [300, 295]
 };
 
-/** The arc of one route: bent to its right, so A -> B and B -> A do not overlap. */
+/** The line of one route: bent to its right, so A -> B and B -> A do not overlap. */
 function arc(from: string, to: string): string | null {
   const a = POS[from];
   const b = POS[to];
   if (!a || !b) return null;
   const [mx, my] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  const bend = 0.2;
+  const bend = 0.16;
   return `M ${a[0]} ${a[1]} Q ${mx - dy * bend} ${my + dx * bend} ${b[0]} ${b[1]}`;
 }
+
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 type Props = {
   routes: Route[];
@@ -37,19 +41,18 @@ type Props = {
   markets: string[];
   /** the city you buy in, or "ALL" */
   from: string;
+  /** the route a board row points at ("from>to"), lit while the rest fades */
+  hot?: string | null;
   onPick: (city: string) => void;
   /** a still picture (the preview without premium): no clicks */
   demo?: boolean;
 };
 
-export function RouteMap({ routes, markets, from, onPick, demo = false }: Props) {
+export function RouteMap({ routes, markets, from, hot = null, onPick, demo = false }: Props) {
   const max = Math.max(1, ...routes.map((r) => r.count));
+  const carts = !reducedMotion();
   const out = new Map<string, number>();
-  const into = new Map<string, number>();
-  for (const r of routes) {
-    out.set(r.from, (out.get(r.from) ?? 0) + r.count);
-    into.set(r.to, (into.get(r.to) ?? 0) + r.count);
-  }
+  for (const r of routes) out.set(r.from, (out.get(r.from) ?? 0) + r.count);
   const key = (event: KeyboardEvent, city: string) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -58,35 +61,32 @@ export function RouteMap({ routes, markets, from, onPick, demo = false }: Props)
   };
 
   return (
-    <svg className={`cf-map${demo ? " is-demo" : ""}`} viewBox="0 0 1000 500" role="group" aria-label="Trade routes between the markets">
+    <svg className={`cf-map${demo ? " is-demo" : ""}${hot ? " has-hot" : ""}`} viewBox="0 0 600 470" role="group" aria-label="Trade routes between the markets">
       <defs>
-        <radialGradient id="cf-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="rgba(224,178,82,0.22)" />
-          <stop offset="100%" stopColor="rgba(224,178,82,0)" />
-        </radialGradient>
-        <linearGradient id="cf-arc" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0%" stopColor="#e0b252" />
-          <stop offset="100%" stopColor="#4ade80" />
-        </linearGradient>
         <clipPath id="cf-crest">
-          <circle r="22" />
+          <circle r="15" />
         </clipPath>
       </defs>
-
-      <ellipse cx="500" cy="262" rx="330" ry="190" fill="url(#cf-glow)" />
-      <ellipse className="cf-ring" cx="500" cy="250" rx="390" ry="170" />
-      <ellipse className="cf-ring is-inner" cx="500" cy="262" rx="210" ry="96" />
 
       {routes.map((r) => {
         const d = arc(r.from, r.to);
         if (!d) return null;
-        const width = 1.5 + (r.count / max) * 9;
-        const dim = from !== "ALL" && r.from !== from;
+        const id = `${r.from}>${r.to}`;
+        const share = r.count / max;
+        const dim = hot ? hot !== id : from !== "ALL" && r.from !== from;
+        const duration = 5.5 - share * 2.5;
+        const count = 1 + Math.round(share * 2);
         return (
-          <g key={`${r.from}>${r.to}`} className={`cf-route${dim ? " is-dim" : ""}${r.to === BLACK_MARKET ? " is-bm" : ""}`}>
-            <title>{`${r.from} → ${r.to}: ${r.count} items, best +${short(r.best)} (${Math.round(r.bestPct)} %)`}</title>
-            <path className="cf-arc" d={d} style={{ strokeWidth: width }} />
-            <path className="cf-flow" d={d} style={{ strokeWidth: Math.max(1.5, width * 0.45), animationDuration: `${Math.max(1.2, 4 - (r.count / max) * 2.6)}s` }} />
+          <g key={id} className={`cf-route${dim ? " is-dim" : ""}${hot === id ? " is-hot" : ""}${r.to === BLACK_MARKET ? " is-bm" : ""}`}>
+            <title>{`${r.from} → ${r.to}: ${r.count} items`}</title>
+            <path className="cf-line" d={d} style={{ strokeWidth: 0.75 + share * 2.25 }} />
+            {carts
+              ? Array.from({ length: count }, (_, i) => (
+                  <circle key={i} className="cf-cart" r={hot === id ? 3.2 : 2.2}>
+                    <animateMotion dur={`${duration}s`} begin={`${(-duration * i) / count}s`} repeatCount="indefinite" path={d} />
+                  </circle>
+                ))
+              : null}
           </g>
         );
       })}
@@ -98,10 +98,11 @@ export function RouteMap({ routes, markets, from, onPick, demo = false }: Props)
         const on = from === city;
         const crest = CREST[city];
         const sendable = !bm && !demo;
+        const lit = hot ? hot.startsWith(`${city}>`) || hot.endsWith(`>${city}`) : false;
         return (
           <g
             key={city}
-            className={`cf-node${on ? " is-on" : ""}${bm ? " is-bm" : ""}${sendable ? " is-click" : ""}`}
+            className={`cf-node${on ? " is-on" : ""}${lit ? " is-lit" : ""}${bm ? " is-bm" : ""}${sendable ? " is-click" : ""}`}
             transform={`translate(${p[0]} ${p[1]})`}
             role={sendable ? "button" : undefined}
             tabIndex={sendable ? 0 : undefined}
@@ -110,20 +111,19 @@ export function RouteMap({ routes, markets, from, onPick, demo = false }: Props)
             onClick={sendable ? () => onPick(city) : undefined}
             onKeyDown={sendable ? (e) => key(e, city) : undefined}
           >
-            <circle className="cf-node-halo" r="40" />
-            <circle className="cf-node-disc" r="30" />
+            <circle className="cf-node-disc" r="19" />
             {crest ? (
-              <image href={assetUrl(crest)} x="-22" y="-22" width="44" height="44" clipPath="url(#cf-crest)" preserveAspectRatio="xMidYMid slice" />
+              <image href={assetUrl(crest)} x="-15" y="-15" width="30" height="30" clipPath="url(#cf-crest)" preserveAspectRatio="xMidYMid slice" />
             ) : (
-              <text className="cf-node-mark" y="7">
+              <text className="cf-node-mark" y="4">
                 {bm ? "BM" : city.slice(0, 1)}
               </text>
             )}
-            <text className="cf-node-name" y="52">
+            <text className="cf-node-name" y="36">
               {city}
             </text>
-            <text className="cf-node-sub" y="68">
-              {bm ? `${into.get(city) ?? 0} items in` : `${out.get(city) ?? 0} out · ${into.get(city) ?? 0} in`}
+            <text className="cf-node-sub" y="50">
+              {bm ? codeOf(city) : `${codeOf(city)} · ${out.get(city) ?? 0} out`}
             </text>
           </g>
         );
