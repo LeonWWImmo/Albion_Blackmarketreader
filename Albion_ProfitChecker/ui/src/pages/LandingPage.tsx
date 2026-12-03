@@ -215,7 +215,7 @@ export function LandingPage() {
           Sign in
         </a>
         <a className="nav-access" href="/dashboard">
-          Open Dashboard
+          Open Flipper
         </a>
       </nav>
 
@@ -238,7 +238,7 @@ export function LandingPage() {
           <div className="hero-actions">
             <div className="hero-cta-row">
               <a className="hero-cta" href="/dashboard">
-                Open Dashboard
+                Open Blackmarket Flipper
               </a>
               <a className="hero-cta" href="/bm-crafter">
                 Blackmarket Crafter
@@ -270,7 +270,7 @@ export function LandingPage() {
             <nav className="hero-launch" aria-label="Tools">
               <a className="hero-launch-main" href="/dashboard">
                 <span className="hero-launch-main-text">
-                  <strong>Open Dashboard</strong>
+                  <strong>Open Blackmarket Flipper</strong>
                   <span>Black Market deals, synced daily</span>
                 </span>
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -432,11 +432,11 @@ export function LandingPage() {
         <section className="section screens" id="dashboard-views">
           <div className="container">
             <div className="section-head">
-              <h2>Dashboard views</h2>
+              <h2>Blackmarket Flipper views</h2>
               <p>Two views for percent and silver profit.</p>
             </div>
             <p className="section-intro">
-              The dashboard is the quick scan: Black Market deals worth at least 30 percent over a
+              The Blackmarket Flipper is the quick scan: Black Market deals worth at least 30 percent over a
               fourteen day range, filtered by city and tier. The percent view ranks by margin, the
               silver view by profit per flip. Prices that look stale or manipulated are greyed out,
               so a fake deal does not send you across the map for nothing.
@@ -446,19 +446,19 @@ export function LandingPage() {
                 <img
                   className="zoomable"
                   src={assetUrl("picture/Silver-dashboard.png")}
-                  alt="Dashboard silver profit"
+                  alt="Blackmarket Flipper silver profit"
                   onClick={(event) => setZoomSrc((event.currentTarget as HTMLImageElement).src)}
                 />
-                <figcaption>Dashboard Silver Profit</figcaption>
+                <figcaption>Blackmarket Flipper: silver profit</figcaption>
               </figure>
               <figure className="screen-card offset">
                 <img
                   className="zoomable"
                   src={assetUrl("picture/Profit-Dashboard.png")}
-                  alt="Dashboard percent profit"
+                  alt="Blackmarket Flipper percent profit"
                   onClick={(event) => setZoomSrc((event.currentTarget as HTMLImageElement).src)}
                 />
-                <figcaption>Dashboard % Profit</figcaption>
+                <figcaption>Blackmarket Flipper: % profit</figcaption>
               </figure>
             </div>
           </div>
@@ -558,7 +558,7 @@ export function LandingPage() {
               <article className="feature-card">
                 <div className="feature-head">
                   <span>01</span>
-                  <h3>Dashboard Views</h3>
+                  <h3>Blackmarket Flipper</h3>
                 </div>
                 <p>
                   Two live views for percent and silver profit. Scan faster, compare cities, and spot flips in seconds with clear, clean

@@ -224,7 +224,7 @@ export function AccountEmailPage() {
         <div className="auth-error">{link.text}</div>
         <p className="auth-hint">Start the change again in your account panel.</p>
         <a className="cta auth-link-btn" href="/dashboard">
-          Open the dashboard
+          Open the Blackmarket Flipper
         </a>
       </Card>
     );
