@@ -35,7 +35,7 @@ type Settings = Omit<FlipOptions, "search"> & { from: string; to: string };
 // flips start with sell orders and prices up to 6 hours old
 const DEFAULTS: Settings = {
   from: "ALL",
-  to: "ALL",
+  to: BLACK_MARKET,
   mode: "order",
   albionPremium: true,
   maxAgeH: 6,
