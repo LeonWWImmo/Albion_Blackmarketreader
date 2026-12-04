@@ -171,7 +171,7 @@ export function FocusPlannerPage() {
               <div className="bm-logo" aria-hidden="true">
                 <img src={assetUrl("picture/testo ohne background.png")} alt="" />
               </div>
-              <h1>RomulusKings Crafting Tools</h1>
+              <h1>Blackmarket Reader</h1>
             </div>
             <ToolNav />
           </div>

@@ -557,6 +557,17 @@ body.ob-locked { overflow: hidden; }
 .ov-city-row em { font-style: normal; font-family: "JetBrains Mono", monospace; color: var(--ob-gold-hi); }
 .ov-city-best { margin: 4px 0 0; font-size: 13px; color: var(--ob-muted); }
 .ov-city-best b { color: var(--ob-green); }
+
+/* enchant flipper: the ladder */
+.ov-ench { display: grid; gap: 12px; }
+.ov-ench-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 6px; height: 190px; }
+.ov-ench-step { position: relative; display: grid; align-content: start; justify-items: center; gap: 4px; height: var(--h); padding-top: 12px; border-radius: 12px 12px 0 0; border: 1px solid color-mix(in srgb, var(--e) 40%, transparent); border-bottom: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--e) 22%, #0b0d12), #0b0d12); opacity: 0.4; }
+.ov-ench-step.is-on { opacity: 1; }
+.ov-ench-step b { font: 800 20px "JetBrains Mono", monospace; color: var(--e); }
+.ov-ench-step span { font: 700 12px "JetBrains Mono", monospace; }
+.ov-ench-step small { position: absolute; top: -22px; padding: 1px 8px; border-radius: 999px; background: #fff3cf; color: #1a1204; font-size: 10px; font-weight: 800; }
+.ov-ench-best { margin: 0; font-size: 13px; color: var(--ob-muted); }
+.ov-ench-best b { color: var(--ob-green); }
 .ov-focus { display: grid; gap: 10px; }
 .ov-focus-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; color: var(--ob-muted); }
 .ov-focus-head b { font: 800 22px "JetBrains Mono", monospace; color: #fff; }

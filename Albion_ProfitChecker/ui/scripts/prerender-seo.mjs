@@ -303,7 +303,7 @@ function noscriptContent(route) {
   return `      <section style="max-width: 760px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif; color: #e2e8f0">
         <h1>${escText(route.h1)}</h1>
         <p>${escText(route.intro)}</p>
-${body ? `${body}\n` : ""}        <p>More free Albion Online tools by RomulusKings:</p>
+${body ? `${body}\n` : ""}        <p>More free Albion Online tools by Blackmarket Reader:</p>
         <ul>
 ${links}
         </ul>
@@ -353,8 +353,8 @@ function articleLd(route, canonical) {
     description: route.description,
     url: canonical,
     image: route.ogImage || OG_IMAGE,
-    author: { "@type": "Organization", name: "RomulusKings" },
-    publisher: { "@type": "Organization", name: "RomulusKings" },
+    author: { "@type": "Organization", name: "Blackmarket Reader" },
+    publisher: { "@type": "Organization", name: "Blackmarket Reader" },
   };
 }
 
@@ -368,7 +368,7 @@ function softwareAppLd(route, canonical) {
     url: canonical,
     description: route.description,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    publisher: { "@type": "Organization", name: "RomulusKings" },
+    publisher: { "@type": "Organization", name: "Blackmarket Reader" },
   };
 }
 function breadcrumbLd(route, canonical) {

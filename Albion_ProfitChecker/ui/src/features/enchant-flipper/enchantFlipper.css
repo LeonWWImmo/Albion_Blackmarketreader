@@ -1,0 +1,249 @@
+/* Enchant Flipper (EnchantFlipperPage.tsx): the City Crafter's look (cityCrafter.css) and the City
+   Flipper's small parts (cityFlipper.css), plus the ladder in the head. */
+
+/* ---------- head: text and the five best on the left, the ladder on the right ---------- */
+.ef-hero {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  align-items: center;
+  justify-items: stretch;
+  gap: 32px;
+}
+.ef-hero-text {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 0;
+}
+.ef-picks {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+}
+.ef-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--cc-line);
+  background: var(--cc-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.ef-pick:hover {
+  transform: translateX(4px);
+}
+.ef-pick.is-on {
+  border-color: rgba(var(--cc-gold-rgb), 0.8);
+  background: linear-gradient(90deg, rgba(var(--cc-gold-rgb), 0.16), var(--cc-card) 70%);
+}
+.ef-pick > span {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.ef-pick b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.ef-pick small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cc-muted);
+  font-size: 12px;
+}
+.ef-pick strong {
+  font: 800 14px "JetBrains Mono", ui-monospace, monospace;
+  color: var(--cc-gold-hi);
+  white-space: nowrap;
+}
+.ef-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--cc-muted);
+}
+
+.ef-hero-stage {
+  min-width: 0;
+}
+.ef-ladder {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  height: 400px;
+  padding: 0 8px;
+}
+.ef-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  height: var(--h);
+  padding: 14px 6px 16px;
+  border-radius: 16px 16px 0 0;
+  border: 1px solid color-mix(in srgb, var(--e) 40%, transparent);
+  border-bottom: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--e) 22%, #0b0d12), #0b0d12);
+  opacity: 0.35;
+  transition: opacity 0.4s, filter 0.4s;
+  animation: ef-rise 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
+  animation-delay: var(--d);
+}
+@keyframes ef-rise {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+}
+.ef-step.is-in {
+  opacity: 1;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--e) 45%, transparent));
+}
+.ef-step img {
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(0 0 14px var(--e));
+}
+.ef-lv {
+  font: 800 22px "JetBrains Mono", ui-monospace, monospace;
+  color: var(--e);
+}
+.ef-pr {
+  font: 700 13px "JetBrains Mono", ui-monospace, monospace;
+}
+.ef-tag {
+  position: absolute;
+  top: -28px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #fff3cf;
+  color: #1a1204;
+}
+.ef-join {
+  position: absolute;
+  bottom: calc(var(--y) + 6px);
+  left: var(--x);
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  border: 1px solid var(--cc-line);
+  background: rgba(5, 7, 10, 0.92);
+  font: 700 11px "JetBrains Mono", ui-monospace, monospace;
+  color: #cbd5e1;
+  opacity: 0.35;
+}
+.ef-join.is-in {
+  opacity: 1;
+  border-color: rgba(var(--cc-gold-rgb), 0.5);
+}
+.ef-join img {
+  width: 30px;
+  height: 30px;
+}
+.ef-join small {
+  color: var(--cc-gold-hi);
+  font-size: 11px;
+}
+.ef-result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--cc-gold-rgb), 0.35);
+  background: var(--cc-card);
+}
+.ef-result > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.ef-result small {
+  color: var(--cc-muted);
+}
+.ef-result b {
+  font: 800 34px "JetBrains Mono", ui-monospace, monospace;
+  color: var(--cc-green);
+}
+
+/* ---------- list: city and materials next to the item ---------- */
+@media (min-width: 901px) {
+  .ef-root .cc-row {
+    grid-template-columns: minmax(240px, 2.4fr) minmax(120px, 1.2fr) repeat(6, minmax(76px, 1fr));
+  }
+}
+.ef-quality {
+  margin-left: 4px;
+  color: var(--cc-muted);
+  font-size: 11px;
+  font-style: normal;
+}
+.ef-mats {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.ef-mats > span {
+  display: flex;
+  gap: 2px;
+}
+.ef-mat {
+  position: relative;
+  display: inline-flex;
+}
+.ef-mat i {
+  position: absolute;
+  right: -3px;
+  top: -4px;
+  color: #fbbf24;
+  font-style: normal;
+  font-weight: 800;
+}
+.ef-mats small {
+  color: var(--cc-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .ef-hero {
+    grid-template-columns: 1fr;
+  }
+  .ef-ladder {
+    height: 300px;
+  }
+  .ef-step img {
+    width: 54px;
+    height: 54px;
+  }
+  .ef-join {
+    display: none;
+  }
+  .ef-mats {
+    justify-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-step {
+    animation: none;
+  }
+}

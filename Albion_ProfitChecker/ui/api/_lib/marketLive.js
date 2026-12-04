@@ -44,11 +44,13 @@ export function liveItemIds(baseCodes) {
 
 const JOURNALS = ["WARRIOR", "HUNTER", "MAGE", "TOOLMAKER"];
 const REFINED = ["METALBAR", "PLANKS", "CLOTH", "LEATHER"];
+/** what enchanting gear takes: .0 -> .1 runes, .1 -> .2 souls, .2 -> .3 relics (the Enchant Flipper) */
+const ENCHANT_MATERIALS = ["RUNE", "SOUL", "RELIC"];
 
 /**
  * Every id a snapshot covers: the dashboard items (Data/ItemList.json) plus what the crafting tools
  * price (public/items-categorized-crafting.json): all recipe items, their artefacts, the refined
- * materials and the journals; `extra`: the ids of the other calculators' daily files (raw
+ * materials, the journals and the enchanting materials; `extra`: the ids of the other calculators' daily files (raw
  * resources, food, potions and their ingredients).
  */
 export function allLiveIds(baseCodes, recipes, extra = []) {
@@ -58,6 +60,7 @@ export function allLiveIds(baseCodes, recipes, extra = []) {
     for (const artefact of new Set(items.map((i) => i.artifactId).filter(Boolean))) ids.add(`T${tier}_${artefact}`);
     for (const base of REFINED) for (let e = 0; e <= 4; e += 1) ids.add(e ? `T${tier}_${base}_LEVEL${e}@${e}` : `T${tier}_${base}`);
     ids.add(`T${tier}_STONEBLOCK`);
+    for (const material of ENCHANT_MATERIALS) ids.add(`T${tier}_${material}`);
     for (const kind of JOURNALS) for (const state of ["EMPTY", "FULL"]) ids.add(`T${tier}_JOURNAL_${kind}_${state}`);
   }
   // the refining calculator also refines T2 and T3

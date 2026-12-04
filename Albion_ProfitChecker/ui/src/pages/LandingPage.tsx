@@ -197,7 +197,7 @@ export function LandingPage() {
         <div className="nav-brand">
           <span className="material-symbols-outlined">terminal</span>
           <span className="brand-title">
-            RomulusKings <span>Market Reader</span>
+            Blackmarket <span>Reader</span>
           </span>
         </div>
         <div className="nav-links">

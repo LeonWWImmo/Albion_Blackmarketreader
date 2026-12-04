@@ -4,7 +4,7 @@
 //   it are answered here) and the live snapshot from the dev server's cache
 //   (node_modules/.cache/bmr-market-eu.json: open /city-crafter once on the dev server to make it);
 // - the guild clip uses the public guild pages (the real killboard through the dev server).
-//   node scripts/e2e/record-premium-demos.mjs [key ...]      (keys: market alerts guild craft city focus)
+//   node scripts/e2e/record-premium-demos.mjs [key ...]      (keys: market enchant alerts guild craft city focus)
 // GUILD_REGION=us / PICK=<n> when Albion's killboard for Europe is down or the top guild had no fights.
 // writes public/picture/premium/<key>.webp and public/video/premium/<key>.mp4 + <key>.jpg (needs ffmpeg).
 import { chromium } from "@playwright/test";
@@ -149,6 +149,22 @@ const SCENES = {
       await p.waitForTimeout(1000);
       await glide(p, p.locator(".cf-city").nth(4));
       await p.waitForTimeout(1600);
+      await bringUp(p, p.locator(".cc-results"), 80);
+      await p.waitForTimeout(600);
+      await glide(p, p.locator(".cc-item button.cc-row").first());
+      await p.waitForTimeout(2600);
+    };
+  },
+  async enchant(p) {
+    await p.goto(`${BASE}/enchant-flipper`, { waitUntil: "domcontentloaded" });
+    await p.locator(".cc-item").first().waitFor({ timeout: 60000 });
+    await p.waitForTimeout(2200);
+    return async () => {
+      await p.waitForTimeout(1000);
+      await glide(p, p.locator(".ef-pick").nth(1));
+      await p.waitForTimeout(2000);
+      await glide(p, p.locator(".ef-pick").nth(2));
+      await p.waitForTimeout(2000);
       await bringUp(p, p.locator(".cc-results"), 80);
       await p.waitForTimeout(600);
       await glide(p, p.locator(".cc-item button.cc-row").first());

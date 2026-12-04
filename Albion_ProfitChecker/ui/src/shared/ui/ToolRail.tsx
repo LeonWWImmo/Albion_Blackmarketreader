@@ -14,6 +14,12 @@ const RAIL: ReadonlyArray<RailLink> = [
     icon: "M7 4 3 8l4 4V9h7V7H7V4Zm10 8v3h-7v2h7v3l4-4-4-4Z",
     premium: true
   },
+  {
+    to: "/enchant-flipper",
+    label: "Enchant Flipper",
+    icon: "M3 21v-4h5v-4h5V9h5V5h3v3h-1v4h-5v4h-5v4H3Zm14-18 4 4h-3v2h-2V7h-3l4-4Z",
+    premium: true
+  },
   { to: "/bm-crafter", label: "Blackmarket Crafter", icon: "M14 3 4 9l6 3.5 8-4.7V14h2V6L14 3Zm-4 11-6-3.5V15l6 3.5V14Zm2 4.5L18 15v-2.5L12 16v2.5Z" },
   {
     to: "/crafting-calculator",

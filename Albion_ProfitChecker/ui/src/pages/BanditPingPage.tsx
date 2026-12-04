@@ -167,7 +167,7 @@ export function BanditPingPage() {
 
       <header className="community-header">
         <a className="brand" href="/">
-          <span className="brand-name">RomulusKings Reader</span>
+          <span className="brand-name">Blackmarket Reader</span>
         </a>
         <nav className="community-nav">
           <a className="nav-link" href="/community">
@@ -333,7 +333,7 @@ export function BanditPingPage() {
       </section>
 
       <footer className="community-footer">
-        <p className="metallic-text">RomulusKings Marketreader &copy; {new Date().getFullYear()}</p>
+        <p className="metallic-text">Blackmarket Reader &copy; {new Date().getFullYear()}</p>
       </footer>
     </>
   );

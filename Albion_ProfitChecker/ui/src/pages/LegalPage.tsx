@@ -8,8 +8,8 @@ export function LegalPage() {
   // the premium terms are shown once premium is (hidden until the launch)
   const showPremium = premiumVisible();
   useSeo({
-    title: "Legal | RomulusKings Market Reader",
-    description: "Legal and compliance information for RomulusKings Market Reader.",
+    title: "Legal | Blackmarket Reader",
+    description: "Legal and compliance information for Blackmarket Reader.",
     canonical: "https://blackmarketreader.com/legal"
   });
 
@@ -34,7 +34,7 @@ export function LegalPage() {
 
         <section className="legal-section" id="impressum">
           <h2>Impressum</h2>
-          <p><strong>Operator:</strong> RomulusKings Market Reader</p>
+          <p><strong>Operator:</strong> Leon Neuhaus (Blackmarket Reader)</p>
           <p><strong>Email:</strong> blackmarketreader@gmail.com</p>
         </section>
 
@@ -98,7 +98,7 @@ export function LegalPage() {
             <h2>Premium</h2>
             <p>
               Premium is an optional monthly subscription. Every free tool stays free; Premium adds convenience on
-              top: live prices every 30 minutes, the City Crafter, the Focus Planner, price alerts and Guild Pro.
+              top: live prices every 30 minutes, the City Crafter, the Enchant Flipper, the Focus Planner, price alerts and Guild Pro.
             </p>
             <ul>
               <li>

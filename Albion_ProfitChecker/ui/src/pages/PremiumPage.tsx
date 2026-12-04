@@ -31,6 +31,15 @@ const FEATURES: Feature[] = [
     visual: <MarketVisual />
   },
   {
+    key: "enchant",
+    title: "Enchant Flipper",
+    line: "Buy it, put runes, souls or relics in, sell it higher. Same city, nothing to carry.",
+    points: ["Every gear item from .0 to .3", "Same quality in and out, enchanting keeps it", "Profit a day from what the city sells"],
+    where: "Enchant Flipper",
+    hue: "192, 132, 252",
+    visual: <EnchantVisual />
+  },
+  {
     key: "alerts",
     title: "Price alerts",
     line: "Name your price. Discord pings you when the market hits it.",
@@ -287,7 +296,7 @@ export function PremiumPage() {
         <header className="ob-show-head" data-reveal>
           <p className="ob-kicker">
             <i />
-            Six tools · one plan
+            Seven tools · one plan
             <i />
           </p>
           <h2 id="ob-show-title">
@@ -573,6 +582,32 @@ function CityVisual() {
       ))}
       <p className="ov-city-best">
         ★ Master's Siege Hammer · <b>+18.132</b> a craft · 313 sold a day
+      </p>
+    </div>
+  );
+}
+
+function EnchantVisual() {
+  // the steps .0 to .3 of one item: bought at .0, sold at .2
+  const steps: Array<[string, string, number, string]> = [
+    [".0", "4.995", 40, "#94a3b8"],
+    [".1", "7.985", 58, "#4ade80"],
+    [".2", "59.977", 78, "#60a5fa"],
+    [".3", "115.111", 96, "#c084fc"]
+  ];
+  return (
+    <div className="ov-ench">
+      <div className="ov-ench-steps">
+        {steps.map(([level, price, height, color], i) => (
+          <div key={level} className={`ov-ench-step${i <= 2 ? " is-on" : ""}`} style={{ "--h": `${height}%`, "--e": color } as CSSProperties}>
+            {i === 0 ? <small>Buy</small> : i === 2 ? <small>Sell</small> : null}
+            <b>{level}</b>
+            <span>{price}</span>
+          </div>
+        ))}
+      </div>
+      <p className="ov-ench-best">
+        ★ Mage Robe · 192 runes + 192 souls · <b>+34.187</b> an item
       </p>
     </div>
   );

@@ -26,6 +26,7 @@ const FoodPotionCrafterPage = lazy(() =>
 const FocusPlannerPage = lazy(() => import("./features/focus-planner").then((m) => ({ default: m.FocusPlannerPage })));
 const CityCrafterPage = lazy(() => import("./features/city-crafter").then((m) => ({ default: m.CityCrafterPage })));
 const CityFlipperPage = lazy(() => import("./features/city-flipper").then((m) => ({ default: m.CityFlipperPage })));
+const EnchantFlipperPage = lazy(() => import("./features/enchant-flipper").then((m) => ({ default: m.EnchantFlipperPage })));
 const GoldTrackerPage = lazy(() => import("./features/gold-tracker").then((m) => ({ default: m.GoldTrackerPage })));
 const LootSplitPage = lazy(() => import("./features/loot-split").then((m) => ({ default: m.LootSplitPage })));
 const PriceCheckerPage = lazy(() => import("./features/price-checker").then((m) => ({ default: m.PriceCheckerPage })));
@@ -58,6 +59,7 @@ export function App() {
           <Route path="/city-crafter" element={<CityCrafterPage />} />
           <Route path="/focus-planner" element={<FocusPlannerPage />} />
           <Route path="/city-flipper" element={<CityFlipperPage />} />
+          <Route path="/enchant-flipper" element={<EnchantFlipperPage />} />
           <Route path="/gold-tracker" element={<GoldTrackerPage />} />
           <Route path="/loot-split" element={<LootSplitPage />} />
           <Route path="/prices" element={<PriceCheckerPage />} />

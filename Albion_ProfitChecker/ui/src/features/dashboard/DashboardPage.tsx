@@ -837,7 +837,7 @@ export function DashboardPage() {
         <MobileNavBurger accent="var(--fx-accent)" />
         <a className="topbar-brand" href="/">
           <img src={assetUrl("picture/testo ohne background.png")} alt="Logo" className="topbar-logo" />
-          <span className="topbar-title">RomulusKings Market Reader</span>
+          <span className="topbar-title">Blackmarket Reader</span>
         </a>
         <div className="topbar-search">
           <input className="search" placeholder="Search markets" list="searchSuggestions" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />

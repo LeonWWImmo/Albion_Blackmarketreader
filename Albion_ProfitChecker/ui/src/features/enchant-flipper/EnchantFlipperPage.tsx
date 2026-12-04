@@ -1,0 +1,607 @@
+// Enchant Flipper (premium, hidden until the launch): buy gear in a city, put runes, souls or relics
+// in and sell it one or more levels up in the same city, from the live snapshot every 30 minutes
+// (core/enchant.ts). The head is a ladder: the item's price at .0 to .3, where you buy, what each
+// step takes and where you sell.
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { assetUrl } from "@shared/assets/assets";
+import { useToolAccount } from "@shared/account/useToolAccount";
+import { baseName } from "@shared/albion/itemNames";
+import { loadLive, type LiveSnapshot, type LiveStatus } from "@shared/live/liveData";
+import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
+import { useRegion } from "@shared/region/useRegion";
+import { useSeo } from "@shared/seo/useSeo";
+import { MobileNavBurger, ToolNav, useSessionState } from "../../shared";
+import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
+import { useItemIndex } from "../price-checker/hooks/usePriceData";
+import { CREST, ENCHANT_COLOR, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
+import { ageLabel, SALES_TAX, SETUP_FEE } from "../city-flipper/core/flips";
+import {
+  enchantCount,
+  enchantFlips,
+  idAt,
+  ladderOf,
+  MATERIAL_NAME,
+  MATERIALS,
+  QUALITY_NAME,
+  type EnchantFlip,
+  type EnchantOptions,
+  type EnchantSort
+} from "./core/enchant";
+import "../bm-crafter/ui/bmCrafter.css";
+import "../city-crafter/cityCrafter.css";
+import "../city-flipper/cityFlipper.css";
+import "./enchantFlipper.css";
+
+const PAGE = 40;
+/** The job runs every 30 minutes; a little later the next snapshot is there. */
+const NEXT_AFTER_MIN = 32;
+const TIERS = ["ALL", "T4", "T5", "T6", "T7", "T8"];
+const AGES = [1, 3, 6, 24, 72];
+const CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
+/** the ladder's steps, .0 low to .3 high (share of its height) */
+const STEP_HEIGHT = [44, 60, 77, 94];
+
+type Settings = Omit<EnchantOptions, "search"> & { sort: EnchantSort };
+
+const DEFAULTS: Settings = {
+  mode: "order",
+  albionPremium: true,
+  maxAgeH: 6,
+  minProfitPct: 10,
+  minSold: 1,
+  tier: "ALL",
+  city: "ALL",
+  from: "ALL",
+  sort: "day"
+};
+
+const nowMinute = () => Math.round(Date.now() / 60000);
+const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+/** minutes as "35 min" or "4 h" */
+const span = (minutes: number) => (minutes < 60 ? `${Math.max(0, Math.round(minutes))} min` : `${Math.round(minutes / 60)} h`);
+const flipKey = (f: EnchantFlip) => `${f.base}|${f.city}`;
+
+/** A city's crest (Brecilien gets a mark). */
+function Crest({ city, size = 20 }: { city: string; size?: number }) {
+  const crest = CREST[city];
+  if (crest) return <img className="cf-crest" src={assetUrl(crest)} alt="" width={size} height={size} />;
+  return (
+    <span className="cf-crest is-mark" style={{ width: size, height: size }} aria-hidden="true">
+      {city.slice(0, 1)}
+    </span>
+  );
+}
+
+/** A price's age, green while fresh, red when old. */
+function Age({ at, now }: { at: number; now: number }) {
+  const minutes = now - at;
+  return <small className={`cc-age cf-age ${minutes <= 60 ? "is-fresh" : minutes <= 180 ? "is-ok" : "is-old"}`}>{ageLabel(at, now)}</small>;
+}
+
+/** T5.0 -> T5.2 as two coloured chips */
+function Steps({ tier, from, to }: { tier: number; from: number; to: number }) {
+  return (
+    <span className="ef-steps">
+      <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[from] } as CSSProperties}>
+        T{tier}.{from}
+      </i>
+      <span aria-hidden="true">→</span>
+      <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[to] } as CSSProperties}>
+        T{tier}.{to}
+      </i>
+    </span>
+  );
+}
+
+type LadderProps = {
+  base: string;
+  from: number;
+  to: number;
+  quality: number;
+  /** price per level, null: hidden (the locked view) */
+  prices: number[] | null;
+  /** per level 1..3 the material's price, 0 where not used */
+  materialPrice: number[];
+};
+
+/** The item at .0 to .3 as rising steps: buy, the materials between the steps, sell. */
+function Ladder({ base, from, to, quality, prices, materialPrice }: LadderProps) {
+  const tier = Number(base.match(/^T(\d)/)?.[1] ?? 4);
+  const count = enchantCount(base);
+  return (
+    <div className="ef-ladder" aria-label="Price at each enchant level">
+      {[0, 1, 2, 3].map((level) => (
+        <div
+          key={level}
+          className={`ef-step${level >= from && level <= to ? " is-in" : ""}`}
+          style={{ "--e": ENCHANT_COLOR[level], "--h": `${STEP_HEIGHT[level]}%`, "--d": `${level * 120}ms` } as CSSProperties}
+        >
+          {level === from ? <span className="ef-tag">Buy</span> : level === to ? <span className="ef-tag">Sell</span> : null}
+          <img src={iconUrl(idAt(base, level), quality || 1)} alt="" width={84} height={84} />
+          <span className="ef-lv">.{level}</span>
+          <span className="ef-pr">{prices ? (prices[level] ? silver(prices[level]) : "–") : "✦"}</span>
+        </div>
+      ))}
+      {[1, 2, 3].map((level) => {
+        const used = level > from && level <= to;
+        return (
+          <div
+            key={`m${level}`}
+            className={`ef-join${used ? " is-in" : ""}`}
+            style={{ "--x": `${level * 25}%`, "--y": `${STEP_HEIGHT[level - 1]}%` } as CSSProperties}
+            title={`${MATERIAL_NAME[level]}s: .${level - 1} → .${level}`}
+          >
+            <img src={iconUrl(`T${tier}_${MATERIALS[level]}`)} alt={MATERIAL_NAME[level]} width={30} height={30} />
+            <span>×{count}</span>
+            {used && prices && materialPrice[level] ? <small>{short(count * materialPrice[level])}</small> : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function EnchantFlipperPage() {
+  const visible = premiumVisible();
+  const { pathname } = useLocation();
+  const [region, setRegion] = useRegion();
+  const { meta, layers } = useToolAccount(pathname, null, region, setRegion);
+
+  const [opts, setOpts] = useSessionState<Settings>("ef-settings-1", DEFAULTS);
+  const [search, setSearch] = useState("");
+  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(nowMinute);
+  const [shown, setShown] = useState(PAGE);
+  const [open, setOpen] = useState<string | null>(null);
+  const [pick, setPick] = useState(0);
+  // the real item names (the Price Checker's list); the id's words until it is loaded
+  const { index } = useItemIndex();
+  const nameOf = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const item of index?.items ?? []) for (const id of item.variants) names.set(id, withoutTier(item.name));
+    return (id: string) => names.get(id) ?? names.get(id.split("@")[0]) ?? baseName(id);
+  }, [index]);
+
+  useSeo({
+    title: "Enchant Flipper | Blackmarket Reader",
+    description: "Live Albion Online enchant flips: buy gear, add runes, souls or relics and sell it higher in the same city, after tax.",
+    canonical: "https://blackmarketreader.com/enchant-flipper",
+    noindex: !PREMIUM_OPEN
+  });
+
+  useEffect(() => {
+    document.body.classList.add("city-crafter-body");
+    document.body.classList.remove("landing-body", "dashboard-body", "bm-crafter");
+    return () => document.body.classList.remove("city-crafter-body");
+  }, []);
+
+  const refresh = useCallback(async () => {
+    setBusy(true);
+    setLive(await loadLive(region));
+    setBusy(false);
+    setNow(nowMinute());
+  }, [region]);
+
+  useEffect(() => {
+    if (!visible) return;
+    setLive({ kind: "loading" });
+    void refresh();
+  }, [refresh, visible]);
+
+  const snap: LiveSnapshot | null = live.kind === "ok" ? live.snap : null;
+  const pricesAt = snap ? Date.parse(snap.pricesAt) : null;
+
+  // the ages tick every minute; once the next snapshot is due, it is fetched (only while visible)
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(nowMinute());
+      if (pricesAt && document.visibilityState === "visible" && nowMinute() - pricesAt / 60000 > NEXT_AFTER_MIN) void refresh();
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, [pricesAt, refresh]);
+
+  useEffect(() => {
+    setShown(PAGE);
+    setPick(0);
+  }, [opts, search]);
+
+  const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setOpts((o) => ({ ...o, [key]: value }));
+
+  const flips = useMemo(() => (snap ? enchantFlips(snap, { ...opts, search }, now, nameOf, opts.sort) : []), [snap, opts, search, now, nameOf]);
+  // the head's five: what makes the most a day, without prices that look wrong
+  const best5 = useMemo(
+    () =>
+      flips
+        .filter((f) => !f.suspect)
+        .sort((a, b) => b.perDay - a.perDay)
+        .slice(0, 5),
+    [flips]
+  );
+
+  if (!visible) return <Navigate to="/" replace />;
+
+  const hero = best5[Math.min(pick, best5.length - 1)] ?? null;
+  const sinceMin = pricesAt ? now - pricesAt / 60000 : 0;
+
+  return (
+    <div className="cc-root ef-root">
+      <header className="bm-header">
+        <MobileNavBurger accent="#e0b252" />
+        <div className="bm-header-row">
+          <div className="bm-brand">
+            <div className="bm-brand-home">
+              <div className="bm-logo" aria-hidden="true">
+                <img src={assetUrl("picture/testo ohne background.png")} alt="" />
+              </div>
+              <h1>Blackmarket Reader</h1>
+            </div>
+            <ToolNav />
+          </div>
+          {meta}
+        </div>
+      </header>
+
+      <main className="cc-main">
+        <section className="cc-hero ef-hero">
+          <div className="ef-hero-text">
+            <span className="cc-kicker">✦ Premium · Enchant Flipper</span>
+            <h2>Climb the ladder.</h2>
+            <p>Buy the item, put runes, souls or relics in, sell it one step up. Same city, same quality, nothing to carry.</p>
+            {snap && pricesAt ? (
+              <span className="cc-badges">
+                <span className="cc-live">
+                  <i /> Live prices · {span(sinceMin)} ago
+                </span>
+                <span className="cf-badge">{flips.length.toLocaleString("de-DE")} enchants pay</span>
+                <span className="cf-badge">After tax and fees</span>
+                <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
+                  {busy ? "Loading…" : "↻ Refresh"}
+                </button>
+              </span>
+            ) : null}
+            {snap ? (
+              <div className="ef-picks" role="group" aria-label="The best enchants right now">
+                {best5.map((f, i) => (
+                  <button key={flipKey(f)} type="button" className={`ef-pick${f === hero ? " is-on" : ""}`} aria-pressed={f === hero} onClick={() => setPick(i)}>
+                    <img src={iconUrl(idAt(f.base, f.to), f.quality || 1)} alt="" width={36} height={36} />
+                    <span>
+                      <b>{nameOf(f.base)}</b>
+                      <small>
+                        <Steps tier={f.tier} from={f.from} to={f.to} /> · {f.city}
+                      </small>
+                    </span>
+                    <strong>+{short(f.perDay)}/day</strong>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div className="ef-hero-stage">
+            {hero && snap ? (
+              <>
+                <Ladder
+                  key={flipKey(hero)}
+                  base={hero.base}
+                  from={hero.from}
+                  to={hero.to}
+                  quality={hero.quality}
+                  prices={ladderOf(snap, hero)}
+                  materialPrice={[0, 1, 2, 3].map((level) => hero.materials.find((m) => m.level === level)?.price ?? 0)}
+                />
+                <div className="ef-result">
+                  <span>
+                    <small>
+                      {nameOf(hero.base)} · {QUALITY_NAME[hero.quality]} · {hero.city}
+                    </small>
+                    Buy {silver(hero.buy)} + materials {silver(hero.materialCost)} → sell {silver(hero.sell)}
+                  </span>
+                  <span>
+                    <b>+{silver(hero.profit)}</b> <small>per item · {hero.sold == null ? "–" : Math.round(hero.sold).toLocaleString("de-DE")} sold a day</small>
+                  </span>
+                </div>
+              </>
+            ) : snap ? (
+              <p className="cc-note">No enchant pays with these settings right now.</p>
+            ) : (
+              <Ladder base="T6_MAIN_SWORD" from={1} to={2} quality={1} prices={null} materialPrice={[]} />
+            )}
+          </div>
+        </section>
+
+        {live.kind === "guest" || live.kind === "locked" ? <Locked guest={live.kind === "guest"} /> : null}
+        {live.kind === "loading" ? <p className="cc-note">Loading the live market…</p> : null}
+        {live.kind === "error" || live.kind === "off" ? (
+          <p className="cc-note">
+            {live.kind === "error" ? live.message : "Live prices are off."}{" "}
+            <button type="button" className="cf-link" onClick={() => void refresh()}>
+              Try again
+            </button>
+          </p>
+        ) : null}
+
+        {snap ? (
+          <>
+            <section className="cc-filters" aria-label="Settings">
+              <label className="cc-field">
+                <Label text="City" info="Where you buy, enchant and sell. Runes, souls and relics come from the cheapest city when this one has none." />
+                <select className="cf-select" value={opts.city} onChange={(e) => set("city", e.target.value)}>
+                  <option value="ALL">Every city</option>
+                  {CITIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Seg
+                label="Buy at"
+                info="The level you buy. From there one or more steps up: .0 → .1 takes runes, .1 → .2 souls, .2 → .3 relics."
+                value={opts.from}
+                onChange={(v) => set("from", v)}
+                options={[
+                  ["ALL", "Any"],
+                  ["0", ".0"],
+                  ["1", ".1"],
+                  ["2", ".2"]
+                ]}
+              />
+              <Seg
+                label="Sell"
+                info="Sell order: bought and sold in the same quality (enchanting keeps it), 2.5 % setup fee plus tax. Instantly: the cheapest of any quality, sold into the best buy order, tax only."
+                value={opts.mode}
+                onChange={(v) => set("mode", v)}
+                options={[
+                  ["order", "Sell order"],
+                  ["instant", "Instantly"]
+                ]}
+              />
+              <Seg
+                label="Tax"
+                info="Sales tax: 4 % with Albion Premium, 8 % without."
+                value={opts.albionPremium ? "4" : "8"}
+                onChange={(v) => set("albionPremium", v === "4")}
+                options={[
+                  ["4", "4 %"],
+                  ["8", "8 %"]
+                ]}
+              />
+              <Seg label="Tier" value={opts.tier} onChange={(v) => set("tier", v)} options={TIERS.map((t) => [t, t === "ALL" ? "All" : t] as [string, string])} />
+              <NumberField label="Profit % ≥" value={opts.minProfitPct} onChange={(v) => set("minProfitPct", v)} />
+              <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
+              <label className="cc-field">
+                <Label text="Prices max" info="Prices older than this are ignored: an old order may be gone already." />
+                <select className="cf-select" value={opts.maxAgeH} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+                  {AGES.map((h) => (
+                    <option key={h} value={h}>
+                      {h} h old
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="cc-field cc-search">
+                <span>Search</span>
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Item name" />
+              </label>
+            </section>
+
+            <section className="cc-results" aria-label="Enchants">
+              <div className="cc-results-head">
+                <h3>
+                  {flips.length.toLocaleString("de-DE")} enchants {opts.city === "ALL" ? "in every city" : <>in <b>{opts.city}</b></>}
+                </h3>
+                <Seg
+                  label="Sort"
+                  value={opts.sort}
+                  onChange={(v) => set("sort", v)}
+                  options={[
+                    ["day", "Silver / day"],
+                    ["silver", "Profit"],
+                    ["pct", "Profit %"]
+                  ]}
+                />
+              </div>
+              <div className="cc-table" role="table">
+                <div className="cc-row cc-row-head" role="row">
+                  <span role="columnheader">Item</span>
+                  <span role="columnheader">City</span>
+                  <span role="columnheader">Buy</span>
+                  <span role="columnheader">Materials</span>
+                  <span role="columnheader">Sell</span>
+                  <span role="columnheader">Profit</span>
+                  <span role="columnheader">Profit %</span>
+                  <span role="columnheader">Sold / day</span>
+                </div>
+                {flips.slice(0, shown).map((f) => (
+                  <EnchantRow
+                    key={flipKey(f)}
+                    flip={f}
+                    name={nameOf(f.base)}
+                    snap={snap}
+                    now={now}
+                    albionPremium={opts.albionPremium}
+                    open={open === flipKey(f)}
+                    onToggle={() => setOpen(open === flipKey(f) ? null : flipKey(f))}
+                  />
+                ))}
+              </div>
+              {!flips.length ? <p className="cc-note">No enchant matches these settings right now. Try older prices, a lower profit % or another city.</p> : null}
+              {flips.length > shown ? (
+                <button type="button" className="cc-more" onClick={() => setShown(shown + PAGE)}>
+                  Show more ({(flips.length - shown).toLocaleString("de-DE")})
+                </button>
+              ) : null}
+              <p className="cc-fine">
+                Prices are the best orders players with the Albion Data Client saw, so check them in game before you buy. Enchanting keeps the quality, so a sell
+                order is bought and sold in the same one. Sold / day is the enchanted item&apos;s average in that city over the last 7 days
+                {snap.volumeAt ? ` (as of ${clock(Date.parse(snap.volumeAt))})` : ""}. Next snapshot around {pricesAt ? clock(pricesAt + 30 * 60000) : "–"}.
+              </p>
+            </section>
+          </>
+        ) : null}
+      </main>
+      {layers}
+    </div>
+  );
+}
+
+type RowProps = { flip: EnchantFlip; name: string; snap: LiveSnapshot; now: number; albionPremium: boolean; open: boolean; onToggle: () => void };
+
+function EnchantRow({ flip, name, snap, now, albionPremium, open, onToggle }: RowProps) {
+  return (
+    <div className={`cc-item${open ? " is-open" : ""}`} role="rowgroup">
+      <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
+        <span className="cc-name" role="cell">
+          <img src={iconUrl(idAt(flip.base, flip.to), flip.quality || 1)} alt="" width={40} height={40} loading="lazy" />
+          <span>
+            <b>{name}</b>
+            <span className="cc-chips">
+              <Steps tier={flip.tier} from={flip.from} to={flip.to} />
+              {flip.quality ? <em className="ef-quality">{QUALITY_NAME[flip.quality]}</em> : null}
+              {flip.suspect ? <i className="cc-chip is-red">Check the price</i> : null}
+            </span>
+          </span>
+        </span>
+        <span role="cell" data-label="City" className="cf-route">
+          <Crest city={flip.city} />
+          <span>{flip.city}</span>
+        </span>
+        <span role="cell" data-label="Buy">
+          {silver(flip.buy)} <Age at={flip.buyAt} now={now} />
+        </span>
+        <span role="cell" data-label="Materials" className="ef-mats">
+          <span>
+            {flip.materials.map((m) => (
+              <span key={m.level} className="ef-mat" title={`${m.count} × ${MATERIAL_NAME[m.level]} at ${silver(m.price)}${m.city !== flip.city ? ` (from ${m.city})` : ""}`}>
+                <img src={iconUrl(m.id)} alt={MATERIAL_NAME[m.level]} width={20} height={20} loading="lazy" />
+                {m.city !== flip.city ? <i aria-label={`from ${m.city}`}>*</i> : null}
+              </span>
+            ))}
+          </span>
+          <small>{silver(flip.materialCost)}</small>
+        </span>
+        <span role="cell" data-label={flip.instant ? "Sell (buy order)" : "Sell (order)"}>
+          {silver(flip.sell)} <Age at={flip.sellAt} now={now} />
+        </span>
+        <span role="cell" data-label="Profit" className="cc-profit">
+          +{silver(flip.profit)}
+        </span>
+        <span role="cell" data-label="Profit %">
+          +{Math.round(flip.profitPct)} %
+        </span>
+        <span role="cell" data-label="Sold / day" className="cc-daily">
+          {flip.sold == null ? "–" : Math.round(flip.sold).toLocaleString("de-DE")}
+        </span>
+      </button>
+      {open ? <EnchantDetail flip={flip} snap={snap} now={now} albionPremium={albionPremium} /> : null}
+    </div>
+  );
+}
+
+/** One enchant in detail: the math on the left, the item's levels in that city on the right. */
+function EnchantDetail({ flip, snap, now, albionPremium }: { flip: EnchantFlip; snap: LiveSnapshot; now: number; albionPremium: boolean }) {
+  const at = snap.locations.indexOf(flip.city);
+  const fee = (albionPremium ? SALES_TAX.premium : SALES_TAX.normal) + (flip.instant ? 0 : SETUP_FEE);
+  const cost = flip.buy + flip.materialCost;
+  const quality = flip.quality ? ` (${QUALITY_NAME[flip.quality]})` : "";
+  return (
+    <div className="cc-detail">
+      <div>
+        <h4>The enchant · one item</h4>
+        <ul>
+          <li>
+            <span>
+              Buy .{flip.from}
+              {quality} in {flip.city}
+            </span>
+            <b>{silver(flip.buy)}</b>
+          </li>
+          {flip.materials.map((m) => (
+            <li key={m.level}>
+              <span>
+                {m.count} × {MATERIAL_NAME[m.level]} at {silver(m.price)}
+                {m.city !== flip.city ? ` (from ${m.city})` : ""}
+              </span>
+              <b>{silver(m.count * m.price)}</b>
+            </li>
+          ))}
+          <li>
+            <span>
+              {flip.instant ? "Sell into the best buy order" : "List a sell order"} at .{flip.to}
+            </span>
+            <b>{silver(flip.sell)}</b>
+          </li>
+          <li>
+            <span>
+              Tax{flip.instant ? "" : " and setup fee"} ({(fee * 100).toFixed(1)} %)
+            </span>
+            <b>−{silver(flip.sell * fee)}</b>
+          </li>
+          <li className="is-total">
+            <span>Profit per item</span>
+            <b className="cc-plus">+{silver(flip.profit)}</b>
+          </li>
+        </ul>
+        <p className="cc-explain">
+          You put in <b>{silver(cost)}</b> and get <b>{silver(flip.net)}</b> back: <b>+{silver(flip.profit)}</b>, that is <b>+{Math.round(flip.profitPct)} %</b> on your
+          silver.
+        </p>
+      </div>
+      <div>
+        <h4>Every level in {flip.city}</h4>
+        <div className="cc-shop cf-markets">
+          <div className="cc-shop-row cc-shop-head">
+            <span>Level</span>
+            <span>Cheapest listing</span>
+            <span>Best buy order</span>
+            <span>Sold / day</span>
+          </div>
+          {[0, 1, 2, 3].map((level) => {
+            const cell = snap.prices[idAt(flip.base, level)]?.[at];
+            const vol = snap.volume[idAt(flip.base, level)]?.[at];
+            const role = level === flip.from ? "buy" : level === flip.to ? "sell" : null;
+            return (
+              <div key={level} className={`cc-shop-row${level === flip.from ? " is-from" : ""}${level === flip.to ? " is-to" : ""}`}>
+                <span>
+                  <b>
+                    <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[level] } as CSSProperties}>
+                      T{flip.tier}.{level}
+                    </i>
+                  </b>
+                  {role ? <small>{role}</small> : null}
+                </span>
+                <span>{cell && cell[0] ? <>{silver(cell[0])} <Age at={cell[1]} now={now} /></> : "–"}</span>
+                <span>{cell && cell[2] ? <>{silver(cell[2])} <Age at={cell[3]} now={now} /></> : "–"}</span>
+                <span>{vol ? Math.round(vol[0]).toLocaleString("de-DE") : "–"}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** What guests and players without premium see: the list locked and the way in. */
+function Locked({ guest }: { guest: boolean }) {
+  const href = guest ? `/login?next=${encodeURIComponent("/enchant-flipper")}` : "/premium";
+  return (
+    <section className="cc-results">
+      <div className="cc-lock">
+        <div className="cc-lock-rows" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <span key={i} />
+          ))}
+        </div>
+        <div className="cc-lock-card">
+          <b>Every enchant that pays, in every city</b>
+          <p>Every item from .0 to .3 with runes, souls and relics, fresh every 30 minutes, with the price age and how much sells a day.</p>
+          <a className="cc-cta" href={href}>
+            {guest ? "Sign in" : "Get Premium"}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}

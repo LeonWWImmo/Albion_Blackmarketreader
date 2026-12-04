@@ -11,6 +11,7 @@ export const TOOL_TABS: ReadonlyArray<Tab> = [
   { to: "/", label: "Home" },
   { to: "/dashboard", label: "Blackmarket Flipper" },
   { to: "/city-flipper", label: "City Flipper", premium: true, icon: "⇄" },
+  { to: "/enchant-flipper", label: "Enchant Flipper", premium: true, icon: "⇡" },
   { to: "/bm-crafter", label: "Blackmarket Crafter", hint: "What pays to craft for the Black Market", crafting: true },
   { to: "/crafting-calculator", label: "Crafting Calculator", hint: "Cost and profit of any craft", crafting: true },
   { to: "/refining-calculator", label: "Refining Calculator", hint: "Ore, wood, fiber, hide and stone", crafting: true },

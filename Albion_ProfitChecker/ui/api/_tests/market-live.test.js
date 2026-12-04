@@ -39,11 +39,11 @@ describe("liveItemIds", () => {
 });
 
 describe("allLiveIds", () => {
-  it("adds the crafting items, their artefacts, refined materials and journals", () => {
+  it("adds the crafting items, their artefacts, refined materials, journals and enchanting materials", () => {
     const recipes = { categories: [{ items: [{ id: "MAIN_SWORD_CRYSTAL", artifactId: "ARTEFACT_MAIN_SWORD_CRYSTAL" }, { id: "BAG" }] }] };
     const ids = allLiveIds(["BAG"], recipes);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(expect.arrayContaining(["T4_BAG", "T8_MAIN_SWORD_CRYSTAL@4", "T6_ARTEFACT_MAIN_SWORD_CRYSTAL", "T5_PLANKS_LEVEL2@2", "T7_METALBAR", "T4_STONEBLOCK", "T8_JOURNAL_MAGE_FULL"]));
+    expect(ids).toEqual(expect.arrayContaining(["T4_BAG", "T8_MAIN_SWORD_CRYSTAL@4", "T6_ARTEFACT_MAIN_SWORD_CRYSTAL", "T5_PLANKS_LEVEL2@2", "T7_METALBAR", "T4_STONEBLOCK", "T8_JOURNAL_MAGE_FULL", "T4_RUNE", "T6_SOUL", "T8_RELIC"]));
     expect(ids).not.toContain("T4_STONEBLOCK_LEVEL1@1");
   });
 });
