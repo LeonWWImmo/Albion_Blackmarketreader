@@ -223,11 +223,6 @@ export function CityFlipperPage() {
     [routes]
   );
   const flips = useMemo(() => bestPerItem(opts.from === "ALL" ? routes : routes.filter((r) => r.from === opts.from), opts.sort), [routes, opts.from, opts.sort]);
-  // how old the prices behind the flips are: the older of buy and sell, the middle one
-  const medianAge = useMemo(() => {
-    const ages = flips.map((f) => now - Math.min(f.buyAt, f.sellAt)).sort((a, b) => a - b);
-    return ages.length ? ages[Math.floor(ages.length / 2)] : null;
-  }, [flips, now]);
 
   if (!visible) return <Navigate to="/" replace />;
 
@@ -275,23 +270,6 @@ export function CityFlipperPage() {
                 <Odometer value={picked ? picked.perDay : total} />
                 <span className="cf-unit">potential silver / day</span>
               </div>
-              <span className="cc-badges">
-                <span className="cc-live">
-                  <i /> Live prices · {span(sinceMin)} ago
-                </span>
-                {medianAge != null ? (
-                  <span
-                    className="cf-badge"
-                    title="Half the flips below have both prices younger than this. Players with the Albion Data Client report what they see, so quiet markets are seen less often."
-                  >
-                    Prices seen ~{span(medianAge)} ago
-                  </span>
-                ) : null}
-                <span className="cf-badge">After tax and fees</span>
-                <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
-                  {busy ? "Loading…" : "↻ Refresh"}
-                </button>
-              </span>
             </div>
             <NextPrices pricesAt={pricesAt} />
           </section>
@@ -418,6 +396,16 @@ export function CityFlipperPage() {
                     </button>
                   ) : null}
                 </h3>
+                <span className="cf-status">
+                  {pricesAt ? (
+                    <span className="cc-live">
+                      <i /> Live prices · {span(sinceMin)} ago
+                    </span>
+                  ) : null}
+                  <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
+                    {busy ? "Loading…" : "↻ Refresh"}
+                  </button>
+                </span>
                 <Seg
                   label="Sort"
                   value={opts.sort}

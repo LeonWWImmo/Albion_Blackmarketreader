@@ -565,6 +565,7 @@ body.ob-locked { overflow: hidden; }
 .ov-ench-step.is-on { opacity: 1; }
 .ov-ench-step b { font: 800 20px "JetBrains Mono", monospace; color: var(--e); }
 .ov-ench-step span { font: 700 12px "JetBrains Mono", monospace; }
+.ov-ench-step em { font: 700 10px "JetBrains Mono", monospace; font-style: normal; color: var(--ob-green); text-align: center; }
 .ov-ench-step small { position: absolute; top: -22px; padding: 1px 8px; border-radius: 999px; background: #fff3cf; color: #1a1204; font-size: 10px; font-weight: 800; }
 .ov-ench-best { margin: 0; font-size: 13px; color: var(--ob-muted); }
 .ov-ench-best b { color: var(--ob-green); }

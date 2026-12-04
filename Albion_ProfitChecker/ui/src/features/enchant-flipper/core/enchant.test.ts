@@ -132,8 +132,14 @@ describe("enchantFlips", () => {
     expect(enchantFlips(s, { ...OPTS, minSold: 100 }, NOW, name)).toEqual([]);
   });
 
-  it("the ladder shows each level's price in the flip's city", () => {
+  it("the ladder shows each level's price, what enchanting up to it costs and makes", () => {
     const [flip] = enchantFlips(s, OPTS, NOW, name);
-    expect(ladderOf(s, flip)).toEqual([10_000, 20_000, 60_000, 0]);
+    const steps = ladderOf(s, flip, OPTS, NOW);
+    expect(steps.map((step) => step.price)).toEqual([10_000, 20_000, 60_000, 0]);
+    expect(steps[0]).toMatchObject({ material: null, enchantCost: null, profit: null });
+    expect(steps[1]).toMatchObject({ enchantCost: 192 * 30, profit: flip.profit });
+    expect(steps[2]).toMatchObject({ enchantCost: 192 * 30 + 192 * 100, profit: Math.round(60_000 * (1 - FEE) - 10_000 - 192 * 130) });
+    // no relic price: no cost or profit for .3, but its price still shows where there is one
+    expect(steps[3]).toMatchObject({ material: null, enchantCost: null, profit: null });
   });
 });

@@ -161,13 +161,12 @@ const SCENES = {
     await p.waitForTimeout(2200);
     return async () => {
       await p.waitForTimeout(1000);
-      await glide(p, p.locator(".ef-pick").nth(1));
-      await p.waitForTimeout(2000);
-      await glide(p, p.locator(".ef-pick").nth(2));
-      await p.waitForTimeout(2000);
-      await bringUp(p, p.locator(".cc-results"), 80);
-      await p.waitForTimeout(600);
-      await glide(p, p.locator(".cc-item button.cc-row").first());
+      // a row onto the ladder, a rune's details, the next row opened
+      await glide(p, p.locator(".cc-item button.cc-row").nth(1));
+      await p.waitForTimeout(1800);
+      await glide(p, p.locator(".ef-join.is-in").first(), { click: false });
+      await p.waitForTimeout(2200);
+      await glide(p, p.locator(".cc-item button.cc-row").nth(2));
       await p.waitForTimeout(2600);
     };
   },

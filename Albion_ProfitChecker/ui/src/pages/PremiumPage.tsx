@@ -603,6 +603,7 @@ function EnchantVisual() {
             {i === 0 ? <small>Buy</small> : i === 2 ? <small>Sell</small> : null}
             <b>{level}</b>
             <span>{price}</span>
+            {i === 2 ? <em>Profit = +34.187</em> : null}
           </div>
         ))}
       </div>

@@ -62,11 +62,6 @@
   font-size: 12px;
   font-weight: 700;
 }
-.cc-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .cc-live i {
   width: 7px;
   height: 7px;
@@ -829,14 +824,6 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 26px;
-}
-.ccb-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--cc-line);
-  color: var(--cc-muted);
-  font-size: 12px;
-  font-weight: 700;
 }
 @media (prefers-reduced-motion: reduce) {
   .ccb {

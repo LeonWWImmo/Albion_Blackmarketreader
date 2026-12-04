@@ -194,13 +194,34 @@ export function enchantFlips(snap: LiveSnapshot, opts: EnchantOptions, nowMinute
   return out.sort(pick);
 }
 
-/** The item's price at each level .0 to .3 in the flip's city (in its quality), 0 where none. */
-export function ladderOf(snap: LiveSnapshot, flip: EnchantFlip): number[] {
+export type LadderStep = {
+  /** what you pay at the buy level and below, what a sale fetches above it (in the flip's quality), 0 where none */
+  price: number;
+  /** the runes, souls or relics that lead up to this level (none for .0) */
+  material: MaterialUse | null;
+  /** above the buy level: the materials from the buy level up to here, null when one has no price */
+  enchantCost: number | null;
+  /** above the buy level: the profit when sold here, null without a price */
+  profit: number | null;
+};
+
+/** Each level .0 to .3 in the flip's city: its price, the material that leads to it and, above the buy level, what enchanting up to it costs and makes. */
+export function ladderOf(snap: LiveSnapshot, flip: EnchantFlip, opts: Pick<EnchantOptions, "albionPremium" | "maxAgeH">, nowMinute: number): LadderStep[] {
   const at = snap.locations.indexOf(flip.city);
+  const oldest = nowMinute - opts.maxAgeH * 60;
+  const fee = (opts.albionPremium ? SALES_TAX.premium : SALES_TAX.normal) + (flip.instant ? 0 : SETUP_FEE);
+  const count = enchantCount(flip.base);
+  let enchantCost: number | null = 0;
   return [0, 1, 2, 3].map((level) => {
-    if (level === flip.from) return flip.buy;
-    if (level === flip.to) return flip.sell;
     const cell = snap.prices[idAt(flip.base, level)]?.[at];
-    return flip.quality ? qualityPrice(cell, flip.quality) : cell ? cell[0] : 0;
+    const sells = level > flip.from;
+    const price =
+      level === flip.from ? flip.buy : level === flip.to ? flip.sell : flip.instant && sells ? (cell ? cell[2] : 0) : flip.quality ? qualityPrice(cell, flip.quality) : cell ? cell[0] : 0;
+    const found = level ? (flip.materials.find((m) => m.level === level) ?? materialPrice(snap, `T${flip.tier}_${MATERIALS[level]}`, at, oldest)) : null;
+    const material = found ? { ...found, level, count } : null;
+    if (!sells) return { price, material, enchantCost: null, profit: null };
+    enchantCost = enchantCost != null && material ? enchantCost + material.count * material.price : null;
+    const profit = price && enchantCost != null ? Math.round(price * (1 - fee) - flip.buy - enchantCost) : null;
+    return { price, material, enchantCost, profit };
   });
 }

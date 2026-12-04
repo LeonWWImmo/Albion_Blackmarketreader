@@ -226,7 +226,6 @@ export function CityCrafterPage() {
                   <i /> Live prices · {age(pricesAge)} ago
                 </span>
               ) : null}
-              <span className="ccb-pill">Profit × sold a day, best 10 crafts</span>
             </div>
           </section>
         ) : (
