@@ -2,7 +2,7 @@
 // from the live snapshot every 30 minutes (core/flips.ts). Built like the City Crafter: pick the city
 // you buy in, then each item's best route from there. The free daily Black Market deals stay on the
 // dashboard (the Blackmarket Flipper).
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
@@ -174,9 +174,14 @@ export function CityFlipperPage() {
     return () => document.body.classList.remove("city-crafter-body");
   }, []);
 
+  // the region asked last: a slower answer for the region before must not overwrite it
+  const asked = useRef(region);
+  asked.current = region;
   const refresh = useCallback(async () => {
     setBusy(true);
-    setLive(await loadLive(region));
+    const status = await loadLive(region);
+    if (asked.current !== region) return;
+    setLive(status);
     setBusy(false);
     setNow(nowMinute());
   }, [region]);
@@ -301,7 +306,11 @@ export function CityFlipperPage() {
                   type="button"
                   className={`cf-city${c.city === opts.from ? " is-on" : ""}`}
                   aria-pressed={c.city === opts.from}
-                  onClick={() => set("from", c.city === opts.from ? "ALL" : c.city)}
+                  onClick={() => {
+                    const from = c.city === opts.from ? "ALL" : c.city;
+                    // buying where it was to be sold: sell anywhere instead of an empty list
+                    setOpts((o) => ({ ...o, from, to: o.to === from ? "ALL" : o.to }));
+                  }}
                   style={{ "--fill": best > 0 ? `${Math.round((c.perDay / best) * 100)}%` : "0%" } as CSSProperties}
                   title="Potential: profit per item × what the target market sells a day, for the 10 best items from here. With other flippers it is less."
                 >

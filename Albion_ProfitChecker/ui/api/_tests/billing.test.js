@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { handleBilling, hasPremium, isPremium, isValidSignature, premiumOpenFor, rowFromSubscription } from "../_lib/billing.js";
+import { handleBilling, hasPremium, isPremium, isValidSignature, premiumEnv, premiumOpenFor, rowFromSubscription } from "../_lib/billing.js";
 import { createMemoryBillingStore } from "../_lib/billingStore.js";
 import { formEncode } from "../_lib/stripeApi.js";
 
@@ -87,6 +87,15 @@ describe("premiumOpenFor / hasPremium", () => {
     expect(hasPremium(paid, ANN, { launched: true }, NOW)).toBe(true);
     expect(hasPremium(paid, ANN, { testers: [BO] }, NOW)).toBe(false);
     expect(hasPremium(null, ANN, { launched: true }, NOW)).toBe(false);
+    // a test purchase counts only while testing
+    expect(hasPremium({ ...paid, testMode: true }, ANN, { launched: true }, NOW)).toBe(false);
+    expect(hasPremium({ ...paid, testMode: true }, ANN, { launched: true, allowTestMode: true }, NOW)).toBe(true);
+  });
+
+  it("premiumEnv: test purchases never count after the launch", () => {
+    expect(premiumEnv({ STRIPE_TEST_MODE: "1" }).allowTestMode).toBe(true);
+    expect(premiumEnv({ STRIPE_TEST_MODE: "1", PREMIUM_LAUNCHED: "1" }).allowTestMode).toBe(false);
+    expect(premiumEnv({}).allowTestMode).toBe(false);
   });
 });
 
@@ -144,6 +153,28 @@ describe("webhook", () => {
     const late = await hook(event(subscription({ id: "sub_A", status: "canceled", endedAt: NOW_S - 100 }), { created: NOW_S - 100 }));
     expect(late.body.ignored).toBe("ended subscription next to a running one");
     expect(store.rows.get(ANN)).toMatchObject({ subscriptionId: "sub_B", status: "active" });
+  });
+
+  it("a resent old event of an earlier subscription does not replace the newer one (no premium forever)", async () => {
+    const { store, hook } = setup();
+    await hook(event(subscription({ id: "sub_A" }), { created: NOW_S - 900 }));
+    await hook(event(subscription({ id: "sub_A", status: "canceled", endedAt: NOW_S - 800 }), { created: NOW_S - 800 }));
+    await hook(event(subscription({ id: "sub_B" }), { created: NOW_S - 600 }));
+    // Stripe resends A's first event (its "created" stays the old one)
+    expect((await hook(event(subscription({ id: "sub_A" }), { created: NOW_S - 900 }))).body.ignored).toBe("older event of another subscription");
+    expect(store.rows.get(ANN)).toMatchObject({ subscriptionId: "sub_B" });
+    await hook(event(subscription({ id: "sub_B", status: "canceled", endedAt: NOW_S - 100 }), { created: NOW_S - 100 }));
+    expect(store.rows.get(ANN)).toMatchObject({ subscriptionId: "sub_B", status: "expired" });
+  });
+
+  it("in a tie of seconds an unfinished payment does not replace the paid state", async () => {
+    const { store, hook } = setup();
+    await hook(event(subscription(), { created: NOW_S - 60 }));
+    expect((await hook(event(subscription({ status: "incomplete" }), { created: NOW_S - 60 }))).body.ignored).toBe("older event");
+    expect(store.rows.get(ANN).status).toBe("active");
+    // a real change in the same second still counts
+    await hook(event(subscription({ cancelAtPeriodEnd: true }), { created: NOW_S - 60 }));
+    expect(store.rows.get(ANN).status).toBe("cancelled");
   });
 
   it("a new subscription replaces one that has ended", async () => {

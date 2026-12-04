@@ -112,6 +112,8 @@ export function CityCrafterPage() {
   }, [region, visible]);
 
   useEffect(() => {
+    // another server's daily prices must not fill this one's gaps while its own load
+    setDaily(null);
     if (!visible || dataMode === "live") return;
     let alive = true;
     void loadDaily(region).then((data) => alive && setDaily(data));

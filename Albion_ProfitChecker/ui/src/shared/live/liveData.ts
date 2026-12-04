@@ -41,9 +41,7 @@ const KEEP_MS = 5 * 60_000;
 
 const cache = new Map<string, { at: number; status: Promise<LiveStatus> }>();
 
-async function fetchLive(region: string): Promise<LiveStatus> {
-  const token = await accessToken();
-  if (!token) return { kind: "guest" };
+async function fetchLive(region: string, token: string): Promise<LiveStatus> {
   const res = await fetch(`/api/market/live?region=${region}`, { headers: { Authorization: `Bearer ${token}` } });
   const data = await res.json().catch(() => null);
   if (res.status === 401) return { kind: "guest" };
@@ -52,14 +50,21 @@ async function fetchLive(region: string): Promise<LiveStatus> {
   return { kind: "ok", snap: data as LiveSnapshot };
 }
 
-/** The region's snapshot, shared by every tool on the page and kept for a few minutes. */
-export function loadLive(region: string): Promise<LiveStatus> {
-  const hit = cache.get(region);
+/**
+ * The region's snapshot, shared by every tool on the page and kept for a few minutes, per sign-in:
+ * after signing out or into another account it is asked for again (premium is checked per player).
+ */
+export async function loadLive(region: string): Promise<LiveStatus> {
+  const token = await accessToken();
+  if (!token) return { kind: "guest" };
+  const key = `${region}|${token}`;
+  const hit = cache.get(key);
   if (hit && Date.now() - hit.at < KEEP_MS) return hit.status;
-  const status = fetchLive(region).catch((): LiveStatus => ({ kind: "error", message: "Live prices could not load." }));
-  cache.set(region, { at: Date.now(), status });
+  for (const old of cache.keys()) if (old.startsWith(`${region}|`)) cache.delete(old);
+  const status = fetchLive(region, token).catch((): LiveStatus => ({ kind: "error", message: "Live prices could not load." }));
+  cache.set(key, { at: Date.now(), status });
   // a failed answer is not kept
-  void status.then((s) => s.kind !== "ok" && cache.delete(region));
+  void status.then((s) => s.kind !== "ok" && cache.delete(key));
   return status;
 }
 

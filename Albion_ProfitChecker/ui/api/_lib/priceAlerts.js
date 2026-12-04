@@ -154,27 +154,43 @@ export async function runAlerts(deps) {
   const live = [];
   for (const alert of alerts) if (await isPremium(alert.user_id)) live.push(alert);
   const rows = new Map();
+  const result = { checked: live.length, fired: 0, rearmed: 0, failed: 0, regionsFailed: [] };
   for (const region of LIVE_REGIONS) {
     const ids = [...new Set(live.filter((a) => a.region === region).map((a) => a.item_id))];
-    if (ids.length) rows.set(region, await deps.fetchRows(region, ids));
+    if (!ids.length) continue;
+    // AODP busy for one server: its alerts wait for the next run, the other server's still go out
+    try {
+      rows.set(region, await deps.fetchRows(region, ids));
+    } catch {
+      result.regionsFailed.push(region);
+    }
   }
   const hooks = new Map();
-  const result = { checked: live.length, fired: 0, rearmed: 0, failed: 0 };
   for (const alert of live) {
+    // one alert's database or Discord error must not stop the others
+    try {
+      await checkAlert(alert);
+    } catch {
+      result.failed += 1;
+    }
+  }
+  return result;
+
+  async function checkAlert(alert) {
     const best = alertPrice(alert, rows.get(alert.region) ?? [], now);
-    if (!best) continue; // no fresh price: leave it as it is
+    if (!best) return; // no fresh price: leave it as it is
     const hits = alertHits(alert, best);
     if (!hits) {
       if (!alert.armed) {
         await deps.store.rearm(alert.id);
         result.rearmed += 1;
       }
-      continue;
+      return;
     }
-    if (!alert.armed) continue;
+    if (!alert.armed) return;
     if (!hooks.has(alert.user_id)) hooks.set(alert.user_id, await deps.store.getAlertHook(alert.user_id));
     const hook = hooks.get(alert.user_id);
-    if (!hook) continue;
+    if (!hook) return;
     const sent = await deps.post(hook.url, alertMessage(alert, best));
     if (sent === "ok") {
       await deps.store.markFired(alert.id, best.price, now.toISOString());
@@ -185,7 +201,6 @@ export async function runAlerts(deps) {
       result.failed += 1;
     } else result.failed += 1;
   }
-  return result;
 }
 
 const fail = (status, error) => ({ status, body: { error }, maxAge: 0 });
@@ -203,7 +218,8 @@ export async function handleAlerts(action, req, deps) {
       await runAlerts({
         store: deps.store,
         premium: deps.premium ?? (async () => false),
-        fetchRows: deps.fetchRows ?? ((region, ids) => fetchRows(region, ids, "prices", { gapMs: 100 })),
+        // one retry only: the job's request gives up after 90 seconds, a 429 waits 30
+        fetchRows: deps.fetchRows ?? ((region, ids) => fetchRows(region, ids, "prices", { gapMs: 100, retries: 1 })),
         post: deps.discord?.post ?? postWebhook,
         now: deps.now
       })

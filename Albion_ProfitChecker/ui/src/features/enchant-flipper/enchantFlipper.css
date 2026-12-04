@@ -254,6 +254,12 @@
   font-size: 11px;
   font-weight: 600;
 }
+/* the detail: where it is bought and, when carried, where it is sold */
+.ef-levels {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
 .ef-steps {
   display: inline-flex;
   align-items: center;

@@ -1,7 +1,7 @@
 // The live market's math (premium, see api/_lib/marketLive.js for the snapshot): every route of
 // every item from the prices as they stand now, after Albion's market fees.
 
-/** One market of one item: 0 for nothing, else [sell, sellAt, buy, buyAt] (prices in silver, times in minutes since 1970). */
+/** One market of one item: 0 for nothing, else [sell, sellAt, buy, buyAt] (prices in silver, times in minutes since 1970); gear can carry the cheapest listing of each quality after it (Normal .. Masterpiece). */
 export type PriceCell = 0 | [number, number, number, number];
 /** One market of one item: 0 for nothing, else [soldPerDay, avgPrice] over the last 7 days. */
 export type VolumeCell = 0 | [number, number];
@@ -56,7 +56,28 @@ export type Flip = {
 
 export const tierOf = (id: string) => id.match(/^(T\d)_/)?.[1] ?? "";
 
-/** What one item earns on one route, or null when one side has no fitting price. */
+/** The quality (1 Normal .. 5 Masterpiece) of a cell's cheapest listing; a 4-long cell lists only Normal. */
+function cheapestQuality(cell: readonly number[]): number {
+  if (cell.length <= 4) return 1;
+  for (let q = 1; q <= 5; q += 1) if (cell[3 + q] === cell[0]) return q;
+  return 1;
+}
+
+/** What a sell order of one quality can ask: its cheapest listing, capped by any better quality listed for less; 0 when none. */
+function listingOf(cell: readonly number[], quality: number): number {
+  if (cell.length <= 4) return quality === 1 ? cell[0] : 0;
+  const own = cell[3 + quality] ?? 0;
+  if (!own) return 0;
+  let price = own;
+  for (let q = quality + 1; q <= 5; q += 1) if (cell[3 + q] && cell[3 + q] < price) price = cell[3 + q];
+  return price;
+}
+
+/**
+ * What one item earns on one route, or null when one side has no fitting price. A sell order is
+ * priced in the quality you bought (the cheapest listing's): a Normal does not sell for an
+ * Excellent's price.
+ */
 export function routeFor(
   id: string,
   snap: LiveSnapshot,
@@ -76,7 +97,7 @@ export function routeFor(
   const [buy, buyAt] = [source[0], source[1]];
   if (!buy || buyAt < oldest) return null;
   const instant = opts.mode === "instant" || to === BLACK_MARKET;
-  const [sell, sellAt] = instant ? [target[2], target[3]] : [target[0], target[1]];
+  const [sell, sellAt] = instant ? [target[2], target[3]] : [listingOf(target, cheapestQuality(source)), target[1]];
   if (!sell || sellAt < oldest) return null;
   const fee = (opts.albionPremium ? SALES_TAX.premium : SALES_TAX.normal) + (instant ? 0 : SETUP_FEE);
   const profit = Math.round(sell * (1 - fee) - buy);

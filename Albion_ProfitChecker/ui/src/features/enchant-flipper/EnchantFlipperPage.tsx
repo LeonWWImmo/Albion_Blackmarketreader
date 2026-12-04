@@ -1,5 +1,5 @@
 // Enchant Flipper (premium, hidden until the launch): buy gear in a city, put runes, souls or relics
-// in and sell it one or more levels up in the same city, from the live snapshot every 30 minutes
+// in and sell it one or more levels up, there or in another city, from the live snapshot every 30 minutes
 // (core/enchant.ts). The head is a ladder: the item's price at .0 to .3, where you buy, what each
 // step takes and where you sell.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -15,15 +15,17 @@ import { MobileNavBurger, ToolNav, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
 import { CREST, ENCHANT_COLOR, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
-import { ageLabel, SALES_TAX, SETUP_FEE } from "../city-flipper/core/flips";
+import { ageLabel } from "../city-flipper/core/flips";
 import {
   enchantCount,
   enchantFlips,
+  feeOf,
   idAt,
   ladderOf,
   MATERIAL_NAME,
   MATERIALS,
   QUALITY_NAME,
+  SAME_CITY,
   type EnchantFlip,
   type EnchantOptions,
   type EnchantSort,
@@ -55,7 +57,8 @@ const DEFAULTS: Settings = {
   minProfitPct: 10,
   minSold: 1,
   tier: "ALL",
-  city: "ALL",
+  buyCity: "ALL",
+  sellCity: SAME_CITY,
   from: "ALL",
   sort: "day"
 };
@@ -64,7 +67,9 @@ const nowMinute = () => Math.round(Date.now() / 60000);
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 /** minutes as "35 min" or "4 h" */
 const span = (minutes: number) => (minutes < 60 ? `${Math.max(0, Math.round(minutes))} min` : `${Math.round(minutes / 60)} h`);
-const flipKey = (f: EnchantFlip) => `${f.base}|${f.city}`;
+const flipKey = (f: EnchantFlip) => `${f.base}|${f.buyCity}|${f.sellCity}`;
+/** Lymhurst, or Lymhurst → Martlock when carried */
+const routeOf = (f: EnchantFlip) => (f.sellCity === f.buyCity ? f.buyCity : `${f.buyCity} → ${f.sellCity}`);
 
 /** A city's crest (Brecilien gets a mark). */
 function Crest({ city, size = 20 }: { city: string; size?: number }) {
@@ -221,7 +226,7 @@ export function EnchantFlipperPage() {
   const [region, setRegion] = useRegion();
   const { meta, layers } = useToolAccount(pathname, null, region, setRegion);
 
-  const [opts, setOpts] = useSessionState<Settings>("ef-settings-1", DEFAULTS);
+  const [opts, setOpts] = useSessionState<Settings>("ef-settings-2", DEFAULTS);
   const [search, setSearch] = useState("");
   const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
@@ -241,7 +246,7 @@ export function EnchantFlipperPage() {
 
   useSeo({
     title: "Enchant Flipper | Blackmarket Reader",
-    description: "Live Albion Online enchant flips: buy gear, add runes, souls or relics and sell it higher in the same city, after tax.",
+    description: "Live Albion Online enchant flips: buy gear, add runes, souls or relics and sell it higher, in the same city or another one, after tax.",
     canonical: "https://blackmarketreader.com/enchant-flipper",
     noindex: !PREMIUM_OPEN
   });
@@ -252,9 +257,14 @@ export function EnchantFlipperPage() {
     return () => document.body.classList.remove("city-crafter-body");
   }, []);
 
+  // the region asked last: a slower answer for the region before must not overwrite it
+  const asked = useRef(region);
+  asked.current = region;
   const refresh = useCallback(async () => {
     setBusy(true);
-    setLive(await loadLive(region));
+    const status = await loadLive(region);
+    if (asked.current !== region) return;
+    setLive(status);
     setBusy(false);
     setNow(nowMinute());
   }, [region]);
@@ -310,7 +320,7 @@ export function EnchantFlipperPage() {
         <section className="cc-hero">
           <span className="cc-kicker">✦ Premium · Enchant Flipper</span>
           <h2>Climb the ladder.</h2>
-          <p>Buy the item, put runes, souls or relics in, sell it one step up. Same city, same quality, nothing to carry.</p>
+          <p>Buy the item, put runes, souls or relics in, sell it one step up. Same quality, in the same city or carried to the one that pays more.</p>
         </section>
 
         {live.kind === "error" || live.kind === "off" ? (
@@ -330,7 +340,7 @@ export function EnchantFlipperPage() {
               <section className="cc-results" aria-label="Enchants">
                 <div className="cc-results-head">
                   <h3>
-                    {flips.length.toLocaleString("de-DE")} enchants {opts.city === "ALL" ? "in every city" : <>in <b>{opts.city}</b></>}
+                    {flips.length.toLocaleString("de-DE")} enchants {opts.buyCity === "ALL" ? "in every city" : <>buying in <b>{opts.buyCity}</b></>}
                   </h3>
                   <span className="cf-status">
                     {pricesAt ? (
@@ -380,7 +390,7 @@ export function EnchantFlipperPage() {
                     />
                   ))}
                 </div>
-                {!flips.length ? <p className="cc-note">No enchant matches these settings right now. Try older prices, a lower profit % or another city.</p> : null}
+                {!flips.length ? <p className="cc-note">No enchant matches these settings right now. Try older prices, a lower profit % or other cities.</p> : null}
                 {flips.length > shown ? (
                   <button type="button" className="cc-more" onClick={() => setShown(shown + PAGE)}>
                     Show more ({(flips.length - shown).toLocaleString("de-DE")})
@@ -388,7 +398,7 @@ export function EnchantFlipperPage() {
                 ) : null}
                 <p className="cc-fine">
                   Prices are the best orders players with the Albion Data Client saw, so check them in game before you buy. Profits are after tax and fees.
-                  Enchanting keeps the quality, so a sell order is bought and sold in the same one. Sold / day is the enchanted item&apos;s average in that city
+                  Enchanting keeps the quality, so a sell order is bought and sold in the same one. Sold / day is the enchanted item&apos;s average in the city you sell in
                   over the last 7 days{snap.volumeAt ? ` (as of ${clock(Date.parse(snap.volumeAt))})` : ""}. Next snapshot around{" "}
                   {pricesAt ? clock(pricesAt + 30 * 60000) : "–"}.
                 </p>
@@ -406,7 +416,7 @@ export function EnchantFlipperPage() {
                     from={hero.from}
                     to={hero.to}
                     quality={hero.quality}
-                    city={hero.city}
+                    city={hero.buyCity}
                     steps={ladderOf(snap, hero, opts, now)}
                     nameOf={nameOf}
                     now={now}
@@ -414,7 +424,7 @@ export function EnchantFlipperPage() {
                   <div className="ef-result">
                     <span>
                       <small>
-                        {nameOf(hero.base)} · {QUALITY_NAME[hero.quality]} · {hero.city}
+                        {nameOf(hero.base)} · {QUALITY_NAME[hero.quality]} · {routeOf(hero)}
                       </small>
                       Buy {silver(hero.buy)} + materials {silver(hero.materialCost)} → sell {silver(hero.sell)}
                     </span>
@@ -433,9 +443,21 @@ export function EnchantFlipperPage() {
             {snap ? (
               <section className="cc-filters" aria-label="Settings">
                 <label className="cc-field">
-                  <Label text="City" info="Where you buy, enchant and sell. Runes, souls and relics come from the cheapest city when this one has none." />
-                  <select className="cf-select" value={opts.city} onChange={(e) => set("city", e.target.value)}>
+                  <Label text="Buy in" info="Where you buy the item and its runes, souls and relics. A material none sells there fresh comes from the cheapest other city (marked *)." />
+                  <select className="cf-select" value={opts.buyCity} onChange={(e) => set("buyCity", e.target.value)}>
                     <option value="ALL">Every city</option>
+                    {CITIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="cc-field">
+                  <Label text="Sell in" info="Where you sell the enchanted item: where you bought it, the city that pays best, or one city. Carrying it there is on you." />
+                  <select className="cf-select" value={opts.sellCity} onChange={(e) => set("sellCity", e.target.value)}>
+                    <option value={SAME_CITY}>Same city</option>
+                    <option value="ALL">Best city</option>
                     {CITIES.map((c) => (
                       <option key={c} value={c}>
                         {c}
@@ -529,7 +551,13 @@ function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open
             <span className="cc-chips">
               <Steps tier={flip.tier} from={flip.from} to={flip.to} />
               <small className="ef-city">
-                <Crest city={flip.city} size={14} /> {flip.city}
+                <Crest city={flip.buyCity} size={14} /> {flip.buyCity}
+                {flip.sellCity !== flip.buyCity ? (
+                  <>
+                    {" → "}
+                    <Crest city={flip.sellCity} size={14} /> {flip.sellCity}
+                  </>
+                ) : null}
               </small>
               {flip.suspect ? <i className="cc-chip is-red">Check the price</i> : null}
             </span>
@@ -543,8 +571,8 @@ function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open
             {flip.materials.map((m) => (
               <span key={m.level} className="ef-mat">
                 <img src={iconUrl(m.id)} alt={MATERIAL_NAME[m.level]} width={20} height={20} loading="lazy" />
-                {m.city !== flip.city ? <i aria-label={`from ${m.city}`}>*</i> : null}
-                <MaterialTip m={m} name={nameOf(m.id)} city={flip.city} now={now} />
+                {m.city !== flip.buyCity ? <i aria-label={`from ${m.city}`}>*</i> : null}
+                <MaterialTip m={m} name={nameOf(m.id)} city={flip.buyCity} now={now} />
               </span>
             ))}
           </span>
@@ -566,12 +594,53 @@ function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open
   );
 }
 
-/** One enchant in detail: the math on the left, the item's levels in that city on the right. */
+/** The item at .0 to .3 in one market: cheapest listing, best buy order, sold a day. */
+function LevelTable({ flip, snap, now, city, role }: { flip: EnchantFlip; snap: LiveSnapshot; now: number; city: string; role: "both" | "buy" | "sell" }) {
+  const at = snap.locations.indexOf(city);
+  return (
+    <div>
+      <h4>
+        {role === "buy" ? "Buy in" : role === "sell" ? "Sell in" : "Every level in"} {city}
+      </h4>
+      <div className="cc-shop cf-markets">
+        <div className="cc-shop-row cc-shop-head">
+          <span>Level</span>
+          <span>Cheapest listing</span>
+          <span>Best buy order</span>
+          <span>Sold / day</span>
+        </div>
+        {[0, 1, 2, 3].map((level) => {
+          const cell = snap.prices[idAt(flip.base, level)]?.[at];
+          const vol = snap.volume[idAt(flip.base, level)]?.[at];
+          const isFrom = level === flip.from && role !== "sell";
+          const isTo = level === flip.to && role !== "buy";
+          return (
+            <div key={level} className={`cc-shop-row${isFrom ? " is-from" : ""}${isTo ? " is-to" : ""}`}>
+              <span>
+                <b>
+                  <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[level] } as CSSProperties}>
+                    T{flip.tier}.{level}
+                  </i>
+                </b>
+                {isFrom ? <small>buy</small> : isTo ? <small>sell</small> : null}
+              </span>
+              <span>{cell && cell[0] ? <>{silver(cell[0])} <Age at={cell[1]} now={now} /></> : "–"}</span>
+              <span>{cell && cell[2] ? <>{silver(cell[2])} <Age at={cell[3]} now={now} /></> : "–"}</span>
+              <span>{vol ? Math.round(vol[0]).toLocaleString("de-DE") : "–"}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** One enchant in detail: the math on the left, the item's levels where it is bought and sold on the right. */
 function EnchantDetail({ flip, snap, now, albionPremium }: { flip: EnchantFlip; snap: LiveSnapshot; now: number; albionPremium: boolean }) {
-  const at = snap.locations.indexOf(flip.city);
-  const fee = (albionPremium ? SALES_TAX.premium : SALES_TAX.normal) + (flip.instant ? 0 : SETUP_FEE);
+  const fee = feeOf(albionPremium, flip.instant);
   const cost = flip.buy + flip.materialCost;
   const quality = flip.quality ? ` (${QUALITY_NAME[flip.quality]})` : "";
+  const carried = flip.sellCity !== flip.buyCity;
   return (
     <div className="cc-detail">
       <div>
@@ -580,7 +649,7 @@ function EnchantDetail({ flip, snap, now, albionPremium }: { flip: EnchantFlip; 
           <li>
             <span>
               Buy .{flip.from}
-              {quality} in {flip.city}
+              {quality} in {flip.buyCity}
             </span>
             <b>{silver(flip.buy)}</b>
           </li>
@@ -588,14 +657,15 @@ function EnchantDetail({ flip, snap, now, albionPremium }: { flip: EnchantFlip; 
             <li key={m.level}>
               <span>
                 {m.count} × {MATERIAL_NAME[m.level]} at {silver(m.price)}
-                {m.city !== flip.city ? ` (from ${m.city})` : ""}
+                {m.city !== flip.buyCity ? ` (from ${m.city})` : ""}
               </span>
               <b>{silver(m.count * m.price)}</b>
             </li>
           ))}
           <li>
             <span>
-              {flip.instant ? "Sell into the best buy order" : "List a sell order"} at .{flip.to}
+              {carried ? `Carry it to ${flip.sellCity}, ` : ""}
+              {flip.instant ? "sell into the best buy order" : "list a sell order"} at .{flip.to}
             </span>
             <b>{silver(flip.sell)}</b>
           </li>
@@ -612,39 +682,18 @@ function EnchantDetail({ flip, snap, now, albionPremium }: { flip: EnchantFlip; 
         </ul>
         <p className="cc-explain">
           You put in <b>{silver(cost)}</b> and get <b>{silver(flip.net)}</b> back: <b>+{silver(flip.profit)}</b>, that is <b>+{Math.round(flip.profitPct)} %</b> on your
-          silver.
+          silver.{carried ? " Carrying it is on you: the route is not priced in." : ""}
         </p>
       </div>
-      <div>
-        <h4>Every level in {flip.city}</h4>
-        <div className="cc-shop cf-markets">
-          <div className="cc-shop-row cc-shop-head">
-            <span>Level</span>
-            <span>Cheapest listing</span>
-            <span>Best buy order</span>
-            <span>Sold / day</span>
-          </div>
-          {[0, 1, 2, 3].map((level) => {
-            const cell = snap.prices[idAt(flip.base, level)]?.[at];
-            const vol = snap.volume[idAt(flip.base, level)]?.[at];
-            const role = level === flip.from ? "buy" : level === flip.to ? "sell" : null;
-            return (
-              <div key={level} className={`cc-shop-row${level === flip.from ? " is-from" : ""}${level === flip.to ? " is-to" : ""}`}>
-                <span>
-                  <b>
-                    <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[level] } as CSSProperties}>
-                      T{flip.tier}.{level}
-                    </i>
-                  </b>
-                  {role ? <small>{role}</small> : null}
-                </span>
-                <span>{cell && cell[0] ? <>{silver(cell[0])} <Age at={cell[1]} now={now} /></> : "–"}</span>
-                <span>{cell && cell[2] ? <>{silver(cell[2])} <Age at={cell[3]} now={now} /></> : "–"}</span>
-                <span>{vol ? Math.round(vol[0]).toLocaleString("de-DE") : "–"}</span>
-              </div>
-            );
-          })}
-        </div>
+      <div className="ef-levels">
+        {carried ? (
+          <>
+            <LevelTable flip={flip} snap={snap} now={now} city={flip.buyCity} role="buy" />
+            <LevelTable flip={flip} snap={snap} now={now} city={flip.sellCity} role="sell" />
+          </>
+        ) : (
+          <LevelTable flip={flip} snap={snap} now={now} city={flip.buyCity} role="both" />
+        )}
       </div>
     </div>
   );

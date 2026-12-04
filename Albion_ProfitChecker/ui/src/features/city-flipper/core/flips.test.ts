@@ -38,6 +38,21 @@ const name = (id: string) => (id.includes("BAG") ? "Bag" : "Other");
 describe("routeFor", () => {
   const s = snap({ T4_BAG: cells({ Martlock: [1000, 900], "Black Market": [0, 2000], Lymhurst: [1500, 1300] }) });
 
+  it("a sell order is priced in the quality bought, not the target's cheapest of any quality", () => {
+    const seen = NOW - 10;
+    const q = (normal: number, excellent: number): PriceCell => [Math.min(...[normal, excellent].filter(Boolean)), seen, 0, 0, normal, 0, 0, excellent, 0] as unknown as PriceCell;
+    const at = (lym: PriceCell, mart: PriceCell) => snap({ T6_BAG: LOCATIONS.map((m) => (m === "Lymhurst" ? lym : m === "Martlock" ? mart : 0)) });
+    const order = { ...OPTS, mode: "order" as const };
+    // a Normal bought in Lymhurst; Martlock lists only an Excellent: no Normal to compare, no route
+    expect(routeFor("T6_BAG", at(q(10_000, 0), q(0, 14_000)), 4, 5, order, NOW)).toBeNull();
+    // Martlock lists a Normal too: that one is the price
+    expect(routeFor("T6_BAG", at(q(10_000, 0), q(12_000, 14_000)), 4, 5, order, NOW)).toMatchObject({ buy: 10_000, sell: 12_000 });
+    // a Good listed below the Normal: the Normal cannot ask more
+    expect(routeFor("T6_BAG", at(q(10_000, 0), [11_000, seen, 0, 0, 12_000, 11_000, 0, 0, 0] as unknown as PriceCell), 4, 5, order, NOW)).toMatchObject({ sell: 11_000 });
+    // a Normal-only cell (4 long) is the Normal price
+    expect(routeFor("T6_BAG", at(q(10_000, 0), [12_500, seen, 0, 0]), 4, 5, order, NOW)).toMatchObject({ sell: 12_500 });
+  });
+
   it("sells instantly into the Black Market buy order after 4% tax", () => {
     const flip = routeFor("T4_BAG", s, 5, 0, OPTS, NOW);
     expect(flip).toMatchObject({ from: "Martlock", to: "Black Market", buy: 1000, sell: 2000, instant: true, profit: 920 });

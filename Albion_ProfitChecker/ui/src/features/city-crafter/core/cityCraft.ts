@@ -114,9 +114,12 @@ export type CityCraftRow = {
 /** What buying one unit costs in a city: instantly (cheapest sell order) or by buy order (+setup fee). */
 function buyIn(book: PriceBook, id: string, city: string, mode: BuyMode): Quote | null {
   const order = mode === "order" ? book.order(id, city) : null;
-  // a buy order is paid out at its price plus the setup fee; without one, buying instantly is the way
-  if (order) return { ...order, unit: order.unit * (1 + SETUP_FEE_RATE) };
-  return book.sell(id, city);
+  // a buy order is paid out at its price plus the setup fee; without one, buying instantly is the way,
+  // and so when a (stale or crossed) buy order costs more than buying instantly
+  const instant = book.sell(id, city);
+  if (!order) return instant;
+  const viaOrder = { ...order, unit: order.unit * (1 + SETUP_FEE_RATE) };
+  return instant && instant.unit < viaOrder.unit ? instant : viaOrder;
 }
 
 /** Where to buy a material: the crafting city, the city where it costs least, or the picked city. */

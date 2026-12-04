@@ -1,7 +1,7 @@
 // The price alert panel on an item's Price Checker page (premium, hidden until the launch), always
 // open: "instant buy" (a sell order at or below the price) or "instant sell" (a buy order at or above
 // it) for this item, see and delete its alerts, connect Discord.
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { iconUrl } from "../core/items";
 import { MARKETS } from "../core/quotes";
 import { ENCHANT_COLOR, QUALITIES } from "../ui/badges";
@@ -30,6 +30,13 @@ export function AlertPanel({ base, cheapest, bestSell }: Props) {
   const [changeHook, setChangeHook] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  // the prices load after the panel: suggest 10 % under the cheapest once they are there, unless typed already
+  const suggested = useRef(Boolean(cheapest));
+  useEffect(() => {
+    if (suggested.current || !cheapest) return;
+    suggested.current = true;
+    setPrice((typed) => typed || String(roundNice(cheapest * 0.9)));
+  }, [cheapest]);
 
   const pickSide = (next: "below" | "above") => {
     setSide(next);
@@ -153,7 +160,7 @@ export function AlertPanel({ base, cheapest, bestSell }: Props) {
           {mine.length ? (
             <ul className="pa-list">
               {mine.map((a) => (
-                <AlertRow key={a.id} alert={a} busy={busy} onDelete={() => void remove(a.id)} />
+                <AlertRow key={a.id} alert={a} busy={busy} onDelete={() => void remove(a.id).then((e) => setError(e ?? ""))} />
               ))}
             </ul>
           ) : null}

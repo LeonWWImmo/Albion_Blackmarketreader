@@ -47,10 +47,15 @@ export function premiumOpenFor(env, userId) {
   return Boolean(env.launched) || (Array.isArray(env.testers) && env.testers.includes(userId));
 }
 
-/** The launch switches from the environment: PREMIUM_LAUNCHED=1, PREMIUM_TESTERS (comma-separated user ids). */
+/**
+ * The launch switches from the environment: PREMIUM_LAUNCHED=1, PREMIUM_TESTERS (comma-separated
+ * user ids), STRIPE_TEST_MODE=1 (test purchases count, only before the launch: after it a test card
+ * must never buy premium).
+ */
 export function premiumEnv(env) {
   return {
     launched: env.PREMIUM_LAUNCHED === "1",
+    allowTestMode: env.STRIPE_TEST_MODE === "1" && env.PREMIUM_LAUNCHED !== "1",
     testers: String(env.PREMIUM_TESTERS ?? "")
       .split(",")
       .map((id) => id.trim())
@@ -58,9 +63,9 @@ export function premiumEnv(env) {
   };
 }
 
-/** The one check for premium features: a paid subscription, and premium open for this player. */
+/** The one check for premium features: a paid subscription (a test purchase only while testing), and premium open for this player. */
 export function hasPremium(row, userId, env, now) {
-  return premiumOpenFor(env, userId) && isPremium(row, now);
+  return premiumOpenFor(env, userId) && isPremium(row, now) && (!row.testMode || Boolean(env.allowTestMode));
 }
 
 const iso = (seconds) => (typeof seconds === "number" ? new Date(seconds * 1000).toISOString() : null);
@@ -123,8 +128,15 @@ async function webhook(req, { store, env, now }) {
   const current = known ?? (await store.getByUser(userId));
   if (current && current.subscriptionId === next.subscriptionId) {
     // events can arrive out of order: keep the newest state of a subscription
-    if (new Date(current.providerUpdatedAt) > new Date(next.providerUpdatedAt)) return answer(200, { ok: true, ignored: "older event" });
+    const was = new Date(current.providerUpdatedAt).getTime();
+    const is = new Date(next.providerUpdatedAt).getTime();
+    if (was > is) return answer(200, { ok: true, ignored: "older event" });
+    // Stripe's times are whole seconds: "created" (incomplete) and "updated" (active) of a 3D Secure
+    // payment can share one, so in a tie an unfinished payment never replaces a paid state
+    if (was === is && next.status === "incomplete" && isPremium(current, new Date(is))) return answer(200, { ok: true, ignored: "older event" });
   } else if (current) {
+    // a late (or resent) event of an older subscription: the stored one is newer
+    if (new Date(current.providerUpdatedAt) > new Date(next.providerUpdatedAt)) return answer(200, { ok: true, ignored: "older event of another subscription" });
     // another subscription of the same player (they subscribed again): a late event of a dead one
     // must not replace a running one, and a test purchase never replaces a real one
     if (current.testMode === false && next.testMode) return answer(200, { ok: true, ignored: "test subscription next to a real one" });

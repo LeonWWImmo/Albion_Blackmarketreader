@@ -177,7 +177,7 @@ async function aodpJson(url, { fetchImpl = fetch, retries = 3, wait = pause } = 
  * nice to the community server). part "prices" (all qualities) or "volume" (daily history). Returns
  * the raw rows.
  */
-export async function fetchRows(region, ids, part, { fetchImpl = fetch, wait = pause, gapMs = 150, concurrency = 1 } = {}) {
+export async function fetchRows(region, ids, part, { fetchImpl = fetch, wait = pause, gapMs = 150, concurrency = 1, retries = 3 } = {}) {
   const host = HOSTS[region];
   if (!host) throw new Error(`unknown region ${region}`);
   const locations = encodeURIComponent(LIVE_LOCATIONS.join(","));
@@ -192,7 +192,7 @@ export async function fetchRows(region, ids, part, { fetchImpl = fetch, wait = p
   }
   const rows = [];
   for (let i = 0; i < urls.length; i += concurrency) {
-    const bodies = await Promise.all(urls.slice(i, i + concurrency).map((url) => aodpJson(url, { fetchImpl, wait })));
+    const bodies = await Promise.all(urls.slice(i, i + concurrency).map((url) => aodpJson(url, { fetchImpl, wait, retries })));
     for (const body of bodies) if (Array.isArray(body)) rows.push(...body);
     if (gapMs) await wait(gapMs);
   }
@@ -259,6 +259,12 @@ export async function teaserAnswer(store, region, nowMs = Date.now()) {
 
 /** The bounds an ingested snapshot must stay in (a broken job must not store garbage). */
 const MAX_ITEMS = 20000;
+/**
+ * Fewer items than this and AODP answered nearly empty (busy, or nothing seen for days): keep the
+ * stored snapshot rather than show every tool "fresh" prices with nothing in them. A full one has
+ * about 7.000 items with prices and 4.000 with volume.
+ */
+export const MIN_ITEMS = { prices: 1000, volume: 500 };
 
 function validCells(map, ...widths) {
   if (!map || typeof map !== "object" || Array.isArray(map)) return false;
@@ -290,6 +296,10 @@ export async function handleMarket(action, req, deps) {
     if (prices === undefined && volume === undefined) return { status: 400, body: { error: "nothing to store" }, maxAge: 0 };
     if ((prices !== undefined && !validCells(prices, 4, 4 + QUALITIES)) || (volume !== undefined && !validCells(volume, 2))) {
       return { status: 400, body: { error: "bad snapshot" }, maxAge: 0 };
+    }
+    const least = deps.minItems ?? MIN_ITEMS;
+    if ((prices !== undefined && Object.keys(prices).length < least.prices) || (volume !== undefined && Object.keys(volume).length < least.volume)) {
+      return { status: 422, body: { error: "snapshot nearly empty, the stored one is kept" }, maxAge: 0 };
     }
     if (!deps.store) return { status: 503, body: { error: "storage not configured" }, maxAge: 0 };
     const at = deps.now().toISOString();

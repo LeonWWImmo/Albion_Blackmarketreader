@@ -146,6 +146,29 @@ describe("handleAlerts", () => {
     expect(posts).toHaveLength(2);
   });
 
+  it("AODP failing or one alert's database error does not stop the run", async () => {
+    const { call, run, deps, store, posts } = setup();
+    await call("alert-hook", "paid", { url: HOOK });
+    await call("alert-save", "paid", BODY);
+    await call("alert-save", "paid", { ...BODY, price: 21000 });
+    posts.length = 0;
+    deps.fetchRows = async () => {
+      throw new Error("AODP 429");
+    };
+    expect((await run()).body).toMatchObject({ fired: 0, regionsFailed: ["eu"] });
+    deps.fetchRows = async () => [row("Lymhurst", 1, 19000, 0)];
+    const markFired = store.markFired.bind(store);
+    let first = true;
+    store.markFired = async (...args) => {
+      if (first) {
+        first = false;
+        throw new Error("db down");
+      }
+      return markFired(...args);
+    };
+    expect((await run()).body).toMatchObject({ checked: 2, fired: 1, failed: 1 });
+  });
+
   it("skips players whose premium ended and drops a webhook Discord deleted", async () => {
     const lapsed = setup({ lapsedPremium: true });
     await lapsed.call("alert-hook", "lapsed", { url: HOOK });

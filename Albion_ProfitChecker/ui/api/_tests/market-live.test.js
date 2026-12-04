@@ -9,6 +9,7 @@ import {
   handleMarket,
   LIVE_CHUNK,
   LIVE_LOCATIONS,
+  MIN_ITEMS,
   liveItemIds,
   allLiveIds,
   parseLivePrices,
@@ -155,6 +156,8 @@ describe("handleMarket", () => {
       actionsSecret: "s3cret",
       userFromToken: async (token) => (token === "paid" || token === "free" ? { id: token } : null),
       premium: async (id) => id === "paid",
+      // one-item snapshots below; the real bound has its own test
+      minItems: { prices: 1, volume: 1 },
       now: () => NOW
     };
     const ingest = (body, token = "s3cret") => handleMarket("ingest", { method: "POST", token, body }, deps);
@@ -169,6 +172,15 @@ describe("handleMarket", () => {
     expect(await store.read("eu")).toBeNull();
     const ok = await ingest({ region: "eu", prices });
     expect(ok).toMatchObject({ status: 200, body: { region: "eu", prices: 1, volume: null } });
+  });
+
+  it("keeps the stored snapshot when AODP answered nearly empty", async () => {
+    const { ingest, store, deps } = setup();
+    await ingest({ region: "eu", prices });
+    deps.minItems = MIN_ITEMS;
+    expect((await ingest({ region: "eu", prices: {} })).status).toBe(422);
+    expect((await ingest({ region: "eu", volume })).status).toBe(422);
+    expect(Object.keys((await store.read("eu")).prices)).toEqual(["T4_BAG"]);
   });
 
   it("refuses a broken snapshot", async () => {
