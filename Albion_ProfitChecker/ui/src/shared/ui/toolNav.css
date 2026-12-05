@@ -130,8 +130,9 @@
   color: #e0b252;
 }
 
-/* narrower desktops: the star alone, so the header keeps its one line */
-@media (max-width: 1400px) {
+/* narrower desktops: the star alone, so the header keeps its one line (with every premium tab and
+   the longest crafting name in the dropdown, the full labels need about 1620px) */
+@media (max-width: 1640px) {
   .bm-nav .nav-tab.is-premium .nav-tab-text {
     position: absolute;
     width: 1px;

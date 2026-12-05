@@ -239,10 +239,18 @@
 .ef-city {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
   margin-left: 4px;
   color: var(--cc-muted);
   font-size: 12px;
+}
+/* a city stays on one line with its crest; a long route wraps between the cities */
+.ef-city > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }
 .cc-name .ef-city img {
   width: 14px;

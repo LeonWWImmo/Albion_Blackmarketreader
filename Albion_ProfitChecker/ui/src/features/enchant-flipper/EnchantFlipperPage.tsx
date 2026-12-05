@@ -551,12 +551,14 @@ function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open
             <span className="cc-chips">
               <Steps tier={flip.tier} from={flip.from} to={flip.to} />
               <small className="ef-city">
-                <Crest city={flip.buyCity} size={14} /> {flip.buyCity}
+                <span>
+                  <Crest city={flip.buyCity} size={14} /> {flip.buyCity}
+                  {flip.sellCity !== flip.buyCity ? " →" : ""}
+                </span>
                 {flip.sellCity !== flip.buyCity ? (
-                  <>
-                    {" → "}
+                  <span>
                     <Crest city={flip.sellCity} size={14} /> {flip.sellCity}
-                  </>
+                  </span>
                 ) : null}
               </small>
               {flip.suspect ? <i className="cc-chip is-red">Check the price</i> : null}

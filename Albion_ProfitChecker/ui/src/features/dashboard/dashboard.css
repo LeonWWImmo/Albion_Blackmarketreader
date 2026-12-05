@@ -154,6 +154,28 @@ body.dashboard-body > #root {
   border-color: rgba(255,231,168,0.6);
   background: rgba(224,178,82,0.16);
 }
+/* narrower desktops: tighter links, so the account button stays in the window with the Premium link */
+@media (max-width: 1400px) {
+  .topbar-nav .nav-link {
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 1260px) {
+  .topbar {
+    gap: 10px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .topbar-nav {
+    gap: 2px;
+  }
+  .topbar-nav .nav-link {
+    padding: 8px 7px;
+  }
+  .topbar-right {
+    gap: 10px;
+  }
+}
 .topbar-right {
   display: flex;
   align-items: center;

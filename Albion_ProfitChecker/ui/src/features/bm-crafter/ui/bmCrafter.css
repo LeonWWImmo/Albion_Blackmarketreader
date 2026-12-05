@@ -105,9 +105,14 @@ body {
 
 .bm-header-row {
   display: flex;
+  /* too many tabs for the width: the meta (region, account) goes to a second line instead of out of the window */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 10px 24px;
+}
+.bm-header-row > .bm-meta {
+  margin-left: auto;
 }
 
 .bm-brand {
