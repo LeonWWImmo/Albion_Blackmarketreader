@@ -35,6 +35,19 @@ function readJson(raw) {
   }
 }
 
+// a billing problem a person must fix goes to the private Discord #errors channel (as api/client-error.js)
+const ERRORS_CHANNEL = "1567285839178764378";
+async function notifyOwner(text) {
+  if (!process.env.DISCORD_BOT_TOKEN) return;
+  const discord = await fetch(`https://discord.com/api/v10/channels/${ERRORS_CHANNEL}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ content: text.slice(0, 1900), allowed_mentions: { parse: [] } }),
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!discord.ok) throw new Error(`Discord answered ${discord.status}`);
+}
+
 let store = null;
 const stripe = process.env.STRIPE_SECRET_KEY ? createStripe(process.env.STRIPE_SECRET_KEY) : null;
 
@@ -56,6 +69,7 @@ export default async function handler(req, res) {
       store: live ? store : null,
       userFromToken: (token) => (live ? userFromToken(live.db, token) : null),
       now: () => new Date(),
+      notify: notifyOwner,
       env: {
         stripe,
         priceId: process.env.STRIPE_PRICE_ID,

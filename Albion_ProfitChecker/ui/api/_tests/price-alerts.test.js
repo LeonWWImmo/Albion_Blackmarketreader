@@ -126,6 +126,14 @@ describe("handleAlerts", () => {
     expect((await call("alert-delete", "paid", { id })).status).toBe(404);
   });
 
+  it("two saves at once at the limit: one stays, the other is refused", async () => {
+    const { call } = setup();
+    for (let i = 1; i < MAX_ALERTS; i += 1) await call("alert-save", "paid", BODY);
+    const both = await Promise.all([call("alert-save", "paid", BODY), call("alert-save", "paid", { ...BODY, price: 21000 })]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect((await call("alerts", "paid")).body.alerts).toHaveLength(MAX_ALERTS);
+  });
+
   it("the run needs the actions secret, fires once and re-arms when the price went back", async () => {
     const { call, run, posts, setRows } = setup();
     await call("alert-hook", "paid", { url: HOOK });

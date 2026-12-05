@@ -28,6 +28,8 @@ import "../focus-planner/focusPlanner.css";
 import "./cityCrafter.css";
 
 const PAGE = 40;
+/** The live job runs every 30 minutes; a little later the next snapshot is there. */
+const NEXT_AFTER_MIN = 32;
 /** sell at the odds of the player's specs, or at one quality ("0" Normal to "4" Masterpiece) */
 const ODDS = "odds";
 /** each city's banner colour */
@@ -126,6 +128,24 @@ export function CityCrafterPage() {
 
   const snap = live.kind === "ok" ? live.snap : null;
   const now = useMemo(() => nowMinute(), [snap]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // once the next snapshot is due, it is fetched (only while the tab is in view); the list stays as
+  // it is until a newer one is there
+  useEffect(() => {
+    if (!snap) return;
+    let alive = true;
+    const pricesAt = Date.parse(snap.pricesAt);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || nowMinute() - pricesAt / 60000 <= NEXT_AFTER_MIN) return;
+      void loadLive(region).then((status) => {
+        if (alive && status.kind === "ok" && status.snap.pricesAt !== snap.pricesAt) setLive(status);
+      });
+    }, 60000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [snap, region]);
   const options: Omit<CityCraftOptions, "city"> = useMemo(
     () => ({
       matFrom,

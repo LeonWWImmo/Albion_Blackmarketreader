@@ -632,16 +632,29 @@ async function mark(deps, user, body) {
  * Guild Pro: keeps the fights of every guild a premium player marked, for attendance over 30 and 90
  * days (Albion's killboard only lists the last days). GitHub Actions, every 30 minutes; each run
  * reads the fights since the newest kept one, guilds least recently read first.
+ * Premium ended: the player is back to one guild per server, the oldest mark (the main one) stays.
  */
 async function proFightsDue(deps) {
   const { store, gameinfo } = deps;
   const started = Date.now();
   const now = deps.now();
+  // true / false, or null when the check failed (then nothing of the player's is changed)
   const premium = new Map();
   const ids = new Set();
+  const perServer = new Map();
   for (const m of await store.allMarks()) {
-    if (!premium.has(m.user_id)) premium.set(m.user_id, deps.premium ? await deps.premium(m.user_id).catch(() => false) : false);
-    if (premium.get(m.user_id)) ids.add(m.guild_id);
+    if (!premium.has(m.user_id)) premium.set(m.user_id, deps.premium ? await deps.premium(m.user_id).catch(() => null) : null);
+    if (premium.get(m.user_id) === true) ids.add(m.guild_id);
+    const key = `${m.user_id}|${m.region}`;
+    perServer.set(key, (perServer.get(key) ?? 0) + 1);
+  }
+  let trimmed = 0;
+  for (const [key, count] of perServer) {
+    const [userId, region] = key.split("|");
+    if (count < 2 || premium.get(userId) !== false) continue;
+    // getMarks: oldest first
+    const extra = (await store.getMarks(userId)).filter((g) => g.region === region).slice(1);
+    for (const guild of extra) if (await store.removeMark(userId, region, guild.id)) trimmed += 1;
   }
   const guilds = (await Promise.all([...ids].map((id) => store.getGuild(id))))
     .filter(Boolean)
@@ -671,7 +684,7 @@ async function proFightsDue(deps) {
       console.warn("guild pro fights", guild.id, error instanceof Error ? error.message : error);
     }
   }
-  return ok({ guilds: guilds.length, read, stored });
+  return ok({ guilds: guilds.length, read, stored, trimmed });
 }
 
 /**

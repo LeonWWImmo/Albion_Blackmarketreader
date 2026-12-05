@@ -242,8 +242,9 @@ export async function handleAlerts(action, req, deps) {
   if (action === "alert-save") {
     const { alert, error } = readAlert(req.body);
     if (error) return fail(400, error);
-    if ((await store.listAlerts(user.id)).length >= MAX_ALERTS) return fail(409, `You have ${MAX_ALERTS} alerts already. Delete one first.`);
-    await store.addAlert({
+    const full = () => fail(409, `You have ${MAX_ALERTS} alerts already. Delete one first.`);
+    if ((await store.listAlerts(user.id)).length >= MAX_ALERTS) return full();
+    const id = await store.addAlert({
       user_id: user.id,
       region: alert.region,
       item_id: alert.itemId,
@@ -254,6 +255,12 @@ export async function handleAlerts(action, req, deps) {
       side: alert.side,
       price: alert.price
     });
+    // two saves at once can both pass the count: the oldest MAX_ALERTS stay, a later one goes again
+    const mine = await store.listAlerts(user.id);
+    if (mine.length > MAX_ALERTS && !mine.slice(-MAX_ALERTS).some((a) => a.id === id)) {
+      await store.deleteAlert(user.id, id);
+      return full();
+    }
     return ok(await listing());
   }
 
@@ -287,8 +294,9 @@ export function alertStoreOn(db) {
     async listAlerts(userId) {
       return must(await db.from("price_alerts").select("*").eq("user_id", userId).order("created_at", { ascending: false }));
     },
+    /** The new alert's id. */
     async addAlert(row) {
-      must(await db.from("price_alerts").insert(row));
+      return must(await db.from("price_alerts").insert(row).select("id").single()).id;
     },
     async deleteAlert(userId, id) {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
@@ -327,6 +335,7 @@ export function memoryAlertStore() {
     async addAlert(row) {
       const id = `00000000-0000-4000-8000-${String(next++).padStart(12, "0")}`;
       alerts.push({ armed: true, fired_at: null, fired_price: null, created_at: new Date().toISOString(), ...row, id });
+      return id;
     },
     async deleteAlert(userId, id) {
       const before = alerts.length;

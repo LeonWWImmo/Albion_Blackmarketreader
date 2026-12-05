@@ -49,6 +49,21 @@ describe("several guilds (Guild Pro)", () => {
     expect((await unmark("tok-ann", "bad id!")).status).toBe(400);
   });
 
+  it("premium ended: the job keeps the oldest mark per server; a failed premium check changes nothing", async () => {
+    const { markAs, mine, runJob, deps } = pro();
+    await markAs("tok-ann");
+    await markAs("tok-ann", OTHER);
+    deps.gameinfo.getBattles.mockResolvedValue([]);
+    deps.premium = async () => {
+      throw new Error("database down");
+    };
+    expect((await runJob()).body.trimmed).toBe(0);
+    expect((await mine("tok-ann")).map((g) => g.id)).toEqual([GID, OTHER]);
+    deps.premium = async () => false;
+    expect((await runJob()).body.trimmed).toBe(1);
+    expect((await mine("tok-ann")).map((g) => [g.id, g.main])).toEqual([[GID, true]]);
+  });
+
   it("the Discord report goes out for the main guild only", async () => {
     const { markAs, call, store } = pro();
     await markAs("tok-ann");
@@ -66,7 +81,7 @@ describe("attendance over 90 days (Guild Pro)", () => {
     await markAs("tok-bo", OTHER);
     deps.gameinfo.getBattles.mockResolvedValue([fight(7, ago(3600_000)), fight(6, ago(2 * DAY)), fight(5, ago(9 * DAY)), fight(4, ago(3600_000), 0)]);
     expect((await call("pro-fights", {})).status).toBe(401);
-    expect((await runJob()).body).toEqual({ guilds: 1, read: 1, stored: 2 });
+    expect((await runJob()).body).toEqual({ guilds: 1, read: 1, stored: 2, trimmed: 0 });
     // 9 days back is further than the killboard's first read; a fight without us is no attendance
     expect((await store.getStoredFights(GID, ago(30 * DAY))).map((f) => f.id)).toEqual([7, 6]);
     expect(await store.getStoredFights(OTHER, ago(30 * DAY))).toEqual([]);

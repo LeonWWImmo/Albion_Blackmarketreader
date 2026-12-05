@@ -38,6 +38,7 @@ function setup({ env = {} } = {}) {
     store,
     userFromToken: async (token) => users[token] ?? null,
     now: () => NOW,
+    notify: vi.fn(async () => {}),
     env: { stripe, priceId: "price_1", webhookSecret: SECRET, allowTestMode: false, launched: true, siteUrl: "https://blackmarketreader.com", ...env }
   };
   const hook = (body, signature) => {
@@ -65,13 +66,19 @@ describe("isValidSignature", () => {
 });
 
 describe("isPremium", () => {
-  const row = (status, endsAt = null) => ({ status, endsAt });
+  const row = (status, endsAt = null, providerUpdatedAt = NOW.toISOString()) => ({ status, endsAt, providerUpdatedAt });
   it("knows the stored statuses", () => {
     expect(isPremium(null, NOW)).toBe(false);
     for (const s of ["on_trial", "active", "past_due"]) expect(isPremium(row(s), NOW)).toBe(true);
     for (const s of ["paused", "unpaid", "expired", "incomplete", "incomplete_expired"]) expect(isPremium(row(s), NOW)).toBe(false);
     expect(isPremium(row("cancelled", "2026-11-30T00:00:00Z"), NOW)).toBe(true);
     expect(isPremium(row("cancelled", "2026-11-20T00:00:00Z"), NOW)).toBe(false);
+  });
+  it("past due counts for two weeks after it fell due, not for ever", () => {
+    const fellDue = (days) => row("past_due", null, new Date(NOW.getTime() - days * 86_400_000).toISOString());
+    expect(isPremium(fellDue(13), NOW)).toBe(true);
+    expect(isPremium(fellDue(15), NOW)).toBe(false);
+    expect(isPremium(row("past_due", null, null), NOW)).toBe(false);
   });
 });
 
@@ -153,6 +160,28 @@ describe("webhook", () => {
     const late = await hook(event(subscription({ id: "sub_A", status: "canceled", endedAt: NOW_S - 100 }), { created: NOW_S - 100 }));
     expect(late.body.ignored).toBe("ended subscription next to a running one");
     expect(store.rows.get(ANN)).toMatchObject({ subscriptionId: "sub_B", status: "active" });
+  });
+
+  it("two running subscriptions at once (two checkouts): the owner is told once, to refund one", async () => {
+    const { hook, deps } = setup();
+    await hook(event(subscription({ id: "sub_A" }), { created: NOW_S - 900 }));
+    await hook(event(subscription({ id: "sub_B" }), { created: NOW_S - 600 }));
+    await hook(event(subscription({ id: "sub_B" }), { created: NOW_S - 500 }));
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify.mock.calls[0][0]).toMatch(/two running subscriptions: sub_A and sub_B/);
+    // a failed message never fails the webhook (Stripe would resend it)
+    deps.notify.mockRejectedValueOnce(new Error("Discord down"));
+    const again = setup();
+    again.deps.notify = deps.notify;
+    await again.hook(event(subscription({ id: "sub_C" }), { created: NOW_S - 900 }));
+    expect((await again.hook(event(subscription({ id: "sub_D" }), { created: NOW_S - 600 }))).status).toBe(200);
+  });
+
+  it("a new subscription after the old one ended tells nobody", async () => {
+    const { hook, deps } = setup();
+    await hook(event(subscription({ id: "sub_A", status: "canceled", endedAt: NOW_S - 900 }), { created: NOW_S - 900 }));
+    await hook(event(subscription({ id: "sub_B" }), { created: NOW_S - 60 }));
+    expect(deps.notify).not.toHaveBeenCalled();
   });
 
   it("a resent old event of an earlier subscription does not replace the newer one (no premium forever)", async () => {

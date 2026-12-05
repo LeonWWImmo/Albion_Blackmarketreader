@@ -30,12 +30,20 @@ export function isValidSignature(secret, rawBody, header, now) {
 }
 
 /**
- * Premium while on trial, active or past due (Stripe still retries the payment), or cancelled but
- * paid until ends_at. Same rule as public.is_premium() in the database.
+ * How long a failed renewal keeps premium: Stripe retries it for up to two weeks (its default). If
+ * the Dashboard leaves the subscription past due after the last try, premium still ends.
+ */
+export const PAST_DUE_GRACE_MS = 14 * 86_400_000;
+
+/**
+ * Premium while on trial or active, past due for at most PAST_DUE_GRACE_MS since it fell due (Stripe
+ * still retries the payment), or cancelled but paid until ends_at. public.is_premium() in the
+ * database (no policy uses it) still counts past due without that limit.
  */
 export function isPremium(row, now) {
   if (!row) return false;
-  if (["on_trial", "active", "past_due"].includes(row.status)) return true;
+  if (["on_trial", "active"].includes(row.status)) return true;
+  if (row.status === "past_due") return now.getTime() - new Date(row.providerUpdatedAt ?? 0).getTime() < PAST_DUE_GRACE_MS;
   return row.status === "cancelled" && row.endsAt !== null && new Date(row.endsAt) > now;
 }
 
@@ -105,7 +113,7 @@ export function rowFromSubscription(sub, eventCreated) {
   };
 }
 
-async function webhook(req, { store, env, now }) {
+async function webhook(req, { store, env, now, notify }) {
   if (req.method !== "POST") return answer(405, { error: "POST only" });
   if (!isValidSignature(env.webhookSecret, req.rawBody, req.signature, now())) return answer(401, { error: "bad signature" });
   if (!store) return answer(503, { error: "no database" });
@@ -142,6 +150,13 @@ async function webhook(req, { store, env, now }) {
     if (current.testMode === false && next.testMode) return answer(200, { ok: true, ignored: "test subscription next to a real one" });
     const at = new Date(next.providerUpdatedAt);
     if (isPremium(current, at) && !isPremium(next, at)) return answer(200, { ok: true, ignored: "ended subscription next to a running one" });
+    // two running at once (two checkouts before the first webhook): both are charged, one must be
+    // refunded and cancelled by hand in Stripe
+    if (isPremium(current, at) && isPremium(next, at) && current.testMode === next.testMode && notify) {
+      await notify(
+        `Billing: player ${userId} has two running subscriptions${next.testMode ? " (test mode)" : ""}: ${current.subscriptionId} and ${next.subscriptionId}. Refund and cancel one in Stripe.`
+      ).catch((error) => console.error("billing notify", error));
+    }
   }
   await store.save(next);
   return answer(200, { ok: true });
