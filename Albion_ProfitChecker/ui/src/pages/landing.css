@@ -2241,7 +2241,7 @@ body {
   color: rgba(246, 241, 228, 0.6);
 }
 
-/* the bento: 4 columns, the market and the focus tiles twice as wide */
+/* the bento: 4 columns, the market tile twice as wide */
 .lp-bento {
   width: min(1120px, 100%);
   display: grid;
@@ -2470,6 +2470,51 @@ body {
   }
 }
 
+/* enchant flipper: the item's price at .0, .1 and .2 */
+.lp-ench {
+  display: grid;
+  gap: 6px;
+}
+
+.lp-ench-step {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--e);
+  background: rgba(255, 255, 255, 0.035);
+  animation: lp-rise 600ms var(--d, 0s) both;
+}
+
+.lp-ench-step b {
+  font-family: "JetBrains Mono", monospace;
+  color: var(--e);
+}
+
+.lp-ench-step span {
+  font-family: "JetBrains Mono", monospace;
+  color: #f6f1e4;
+}
+
+.lp-ench-step small {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(246, 241, 228, 0.5);
+}
+
+.lp-ench-step.is-on small {
+  color: #ffe7a8;
+}
+
+.lp-ench-profit {
+  color: #4ade80;
+  font-family: "JetBrains Mono", monospace;
+}
+
 /* focus planner */
 .lp-focus-line {
   display: flex;
@@ -2599,6 +2644,7 @@ body {
   .lp-premium-head h2,
   .lp-live i,
   .lp-flip,
+  .lp-ench-step,
   .lp-bar i {
     animation: none;
   }

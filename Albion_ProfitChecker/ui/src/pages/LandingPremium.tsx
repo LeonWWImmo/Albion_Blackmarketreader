@@ -36,6 +36,29 @@ export function LandingPremium() {
           </article>
 
           <article className="lp-tile">
+            <div className="lp-tile-pic lp-pic-ench" aria-hidden="true">
+              <div className="lp-ench">
+                {[
+                  [".0", "4.995", "#94a3b8", "Buy"],
+                  [".1", "7.985", "#4ade80", ""],
+                  [".2", "59.977", "#60a5fa", "Sell"]
+                ].map(([level, price, color, tag], i) => (
+                  <div key={level} className={`lp-ench-step${tag ? " is-on" : ""}`} style={{ "--e": color, "--d": `${i * 0.15}s` } as CSSProperties}>
+                    <b>{level}</b>
+                    <span>{price}</span>
+                    {tag ? <small>{tag}</small> : null}
+                  </div>
+                ))}
+              </div>
+              <small>
+                Mage Robe · <b className="lp-ench-profit">+34.187</b> an item
+              </small>
+            </div>
+            <h3>Enchant Flipper</h3>
+            <p>Enchant it in the city, sell it higher. Nothing to carry.</p>
+          </article>
+
+          <article className="lp-tile">
             <div className="lp-tile-pic lp-pic-alert" aria-hidden="true">
               <div className="lp-ping">
                 <img src="/apple-touch-icon.png" alt="" width={28} height={28} loading="lazy" />
@@ -85,7 +108,7 @@ export function LandingPremium() {
             <p>Buy, craft and sell in one city. No transport.</p>
           </article>
 
-          <article className="lp-tile is-wide">
+          <article className="lp-tile">
             <div className="lp-tile-pic lp-pic-focus" aria-hidden="true">
               <div className="lp-focus-line">
                 <span>
