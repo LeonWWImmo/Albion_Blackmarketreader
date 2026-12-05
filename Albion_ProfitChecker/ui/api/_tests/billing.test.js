@@ -99,6 +99,14 @@ describe("premiumOpenFor / hasPremium", () => {
     expect(hasPremium({ ...paid, testMode: true }, ANN, { launched: true, allowTestMode: true }, NOW)).toBe(true);
   });
 
+  it("premium for free (PREMIUM_FREE): without a subscription, before and after the launch", () => {
+    const env = premiumEnv({ PREMIUM_FREE: ` ${BO} ,` });
+    expect(env.free).toEqual([BO]);
+    expect(hasPremium(null, BO, env, NOW)).toBe(true);
+    expect(hasPremium(null, BO, { ...env, launched: true }, NOW)).toBe(true);
+    expect(hasPremium(null, ANN, env, NOW)).toBe(false);
+  });
+
   it("premiumEnv: test purchases never count after the launch", () => {
     expect(premiumEnv({ STRIPE_TEST_MODE: "1" }).allowTestMode).toBe(true);
     expect(premiumEnv({ STRIPE_TEST_MODE: "1", PREMIUM_LAUNCHED: "1" }).allowTestMode).toBe(false);
@@ -289,6 +297,13 @@ describe("status, checkout and portal", () => {
     await hook(event(subscription({ status: "canceled", endedAt: NOW_S }), { created: NOW_S }));
     await call("checkout", "token-ann");
     expect(stripe.mock.calls[0][2]).toMatchObject({ customer: "cus_1" });
+  });
+
+  it("status shows free premium; checkout refuses it (nothing to buy)", async () => {
+    const { call, stripe } = setup({ env: { free: [BO] } });
+    expect((await call("status", "token-bo", { method: "GET" })).body).toMatchObject({ premium: true, status: null, manage: false });
+    expect((await call("checkout", "token-bo")).status).toBe(409);
+    expect(stripe).not.toHaveBeenCalled();
   });
 
   it("portal opens Stripe's customer portal for the player's own customer", async () => {

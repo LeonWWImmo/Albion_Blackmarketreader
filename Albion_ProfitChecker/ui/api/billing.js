@@ -9,6 +9,7 @@
 // - SITE_URL: where Stripe sends players back (default https://blackmarketreader.com)
 // - PREMIUM_LAUNCHED=1: premium open to everyone; until then only to PREMIUM_TESTERS
 // - PREMIUM_TESTERS: comma-separated user ids that can buy and use premium before the launch
+// - PREMIUM_FREE: comma-separated user ids with premium for free, before and after the launch
 import { sendResult } from "./_lib/aodp.js";
 import { handleBilling, premiumEnv } from "./_lib/billing.js";
 import { createBillingStore } from "./_lib/billingStore.js";

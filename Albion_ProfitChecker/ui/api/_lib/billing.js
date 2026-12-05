@@ -55,24 +55,36 @@ export function premiumOpenFor(env, userId) {
   return Boolean(env.launched) || (Array.isArray(env.testers) && env.testers.includes(userId));
 }
 
+const idList = (value) =>
+  String(value ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+
 /**
  * The launch switches from the environment: PREMIUM_LAUNCHED=1, PREMIUM_TESTERS (comma-separated
  * user ids), STRIPE_TEST_MODE=1 (test purchases count, only before the launch: after it a test card
- * must never buy premium).
+ * must never buy premium). PREMIUM_FREE (comma-separated user ids): premium for free, before and
+ * after the launch, without a subscription (the owner's testers).
  */
 export function premiumEnv(env) {
   return {
     launched: env.PREMIUM_LAUNCHED === "1",
     allowTestMode: env.STRIPE_TEST_MODE === "1" && env.PREMIUM_LAUNCHED !== "1",
-    testers: String(env.PREMIUM_TESTERS ?? "")
-      .split(",")
-      .map((id) => id.trim())
-      .filter(Boolean)
+    testers: idList(env.PREMIUM_TESTERS),
+    free: idList(env.PREMIUM_FREE)
   };
 }
 
-/** The one check for premium features: a paid subscription (a test purchase only while testing), and premium open for this player. */
+/** Premium for free (env.free): no subscription needed, never ends while the id is listed. */
+const freePremium = (env, userId) => Array.isArray(env.free) && env.free.includes(userId);
+
+/**
+ * The one check for premium features: premium for free, or a paid subscription (a test purchase
+ * only while testing) with premium open for this player.
+ */
 export function hasPremium(row, userId, env, now) {
+  if (freePremium(env, userId)) return true;
   return premiumOpenFor(env, userId) && isPremium(row, now) && (!row.testMode || Boolean(env.allowTestMode));
 }
 
@@ -187,7 +199,7 @@ async function checkout(req, { store, userFromToken, now, env }) {
   if (!user) return answer(401, { error: "Sign in to get premium." });
   if (!premiumOpenFor(env, user.id)) return answer(503, { error: "Premium is not open yet." });
   const row = store ? await store.getByUser(user.id) : null;
-  if (isPremium(row, now())) return answer(409, { error: "You already have premium." });
+  if (isPremium(row, now()) || freePremium(env, user.id)) return answer(409, { error: "You already have premium." });
   const back = backTo(env, req.body?.path);
   const session = await env.stripe("POST", "checkout/sessions", {
     mode: "subscription",
