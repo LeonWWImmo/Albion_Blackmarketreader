@@ -269,6 +269,11 @@
   display: grid;
   gap: 6px;
 }
+/* a free preview's rows are links to sign in or premium */
+a.cc-row {
+  color: inherit;
+  text-decoration: none;
+}
 .cc-row {
   display: grid;
   grid-template-columns: minmax(250px, 2.4fr) repeat(6, minmax(80px, 1fr));

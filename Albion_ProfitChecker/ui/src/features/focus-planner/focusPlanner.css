@@ -83,6 +83,12 @@
   font-weight: 800;
   cursor: pointer;
 }
+/* the free preview's is a link to sign in or premium */
+a.fp-specs {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 .fp-specs.is-set {
   border-style: solid;
   background: rgba(var(--cc-gold-rgb), 0.12);

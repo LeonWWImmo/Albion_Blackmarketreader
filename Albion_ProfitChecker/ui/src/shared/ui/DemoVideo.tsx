@@ -7,6 +7,8 @@ type DemoVideoProps = {
   /** shown in the drawn address bar, e.g. "blackmarketreader.com/loot-split" */
   url: string;
   label: string;
+  /** called when the clip ends; with it the clip does not loop (a showcase moves on to the next) */
+  onEnded?: () => void;
 };
 
 /**
@@ -14,7 +16,7 @@ type DemoVideoProps = {
  * muted on a loop and pauses again off screen. The button pauses it for good; reduced motion starts
  * it paused.
  */
-export function DemoVideo({ src, poster, url, label }: DemoVideoProps) {
+export function DemoVideo({ src, poster, url, label, onEnded }: DemoVideoProps) {
   const ref = useRef<HTMLVideoElement | null>(null);
   const [still] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
   // a visitor's pause sticks: scrolling back does not start the clip again
@@ -66,12 +68,13 @@ export function DemoVideo({ src, poster, url, label }: DemoVideoProps) {
         src={src}
         poster={poster}
         muted
-        loop
+        loop={!onEnded}
         playsInline
         preload="none"
         aria-label={label}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onEnded={onEnded}
       />
     </figure>
   );

@@ -35,6 +35,20 @@ const ALL = "All cities";
 const ODDS = "odds";
 
 type Line = FocusCandidate & { crafts?: number; total?: number };
+/** a line of the free preview: only what the table shows, no detail */
+type PreviewLine = {
+  row: Pick<CityCraftRow, "id" | "name" | "tier" | "enchant" | "bonusCity" | "dailyBonus" | "profit" | "sold">;
+  city: string;
+  focus: number;
+  perFocus: number;
+  crafts: number;
+  total: number;
+};
+/** The free preview, as /api/market/teaser?tool=focus sends it (api/_lib/focusTeaser.js). */
+type FocusTeaser = {
+  count: number;
+  plans: Array<{ budget: number; total: number; used: number; crafts: number; lineCount: number; top: PreviewLine[] }>;
+};
 
 export function FocusPlannerPage() {
   const visible = premiumVisible();
@@ -182,26 +196,12 @@ export function FocusPlannerPage() {
       </header>
 
       <main className="cc-main">
-        {live.kind === "guest" || live.kind === "locked" || live.kind === "error" ? (
+        {live.kind === "guest" || live.kind === "locked" ? (
+          <Teaser region={region} guest={live.kind === "guest"} />
+        ) : live.kind === "error" ? (
           <section className="cc-gate">
             <span className="cc-kicker">✦ Focus Planner</span>
-            {live.kind === "guest" ? (
-              <>
-                <p>Sign in with Premium to plan your focus.</p>
-                <a className="cc-cta" href={`/login?next=${encodeURIComponent("/focus-planner")}`}>
-                  Sign in
-                </a>
-              </>
-            ) : live.kind === "locked" ? (
-              <>
-                <p>The Focus Planner is part of Premium.</p>
-                <a className="cc-cta" href="/premium">
-                  Get Premium
-                </a>
-              </>
-            ) : (
-              <p>{live.message}</p>
-            )}
+            <p>{live.message}</p>
           </section>
         ) : !book || !recipes.length ? (
           <p className="cc-note">Loading the market…</p>
@@ -322,8 +322,10 @@ export function FocusPlannerPage() {
 }
 
 type TableProps = {
-  lines: Line[];
+  lines: Array<Line | PreviewLine>;
   plan?: boolean;
+  /** the free preview's rows lead to sign in or premium, no detail */
+  href?: string;
   open: string | null;
   setOpen: (key: string | null) => void;
   sell: SellMode;
@@ -331,7 +333,7 @@ type TableProps = {
   usageFee: number;
 };
 
-function PlanTable({ lines, plan = false, open, setOpen, sell, now, usageFee }: TableProps) {
+function PlanTable({ lines, plan = false, href, open, setOpen, sell, now, usageFee }: TableProps) {
   return (
     <div className="cc-table" role="table">
       <div className={`cc-row cc-row-head fp-row${plan ? " is-plan" : ""}`} role="row">
@@ -353,42 +355,53 @@ function PlanTable({ lines, plan = false, open, setOpen, sell, now, usageFee }: 
       {lines.map((l) => {
         const key = `${plan ? "p" : "c"}-${l.row.id}-${l.city}`;
         const isOpen = open === key;
+        const cells = (
+          <>
+            <span className="cc-name" role="cell">
+              <img src={iconUrl(l.row.id)} alt="" width={40} height={40} loading="lazy" />
+              <span>
+                <b>{l.row.name}</b>
+                <span className="cc-chips">
+                  <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[l.row.enchant] } as CSSProperties}>
+                    T{l.row.tier}.{l.row.enchant}
+                  </i>
+                  {l.row.bonusCity ? <i className="cc-chip is-gold">★ City bonus</i> : null}
+                  {l.row.dailyBonus ? <i className="cc-chip is-green">+{l.row.dailyBonus}% today</i> : null}
+                </span>
+              </span>
+            </span>
+            <span role="cell" data-label="City" className="fp-city">
+              {CREST[l.city] ? <img src={assetUrl(CREST[l.city])} alt="" width={18} height={18} /> : null}
+              {l.city}
+            </span>
+            {plan ? (
+              <span role="cell" data-label="Crafts" className="fp-crafts">
+                × {l.crafts}
+              </span>
+            ) : null}
+            <span role="cell" data-label="Focus">{silver(l.focus)}</span>
+            <span role="cell" data-label="Profit" className="cc-profit">+{silver(l.row.profit)}</span>
+            <span role="cell" data-label="Silver / focus" className="cc-daily">{l.perFocus.toFixed(1)}</span>
+            <span role="cell" data-label="Sold / day">{soldText(l.row.sold)}</span>
+            {plan ? (
+              <span role="cell" data-label="Total" className="cc-daily">
+                +{short(l.total ?? 0)}
+              </span>
+            ) : null}
+          </>
+        );
         return (
           <div key={key} className={`cc-item${isOpen ? " is-open" : ""}`} role="rowgroup">
-            <button type="button" className={`cc-row fp-row${plan ? " is-plan" : ""}`} role="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>
-              <span className="cc-name" role="cell">
-                <img src={iconUrl(l.row.id)} alt="" width={40} height={40} loading="lazy" />
-                <span>
-                  <b>{l.row.name}</b>
-                  <span className="cc-chips">
-                    <i className="cc-chip" style={{ "--chip": ENCHANT_COLOR[l.row.enchant] } as CSSProperties}>
-                      T{l.row.tier}.{l.row.enchant}
-                    </i>
-                    {l.row.bonusCity ? <i className="cc-chip is-gold">★ City bonus</i> : null}
-                    {l.row.dailyBonus ? <i className="cc-chip is-green">+{l.row.dailyBonus}% today</i> : null}
-                  </span>
-                </span>
-              </span>
-              <span role="cell" data-label="City" className="fp-city">
-                {CREST[l.city] ? <img src={assetUrl(CREST[l.city])} alt="" width={18} height={18} /> : null}
-                {l.city}
-              </span>
-              {plan ? (
-                <span role="cell" data-label="Crafts" className="fp-crafts">
-                  × {l.crafts}
-                </span>
-              ) : null}
-              <span role="cell" data-label="Focus">{silver(l.focus)}</span>
-              <span role="cell" data-label="Profit" className="cc-profit">+{silver(l.row.profit)}</span>
-              <span role="cell" data-label="Silver / focus" className="cc-daily">{l.perFocus.toFixed(1)}</span>
-              <span role="cell" data-label="Sold / day">{soldText(l.row.sold)}</span>
-              {plan ? (
-                <span role="cell" data-label="Total" className="cc-daily">
-                  +{short(l.total ?? 0)}
-                </span>
-              ) : null}
-            </button>
-            {isOpen ? (
+            {href ? (
+              <a className={`cc-row fp-row${plan ? " is-plan" : ""}`} role="row" href={href}>
+                {cells}
+              </a>
+            ) : (
+              <button type="button" className={`cc-row fp-row${plan ? " is-plan" : ""}`} role="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>
+                {cells}
+              </button>
+            )}
+            {isOpen && "efficiency" in l ? (
               <CraftDetail
                 row={l.row}
                 city={l.city}
@@ -402,6 +415,108 @@ function PlanTable({ lines, plan = false, open, setOpen, sell, now, usageFee }: 
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Without premium: what 10k, 20k and 30k focus earn today and the first three crafts of each plan,
+ * worked out on the server (live prices, no specs, sold as Normal). The rest never reaches the
+ * browser, so there is nothing to unlock here.
+ */
+function Teaser({ region, guest }: { region: string; guest: boolean }) {
+  const [data, setData] = useState<FocusTeaser | "failed" | null>(null);
+  const [budget, setBudget] = useState(BUDGETS[0]);
+
+  useEffect(() => {
+    let alive = true;
+    setData(null);
+    fetch(`/api/market/teaser?region=${region}&tool=focus`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((body: FocusTeaser) => alive && setData(body))
+      .catch(() => alive && setData("failed"));
+    return () => {
+      alive = false;
+    };
+  }, [region]);
+
+  const href = guest ? `/login?next=${encodeURIComponent("/focus-planner")}` : "/premium";
+  const cta = (
+    <a className="cc-cta" href={href}>
+      {guest ? "Sign in" : "Get Premium"}
+    </a>
+  );
+  if (data === "failed")
+    return (
+      <section className="cc-gate">
+        <span className="cc-kicker">✦ Focus Planner</span>
+        <p>{guest ? "Sign in with Premium to plan your focus." : "The Focus Planner is part of Premium."}</p>
+        {cta}
+      </section>
+    );
+  if (!data) return <p className="cc-note">Loading the market…</p>;
+  const plan = data.plans.find((p) => p.budget === budget) ?? data.plans[0];
+  const more = Math.max(0, data.count - plan.top.length);
+
+  return (
+    <>
+      <section className="fp-hero" aria-label="Your day">
+        <span className="cc-kicker">✦ Premium · Focus Planner</span>
+        <p className="fp-hero-line">
+          <span className="fp-focus">
+            <input aria-label="Focus to spend" value={silver(plan.budget)} readOnly />
+            focus
+          </span>
+          <i aria-hidden="true">→</i>
+          <strong>+{silver(plan.total)}</strong>
+          <span className="fp-unit">silver today</span>
+        </p>
+        <div className="fp-hero-chips">
+          <div className="cc-seg" role="group" aria-label="Focus presets">
+            {data.plans.map((p) => (
+              <button key={p.budget} type="button" className={budget === p.budget ? "is-on" : ""} aria-pressed={budget === p.budget} onClick={() => setBudget(p.budget)}>
+                {p.budget / 1000}k
+              </button>
+            ))}
+          </div>
+          <span>
+            <b>{plan.crafts}</b> crafts
+          </span>
+          <span>
+            <b>{plan.used > 0 ? (plan.total / plan.used).toFixed(1) : "–"}</b> silver / focus
+          </span>
+          <a className="fp-specs" href={href}>
+            Add your specs
+          </a>
+        </div>
+      </section>
+
+      <section className="cc-results" aria-label="Today's plan">
+        <h3 className="fp-sub">
+          Free preview: the first {plan.top.length} of {plan.lineCount} crafts in today&apos;s plan
+        </h3>
+        <PlanTable lines={plan.top} plan href={href} open={null} setOpen={() => undefined} sell="order" now={nowMinute()} usageFee={1000} />
+        {!plan.top.length ? <p className="cc-note">Nothing pays with focus right now with the preview&apos;s settings.</p> : null}
+        <div className="cc-lock">
+          <div className="cc-lock-rows" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <span key={i} />
+            ))}
+          </div>
+          <div className="cc-lock-card">
+            <b>{more > 0 ? `${more.toLocaleString("de-DE")} more crafts that pay with focus` : "Every craft that pays with focus"}</b>
+            <p>
+              Premium plans your focus with your specs and quality odds, live and daily prices, journals and today&apos;s festival bonus, in the
+              cities you pick.
+            </p>
+            {cta}
+          </div>
+        </div>
+        <p className="cc-fine">
+          The preview plans with live prices only, no specs, every craft sold as Normal at the cheapest listing, no journals, 4 % tax and a
+          station fee of 1.000. Each craft at most as often as its city sells it a day.
+        </p>
+      </section>
+    </>
   );
 }
 

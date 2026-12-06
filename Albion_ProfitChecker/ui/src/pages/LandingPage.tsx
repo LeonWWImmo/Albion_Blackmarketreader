@@ -552,6 +552,8 @@ export function LandingPage() {
           </div>
         </section>
 
+        {showPremium ? <LandingPremium /> : null}
+
         <section className="section feature-section" id="how-it-works">
           <div className="container">
             <div className="feature-cards">
@@ -711,7 +713,6 @@ export function LandingPage() {
           </div>
         </section>
 
-        {showPremium ? <LandingPremium /> : null}
       </main>
 
       <footer className="premium-footer">

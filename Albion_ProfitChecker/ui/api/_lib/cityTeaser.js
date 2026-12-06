@@ -22,6 +22,9 @@ const LIVE_MAX_AGE_MIN = 24 * 60;
 const SPIKE_FACTOR = 1.3;
 const BASE_BONUS = 18;
 const CITY_BONUS = 15;
+const FOCUS_BONUS = 59;
+/** crafting-calculator/specs/data.ts BASE_FOCUS_PER_MAT_BY_POWER: focus per material by (tier - 2) + enchant */
+const FOCUS_PER_MAT = [18, 31, 54, 94, 164, 287, 503, 880, 1539, 2694, 4714];
 const MATERIAL_NAME = { METALBAR: "Metal Bar", PLANKS: "Planks", CLOTH: "Cloth", LEATHER: "Leather", STONEBLOCK: "Stone Block" };
 const TIER_PREFIX = { 4: "Adept's", 5: "Expert's", 6: "Master's", 7: "Grandmaster's", 8: "Elder's" };
 const PREFIX = /^(Beginner's|Novice's|Journeyman's|Adept's|Expert's|Master's|Grandmaster's|Elder's)\s+/;
@@ -95,8 +98,11 @@ function cheapest(snap, id, city, now) {
   return best;
 }
 
-/** One craft with the standard settings: materials bought instantly where cheapest, sold by sell order. */
-export function teaserCraft(snap, recipe, tier, enchant, city, now) {
+/**
+ * One craft with the standard settings: materials bought instantly where cheapest, sold by sell
+ * order; with `focus` the focus return rate and what the craft costs in focus (no specs).
+ */
+export function teaserCraft(snap, recipe, tier, enchant, city, now, focus = false) {
   const id = `T${tier}_${recipe.itemId}${enchant ? `@${enchant}` : ""}`;
   const sale = sellOf(snap, id, city, now);
   if (!sale) return null;
@@ -115,7 +121,7 @@ export function teaserCraft(snap, recipe, tier, enchant, city, now) {
     artefact = { id: artId, name: `T${tier} ${recipe.artifact ?? "Artefact"}`, qty: 1, unit: q.unit, city: q.city };
   }
   const inBonusCity = bonusCity(recipe.itemId, recipe.categoryKey) === city;
-  const returnRate = 1 - 1 / (1 + (BASE_BONUS + (inBonusCity ? CITY_BONUS : 0)) / 100);
+  const returnRate = 1 - 1 / (1 + (BASE_BONUS + (inBonusCity ? CITY_BONUS : 0) + (focus ? FOCUS_BONUS : 0)) / 100);
   const materialCost = materials.reduce((sum, m) => sum + m.unit * m.qty, 0);
   const stationFee = Math.ceil(((ITEM_VALUE[`${tier}-${enchant}`] ?? 0) * 0.1125 * TEASER_SETTINGS.usageFee) / 100);
   const cost = materialCost * (1 - returnRate) + (artefact?.unit ?? 0) + stationFee;
@@ -137,7 +143,8 @@ export function teaserCraft(snap, recipe, tier, enchant, city, now) {
     roi: cost > 0 ? (profit / cost) * 100 : 0,
     sold,
     dailyProfit: profit * sold,
-    spike: avg > 0 && sale.unit > avg * SPIKE_FACTOR
+    spike: avg > 0 && sale.unit > avg * SPIKE_FACTOR,
+    focusCost: focus ? recipe.materials.reduce((sum, m) => sum + (m.qty > 0 ? m.qty : 0), 0) * FOCUS_PER_MAT[Math.min(10, Math.max(0, tier - 2 + enchant))] : null
   };
 }
 

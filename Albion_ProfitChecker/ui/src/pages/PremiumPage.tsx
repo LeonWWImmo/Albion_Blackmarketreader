@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Navigate } from "react-router-dom";
 import { useSeo } from "../shared/seo/useSeo";
 import { checkoutUrl, PREMIUM_OPEN, portalUrl, premiumVisible } from "../shared/premium/premium";
@@ -18,7 +18,7 @@ import "./premium-page.css";
 // price in a turning gold ring. Hidden until the launch.
 
 /** hue: the feature's light, "r, g, b" */
-type Feature = { key: string; title: string; line: string; points: string[]; where: string; hue: string; visual: ReactNode };
+type Feature = { key: string; title: string; line: string; points: string[]; where: string; hue: string };
 
 const FEATURES: Feature[] = [
   {
@@ -27,8 +27,7 @@ const FEATURES: Feature[] = [
     line: "Every item, every city and the Black Market, fresh every 30 minutes.",
     points: ["City to city flips", "Black Market deals", "Price age and sales per day"],
     where: "City Flipper",
-    hue: "95, 224, 160",
-    visual: <MarketVisual />
+    hue: "95, 224, 160"
   },
   {
     key: "enchant",
@@ -36,8 +35,7 @@ const FEATURES: Feature[] = [
     line: "Buy it, put runes, souls or relics in, sell it higher. Same city, nothing to carry.",
     points: ["Every gear item from .0 to .3", "Same quality in and out, enchanting keeps it", "Profit a day from what the city sells"],
     where: "Enchant Flipper",
-    hue: "192, 132, 252",
-    visual: <EnchantVisual />
+    hue: "192, 132, 252"
   },
   {
     key: "alerts",
@@ -45,8 +43,7 @@ const FEATURES: Feature[] = [
     line: "Name your price. Discord pings you when the market hits it.",
     points: ["Up to 25 items, any tier, enchant and quality", "Instant buy (sell order below) or instant sell (buy order above)", "Straight to your own channel"],
     where: "Price Checker",
-    hue: "224, 178, 82",
-    visual: <AlertVisual />
+    hue: "224, 178, 82"
   },
   {
     key: "guild",
@@ -54,8 +51,7 @@ const FEATURES: Feature[] = [
     line: "A report in Discord after every big fight. Attendance over 90 days.",
     points: ["ZvZ report with MVP and regear", "Up to 5 guilds per server", "30 and 90 day attendance"],
     where: "Guild",
-    hue: "248, 113, 113",
-    visual: <GuildVisual />
+    hue: "248, 113, 113"
   },
   {
     key: "craft",
@@ -63,8 +59,7 @@ const FEATURES: Feature[] = [
     line: "All four calculators on live prices, each price marked live or daily.",
     points: ["Crafting and BM Crafter", "Refining and Food & Potion", "Live, or live filled with daily"],
     where: "Calculators",
-    hue: "255, 214, 130",
-    visual: <CraftVisual />
+    hue: "255, 214, 130"
   },
   {
     key: "city",
@@ -72,8 +67,7 @@ const FEATURES: Feature[] = [
     line: "Buy, craft and sell in one city. No transport, nothing to lose on the road.",
     points: ["Every craft in every city, T4 to T8, .0 to .4", "Materials from the cheapest city, journals filled in", "Profit a day from what the city really sells"],
     where: "City Crafter",
-    hue: "120, 200, 255",
-    visual: <CityVisual />
+    hue: "120, 200, 255"
   },
   {
     key: "focus",
@@ -81,8 +75,7 @@ const FEATURES: Feature[] = [
     line: "Type your focus, get the day's plan: what to craft, where and how often.",
     points: ["Every craft ranked by silver per focus point", "Your specs from the Crafting Calculator, synced", "Never more than the city sells a day"],
     where: "Focus Planner",
-    hue: "224, 178, 82",
-    visual: <FocusVisual />
+    hue: "224, 178, 82"
   }
 ];
 
@@ -317,11 +310,6 @@ export function PremiumPage() {
                 </ul>
                 <span className="ob-where">In: {f.where}</span>
                 <Shots feature={f} onOpen={(kind) => setShown({ feature: f, kind })} />
-                {wide ? null : (
-                  <div className="ob-plate" aria-hidden="true">
-                    {f.visual}
-                  </div>
-                )}
               </li>
             ))}
           </ol>
@@ -340,13 +328,7 @@ export function PremiumPage() {
                     ))}
                   </span>
                 </div>
-                <div className="ob-stage-slides" aria-hidden="true">
-                  {FEATURES.map((f, i) => (
-                    <div key={f.key} className={`ob-slide${i === active ? " is-on" : ""}`}>
-                      {f.visual}
-                    </div>
-                  ))}
-                </div>
+                <StageClip feature={FEATURES[active]} onOpen={() => setShown({ feature: FEATURES[active], kind: "clip" })} />
               </div>
             </div>
           ) : null}
@@ -410,6 +392,18 @@ function Shots({ feature, onOpen }: { feature: Feature; onOpen: (kind: Shown["ki
   );
 }
 
+/** The stage: the lit chapter's clip of the real tool, playing (a still for reduced motion); a click shows it larger. */
+function StageClip({ feature, onOpen }: { feature: Feature; onOpen: () => void }) {
+  const { clip, poster } = media(feature.key);
+  const still = calm();
+  return (
+    <button key={feature.key} type="button" className="ob-stage-clip" onClick={onOpen} aria-label={`${feature.title}: play the clip larger`}>
+      {still ? <img src={poster} alt="" /> : <video src={clip} poster={poster} autoPlay muted loop playsInline preload="metadata" />}
+      <span className="ob-shot-tag">⤢ Larger</span>
+    </button>
+  );
+}
+
 /** The picture or clip over the page (a modal dialog: Escape or a click beside it closes it). */
 function Lightbox({ shown, onPick, onClose }: { shown: Shown; onPick: (kind: Shown["kind"]) => void; onClose: () => void }) {
   const box = useRef<HTMLDialogElement | null>(null);
@@ -455,194 +449,6 @@ function Lightbox({ shown, onPick, onClose }: { shown: Shown; onPick: (kind: Sho
         <p className="ob-box-note">The real tool with live prices{shown.kind === "clip" ? " · pause and scrub with the controls" : ""}</p>
       </div>
     </dialog>
-  );
-}
-
-/* ---------- the pictures ---------- */
-
-function MarketVisual() {
-  const rows: Array<[string, string, string, string]> = [
-    ["Grandmaster's Bow", "Martlock", "Black Market", "+38%"],
-    ["Adept's Plate Helmet", "Thetford", "Caerleon", "+34%"],
-    ["Expert's Fire Staff", "Lymhurst", "Black Market", "+26%"],
-    ["Master's Cowl", "Bridgewatch", "Fort Sterling", "+21%"]
-  ];
-  return (
-    <div className="ov-market">
-      <span className="ov-live">
-        <i /> Live · 12 min ago
-      </span>
-      {rows.map(([item, from, to, pct], i) => (
-        <div key={item} className="ov-flip" style={{ "--d": `${i * 0.12}s` } as CSSProperties}>
-          <b>{item}</b>
-          <span>
-            {from} <em>→</em> <strong className={to === "Black Market" ? "is-bm" : ""}>{to}</strong>
-          </span>
-          <ins>{pct}</ins>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function AlertVisual() {
-  return (
-    <div className="ov-alert">
-      <div className="ov-ping">
-        <img src="/apple-touch-icon.png" alt="" width={34} height={34} />
-        <div>
-          <span className="ov-ping-head">
-            Blackmarket Reader <em>APP</em> <small>now</small>
-          </span>
-          <b>🔔 Buy now: Adept's Bag at 2.140</b>
-          <span>Instant buy · sell order in Martlock ≤ 2.200</span>
-        </div>
-      </div>
-      <div className="ov-ping is-second">
-        <img src="/apple-touch-icon.png" alt="" width={34} height={34} />
-        <div>
-          <span className="ov-ping-head">
-            Blackmarket Reader <em>APP</em> <small>4 min</small>
-          </span>
-          <b>🔔 Sell now: Elder's Bloodletter at 1.31m</b>
-          <span>Instant sell · buy order in Black Market ≥ 1.3m</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GuildVisual() {
-  return (
-    <div className="ov-guild">
-      <div className="ov-score">
-        <b>48</b>
-        <span>⚔️</span>
-        <b>19</b>
-      </div>
-      <div className="ov-bar">
-        {Array.from({ length: 10 }, (_, i) => (
-          <i key={i} className={i < 7 ? "is-k" : "is-d"} />
-        ))}
-      </div>
-      <p className="ov-mvp">
-        👑 <b>Moonveil</b> · 9 kills · 6.1m fame
-      </p>
-      <img className="ov-banner" src="/picture/zvz-won.jpg" alt="" loading="lazy" />
-    </div>
-  );
-}
-
-function CraftVisual() {
-  const prices: Array<[string, string, boolean]> = [
-    ["Planks", "1.218", true],
-    ["Metal Bar", "2.480", true],
-    ["Artefact", "9.900", false],
-    ["Sells for", "64.200", true]
-  ];
-  return (
-    <div className="ov-craft">
-      <div className="ov-switch">
-        <span>✦ Live prices</span>
-        <div>
-          <i>Daily</i>
-          <i>Live</i>
-          <i className="is-on">Live + fill</i>
-        </div>
-      </div>
-      {prices.map(([name, value, live]) => (
-        <div key={name} className="ov-price">
-          <span>{name}</span>
-          <b>
-            {value} <i className={live ? "is-live" : "is-daily"} />
-          </b>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function CityVisual() {
-  const cities: Array<[string, string, number]> = [
-    ["Lymhurst", "25.7m", 100],
-    ["Fort Sterling", "11.6m", 45],
-    ["Bridgewatch", "5.8m", 23],
-    ["Thetford", "4.3m", 17]
-  ];
-  return (
-    <div className="ov-city">
-      {cities.map(([city, daily, fill], i) => (
-        <div key={city} className={`ov-city-row${i === 0 ? " is-on" : ""}`} style={{ "--fill": `${fill}%`, "--d": `${i * 0.12}s` } as CSSProperties}>
-          <b>{city}</b>
-          <span>
-            <i />
-          </span>
-          <em>{daily} a day</em>
-        </div>
-      ))}
-      <p className="ov-city-best">
-        ★ Master's Siege Hammer · <b>+18.132</b> a craft · 313 sold a day
-      </p>
-    </div>
-  );
-}
-
-function EnchantVisual() {
-  // the steps .0 to .3 of one item: bought at .0, sold at .2
-  const steps: Array<[string, string, number, string]> = [
-    [".0", "4.995", 40, "#94a3b8"],
-    [".1", "7.985", 58, "#4ade80"],
-    [".2", "59.977", 78, "#60a5fa"],
-    [".3", "115.111", 96, "#c084fc"]
-  ];
-  return (
-    <div className="ov-ench">
-      <div className="ov-ench-steps">
-        {steps.map(([level, price, height, color], i) => (
-          <div key={level} className={`ov-ench-step${i <= 2 ? " is-on" : ""}`} style={{ "--h": `${height}%`, "--e": color } as CSSProperties}>
-            {i === 0 ? <small>Buy</small> : i === 2 ? <small>Sell</small> : null}
-            <b>{level}</b>
-            <span>{price}</span>
-            {i === 2 ? <em>Profit = +34.187</em> : null}
-          </div>
-        ))}
-      </div>
-      <p className="ov-ench-best">
-        ★ Mage Robe · 192 runes + 192 souls · <b>+34.187</b> an item
-      </p>
-    </div>
-  );
-}
-
-function FocusVisual() {
-  const plan: Array<[string, string, string]> = [
-    ["Elder's Bag", "× 3", "+412.000"],
-    ["Master's Fire Staff", "× 6", "+268.900"],
-    ["Expert's Cowl", "× 12", "+169.500"]
-  ];
-  return (
-    <div className="ov-focus">
-      <p className="ov-focus-head">
-        <span>
-          <b>10.000</b> focus
-        </span>
-        <em>→</em>
-        <strong className="ob-foil">+850.400</strong>
-      </p>
-      <div className="ov-focus-bar">
-        <i style={{ "--w": "46%" } as CSSProperties} />
-        <i style={{ "--w": "31%" } as CSSProperties} />
-        <i style={{ "--w": "23%" } as CSSProperties} />
-      </div>
-      {plan.map(([item, crafts, total], i) => (
-        <div key={item} className="ov-focus-row" style={{ "--d": `${i * 0.12}s` } as CSSProperties}>
-          <b>{item}</b>
-          <span>{crafts}</span>
-          <ins>{total}</ins>
-        </div>
-      ))}
-      <p className="ov-city-best">✓ Specs synced from the Crafting Calculator</p>
-    </div>
   );
 }
 

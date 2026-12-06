@@ -160,6 +160,16 @@
   font-style: normal;
   color: var(--cc-muted);
 }
+/* the free preview: the other cities are links to premium */
+a.cf-city {
+  text-decoration: none;
+}
+.cf-city.is-teaser:not(.is-on) {
+  opacity: 0.72;
+}
+.cf-city.is-teaser:not(.is-on):hover {
+  opacity: 1;
+}
 
 /* ---------- badges ---------- */
 .cf-badge {

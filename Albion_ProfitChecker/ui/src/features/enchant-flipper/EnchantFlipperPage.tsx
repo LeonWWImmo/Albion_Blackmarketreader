@@ -292,6 +292,8 @@ export function EnchantFlipperPage() {
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setOpts((o) => ({ ...o, [key]: value }));
 
   const flips = useMemo(() => (snap ? enchantFlips(snap, { ...opts, search }, now, nameOf, opts.sort) : []), [snap, opts, search, now, nameOf]);
+  const outside = live.kind === "guest" || live.kind === "locked";
+  const teaser = useTeaser(region, outside);
 
   if (!visible) return <Navigate to="/" replace />;
 
@@ -334,7 +336,15 @@ export function EnchantFlipperPage() {
 
         <div className="ef-layout">
           <div className="ef-list">
-            {live.kind === "guest" || live.kind === "locked" ? <Locked guest={live.kind === "guest"} /> : null}
+            {outside ? (
+              teaser === "failed" ? (
+                <Locked guest={live.kind === "guest"} />
+              ) : teaser ? (
+                <TeaserList data={teaser} guest={live.kind === "guest"} nameOf={nameOf} />
+              ) : (
+                <p className="cc-note">Loading the market…</p>
+              )
+            ) : null}
             {live.kind === "loading" ? <p className="cc-note">Loading the live market…</p> : null}
             {snap ? (
               <section className="cc-results" aria-label="Enchants">
@@ -421,20 +431,24 @@ export function EnchantFlipperPage() {
                     nameOf={nameOf}
                     now={now}
                   />
-                  <div className="ef-result">
-                    <span>
-                      <small>
-                        {nameOf(hero.base)} · {QUALITY_NAME[hero.quality]} · {routeOf(hero)}
-                      </small>
-                      Buy {silver(hero.buy)} + materials {silver(hero.materialCost)} → sell {silver(hero.sell)}
-                    </span>
-                    <span>
-                      <b>+{silver(hero.profit)}</b> <small>per item · {hero.sold == null ? "–" : Math.round(hero.sold).toLocaleString("de-DE")} sold a day</small>
-                    </span>
-                  </div>
+                  <HeroResult flip={hero} nameOf={nameOf} />
                 </>
               ) : snap ? (
                 <p className="cc-note">No enchant pays with these settings right now.</p>
+              ) : teaser && teaser !== "failed" && teaser.top[0] && teaser.ladder ? (
+                <>
+                  <Ladder
+                    base={teaser.top[0].base}
+                    from={teaser.top[0].from}
+                    to={teaser.top[0].to}
+                    quality={teaser.top[0].quality}
+                    city={teaser.top[0].buyCity}
+                    steps={teaser.ladder}
+                    nameOf={nameOf}
+                    now={nowMinute()}
+                  />
+                  <HeroResult flip={teaser.top[0]} nameOf={nameOf} />
+                </>
               ) : (
                 <Ladder base="T6_MAIN_SWORD" from={1} to={2} quality={1} city="" steps={null} nameOf={nameOf} now={now} />
               )}
@@ -528,70 +542,84 @@ type RowProps = {
   flip: EnchantFlip;
   name: string;
   nameOf: (id: string) => string;
-  snap: LiveSnapshot;
+  /** null in the free preview: no detail */
+  snap: LiveSnapshot | null;
   now: number;
   albionPremium: boolean;
   /** shown on the ladder */
   picked: boolean;
   open: boolean;
   onToggle: () => void;
+  /** the free preview's rows lead to sign in or premium */
+  href?: string;
 };
 
-function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open, onToggle }: RowProps) {
+function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open, onToggle, href }: RowProps) {
+  const cells = (
+    <>
+      <span className="cc-name" role="cell">
+        <img src={iconUrl(idAt(flip.base, flip.to), flip.quality || 1)} alt="" width={40} height={40} loading="lazy" />
+        <span>
+          <b>
+            {name}
+            {flip.quality ? <em className="ef-quality">{QUALITY_NAME[flip.quality]}</em> : null}
+          </b>
+          <span className="cc-chips">
+            <Steps tier={flip.tier} from={flip.from} to={flip.to} />
+            <small className="ef-city">
+              <span>
+                <Crest city={flip.buyCity} size={14} /> {flip.buyCity}
+                {flip.sellCity !== flip.buyCity ? " →" : ""}
+              </span>
+              {flip.sellCity !== flip.buyCity ? (
+                <span>
+                  <Crest city={flip.sellCity} size={14} /> {flip.sellCity}
+                </span>
+              ) : null}
+            </small>
+            {flip.suspect ? <i className="cc-chip is-red">Check the price</i> : null}
+          </span>
+        </span>
+      </span>
+      <span role="cell" data-label="Buy">
+        {silver(flip.buy)} <Age at={flip.buyAt} now={now} />
+      </span>
+      <span role="cell" data-label="Materials" className="ef-mats">
+        <span>
+          {flip.materials.map((m) => (
+            <span key={m.level} className="ef-mat">
+              <img src={iconUrl(m.id)} alt={MATERIAL_NAME[m.level]} width={20} height={20} loading="lazy" />
+              {m.city !== flip.buyCity ? <i aria-label={`from ${m.city}`}>*</i> : null}
+              <MaterialTip m={m} name={nameOf(m.id)} city={flip.buyCity} now={now} />
+            </span>
+          ))}
+        </span>
+        <small>{silver(flip.materialCost)}</small>
+      </span>
+      <span role="cell" data-label={flip.instant ? "Sell (buy order)" : "Sell (order)"}>
+        {silver(flip.sell)} <Age at={flip.sellAt} now={now} />
+      </span>
+      <span role="cell" data-label="Profit" className="cc-profit ef-profit-cell">
+        +{silver(flip.profit)}
+        <small>+{Math.round(flip.profitPct)} %</small>
+      </span>
+      <span role="cell" data-label="Sold / day" className="cc-daily">
+        {flip.sold == null ? "–" : Math.round(flip.sold).toLocaleString("de-DE")}
+      </span>
+    </>
+  );
   return (
     <div className={`cc-item${open ? " is-open" : ""}${picked ? " ef-picked" : ""}`} role="rowgroup">
-      <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
-        <span className="cc-name" role="cell">
-          <img src={iconUrl(idAt(flip.base, flip.to), flip.quality || 1)} alt="" width={40} height={40} loading="lazy" />
-          <span>
-            <b>
-              {name}
-              {flip.quality ? <em className="ef-quality">{QUALITY_NAME[flip.quality]}</em> : null}
-            </b>
-            <span className="cc-chips">
-              <Steps tier={flip.tier} from={flip.from} to={flip.to} />
-              <small className="ef-city">
-                <span>
-                  <Crest city={flip.buyCity} size={14} /> {flip.buyCity}
-                  {flip.sellCity !== flip.buyCity ? " →" : ""}
-                </span>
-                {flip.sellCity !== flip.buyCity ? (
-                  <span>
-                    <Crest city={flip.sellCity} size={14} /> {flip.sellCity}
-                  </span>
-                ) : null}
-              </small>
-              {flip.suspect ? <i className="cc-chip is-red">Check the price</i> : null}
-            </span>
-          </span>
-        </span>
-        <span role="cell" data-label="Buy">
-          {silver(flip.buy)} <Age at={flip.buyAt} now={now} />
-        </span>
-        <span role="cell" data-label="Materials" className="ef-mats">
-          <span>
-            {flip.materials.map((m) => (
-              <span key={m.level} className="ef-mat">
-                <img src={iconUrl(m.id)} alt={MATERIAL_NAME[m.level]} width={20} height={20} loading="lazy" />
-                {m.city !== flip.buyCity ? <i aria-label={`from ${m.city}`}>*</i> : null}
-                <MaterialTip m={m} name={nameOf(m.id)} city={flip.buyCity} now={now} />
-              </span>
-            ))}
-          </span>
-          <small>{silver(flip.materialCost)}</small>
-        </span>
-        <span role="cell" data-label={flip.instant ? "Sell (buy order)" : "Sell (order)"}>
-          {silver(flip.sell)} <Age at={flip.sellAt} now={now} />
-        </span>
-        <span role="cell" data-label="Profit" className="cc-profit ef-profit-cell">
-          +{silver(flip.profit)}
-          <small>+{Math.round(flip.profitPct)} %</small>
-        </span>
-        <span role="cell" data-label="Sold / day" className="cc-daily">
-          {flip.sold == null ? "–" : Math.round(flip.sold).toLocaleString("de-DE")}
-        </span>
-      </button>
-      {open ? <EnchantDetail flip={flip} snap={snap} now={now} albionPremium={albionPremium} /> : null}
+      {href ? (
+        <a className="cc-row" role="row" href={href}>
+          {cells}
+        </a>
+      ) : (
+        <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
+          {cells}
+        </button>
+      )}
+      {open && snap ? <EnchantDetail flip={flip} snap={snap} now={now} albionPremium={albionPremium} /> : null}
     </div>
   );
 }
@@ -701,7 +729,108 @@ function EnchantDetail({ flip, snap, now, albionPremium }: { flip: EnchantFlip; 
   );
 }
 
-/** What guests and players without premium see: the list locked and the way in. */
+/** The best enchant's line under the ladder. */
+function HeroResult({ flip, nameOf }: { flip: EnchantFlip; nameOf: (id: string) => string }) {
+  return (
+    <div className="ef-result">
+      <span>
+        <small>
+          {nameOf(flip.base)} · {QUALITY_NAME[flip.quality]} · {routeOf(flip)}
+        </small>
+        Buy {silver(flip.buy)} + materials {silver(flip.materialCost)} → sell {silver(flip.sell)}
+      </span>
+      <span>
+        <b>+{silver(flip.profit)}</b> <small>per item · {flip.sold == null ? "–" : Math.round(flip.sold).toLocaleString("de-DE")} sold a day</small>
+      </span>
+    </div>
+  );
+}
+
+/** The free preview, as /api/market/teaser?tool=enchant sends it (api/_lib/enchantTeaser.js). */
+type EnchantTeaser = { city: string; pricesAt: string; total: number; count: number; top: EnchantFlip[]; ladder: LadderStep[] | null };
+
+/** Without premium: the free preview from the server (only while `on`); "failed" when it cannot load. */
+function useTeaser(region: string, on: boolean) {
+  const [data, setData] = useState<EnchantTeaser | "failed" | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    setData(null);
+    fetch(`/api/market/teaser?region=${region}&tool=enchant`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((body: EnchantTeaser) => alive && setData(body))
+      .catch(() => alive && setData("failed"));
+    return () => {
+      alive = false;
+    };
+  }, [region, on]);
+  return on ? data : null;
+}
+
+/**
+ * Lymhurst's best three enchants, worked out on the server with the standard settings. The rest
+ * never reaches the browser, so there is nothing to unlock here.
+ */
+function TeaserList({ data, guest, nameOf }: { data: EnchantTeaser; guest: boolean; nameOf: (id: string) => string }) {
+  const href = guest ? `/login?next=${encodeURIComponent("/enchant-flipper")}` : "/premium";
+  const now = nowMinute();
+  const more = Math.max(0, data.total - data.top.length);
+  return (
+    <section className="cc-results" aria-label={`Best enchants in ${data.city}`}>
+      <div className="cc-results-head">
+        <h3>
+          Free preview: the best 3 of {data.count.toLocaleString("de-DE")} enchants in <b>{data.city}</b>
+        </h3>
+      </div>
+      <div className="cc-table" role="table">
+        <div className="cc-row cc-row-head" role="row">
+          <span role="columnheader">Item</span>
+          <span role="columnheader">Buy</span>
+          <span role="columnheader">Materials</span>
+          <span role="columnheader">Sell</span>
+          <span role="columnheader">Profit</span>
+          <span role="columnheader">Sold / day</span>
+        </div>
+        {data.top.map((f, i) => (
+          <EnchantRow
+            key={flipKey(f)}
+            flip={f}
+            name={nameOf(f.base)}
+            nameOf={nameOf}
+            snap={null}
+            now={now}
+            albionPremium
+            picked={i === 0}
+            open={false}
+            onToggle={() => undefined}
+            href={href}
+          />
+        ))}
+      </div>
+      {!data.top.length ? <p className="cc-note">No enchant pays in {data.city} right now with the standard settings.</p> : null}
+      <div className="cc-lock">
+        <div className="cc-lock-rows" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <span key={i} />
+          ))}
+        </div>
+        <div className="cc-lock-card">
+          <b>{more > 0 ? `${more.toLocaleString("de-DE")} more enchants that pay, in every city` : "Every enchant that pays, in every city"}</b>
+          <p>Premium shows every item from .0 to .3 in every city, sold where you buy or carried to the city that pays more, with your own settings.</p>
+          <a className="cc-cta" href={href}>
+            {guest ? "Sign in" : "Get Premium"}
+          </a>
+        </div>
+      </div>
+      <p className="cc-fine">
+        The preview uses the standard settings: bought and sold in the same quality and city with a sell order, prices up to 6 hours old, 4 % tax.
+        Sold / day is the enchanted item&apos;s average over the last 7 days.
+      </p>
+    </section>
+  );
+}
+
+/** What guests and players without premium see when the preview cannot load: the list locked and the way in. */
 function Locked({ guest }: { guest: boolean }) {
   const href = guest ? `/login?next=${encodeURIComponent("/enchant-flipper")}` : "/premium";
   return (

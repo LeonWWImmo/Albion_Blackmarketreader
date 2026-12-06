@@ -278,15 +278,11 @@ export function CityFlipperPage() {
             </div>
             <NextPrices pricesAt={pricesAt} />
           </section>
-        ) : (
-          <section className="cc-hero">
-            <span className="cc-kicker">✦ Premium · City Flipper</span>
-            <h2>Buy low, sell high.</h2>
-            <p>Buy in one city, carry it over and sell in another city or to the Black Market. Every item in all eight markets, after tax and fees.</p>
-          </section>
+        ) : live.kind === "guest" || live.kind === "locked" ? null : (
+          <PlainHero />
         )}
 
-        {live.kind === "guest" || live.kind === "locked" ? <Locked guest={live.kind === "guest"} /> : null}
+        {live.kind === "guest" || live.kind === "locked" ? <Teaser region={region} guest={live.kind === "guest"} nameOf={nameOf} /> : null}
         {live.kind === "loading" ? <p className="cc-note">Loading the live market…</p> : null}
         {live.kind === "error" || live.kind === "off" ? (
           <p className="cc-note">
@@ -469,13 +465,13 @@ export function CityFlipperPage() {
   );
 }
 
-type RowProps = { flip: Flip; name: string; snap: LiveSnapshot; now: number; albionPremium: boolean; open: boolean; onToggle: () => void };
+/** `href`: the free preview's row, a link to premium instead of the details. */
+type RowProps = { flip: Flip; name: string; snap: LiveSnapshot | null; now: number; albionPremium: boolean; open: boolean; onToggle: () => void; href?: string };
 
-function FlipRow({ flip, name, snap, now, albionPremium, open, onToggle }: RowProps) {
+function FlipRow({ flip, name, snap, now, albionPremium, open, onToggle, href }: RowProps) {
   const enchant = enchantOf(flip.id);
-  return (
-    <div className={`cc-item${open ? " is-open" : ""}`} role="rowgroup">
-      <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
+  const cells = (
+    <>
         <span className="cc-name" role="cell">
           <img src={iconUrl(flip.id)} alt="" width={40} height={40} loading="lazy" />
           <span>
@@ -510,8 +506,20 @@ function FlipRow({ flip, name, snap, now, albionPremium, open, onToggle }: RowPr
         <span role="cell" data-label="Sold / day" className="cc-daily">
           {flip.sold == null ? "–" : Math.round(flip.sold).toLocaleString("de-DE")}
         </span>
-      </button>
-      {open ? <FlipDetail flip={flip} snap={snap} now={now} albionPremium={albionPremium} /> : null}
+    </>
+  );
+  return (
+    <div className={`cc-item${open ? " is-open" : ""}`} role="rowgroup">
+      {href ? (
+        <a className="cc-row" role="row" href={href}>
+          {cells}
+        </a>
+      ) : (
+        <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
+          {cells}
+        </button>
+      )}
+      {open && snap ? <FlipDetail flip={flip} snap={snap} now={now} albionPremium={albionPremium} /> : null}
     </div>
   );
 }
@@ -590,7 +598,146 @@ function FlipDetail({ flip, snap, now, albionPremium }: { flip: Flip; snap: Live
   );
 }
 
-/** What guests and players without premium see: the cities locked and the way in. */
+function PlainHero() {
+  return (
+    <section className="cc-hero">
+      <span className="cc-kicker">✦ Premium · City Flipper</span>
+      <h2>Buy low, sell high.</h2>
+      <p>Buy in one city, carry it over and sell in another city or to the Black Market. Every item in all eight markets, after tax and fees.</p>
+    </section>
+  );
+}
+
+/** The free preview, as /api/market/teaser?tool=flips sends it (api/_lib/flipTeaser.js). */
+type FlipTeaser = { city: string; pricesAt: string; cities: Array<{ city: string; perDay: number; count: number }>; top: Flip[] };
+
+/**
+ * Without premium: what each city's flips could make today and Lymhurst's best three flips, worked
+ * out on the server. The rest never reaches the browser, so there is nothing to unlock here.
+ */
+function Teaser({ region, guest, nameOf }: { region: string; guest: boolean; nameOf: (id: string) => string }) {
+  const [data, setData] = useState<FlipTeaser | null>(null);
+  const [failed, setFailed] = useState(false);
+  const now = useMemo(nowMinute, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let alive = true;
+    setData(null);
+    setFailed(false);
+    fetch(`/api/market/teaser?region=${region}&tool=flips`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((body: FlipTeaser) => alive && setData(body))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [region]);
+
+  const href = guest ? `/login?next=${encodeURIComponent("/city-flipper")}` : "/premium";
+  if (failed)
+    return (
+      <>
+        <PlainHero />
+        <Locked guest={guest} />
+      </>
+    );
+  if (!data)
+    return (
+      <>
+        <PlainHero />
+        <p className="cc-note">Loading the market…</p>
+      </>
+    );
+  const total = data.cities.reduce((sum, c) => sum + c.perDay, 0);
+  const best = Math.max(0, ...data.cities.map((c) => c.perDay));
+  const here = data.cities.find((c) => c.city === data.city);
+  const more = Math.max(0, (here?.count ?? 0) - data.top.length);
+
+  return (
+    <>
+      <section className="cc-hero cf-hero">
+        <div className="cf-hero-main">
+          <span className="cc-kicker">✦ Premium · City Flipper</span>
+          <p className="cf-label">
+            Potential flips to the Black Market today, <b>all 7 cities</b>
+          </p>
+          <div className="cf-odo-row" title="Potential: profit per item × what the Black Market buys a day, for the 10 best items of each city. With other flippers it is less.">
+            <Odometer value={total} />
+            <span className="cf-unit">potential silver / day</span>
+          </div>
+        </div>
+        <NextPrices pricesAt={Date.parse(data.pricesAt)} />
+      </section>
+
+      <section className="cf-strip" aria-label="The city you buy in">
+        {data.cities.map((c) => (
+          <a
+            key={c.city}
+            className={`cf-city is-teaser${c.city === data.city ? " is-on" : ""}`}
+            href={href}
+            style={{ "--fill": best > 0 ? `${Math.round((c.perDay / best) * 100)}%` : "0%" } as CSSProperties}
+            title={c.city === data.city ? "The free preview's city" : "Premium: every flip out of this city"}
+          >
+            <span className="cf-city-head">
+              <Crest city={c.city} size={24} />
+              <b>{c.city}</b>
+            </span>
+            <strong>
+              {c.perDay ? short(c.perDay) : "–"}
+              <em> potential / day</em>
+            </strong>
+          </a>
+        ))}
+      </section>
+
+      <section className="cc-results" aria-label={`Best flips out of ${data.city}`}>
+        <div className="cc-results-head">
+          <h3>
+            Free preview: the best 3 of {here?.count ?? 0} flips out of <b>{data.city}</b>
+          </h3>
+        </div>
+        <div className="cc-table" role="table">
+          <div className="cc-row cc-row-head" role="row">
+            <span role="columnheader">Item</span>
+            <span role="columnheader">Route</span>
+            <span role="columnheader">Buy</span>
+            <span role="columnheader">Sell</span>
+            <span role="columnheader">Profit</span>
+            <span role="columnheader">Profit %</span>
+            <span role="columnheader">Sold / day</span>
+          </div>
+          {data.top.map((f) => (
+            <FlipRow key={f.id} flip={f} name={nameOf(f.id)} snap={null} now={now} albionPremium open={false} onToggle={() => undefined} href={href} />
+          ))}
+        </div>
+        {!data.top.length ? <p className="cc-note">Nothing flips out of {data.city} right now with the standard settings.</p> : null}
+        <div className="cc-lock">
+          <div className="cc-lock-rows" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <span key={i} />
+            ))}
+          </div>
+          <div className="cc-lock-card">
+            <b>{more > 0 ? `${more} more flips out of ${data.city}, and every other city` : "Every flip between all 8 markets"}</b>
+            <p>
+              Premium shows every flip from every city to every market, with the trip step by step, every market&rsquo;s price and your own
+              settings.
+            </p>
+            <a className="cc-cta" href={href}>
+              {guest ? "Sign in" : "Get Premium"}
+            </a>
+          </div>
+        </div>
+        <p className="cc-fine">
+          The preview uses the standard settings: bought at the cheapest listing, sold into the Black Market&rsquo;s buy orders, prices up to 6 hours
+          old, 4 % tax.
+        </p>
+      </section>
+    </>
+  );
+}
+
+/** What guests and players without premium see when the preview cannot load: the cities locked and the way in. */
 function Locked({ guest }: { guest: boolean }) {
   const href = guest ? `/login?next=${encodeURIComponent("/city-flipper")}` : "/premium";
   return (

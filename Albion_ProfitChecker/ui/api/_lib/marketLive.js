@@ -239,21 +239,41 @@ export function clearLiveCache() {
 }
 
 /**
- * The City Crafter's free preview (cityTeaser.js), worked out once per snapshot from the snapshot
- * liveAnswer already holds: only Lymhurst's top 3 leave the server.
+ * The free previews of the premium tools, worked out once per snapshot from the snapshot liveAnswer
+ * already holds; only a few rows leave the server:
+ * - city: the City Crafter's (cityTeaser.js), Lymhurst's top 3 crafts
+ * - flips: the City Flipper's (flipTeaser.js), each city's potential and Lymhurst's top 3 flips
+ * - enchant: the Enchant Flipper's (enchantTeaser.js), Lymhurst's top 3 enchants and the best one's ladder
+ * - focus: the Focus Planner's (focusTeaser.js), what 10k / 20k / 30k focus earn and each plan's first 3 crafts
  */
+export const TEASER_TOOLS = ["city", "flips", "enchant", "focus"];
 const teaserCache = new Map();
 
-export async function teaserAnswer(store, region, nowMs = Date.now()) {
+async function teaserBody(tool, snap, region, nowMinute) {
+  if (tool === "flips") {
+    const { flipTeaser } = await import("./flipTeaser.js");
+    return { region, pricesAt: snap.pricesAt, ...flipTeaser(snap, nowMinute) };
+  }
+  if (tool === "enchant") {
+    const { enchantTeaser } = await import("./enchantTeaser.js");
+    return { region, pricesAt: snap.pricesAt, ...enchantTeaser(snap, nowMinute) };
+  }
+  if (tool === "focus") {
+    const { focusTeaser } = await import("./focusTeaser.js");
+    return { region, pricesAt: snap.pricesAt, ...focusTeaser(snap, undefined, nowMinute) };
+  }
+  const { cityTeaser, TEASER_SETTINGS } = await import("./cityTeaser.js");
+  return { region, pricesAt: snap.pricesAt, settings: TEASER_SETTINGS, cities: cityTeaser(snap, undefined, nowMinute) };
+}
+
+export async function teaserAnswer(store, region, nowMs = Date.now(), tool = "city") {
   const live = await liveAnswer(store, region, nowMs);
   if (!live) return null;
-  const hit = teaserCache.get(region);
+  const hit = teaserCache.get(`${region}:${tool}`);
   if (hit && hit.key === live.key) return hit;
-  const { cityTeaser, TEASER_SETTINGS } = await import("./cityTeaser.js");
-  const snap = JSON.parse(live.raw);
-  const body = { region, pricesAt: snap.pricesAt, settings: TEASER_SETTINGS, cities: cityTeaser(snap, undefined, Math.round(nowMs / 60000)) };
+  const body = await teaserBody(tool, JSON.parse(live.raw), region, Math.round(nowMs / 60000));
   const entry = { key: live.key, body };
-  teaserCache.set(region, entry);
+  teaserCache.set(`${region}:${tool}`, entry);
   return entry;
 }
 
@@ -283,7 +303,7 @@ function validCells(map, ...widths) {
  * /api/market/<action>:
  * - POST ingest {region, prices?, volume?}: the GitHub job stores a snapshot part (actions secret)
  * - GET live?region=: the latest snapshot, premium players only
- * - GET teaser?region=: the City Crafter's free preview (Lymhurst's top 3), for everyone
+ * - GET teaser?region=&tool=city|flips|enchant|focus: a premium tool's free preview (teaserAnswer), for everyone
  * deps: store (read / write), actionsSecret, userFromToken, premium(userId), now()
  */
 export async function handleMarket(action, req, deps) {
@@ -330,7 +350,9 @@ export async function handleMarket(action, req, deps) {
     if (req.method !== "GET") return { status: 405, body: { error: "GET only" }, maxAge: 0 };
     const region = String(req.query?.region ?? "");
     if (!LIVE_REGIONS.includes(region)) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
-    const answer = deps.store ? await teaserAnswer(deps.store, region, deps.now().getTime()) : null;
+    const tool = String(req.query?.tool ?? "city");
+    if (!TEASER_TOOLS.includes(tool)) return { status: 400, body: { error: `tool must be ${TEASER_TOOLS.join(" or ")}` }, maxAge: 0 };
+    const answer = deps.store ? await teaserAnswer(deps.store, region, deps.now().getTime(), tool) : null;
     if (!answer) return { status: 404, body: { error: "No live snapshot yet, the next one comes within 30 minutes." }, maxAge: 0 };
     // the same for everyone: the CDN keeps it until the next snapshot is near
     return { status: 200, body: answer.body, maxAge: 600 };
