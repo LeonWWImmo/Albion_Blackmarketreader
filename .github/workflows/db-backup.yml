@@ -58,7 +58,7 @@ jobs:
           ls -l db-backup-*.tar.gpg
 
       - name: Keep the encrypted backup
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: db-backup
           path: db-backup-*.tar.gpg

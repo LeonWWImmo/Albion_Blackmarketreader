@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # patterns, not cone mode: one file of public/ is enough
           sparse-checkout-cone-mode: false
@@ -38,7 +38,7 @@ jobs:
             /Albion_ProfitChecker/ui/public/data/food-prices-eu.json
             /Albion_ProfitChecker/ui/public/data/potion-prices-eu.json
             /Albion_ProfitChecker/ui/public/data/consumable-ingredient-prices-eu.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Send the snapshot
