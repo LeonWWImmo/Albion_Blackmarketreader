@@ -95,7 +95,8 @@ const workflowFiles = () =>
     });
 
 async function checkGithub(now) {
-  const watched = workflowFiles().filter((w) => (w.scheduled || w.file === "discord-changelog.yml") && w.file !== "discord-daily.yml");
+  // not itself: a failed check would fail every next one ("last run failed"), and its card is the report
+  const watched = workflowFiles().filter((w) => (w.scheduled || w.file === "discord-changelog.yml") && w.file !== "discord-daily.yml" && w.file !== "health-check.yml");
   const problems = [];
   let healthy = 0;
   for (const w of watched) {
