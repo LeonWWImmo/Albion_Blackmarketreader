@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T04:01:33.158Z",
+  "generatedAt": "2026-12-07T04:01:39.088Z",
   "region": "us",
   "cities": [
     "Lymhurst",
@@ -16,115 +16,95 @@
       "itemId": "T1_FISHSAUCE_LEVEL1",
       "tier": 1,
       "prices": {
-        "Lymhurst": 3981,
-        "Martlock": 4189,
-        "Bridgewatch": 4252,
-        "Caerleon": 4798
+        "Fort Sterling": 3997,
+        "Thetford": 3802
       },
-      "sold": 67290
+      "sold": 67262
     },
     {
       "itemId": "T1_MEAL_SOUP",
       "tier": 1,
       "prices": {
-        "Lymhurst": 407,
-        "Martlock": 593,
-        "Fort Sterling": 506,
-        "Bridgewatch": 426,
-        "Brecilien": 349
+        "Lymhurst": 397,
+        "Fort Sterling": 510,
+        "Thetford": 243,
+        "Brecilien": 344
       },
-      "sold": 45835
+      "sold": 46142
     },
     {
       "itemId": "T1_FISHSAUCE_LEVEL2",
       "tier": 1,
       "prices": {
-        "Lymhurst": 12190,
-        "Martlock": 11850,
-        "Bridgewatch": 13226,
-        "Caerleon": 13541
+        "Fort Sterling": 13300,
+        "Thetford": 11905
       },
-      "sold": 25334
+      "sold": 25109
     },
     {
       "itemId": "T1_MEAL_SOUP_FISH",
       "tier": 1,
       "prices": {
         "Lymhurst": 1091,
-        "Martlock": 2997,
         "Fort Sterling": 1090,
-        "Bridgewatch": 995
+        "Thetford": 297
       },
-      "sold": 129
+      "sold": 131
     },
     {
       "itemId": "T1_MEAL_GRILLEDFISH",
       "tier": 1,
       "prices": {
         "Lymhurst": 293,
-        "Martlock": 289,
-        "Fort Sterling": 273,
-        "Bridgewatch": 181,
-        "Brecilien": 363
+        "Fort Sterling": 247,
+        "Thetford": 154
       },
-      "sold": 901
+      "sold": 897
     },
     {
       "itemId": "T1_MEAL_SEAWEEDSALAD",
       "tier": 1,
       "prices": {
-        "Lymhurst": 418,
-        "Martlock": 427,
-        "Fort Sterling": 495,
-        "Bridgewatch": 496,
+        "Lymhurst": 412,
+        "Fort Sterling": 499,
+        "Thetford": 644,
         "Brecilien": 745
       },
-      "sold": 1005
+      "sold": 841
     },
     {
       "itemId": "T1_FISHSAUCE_LEVEL3",
       "tier": 1,
       "prices": {
-        "Lymhurst": 35996,
-        "Martlock": 34890,
-        "Fort Sterling": 40000,
-        "Thetford": 36647,
-        "Bridgewatch": 37851,
-        "Caerleon": 42995
+        "Fort Sterling": 36479,
+        "Thetford": 34549
       },
-      "sold": 4239
+      "sold": 4223
     },
     {
       "itemId": "T2_MEAL_SALAD",
       "tier": 2,
       "prices": {
-        "Lymhurst": 807,
-        "Martlock": 698,
-        "Fort Sterling": 470,
-        "Thetford": 700,
-        "Bridgewatch": 508
+        "Lymhurst": 805,
+        "Brecilien": 599
       },
-      "sold": 16765
+      "sold": 16474
     },
     {
       "itemId": "T2_MEAL_SALAD_FISH",
       "tier": 2,
       "prices": {
         "Lymhurst": 4141,
-        "Martlock": 4786,
         "Thetford": 1984,
-        "Bridgewatch": 2010
+        "Brecilien": 2999
       },
-      "sold": 20
+      "sold": 21
     },
     {
       "itemId": "T3_MEAL_OMELETTE_AVALON",
       "tier": 3,
       "prices": {
-        "Lymhurst": 12000,
-        "Martlock": 38937,
-        "Thetford": 13000,
-        "Bridgewatch": 13899
+        "Lymhurst": 12999
       },
       "sold": 10
     },
@@ -132,50 +112,45 @@
       "itemId": "T3_MEAL_OMELETTE",
       "tier": 3,
       "prices": {
-        "Lymhurst": 458,
-        "Martlock": 505,
-        "Fort Sterling": 470,
-        "Thetford": 545,
-        "Bridgewatch": 427,
-        "Caerleon": 478,
-        "Brecilien": 599
+        "Lymhurst": 493,
+        "Fort Sterling": 461,
+        "Thetford": 498,
+        "Caerleon": 477,
+        "Brecilien": 595
       },
-      "sold": 16533
+      "sold": 16511
     },
     {
       "itemId": "T3_MEAL_PIE",
       "tier": 3,
       "prices": {
-        "Lymhurst": 596,
-        "Martlock": 522,
-        "Fort Sterling": 582,
-        "Thetford": 580,
-        "Bridgewatch": 530,
-        "Brecilien": 599
+        "Lymhurst": 604,
+        "Martlock": 500,
+        "Fort Sterling": 586,
+        "Thetford": 592,
+        "Brecilien": 597
       },
-      "sold": 37650
+      "sold": 38217
     },
     {
       "itemId": "T3_FLOUR",
       "tier": 3,
       "prices": {
-        "Lymhurst": 434,
-        "Martlock": 444,
-        "Bridgewatch": 443,
-        "Brecilien": 457
+        "Lymhurst": 429,
+        "Fort Sterling": 444,
+        "Thetford": 428,
+        "Brecilien": 398
       },
-      "sold": 105537
+      "sold": 103319
     },
     {
       "itemId": "T3_MEAL_OMELETTE_FISH",
       "tier": 3,
       "prices": {
         "Lymhurst": 1978,
-        "Martlock": 1191,
+        "Fort Sterling": 3293,
         "Thetford": 1146,
-        "Bridgewatch": 2000,
-        "Caerleon": 1886,
-        "Brecilien": 2890
+        "Brecilien": 2889
       },
       "sold": 38
     },
@@ -183,683 +158,663 @@
       "itemId": "T3_MEAL_SOUP_FISH",
       "tier": 3,
       "prices": {
-        "Martlock": 7000,
-        "Fort Sterling": 9603,
-        "Bridgewatch": 5991
+        "Fort Sterling": 9602,
+        "Thetford": 6896
       },
-      "sold": 87
+      "sold": 83
     },
     {
       "itemId": "T3_MEAT",
       "tier": 3,
       "prices": {
-        "Lymhurst": 391,
-        "Martlock": 372,
-        "Fort Sterling": 367,
-        "Bridgewatch": 355
+        "Lymhurst": 409,
+        "Martlock": 375,
+        "Fort Sterling": 352,
+        "Thetford": 410,
+        "Bridgewatch": 414
       },
-      "sold": 162777
+      "sold": 162907
     },
     {
       "itemId": "T3_MEAL_ROAST",
       "tier": 3,
       "prices": {
         "Lymhurst": 819,
-        "Martlock": 571,
-        "Fort Sterling": 556,
-        "Caerleon": 951,
-        "Brecilien": 385
+        "Fort Sterling": 550,
+        "Thetford": 854
       },
-      "sold": 2738
+      "sold": 2824
     },
     {
       "itemId": "T3_MEAL_ROAST_FISH",
       "tier": 3,
       "prices": {
-        "Lymhurst": 1389,
-        "Caerleon": 1440,
-        "Brecilien": 494
+        "Lymhurst": 1397,
+        "Fort Sterling": 1495,
+        "Thetford": 3158,
+        "Brecilien": 500
       },
-      "sold": 482
+      "sold": 490
     },
     {
       "itemId": "T3_MEAL_PIE_FISH",
       "tier": 3,
       "prices": {
         "Lymhurst": 2978,
-        "Martlock": 594,
-        "Fort Sterling": 1482,
-        "Thetford": 1998
+        "Fort Sterling": 1483,
+        "Thetford": 2759
       },
-      "sold": 39
+      "sold": 38
     },
     {
       "itemId": "T3_MEAL_SOUP",
       "tier": 3,
       "prices": {
-        "Lymhurst": 2193,
-        "Thetford": 1957,
-        "Bridgewatch": 2388
+        "Lymhurst": 2040,
+        "Martlock": 1699,
+        "Fort Sterling": 2595,
+        "Thetford": 1954
       },
-      "sold": 11938
+      "sold": 11572
     },
     {
       "itemId": "T4_MEAL_SANDWICH_AVALON",
       "tier": 4,
       "prices": {
-        "Fort Sterling": 18998,
-        "Bridgewatch": 4037
+        "Lymhurst": 19999,
+        "Fort Sterling": 18997
       },
-      "sold": 48
+      "sold": 51
     },
     {
       "itemId": "T4_MEAL_STEW_AVALON",
       "tier": 4,
       "prices": {
-        "Lymhurst": 11899,
-        "Martlock": 14391,
-        "Fort Sterling": 999999,
-        "Bridgewatch": 12797,
-        "Brecilien": 17999
+        "Lymhurst": 11898,
+        "Fort Sterling": 28980,
+        "Thetford": 14481,
+        "Brecilien": 17799
       },
-      "sold": 611
+      "sold": 619
     },
     {
       "itemId": "T4_BREAD",
       "tier": 4,
       "prices": {
-        "Lymhurst": 378,
-        "Martlock": 332,
-        "Bridgewatch": 389,
-        "Caerleon": 378,
-        "Brecilien": 373
+        "Lymhurst": 399,
+        "Martlock": 309,
+        "Fort Sterling": 397,
+        "Thetford": 392
       },
-      "sold": 128890
+      "sold": 129757
     },
     {
       "itemId": "T4_MEAL_SANDWICH",
       "tier": 4,
       "prices": {
         "Lymhurst": 474,
-        "Martlock": 467,
-        "Fort Sterling": 529,
-        "Bridgewatch": 432
+        "Fort Sterling": 300,
+        "Thetford": 514,
+        "Bridgewatch": 475,
+        "Brecilien": 431
       },
-      "sold": 5223
+      "sold": 5100
     },
     {
       "itemId": "T4_MEAL_STEW",
       "tier": 4,
       "prices": {
-        "Lymhurst": 401,
-        "Martlock": 579,
-        "Fort Sterling": 541,
-        "Thetford": 882,
-        "Bridgewatch": 545,
-        "Brecilien": 1663
+        "Lymhurst": 493,
+        "Martlock": 614,
+        "Fort Sterling": 535,
+        "Thetford": 867,
+        "Bridgewatch": 536,
+        "Brecilien": 1668
       },
-      "sold": 10622
+      "sold": 11649
     },
     {
       "itemId": "T4_BUTTER",
       "tier": 4,
       "prices": {
-        "Lymhurst": 235,
-        "Martlock": 157,
-        "Bridgewatch": 291,
-        "Brecilien": 315
+        "Lymhurst": 233,
+        "Fort Sterling": 79,
+        "Thetford": 241,
+        "Bridgewatch": 289,
+        "Brecilien": 316
       },
-      "sold": 9724
+      "sold": 9078
     },
     {
       "itemId": "T4_MEAL_STEW_FISH",
       "tier": 4,
       "prices": {
-        "Lymhurst": 1198,
-        "Martlock": 3135,
-        "Fort Sterling": 2189,
-        "Thetford": 1064,
-        "Bridgewatch": 99999996,
-        "Brecilien": 4953
+        "Lymhurst": 1195,
+        "Fort Sterling": 44443,
+        "Thetford": 1065,
+        "Bridgewatch": 1600,
+        "Brecilien": 4949
       },
-      "sold": 320
+      "sold": 316
     },
     {
       "itemId": "T4_MEAL_SALAD_FISH",
       "tier": 4,
       "prices": {
-        "Martlock": 5990,
+        "Lymhurst": 5826,
+        "Martlock": 5987,
         "Thetford": 12997,
-        "Bridgewatch": 6847
+        "Brecilien": 5996
       },
-      "sold": 26
+      "sold": 27
     },
     {
       "itemId": "T4_MEAT",
       "tier": 4,
       "prices": {
-        "Lymhurst": 395,
-        "Martlock": 370,
-        "Fort Sterling": 370,
-        "Bridgewatch": 342
+        "Lymhurst": 397,
+        "Fort Sterling": 369,
+        "Thetford": 397,
+        "Bridgewatch": 339
       },
-      "sold": 60040
+      "sold": 60544
     },
     {
       "itemId": "T4_MEAL_SANDWICH_FISH",
       "tier": 4,
       "prices": {
-        "Lymhurst": 1183,
-        "Martlock": 1482,
-        "Fort Sterling": 1495,
-        "Thetford": 1499,
-        "Bridgewatch": 945
+        "Fort Sterling": 1498,
+        "Thetford": 1497,
+        "Bridgewatch": 943,
+        "Brecilien": 2300
       },
-      "sold": 61
+      "sold": 62
     },
     {
       "itemId": "T4_MEAL_SALAD",
       "tier": 4,
       "prices": {
-        "Lymhurst": 2894,
-        "Martlock": 1880,
-        "Bridgewatch": 4348,
-        "Brecilien": 2899
+        "Lymhurst": 3798,
+        "Martlock": 2228,
+        "Fort Sterling": 1683,
+        "Thetford": 2562,
+        "Brecilien": 2750
       },
-      "sold": 5888
+      "sold": 5736
     },
     {
       "itemId": "T5_MEAL_OMELETTE_AVALON",
       "tier": 5,
       "prices": {
-        "Lymhurst": 69985,
-        "Martlock": 36431,
-        "Fort Sterling": 29000,
-        "Thetford": 49900,
-        "Bridgewatch": 32959,
-        "Caerleon": 40000,
-        "Brecilien": 33853
+        "Lymhurst": 69986,
+        "Fort Sterling": 27999,
+        "Thetford": 34992,
+        "Brecilien": 33836
       },
-      "sold": 124
+      "sold": 159
     },
     {
       "itemId": "T5_MEAL_SOUP_FISH",
       "tier": 5,
       "prices": {
-        "Martlock": 10894,
-        "Fort Sterling": 17654,
-        "Bridgewatch": 11862
+        "Lymhurst": 15600,
+        "Fort Sterling": 17985,
+        "Thetford": 15191
       },
-      "sold": 749
+      "sold": 800
     },
     {
       "itemId": "T5_MEAL_SOUP",
       "tier": 5,
       "prices": {
-        "Lymhurst": 4996,
-        "Martlock": 5515,
-        "Fort Sterling": 5845,
-        "Thetford": 4889,
-        "Bridgewatch": 5459,
-        "Caerleon": 4581,
-        "Brecilien": 5290
+        "Lymhurst": 5439,
+        "Martlock": 5444,
+        "Fort Sterling": 5479,
+        "Thetford": 5267,
+        "Bridgewatch": 5595,
+        "Caerleon": 4580,
+        "Brecilien": 5507
       },
-      "sold": 43165
+      "sold": 41707
     },
     {
       "itemId": "T5_MEAL_OMELETTE_FISH",
       "tier": 5,
       "prices": {
-        "Lymhurst": 3199,
-        "Martlock": 4400,
-        "Bridgewatch": 4987,
-        "Caerleon": 5999
+        "Lymhurst": 3191,
+        "Fort Sterling": 4187,
+        "Thetford": 5222,
+        "Brecilien": 7680
       },
-      "sold": 155
+      "sold": 153
     },
     {
       "itemId": "T5_MEAL_OMELETTE",
       "tier": 5,
       "prices": {
         "Lymhurst": 1171,
-        "Martlock": 1733,
+        "Fort Sterling": 1441,
         "Thetford": 1779,
-        "Bridgewatch": 1495,
-        "Caerleon": 1676,
-        "Brecilien": 1379
+        "Caerleon": 1673,
+        "Brecilien": 3000
       },
-      "sold": 6060
+      "sold": 6529
     },
     {
       "itemId": "T5_MEAL_PIE",
       "tier": 5,
       "prices": {
-        "Lymhurst": 1987,
-        "Martlock": 2065,
-        "Thetford": 2129,
-        "Bridgewatch": 2029,
+        "Lymhurst": 2078,
+        "Fort Sterling": 2055,
+        "Thetford": 2100,
+        "Bridgewatch": 2027,
+        "Caerleon": 2299,
         "Brecilien": 2209
       },
-      "sold": 11371
+      "sold": 11783
     },
     {
       "itemId": "T5_MEAL_PIE_FISH",
       "tier": 5,
       "prices": {
-        "Lymhurst": 3729,
-        "Martlock": 2998,
-        "Thetford": 2914,
-        "Bridgewatch": 3127,
-        "Brecilien": 3928
+        "Lymhurst": 3721,
+        "Martlock": 2990,
+        "Fort Sterling": 2982,
+        "Thetford": 2910,
+        "Bridgewatch": 3124,
+        "Caerleon": 2400
       },
-      "sold": 81
+      "sold": 83
     },
     {
       "itemId": "T5_MEAT",
       "tier": 5,
       "prices": {
-        "Lymhurst": 388,
-        "Martlock": 418,
+        "Lymhurst": 402,
+        "Fort Sterling": 420,
+        "Thetford": 498,
         "Bridgewatch": 413
       },
-      "sold": 97586
+      "sold": 107187
     },
     {
       "itemId": "T5_MEAL_ROAST",
       "tier": 5,
       "prices": {
-        "Lymhurst": 1400,
-        "Martlock": 1543,
-        "Fort Sterling": 1391,
-        "Caerleon": 1376,
-        "Brecilien": 1588
+        "Lymhurst": 1399,
+        "Fort Sterling": 1190,
+        "Thetford": 2490
       },
-      "sold": 2158
+      "sold": 2178
     },
     {
       "itemId": "T5_MEAL_ROAST_FISH",
       "tier": 5,
       "prices": {
-        "Lymhurst": 6496,
-        "Martlock": 8100,
-        "Fort Sterling": 7598,
-        "Bridgewatch": 6777,
-        "Caerleon": 7028,
-        "Brecilien": 5994
+        "Lymhurst": 8076,
+        "Fort Sterling": 7567,
+        "Thetford": 5994
       },
-      "sold": 2608
+      "sold": 2610
     },
     {
       "itemId": "T6_MEAL_SANDWICH_AVALON",
       "tier": 6,
       "prices": {
-        "Lymhurst": 33998,
-        "Martlock": 30998,
-        "Fort Sterling": 31817,
-        "Bridgewatch": 25989,
-        "Caerleon": 45999,
-        "Brecilien": 32999
+        "Lymhurst": 24984,
+        "Martlock": 30974,
+        "Fort Sterling": 31679,
+        "Thetford": 29995,
+        "Bridgewatch": 25987
       },
-      "sold": 351
+      "sold": 346
     },
     {
       "itemId": "T6_MEAL_STEW_AVALON",
       "tier": 6,
       "prices": {
-        "Lymhurst": 24996,
-        "Martlock": 27776,
-        "Fort Sterling": 26976,
-        "Thetford": 28972,
-        "Bridgewatch": 27694,
-        "Caerleon": 32100,
-        "Brecilien": 26621
+        "Lymhurst": 24964,
+        "Martlock": 27766,
+        "Fort Sterling": 26961,
+        "Thetford": 28951,
+        "Bridgewatch": 27883,
+        "Brecilien": 26570
       },
-      "sold": 5799
+      "sold": 5678
     },
     {
       "itemId": "T6_MEAL_SALAD_FISH",
       "tier": 6,
       "prices": {
-        "Lymhurst": 18897,
-        "Martlock": 22423,
-        "Fort Sterling": 24990,
-        "Thetford": 20903,
-        "Bridgewatch": 19935,
-        "Caerleon": 31836,
-        "Brecilien": 30841
+        "Lymhurst": 18887,
+        "Martlock": 22424,
+        "Fort Sterling": 24894,
+        "Thetford": 20909,
+        "Bridgewatch": 19920,
+        "Brecilien": 30832
       },
-      "sold": 1189
+      "sold": 1183
     },
     {
       "itemId": "T6_MEAL_SANDWICH",
       "tier": 6,
       "prices": {
-        "Lymhurst": 1849,
-        "Martlock": 2015,
-        "Fort Sterling": 1919,
-        "Bridgewatch": 1859,
+        "Lymhurst": 1890,
+        "Fort Sterling": 1899,
+        "Thetford": 2285,
+        "Bridgewatch": 1875,
         "Brecilien": 1988
       },
-      "sold": 17329
+      "sold": 17774
     },
     {
       "itemId": "T6_MEAL_STEW",
       "tier": 6,
       "prices": {
-        "Lymhurst": 2195,
-        "Martlock": 2490,
-        "Fort Sterling": 1984,
-        "Thetford": 2110,
-        "Bridgewatch": 1975,
-        "Caerleon": 1953,
+        "Lymhurst": 2194,
+        "Fort Sterling": 1972,
+        "Thetford": 2072,
+        "Bridgewatch": 1950,
         "Brecilien": 1991
       },
-      "sold": 23733
+      "sold": 23323
     },
     {
       "itemId": "T6_MEAL_SALAD",
       "tier": 6,
       "prices": {
-        "Lymhurst": 4800,
-        "Martlock": 4995,
-        "Thetford": 5054,
-        "Bridgewatch": 4600,
-        "Caerleon": 4980
+        "Lymhurst": 4781,
+        "Martlock": 4799,
+        "Fort Sterling": 5100,
+        "Thetford": 5056,
+        "Brecilien": 4595
       },
-      "sold": 10580
+      "sold": 9868
     },
     {
       "itemId": "T6_MEAT",
       "tier": 6,
       "prices": {
-        "Lymhurst": 399,
-        "Martlock": 589,
-        "Fort Sterling": 384,
-        "Thetford": 419,
-        "Bridgewatch": 444,
-        "Caerleon": 399,
-        "Brecilien": 428
+        "Lymhurst": 411,
+        "Fort Sterling": 387,
+        "Thetford": 442,
+        "Bridgewatch": 396
       },
-      "sold": 105743
+      "sold": 104643
     },
     {
       "itemId": "T6_MEAL_STEW_FISH",
       "tier": 6,
       "prices": {
-        "Lymhurst": 6088,
-        "Martlock": 11152,
-        "Thetford": 7436,
-        "Bridgewatch": 7982,
-        "Caerleon": 8424,
-        "Brecilien": 7700
+        "Lymhurst": 6067,
+        "Martlock": 11149,
+        "Fort Sterling": 9943,
+        "Thetford": 7423,
+        "Bridgewatch": 7968,
+        "Brecilien": 7889
       },
-      "sold": 1867
+      "sold": 1804
     },
     {
       "itemId": "T6_MEAL_SANDWICH_FISH",
       "tier": 6,
       "prices": {
-        "Lymhurst": 5990,
-        "Martlock": 2598,
-        "Bridgewatch": 3730
+        "Lymhurst": 5496,
+        "Fort Sterling": 4094,
+        "Thetford": 5168
       },
-      "sold": 131
+      "sold": 133
     },
     {
       "itemId": "T6_BUTTER",
       "tier": 6,
       "prices": {
-        "Lymhurst": 417,
-        "Martlock": 391,
-        "Bridgewatch": 394,
-        "Caerleon": 349,
+        "Lymhurst": 423,
+        "Fort Sterling": 1551,
+        "Thetford": 404,
+        "Bridgewatch": 395,
         "Brecilien": 580
       },
-      "sold": 36866
+      "sold": 36132
     },
     {
       "itemId": "T7_MEAL_OMELETTE_AVALON",
       "tier": 7,
       "prices": {
-        "Lymhurst": 72932,
-        "Martlock": 71076,
-        "Fort Sterling": 72059,
-        "Thetford": 74699,
-        "Bridgewatch": 69987,
-        "Brecilien": 74530
+        "Lymhurst": 72886,
+        "Fort Sterling": 71298,
+        "Thetford": 74800,
+        "Brecilien": 74524
       },
-      "sold": 1212
+      "sold": 1201
     },
     {
       "itemId": "T7_MEAL_OMELETTE_FISH",
       "tier": 7,
       "prices": {
-        "Lymhurst": 15552,
-        "Martlock": 15891,
-        "Fort Sterling": 13989,
-        "Bridgewatch": 15161,
-        "Caerleon": 14871
+        "Lymhurst": 15561,
+        "Fort Sterling": 14042,
+        "Thetford": 13908,
+        "Brecilien": 15292
       },
-      "sold": 1268
+      "sold": 1252
     },
     {
       "itemId": "T7_MEAL_PIE_FISH",
       "tier": 7,
       "prices": {
-        "Lymhurst": 11423,
-        "Martlock": 14484,
-        "Thetford": 9985,
-        "Bridgewatch": 11852,
-        "Caerleon": 10673
+        "Lymhurst": 11432,
+        "Fort Sterling": 12295,
+        "Thetford": 9980,
+        "Caerleon": 10672
       },
-      "sold": 820
+      "sold": 821
     },
     {
       "itemId": "T7_MEAL_OMELETTE",
       "tier": 7,
       "prices": {
-        "Lymhurst": 3693,
-        "Martlock": 3810,
-        "Fort Sterling": 3736,
-        "Thetford": 3649,
-        "Bridgewatch": 3738,
-        "Caerleon": 3286,
-        "Brecilien": 4044
+        "Lymhurst": 3838,
+        "Martlock": 3825,
+        "Fort Sterling": 3739,
+        "Thetford": 3746,
+        "Bridgewatch": 3800,
+        "Caerleon": 3273,
+        "Brecilien": 3996
       },
-      "sold": 46653
+      "sold": 46019
     },
     {
       "itemId": "T7_MEAL_PIE",
       "tier": 7,
       "prices": {
-        "Lymhurst": 4391,
+        "Lymhurst": 4429,
         "Martlock": 4329,
-        "Fort Sterling": 4645,
-        "Thetford": 4544,
-        "Bridgewatch": 4305,
-        "Caerleon": 3872,
-        "Brecilien": 4551
+        "Fort Sterling": 4419,
+        "Thetford": 4344,
+        "Bridgewatch": 4514,
+        "Brecilien": 4499
       },
-      "sold": 62810
+      "sold": 62136
     },
     {
       "itemId": "T7_MEAT",
       "tier": 7,
       "prices": {
         "Lymhurst": 400,
-        "Martlock": 371,
-        "Fort Sterling": 364,
-        "Thetford": 350,
-        "Bridgewatch": 345,
-        "Caerleon": 409,
-        "Brecilien": 392
+        "Martlock": 366,
+        "Fort Sterling": 359,
+        "Thetford": 384,
+        "Bridgewatch": 346,
+        "Brecilien": 389
       },
-      "sold": 261071
+      "sold": 261000
     },
     {
       "itemId": "T7_MEAL_ROAST",
       "tier": 7,
       "prices": {
-        "Lymhurst": 4376,
-        "Martlock": 3148,
-        "Fort Sterling": 4478,
-        "Thetford": 3631,
-        "Bridgewatch": 3209,
-        "Caerleon": 3827
+        "Lymhurst": 4382,
+        "Martlock": 3277,
+        "Fort Sterling": 4468,
+        "Thetford": 3601,
+        "Caerleon": 3828
       },
-      "sold": 14291
+      "sold": 14224
     },
     {
       "itemId": "T7_MEAL_ROAST_FISH",
       "tier": 7,
       "prices": {
-        "Lymhurst": 89892,
-        "Martlock": 86500,
-        "Fort Sterling": 99898,
-        "Bridgewatch": 88990,
-        "Caerleon": 104987
+        "Lymhurst": 86995,
+        "Fort Sterling": 99896,
+        "Thetford": 78996,
+        "Caerleon": 104964,
+        "Brecilien": 7699211
       },
-      "sold": 2889
+      "sold": 2837
     },
     {
       "itemId": "T8_MEAL_SANDWICH_AVALON",
       "tier": 8,
       "prices": {
-        "Lymhurst": 68999,
-        "Martlock": 68991,
-        "Fort Sterling": 7198599,
-        "Bridgewatch": 89984,
-        "Caerleon": 87137,
-        "Brecilien": 79974
+        "Lymhurst": 60995,
+        "Fort Sterling": 72694,
+        "Thetford": 75832,
+        "Caerleon": 87146,
+        "Brecilien": 8983499
       },
-      "sold": 1012
+      "sold": 1000
     },
     {
       "itemId": "T8_MEAL_STEW_AVALON",
       "tier": 8,
       "prices": {
-        "Lymhurst": 68996,
-        "Martlock": 68976,
-        "Fort Sterling": 747851,
-        "Bridgewatch": 70832,
-        "Caerleon": 79998,
-        "Brecilien": 69810
+        "Lymhurst": 67944,
+        "Martlock": 68974,
+        "Fort Sterling": 68986,
+        "Thetford": 80992,
+        "Bridgewatch": 70815,
+        "Brecilien": 69495
       },
-      "sold": 5163
+      "sold": 5157
     },
     {
       "itemId": "T8_MEAL_SANDWICH",
       "tier": 8,
       "prices": {
-        "Lymhurst": 3968,
-        "Martlock": 4084,
-        "Fort Sterling": 4571,
-        "Thetford": 4531,
-        "Bridgewatch": 8473,
-        "Caerleon": 3646,
-        "Brecilien": 5977
+        "Lymhurst": 4565,
+        "Martlock": 4074,
+        "Fort Sterling": 4582,
+        "Thetford": 4499,
+        "Bridgewatch": 5996,
+        "Caerleon": 3798,
+        "Brecilien": 9993153
       },
-      "sold": 14424
+      "sold": 14400
     },
     {
       "itemId": "T8_MEAL_STEW",
       "tier": 8,
       "prices": {
-        "Lymhurst": 4313,
-        "Martlock": 4036,
-        "Fort Sterling": 5448,
-        "Thetford": 4222,
-        "Bridgewatch": 4251,
-        "Caerleon": 3749,
-        "Brecilien": 4191
+        "Lymhurst": 4988,
+        "Martlock": 4022,
+        "Fort Sterling": 5430,
+        "Thetford": 4986,
+        "Bridgewatch": 4262,
+        "Caerleon": 3751,
+        "Brecilien": 4499
       },
-      "sold": 79041
+      "sold": 80715
     },
     {
       "itemId": "T8_BUTTER",
       "tier": 8,
       "prices": {
-        "Lymhurst": 338,
-        "Martlock": 395,
+        "Fort Sterling": 407,
         "Thetford": 339,
-        "Bridgewatch": 365,
-        "Caerleon": 291,
-        "Brecilien": 451
+        "Bridgewatch": 367,
+        "Caerleon": 289,
+        "Brecilien": 453
       },
-      "sold": 38088
+      "sold": 36753
     },
     {
       "itemId": "T8_MEAL_STEW_FISH",
       "tier": 8,
       "prices": {
-        "Lymhurst": 74923,
-        "Martlock": 79784,
-        "Fort Sterling": 69868,
-        "Bridgewatch": 64988,
-        "Caerleon": 128992,
-        "Brecilien": 79959
+        "Lymhurst": 74900,
+        "Martlock": 79771,
+        "Fort Sterling": 69869,
+        "Thetford": 60122,
+        "Bridgewatch": 66992,
+        "Brecilien": 78969
       },
-      "sold": 2425
+      "sold": 2412
     },
     {
       "itemId": "T8_MEAT",
       "tier": 8,
       "prices": {
-        "Lymhurst": 414,
-        "Martlock": 372,
-        "Fort Sterling": 393,
-        "Thetford": 429,
-        "Bridgewatch": 411,
-        "Caerleon": 510,
-        "Brecilien": 686
+        "Lymhurst": 419,
+        "Fort Sterling": 386,
+        "Thetford": 427,
+        "Bridgewatch": 403,
+        "Brecilien": 589
       },
-      "sold": 244063
+      "sold": 240161
     },
     {
       "itemId": "T8_MEAL_SANDWICH_FISH",
       "tier": 8,
       "prices": {
-        "Lymhurst": 16032,
-        "Martlock": 16264,
-        "Fort Sterling": 18777,
-        "Bridgewatch": 16989,
-        "Caerleon": 14412,
-        "Brecilien": 15799
+        "Lymhurst": 16000,
+        "Martlock": 16261,
+        "Fort Sterling": 18782,
+        "Thetford": 16964,
+        "Bridgewatch": 16988,
+        "Caerleon": 14463
       },
-      "sold": 1702
+      "sold": 1690
     },
     {
       "itemId": "T1_MEAL_SOUP@1",
       "tier": 1,
-      "prices": {},
+      "prices": {
+        "Lymhurst": 5999,
+        "Fort Sterling": 5988,
+        "Thetford": 11111
+      },
       "sold": 11
     },
     {
       "itemId": "T1_MEAL_SOUP@2",
       "tier": 1,
-      "prices": {},
+      "prices": {
+        "Lymhurst": 14440
+      },
       "sold": 4
     },
     {
       "itemId": "T1_MEAL_SOUP@3",
       "tier": 1,
-      "prices": {},
+      "prices": {
+        "Fort Sterling": 15498
+      },
       "sold": 8
     },
     {
       "itemId": "T1_MEAL_SOUP_FISH@1",
       "tier": 1,
       "prices": {
-        "Fort Sterling": 8000
+        "Thetford": 6499
       },
       "sold": 5
     },
     {
       "itemId": "T1_MEAL_SOUP_FISH@2",
       "tier": 1,
-      "prices": {
-        "Fort Sterling": 14959
-      },
+      "prices": {},
       "sold": 3
     },
     {
@@ -872,8 +827,8 @@
       "itemId": "T2_MEAL_SALAD@1",
       "tier": 2,
       "prices": {
-        "Lymhurst": 1198,
-        "Thetford": 2100
+        "Lymhurst": 1197,
+        "Fort Sterling": 2000
       },
       "sold": 9
     },
@@ -881,7 +836,7 @@
       "itemId": "T2_MEAL_SALAD@2",
       "tier": 2,
       "prices": {
-        "Thetford": 19996
+        "Fort Sterling": 6000
       },
       "sold": 9
     },
@@ -897,38 +852,32 @@
     {
       "itemId": "T2_MEAL_SALAD_FISH@1",
       "tier": 2,
-      "prices": {
-        "Thetford": 4989
-      },
+      "prices": {},
       "sold": 3
     },
     {
       "itemId": "T2_MEAL_SALAD_FISH@2",
       "tier": 2,
-      "prices": {
-        "Thetford": 4000
-      },
+      "prices": {},
       "sold": 2
     },
     {
       "itemId": "T2_MEAL_SALAD_FISH@3",
       "tier": 2,
-      "prices": {
-        "Thetford": 30000
-      },
+      "prices": {},
       "sold": 2
     },
     {
       "itemId": "T3_MEAL_OMELETTE_AVALON@1",
       "tier": 3,
-      "prices": {
-        "Martlock": 10000
-      }
+      "prices": {}
     },
     {
       "itemId": "T3_MEAL_OMELETTE_AVALON@2",
       "tier": 3,
-      "prices": {},
+      "prices": {
+        "Lymhurst": 44998
+      },
       "sold": 1
     },
     {
@@ -941,15 +890,16 @@
       "tier": 3,
       "prices": {
         "Lymhurst": 5995,
-        "Martlock": 7600,
-        "Bridgewatch": 6500
+        "Martlock": 8998
       },
-      "sold": 16
+      "sold": 17
     },
     {
       "itemId": "T3_MEAL_OMELETTE@2",
       "tier": 3,
-      "prices": {},
+      "prices": {
+        "Lymhurst": 14998
+      },
       "sold": 6
     },
     {
@@ -962,7 +912,8 @@
       "itemId": "T3_MEAL_PIE@1",
       "tier": 3,
       "prices": {
-        "Lymhurst": 7500
+        "Lymhurst": 7500,
+        "Thetford": 4996
       },
       "sold": 7
     },
@@ -997,7 +948,9 @@
     {
       "itemId": "T3_MEAL_SOUP_FISH@1",
       "tier": 3,
-      "prices": {},
+      "prices": {
+        "Thetford": 35000
+      },
       "sold": 1
     },
     {
@@ -1018,14 +971,12 @@
       "prices": {
         "Martlock": 8000
       },
-      "sold": 7
+      "sold": 8
     },
     {
       "itemId": "T3_MEAL_ROAST@2",
       "tier": 3,
-      "prices": {
-        "Martlock": 12000
-      }
+      "prices": {}
     },
     {
       "itemId": "T3_MEAL_ROAST@3",
@@ -1041,7 +992,9 @@
     {
       "itemId": "T3_MEAL_ROAST_FISH@2",
       "tier": 3,
-      "prices": {},
+      "prices": {
+        "Thetford": 28500
+      },
       "sold": 4
     },
     {
@@ -1081,7 +1034,9 @@
     {
       "itemId": "T3_MEAL_SOUP@3",
       "tier": 3,
-      "prices": {},
+      "prices": {
+        "Fort Sterling": 120000
+      },
       "sold": 2
     },
     {
@@ -1093,7 +1048,9 @@
     {
       "itemId": "T4_MEAL_SANDWICH_AVALON@2",
       "tier": 4,
-      "prices": {},
+      "prices": {
+        "Thetford": 50000
+      },
       "sold": 1
     },
     {
@@ -1104,9 +1061,7 @@
     {
       "itemId": "T4_MEAL_STEW_AVALON@1",
       "tier": 4,
-      "prices": {
-        "Bridgewatch": 69999
-      },
+      "prices": {},
       "sold": 4
     },
     {
@@ -1119,21 +1074,23 @@
       "itemId": "T4_MEAL_STEW_AVALON@3",
       "tier": 4,
       "prices": {
-        "Martlock": 61850
+        "Brecilien": 50000
       },
       "sold": 2
     },
     {
       "itemId": "T4_MEAL_SANDWICH@1",
       "tier": 4,
-      "prices": {},
+      "prices": {
+        "Thetford": 100000
+      },
       "sold": 5
     },
     {
       "itemId": "T4_MEAL_SANDWICH@2",
       "tier": 4,
       "prices": {},
-      "sold": 3
+      "sold": 2
     },
     {
       "itemId": "T4_MEAL_SANDWICH@3",
@@ -1145,9 +1102,10 @@
       "itemId": "T4_MEAL_STEW@1",
       "tier": 4,
       "prices": {
-        "Lymhurst": 24999
+        "Lymhurst": 12980,
+        "Fort Sterling": 20120
       },
-      "sold": 24
+      "sold": 23
     },
     {
       "itemId": "T4_MEAL_STEW@2",
@@ -1165,7 +1123,7 @@
       "itemId": "T4_MEAL_STEW_FISH@1",
       "tier": 4,
       "prices": {
-        "Lymhurst": 20000,
+        "Lymhurst": 26999,
         "Bridgewatch": 40000
       },
       "sold": 4
@@ -1203,7 +1161,8 @@
       "itemId": "T4_MEAL_SANDWICH_FISH@1",
       "tier": 4,
       "prices": {
-        "Fort Sterling": 12599
+        "Lymhurst": 19999,
+        "Fort Sterling": 12598
       },
       "sold": 4
     },
@@ -1222,14 +1181,18 @@
     {
       "itemId": "T4_MEAL_SALAD@1",
       "tier": 4,
-      "prices": {},
+      "prices": {
+        "Martlock": 10000
+      },
       "sold": 2
     },
     {
       "itemId": "T4_MEAL_SALAD@2",
       "tier": 4,
-      "prices": {},
-      "sold": 5
+      "prices": {
+        "Martlock": 40000
+      },
+      "sold": 6
     },
     {
       "itemId": "T4_MEAL_SALAD@3",
@@ -1241,9 +1204,8 @@
       "itemId": "T5_MEAL_OMELETTE_AVALON@1",
       "tier": 5,
       "prices": {
-        "Lymhurst": 70000,
-        "Caerleon": 70000,
-        "Brecilien": 43945
+        "Thetford": 42996,
+        "Brecilien": 43936
       },
       "sold": 4
     },
@@ -1251,9 +1213,9 @@
       "itemId": "T5_MEAL_OMELETTE_AVALON@2",
       "tier": 5,
       "prices": {
-        "Fort Sterling": 61999,
-        "Caerleon": 55000,
-        "Brecilien": 69964
+        "Fort Sterling": 53000,
+        "Thetford": 69996,
+        "Brecilien": 69959
       },
       "sold": 28
     },
@@ -1267,11 +1229,9 @@
       "itemId": "T5_MEAL_SOUP_FISH@1",
       "tier": 5,
       "prices": {
-        "Lymhurst": 78000,
-        "Martlock": 199994,
-        "Fort Sterling": 90017
+        "Lymhurst": 100000000
       },
-      "sold": 10
+      "sold": 11
     },
     {
       "itemId": "T5_MEAL_SOUP_FISH@2",
@@ -1289,35 +1249,37 @@
       "itemId": "T5_MEAL_SOUP@1",
       "tier": 5,
       "prices": {
-        "Lymhurst": 49000,
-        "Martlock": 47896,
-        "Fort Sterling": 47490,
-        "Bridgewatch": 64875
+        "Lymhurst": 48997,
+        "Fort Sterling": 44000,
+        "Thetford": 47985
       },
-      "sold": 65
+      "sold": 54
     },
     {
       "itemId": "T5_MEAL_SOUP@2",
       "tier": 5,
       "prices": {
-        "Martlock": 135000,
-        "Fort Sterling": 109990
+        "Lymhurst": 98999,
+        "Thetford": 150000
       },
       "sold": 3
     },
     {
       "itemId": "T5_MEAL_SOUP@3",
       "tier": 5,
-      "prices": {},
+      "prices": {
+        "Martlock": 144988
+      },
       "sold": 6
     },
     {
       "itemId": "T5_MEAL_OMELETTE_FISH@1",
       "tier": 5,
       "prices": {
-        "Lymhurst": 19995
+        "Lymhurst": 19995,
+        "Thetford": 24999
       },
-      "sold": 4
+      "sold": 5
     },
     {
       "itemId": "T5_MEAL_OMELETTE_FISH@2",
@@ -1335,17 +1297,15 @@
       "tier": 5,
       "prices": {
         "Lymhurst": 13136,
-        "Bridgewatch": 39881,
-        "Brecilien": 20000
+        "Fort Sterling": 43251
       },
-      "sold": 15
+      "sold": 14
     },
     {
       "itemId": "T5_MEAL_OMELETTE@2",
       "tier": 5,
       "prices": {
-        "Lymhurst": 31997,
-        "Bridgewatch": 34000
+        "Lymhurst": 31997
       },
       "sold": 5
     },
@@ -1358,7 +1318,10 @@
     {
       "itemId": "T5_MEAL_PIE@1",
       "tier": 5,
-      "prices": {},
+      "prices": {
+        "Lymhurst": 24995,
+        "Thetford": 18000
+      },
       "sold": 7
     },
     {
@@ -1377,6 +1340,8 @@
       "itemId": "T5_MEAL_PIE_FISH@1",
       "tier": 5,
       "prices": {
+        "Fort Sterling": 25000,
+        "Thetford": 20000,
         "Bridgewatch": 45000
       },
       "sold": 2
@@ -1389,17 +1354,19 @@
     {
       "itemId": "T5_MEAL_PIE_FISH@3",
       "tier": 5,
-      "prices": {},
+      "prices": {
+        "Fort Sterling": 150000
+      },
       "sold": 1
     },
     {
       "itemId": "T5_MEAL_ROAST@1",
       "tier": 5,
       "prices": {
-        "Bridgewatch": 21987,
-        "Caerleon": 29990
+        "Lymhurst": 15555,
+        "Fort Sterling": 20999
       },
-      "sold": 9
+      "sold": 10
     },
     {
       "itemId": "T5_MEAL_ROAST@2",
@@ -1415,18 +1382,19 @@
       "itemId": "T5_MEAL_ROAST_FISH@1",
       "tier": 5,
       "prices": {
-        "Martlock": 42000,
-        "Bridgewatch": 39999,
-        "Brecilien": 39500
+        "Lymhurst": 43884,
+        "Fort Sterling": 41997,
+        "Thetford": 41231
       },
-      "sold": 666
+      "sold": 664
     },
     {
       "itemId": "T5_MEAL_ROAST_FISH@2",
       "tier": 5,
       "prices": {
         "Lymhurst": 110088,
-        "Bridgewatch": 105000
+        "Fort Sterling": 124972,
+        "Thetford": 112000
       },
       "sold": 6
     },
@@ -1434,7 +1402,7 @@
       "itemId": "T5_MEAL_ROAST_FISH@3",
       "tier": 5,
       "prices": {
-        "Martlock": 215000
+        "Fort Sterling": 208339
       },
       "sold": 2
     },
@@ -1442,11 +1410,11 @@
       "itemId": "T6_MEAL_SANDWICH_AVALON@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 79992,
-        "Bridgewatch": 99993,
-        "Caerleon": 78988
+        "Lymhurst": 79995,
+        "Fort Sterling": 38000,
+        "Thetford": 43992
       },
-      "sold": 29
+      "sold": 28
     },
     {
       "itemId": "T6_MEAL_SANDWICH_AVALON@2",
@@ -1466,77 +1434,69 @@
       "itemId": "T6_MEAL_STEW_AVALON@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 49431,
-        "Martlock": 48491,
-        "Bridgewatch": 59917,
-        "Caerleon": 50999,
-        "Brecilien": 47999
+        "Lymhurst": 49429,
+        "Fort Sterling": 41998,
+        "Thetford": 44995
       },
-      "sold": 527
+      "sold": 523
     },
     {
       "itemId": "T6_MEAL_STEW_AVALON@2",
       "tier": 6,
       "prices": {
-        "Lymhurst": 105989,
+        "Lymhurst": 105985,
         "Martlock": 66998,
-        "Bridgewatch": 124995,
-        "Caerleon": 76666
+        "Fort Sterling": 63999
       },
       "sold": 87
     },
     {
       "itemId": "T6_MEAL_STEW_AVALON@3",
       "tier": 6,
-      "prices": {
-        "Bridgewatch": 99999
-      },
+      "prices": {},
       "sold": 1
     },
     {
       "itemId": "T6_MEAL_SALAD_FISH@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 111985,
-        "Martlock": 120669,
-        "Thetford": 121797,
-        "Bridgewatch": 116967,
-        "Caerleon": 179875,
-        "Brecilien": 129993
+        "Lymhurst": 111980,
+        "Fort Sterling": 114863,
+        "Thetford": 121789,
+        "Brecilien": 129965
       },
-      "sold": 223
+      "sold": 221
     },
     {
       "itemId": "T6_MEAL_SALAD_FISH@2",
       "tier": 6,
       "prices": {
-        "Lymhurst": 244900,
-        "Martlock": 294999,
-        "Fort Sterling": 239979,
-        "Bridgewatch": 248750,
-        "Caerleon": 363108,
-        "Brecilien": 240999
+        "Lymhurst": 244982,
+        "Fort Sterling": 239978,
+        "Thetford": 263940,
+        "Brecilien": 240998
       },
-      "sold": 139
+      "sold": 138
     },
     {
       "itemId": "T6_MEAL_SALAD_FISH@3",
       "tier": 6,
       "prices": {
-        "Lymhurst": 727683,
-        "Martlock": 743951,
-        "Fort Sterling": 744913,
-        "Thetford": 784979,
-        "Bridgewatch": 799802,
-        "Caerleon": 809993,
-        "Brecilien": 749876
+        "Lymhurst": 727504,
+        "Fort Sterling": 744949,
+        "Thetford": 783750
       },
-      "sold": 47
+      "sold": 44
     },
     {
       "itemId": "T6_MEAL_SANDWICH@1",
       "tier": 6,
-      "prices": {},
+      "prices": {
+        "Lymhurst": 15989,
+        "Fort Sterling": 17191,
+        "Thetford": 17999,
+        "Bridgewatch": 17487
+      },
       "sold": 24
     },
     {
@@ -1548,23 +1508,26 @@
     {
       "itemId": "T6_MEAL_SANDWICH@3",
       "tier": 6,
-      "prices": {},
+      "prices": {
+        "Fort Sterling": 44900
+      },
       "sold": 4
     },
     {
       "itemId": "T6_MEAL_STEW@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 29500
+        "Lymhurst": 29499,
+        "Thetford": 25554
       },
-      "sold": 46
+      "sold": 47
     },
     {
       "itemId": "T6_MEAL_STEW@2",
       "tier": 6,
       "prices": {
-        "Martlock": 61000,
-        "Bridgewatch": 81999
+        "Martlock": 64500,
+        "Fort Sterling": 73770
       },
       "sold": 7
     },
@@ -1579,18 +1542,18 @@
       "tier": 6,
       "prices": {
         "Martlock": 42988,
-        "Bridgewatch": 44889,
-        "Caerleon": 73993
+        "Fort Sterling": 43991,
+        "Thetford": 39998
       },
-      "sold": 77
+      "sold": 78
     },
     {
       "itemId": "T6_MEAL_SALAD@2",
       "tier": 6,
       "prices": {
-        "Martlock": 134933,
-        "Bridgewatch": 118999,
-        "Caerleon": 154895
+        "Martlock": 134932,
+        "Fort Sterling": 109899,
+        "Thetford": 137757
       },
       "sold": 26
     },
@@ -1598,8 +1561,8 @@
       "itemId": "T6_MEAL_SALAD@3",
       "tier": 6,
       "prices": {
-        "Martlock": 344997,
-        "Thetford": 299997
+        "Martlock": 340000,
+        "Thetford": 299996
       },
       "sold": 6
     },
@@ -1607,23 +1570,24 @@
       "itemId": "T6_MEAL_STEW_FISH@1",
       "tier": 6,
       "prices": {
-        "Lymhurst": 45538,
-        "Martlock": 60000,
-        "Fort Sterling": 41800001,
-        "Bridgewatch": 37999,
-        "Caerleon": 79995
+        "Lymhurst": 45529,
+        "Martlock": 45000,
+        "Fort Sterling": 39998,
+        "Bridgewatch": 38238,
+        "Brecilien": 39697
       },
-      "sold": 412
+      "sold": 410
     },
     {
       "itemId": "T6_MEAL_STEW_FISH@2",
       "tier": 6,
       "prices": {
         "Lymhurst": 97986,
-        "Martlock": 110000,
-        "Bridgewatch": 92997
+        "Martlock": 109999,
+        "Fort Sterling": 81862,
+        "Thetford": 69431
       },
-      "sold": 37
+      "sold": 35
     },
     {
       "itemId": "T6_MEAL_STEW_FISH@3",
@@ -1638,7 +1602,7 @@
       "tier": 6,
       "prices": {
         "Lymhurst": 98988,
-        "Thetford": 49999
+        "Fort Sterling": 30000
       },
       "sold": 2
     },
@@ -1651,53 +1615,49 @@
     {
       "itemId": "T6_MEAL_SANDWICH_FISH@3",
       "tier": 6,
-      "prices": {
-        "Fort Sterling": 130000
-      }
+      "prices": {}
     },
     {
       "itemId": "T7_MEAL_OMELETTE_AVALON@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 102509,
-        "Martlock": 107953,
-        "Fort Sterling": 100593,
-        "Thetford": 107909,
-        "Bridgewatch": 110987,
-        "Caerleon": 141396
+        "Lymhurst": 101995,
+        "Martlock": 107948,
+        "Fort Sterling": 100600,
+        "Thetford": 107920,
+        "Brecilien": 105997
       },
-      "sold": 933
+      "sold": 919
     },
     {
       "itemId": "T7_MEAL_OMELETTE_AVALON@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 135900,
-        "Martlock": 141897,
-        "Fort Sterling": 131858,
-        "Bridgewatch": 140788,
-        "Caerleon": 224292
+        "Lymhurst": 135000,
+        "Fort Sterling": 131833,
+        "Thetford": 144794,
+        "Brecilien": 157818
       },
-      "sold": 1776
+      "sold": 1930
     },
     {
       "itemId": "T7_MEAL_OMELETTE_AVALON@3",
       "tier": 7,
       "prices": {
-        "Lymhurst": 318762,
-        "Martlock": 276576,
-        "Bridgewatch": 274951,
-        "Caerleon": 333998
+        "Lymhurst": 318766,
+        "Fort Sterling": 315000,
+        "Thetford": 288758,
+        "Brecilien": 349954
       },
-      "sold": 226
+      "sold": 224
     },
     {
       "itemId": "T7_MEAL_OMELETTE_FISH@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 99837,
-        "Bridgewatch": 99845,
-        "Caerleon": 134961
+        "Lymhurst": 99838,
+        "Fort Sterling": 104899,
+        "Thetford": 98146
       },
       "sold": 192
     },
@@ -1705,11 +1665,9 @@
       "itemId": "T7_MEAL_OMELETTE_FISH@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 217973,
-        "Martlock": 219983,
-        "Fort Sterling": 237995,
-        "Bridgewatch": 264985,
-        "Caerleon": 349998
+        "Lymhurst": 217998,
+        "Fort Sterling": 237989,
+        "Thetford": 234942
       },
       "sold": 36
     },
@@ -1718,8 +1676,8 @@
       "tier": 7,
       "prices": {
         "Lymhurst": 36459988,
-        "Martlock": 649908,
-        "Bridgewatch": 749531
+        "Fort Sterling": 674999,
+        "Thetford": 748978
       },
       "sold": 4
     },
@@ -1727,21 +1685,18 @@
       "itemId": "T7_MEAL_PIE_FISH@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 107999,
-        "Martlock": 123964,
-        "Thetford": 90811,
-        "Bridgewatch": 111100,
-        "Caerleon": 129997
+        "Lymhurst": 109000,
+        "Thetford": 90808
       },
-      "sold": 21
+      "sold": 20
     },
     {
       "itemId": "T7_MEAL_PIE_FISH@2",
       "tier": 7,
       "prices": {
         "Lymhurst": 252000,
-        "Martlock": 259999,
-        "Bridgewatch": 285000
+        "Fort Sterling": 301999,
+        "Thetford": 299999
       },
       "sold": 2
     },
@@ -1755,93 +1710,86 @@
       "itemId": "T7_MEAL_OMELETTE@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 31693,
-        "Martlock": 29372,
-        "Thetford": 31199,
-        "Bridgewatch": 29982,
-        "Caerleon": 29983,
-        "Brecilien": 30018
+        "Lymhurst": 31716,
+        "Fort Sterling": 29985,
+        "Thetford": 31184,
+        "Brecilien": 29998
       },
-      "sold": 6559
+      "sold": 6522
     },
     {
       "itemId": "T7_MEAL_OMELETTE@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 79965,
-        "Martlock": 85681,
-        "Bridgewatch": 80990,
-        "Caerleon": 77745
+        "Lymhurst": 79943,
+        "Fort Sterling": 78848,
+        "Thetford": 80214,
+        "Brecilien": 88291
       },
-      "sold": 2372
+      "sold": 2422
     },
     {
       "itemId": "T7_MEAL_OMELETTE@3",
       "tier": 7,
       "prices": {
-        "Lymhurst": 249988,
-        "Martlock": 255999,
-        "Bridgewatch": 213649,
-        "Caerleon": 276400
+        "Lymhurst": 249994,
+        "Fort Sterling": 238788,
+        "Thetford": 226532,
+        "Brecilien": 265000
       },
-      "sold": 205
+      "sold": 209
     },
     {
       "itemId": "T7_MEAL_PIE@1",
       "tier": 7,
       "prices": {
         "Lymhurst": 32907,
-        "Martlock": 33962,
-        "Thetford": 32300,
-        "Bridgewatch": 32025,
-        "Brecilien": 35898
+        "Fort Sterling": 32641,
+        "Thetford": 32286,
+        "Brecilien": 35999
       },
-      "sold": 2158
+      "sold": 2201
     },
     {
       "itemId": "T7_MEAL_PIE@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 83955,
-        "Martlock": 89845,
-        "Thetford": 92455,
-        "Bridgewatch": 70848,
-        "Caerleon": 110000,
-        "Brecilien": 83929
+        "Fort Sterling": 89356,
+        "Thetford": 85748,
+        "Brecilien": 83923
       },
-      "sold": 667
+      "sold": 663
     },
     {
       "itemId": "T7_MEAL_PIE@3",
       "tier": 7,
       "prices": {
-        "Lymhurst": 287670,
-        "Martlock": 225445,
-        "Bridgewatch": 268746,
-        "Caerleon": 399998,
-        "Brecilien": 268766
+        "Lymhurst": 286670,
+        "Martlock": 224436,
+        "Fort Sterling": 265491,
+        "Thetford": 304972
       },
-      "sold": 123
+      "sold": 120
     },
     {
       "itemId": "T7_MEAL_ROAST@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 35631,
-        "Martlock": 34990,
-        "Bridgewatch": 34989,
-        "Caerleon": 51927
+        "Lymhurst": 35593,
+        "Martlock": 34985,
+        "Fort Sterling": 34858,
+        "Thetford": 39083,
+        "Brecilien": 9949917
       },
-      "sold": 585
+      "sold": 577
     },
     {
       "itemId": "T7_MEAL_ROAST@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 86995,
-        "Martlock": 92995,
-        "Bridgewatch": 109293,
-        "Caerleon": 149866
+        "Lymhurst": 86996,
+        "Fort Sterling": 108559,
+        "Thetford": 91061
       },
       "sold": 56
     },
@@ -1850,7 +1798,8 @@
       "tier": 7,
       "prices": {
         "Lymhurst": 239972,
-        "Caerleon": 240000
+        "Fort Sterling": 225881,
+        "Thetford": 249995
       },
       "sold": 8
     },
@@ -1858,32 +1807,31 @@
       "itemId": "T7_MEAL_ROAST_FISH@1",
       "tier": 7,
       "prices": {
-        "Lymhurst": 142959,
-        "Martlock": 149941,
-        "Bridgewatch": 134987,
-        "Caerleon": 163995
+        "Lymhurst": 142929,
+        "Fort Sterling": 137967,
+        "Thetford": 137963,
+        "Caerleon": 163991
       },
-      "sold": 933
+      "sold": 922
     },
     {
       "itemId": "T7_MEAL_ROAST_FISH@2",
       "tier": 7,
       "prices": {
-        "Lymhurst": 272988,
-        "Martlock": 250084,
-        "Bridgewatch": 294959,
-        "Caerleon": 339993
+        "Lymhurst": 289986,
+        "Fort Sterling": 284087,
+        "Thetford": 247980,
+        "Caerleon": 339989,
+        "Brecilien": 289695
       },
-      "sold": 332
+      "sold": 330
     },
     {
       "itemId": "T7_MEAL_ROAST_FISH@3",
       "tier": 7,
       "prices": {
-        "Lymhurst": 639997,
-        "Martlock": 599867,
-        "Bridgewatch": 779983,
-        "Caerleon": 709973
+        "Lymhurst": 639994,
+        "Fort Sterling": 799900
       },
       "sold": 31
     },
@@ -1891,190 +1839,169 @@
       "itemId": "T8_MEAL_SANDWICH_AVALON@1",
       "tier": 8,
       "prices": {
-        "Lymhurst": 97656,
-        "Fort Sterling": 110000,
-        "Thetford": 81459,
-        "Bridgewatch": 108539,
-        "Caerleon": 200000,
-        "Brecilien": 105886
+        "Lymhurst": 97229,
+        "Fort Sterling": 99900,
+        "Thetford": 81462,
+        "Brecilien": 10884099
       },
-      "sold": 425
+      "sold": 460
     },
     {
       "itemId": "T8_MEAL_SANDWICH_AVALON@2",
       "tier": 8,
       "prices": {
-        "Lymhurst": 130000,
-        "Martlock": 185890,
-        "Fort Sterling": 154999,
-        "Bridgewatch": 187969,
-        "Caerleon": 259486,
-        "Brecilien": 177943
+        "Lymhurst": 138976,
+        "Fort Sterling": 170000,
+        "Thetford": 188937,
+        "Brecilien": 7717799
       },
-      "sold": 204
+      "sold": 205
     },
     {
       "itemId": "T8_MEAL_SANDWICH_AVALON@3",
       "tier": 8,
       "prices": {
-        "Lymhurst": 253421,
-        "Martlock": 251484,
-        "Fort Sterling": 335323,
-        "Bridgewatch": 248965,
-        "Caerleon": 449968,
-        "Brecilien": 318958
+        "Lymhurst": 252414,
+        "Martlock": 250475,
+        "Fort Sterling": 337325,
+        "Thetford": 274976
       },
-      "sold": 69
+      "sold": 68
     },
     {
       "itemId": "T8_MEAL_STEW_AVALON@1",
       "tier": 8,
       "prices": {
-        "Lymhurst": 93487,
-        "Fort Sterling": 29996467,
-        "Bridgewatch": 105980,
-        "Caerleon": 129983
+        "Lymhurst": 93491,
+        "Thetford": 105897,
+        "Bridgewatch": 105950,
+        "Brecilien": 10998999
       },
-      "sold": 653
+      "sold": 645
     },
     {
       "itemId": "T8_MEAL_STEW_AVALON@2",
       "tier": 8,
       "prices": {
-        "Lymhurst": 164994,
-        "Martlock": 177887,
-        "Fort Sterling": 165988,
-        "Bridgewatch": 187316,
-        "Caerleon": 249999
+        "Lymhurst": 164995,
+        "Fort Sterling": 165986,
+        "Thetford": 188896
       },
-      "sold": 106
+      "sold": 105
     },
     {
       "itemId": "T8_MEAL_STEW_AVALON@3",
       "tier": 8,
       "prices": {
-        "Lymhurst": 300000,
-        "Martlock": 300000,
-        "Fort Sterling": 329995,
-        "Bridgewatch": 300000,
-        "Caerleon": 417924
+        "Martlock": 299990,
+        "Fort Sterling": 329998,
+        "Thetford": 329993,
+        "Brecilien": 369996
       },
-      "sold": 16
+      "sold": 14
     },
     {
       "itemId": "T8_MEAL_SANDWICH@1",
       "tier": 8,
       "prices": {
-        "Lymhurst": 38000,
-        "Martlock": 35867,
-        "Thetford": 35450,
-        "Bridgewatch": 34997,
-        "Caerleon": 50995,
-        "Brecilien": 45855
+        "Lymhurst": 37996,
+        "Fort Sterling": 35900,
+        "Thetford": 35438,
+        "Bridgewatch": 34987,
+        "Caerleon": 50993,
+        "Brecilien": 7737180
       },
-      "sold": 954
+      "sold": 996
     },
     {
       "itemId": "T8_MEAL_SANDWICH@2",
       "tier": 8,
       "prices": {
-        "Lymhurst": 108839,
-        "Martlock": 99961,
-        "Fort Sterling": 102394,
-        "Bridgewatch": 89912,
-        "Caerleon": 149985,
-        "Brecilien": 100969
+        "Lymhurst": 108807,
+        "Fort Sterling": 94800,
+        "Thetford": 104591
       },
-      "sold": 591
+      "sold": 586
     },
     {
       "itemId": "T8_MEAL_SANDWICH@3",
       "tier": 8,
       "prices": {
-        "Lymhurst": 250000,
-        "Martlock": 240440,
-        "Fort Sterling": 250000,
-        "Thetford": 240000,
-        "Bridgewatch": 234995,
+        "Lymhurst": 248997,
+        "Martlock": 240437,
+        "Fort Sterling": 259997,
+        "Thetford": 244993,
         "Brecilien": 211887
       },
-      "sold": 132
+      "sold": 127
     },
     {
       "itemId": "T8_MEAL_STEW@1",
       "tier": 8,
       "prices": {
-        "Lymhurst": 29706,
-        "Martlock": 29340,
-        "Fort Sterling": 30000,
-        "Thetford": 29935,
-        "Bridgewatch": 29926,
-        "Caerleon": 43905,
-        "Brecilien": 31590
+        "Lymhurst": 29687,
+        "Martlock": 30371,
+        "Fort Sterling": 30787,
+        "Thetford": 29985,
+        "Caerleon": 41867,
+        "Brecilien": 31584
       },
-      "sold": 15907
+      "sold": 16565
     },
     {
       "itemId": "T8_MEAL_STEW@2",
       "tier": 8,
       "prices": {
-        "Lymhurst": 78929,
-        "Martlock": 77228,
-        "Fort Sterling": 79954,
-        "Thetford": 80117,
-        "Bridgewatch": 77569,
-        "Caerleon": 84958,
-        "Brecilien": 79291
+        "Lymhurst": 78903,
+        "Martlock": 77189,
+        "Fort Sterling": 79964,
+        "Thetford": 80094,
+        "Caerleon": 84978,
+        "Brecilien": 79244
       },
-      "sold": 7605
+      "sold": 7587
     },
     {
       "itemId": "T8_MEAL_STEW@3",
       "tier": 8,
       "prices": {
-        "Lymhurst": 234990,
-        "Martlock": 228998,
-        "Fort Sterling": 450000,
-        "Thetford": 234989,
-        "Bridgewatch": 227929,
-        "Caerleon": 257993,
-        "Brecilien": 237949
+        "Lymhurst": 235544,
+        "Martlock": 238857,
+        "Fort Sterling": 239901,
+        "Thetford": 234979,
+        "Bridgewatch": 225940,
+        "Caerleon": 257951,
+        "Brecilien": 269626
       },
-      "sold": 1821
+      "sold": 1857
     },
     {
       "itemId": "T8_MEAL_STEW_FISH@1",
       "tier": 8,
       "prices": {
-        "Lymhurst": 162866,
-        "Martlock": 153423,
-        "Bridgewatch": 150580,
-        "Caerleon": 239415,
-        "Brecilien": 140938
+        "Lymhurst": 162822,
+        "Thetford": 148806,
+        "Brecilien": 140968
       },
-      "sold": 771
+      "sold": 772
     },
     {
       "itemId": "T8_MEAL_STEW_FISH@2",
       "tier": 8,
       "prices": {
-        "Lymhurst": 291993,
-        "Martlock": 290964,
-        "Fort Sterling": 296991,
-        "Caerleon": 388979
+        "Lymhurst": 299954,
+        "Fort Sterling": 296938,
+        "Thetford": 288985
       },
-      "sold": 287
+      "sold": 279
     },
     {
       "itemId": "T8_MEAL_STEW_FISH@3",
       "tier": 8,
       "prices": {
         "Lymhurst": 739978,
-        "Martlock": 605000,
-        "Fort Sterling": 809999,
-        "Bridgewatch": 599989,
-        "Caerleon": 799995,
-        "Brecilien": 799985
+        "Fort Sterling": 809991,
+        "Thetford": 628758
       },
       "sold": 42
     },
@@ -2082,24 +2009,21 @@
       "itemId": "T8_MEAL_SANDWICH_FISH@1",
       "tier": 8,
       "prices": {
-        "Lymhurst": 102000,
-        "Martlock": 70000,
-        "Fort Sterling": 99999,
-        "Bridgewatch": 104999,
-        "Caerleon": 139981,
-        "Brecilien": 129948
+        "Lymhurst": 104999,
+        "Martlock": 94984,
+        "Fort Sterling": 109994,
+        "Thetford": 99969
       },
-      "sold": 147
+      "sold": 148
     },
     {
       "itemId": "T8_MEAL_SANDWICH_FISH@2",
       "tier": 8,
       "prices": {
-        "Lymhurst": 283000,
+        "Lymhurst": 290999,
         "Martlock": 283322,
-        "Bridgewatch": 305000,
-        "Caerleon": 277737,
-        "Brecilien": 269994
+        "Fort Sterling": 300000,
+        "Thetford": 288000
       },
       "sold": 36
     },
@@ -2108,9 +2032,7 @@
       "tier": 8,
       "prices": {
         "Lymhurst": 599983,
-        "Martlock": 599990,
-        "Fort Sterling": 599999,
-        "Brecilien": 499995
+        "Martlock": 599992
       },
       "sold": 9
     }
