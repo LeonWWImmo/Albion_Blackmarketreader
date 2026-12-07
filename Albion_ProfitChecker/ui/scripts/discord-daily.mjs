@@ -51,6 +51,8 @@ const vite = await createServer({
   logLevel: "error",
   configFile: false,
   plugins: [sharedShim],
+  // the site's alias (vite.config.ts is not loaded here)
+  resolve: { alias: { "@shared": path.join(ROOT, "src/shared") } },
   server: { middlewareMode: true, hmr: false },
   optimizeDeps: { noDiscovery: true, include: [] },
   appType: "custom"
