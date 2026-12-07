@@ -42,6 +42,8 @@ export type GuideMeta = {
    * the guide opens it instead of the free tool and says so in `note`. Hidden until then.
    */
   premiumTool?: { label: string; path: string; note: string };
+  /** The guide of a premium tool: hidden (no list, no page, no prerender) until premium is visible. */
+  premium?: boolean;
 };
 
 /** One picture step of a guide's quick start. Paths are relative to the site root. */

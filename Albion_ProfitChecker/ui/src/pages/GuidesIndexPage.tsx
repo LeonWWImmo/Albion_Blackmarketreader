@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { childGuides, GUIDES, TOOL_CONTENT } from "@shared/content/toolContentData";
 import { assetUrl } from "@shared/assets/assets";
+import { premiumVisible } from "../shared/premium/premium";
 import { useSeo } from "../shared/seo/useSeo";
 import "./guides.css";
 
@@ -39,7 +40,7 @@ export function GuidesIndexPage() {
 
         <ul className="guide-index-list">
           {/* the guides of a tool's parts (the guild tabs) are listed under that tool's card */}
-          {GUIDES.filter((guide) => !guide.parent).map((guide) => (
+          {GUIDES.filter((guide) => !guide.parent && (!guide.premium || premiumVisible())).map((guide) => (
             <li key={guide.slug}>
               <Link to={`/guides/${guide.slug}`} className="guide-index-card">
                 <span className="guide-index-thumb">

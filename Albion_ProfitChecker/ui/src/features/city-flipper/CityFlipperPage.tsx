@@ -144,7 +144,7 @@ export function CityFlipperPage() {
   const visible = premiumVisible();
   const { pathname } = useLocation();
   const [region, setRegion] = useRegion();
-  const { meta, layers } = useToolAccount(pathname, null, region, setRegion);
+  const { meta, layers } = useToolAccount(pathname, "city-flipper", region, setRegion);
 
   const [opts, setOpts] = useSessionState<Settings>("cf-settings-2", DEFAULTS);
   const [search, setSearch] = useState("");

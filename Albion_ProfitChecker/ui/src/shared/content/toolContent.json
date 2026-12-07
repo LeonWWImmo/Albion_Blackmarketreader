@@ -1148,8 +1148,8 @@
     "title": "How to see who is active in your Albion Online guild",
     "quick": {
       "tagline": "Every member with their status, the fame they gained and when they last played: find who went quiet before the next kick round.",
-      "video": "",
-      "poster": "picture/guides/guild-activity-1.jpg",
+      "video": "video/guild-activity-demo.mp4",
+      "poster": "video/guild-activity-demo.jpg",
       "steps": [
         {
           "title": "See every member's status",
@@ -1239,8 +1239,8 @@
     "title": "How to read your Albion Online guild killboard",
     "quick": {
       "tagline": "The guild's latest kills and deaths, each with its silver value, the builds on both sides, the bag and who helped.",
-      "video": "",
-      "poster": "picture/guides/guild-killboard-1.jpg",
+      "video": "video/guild-killboard-demo.mp4",
+      "poster": "video/guild-killboard-demo.jpg",
       "steps": [
         {
           "title": "Kills and deaths at a glance",
@@ -1324,8 +1324,8 @@
     "title": "How to read an Albion Online battle report for your guild",
     "quick": {
       "tagline": "The guild's fights of the last 7 days, and for each a full report: sides, best players, damage, heal and every kill.",
-      "video": "",
-      "poster": "picture/guides/guild-battles-1.jpg",
+      "video": "video/guild-battles-demo.mp4",
+      "poster": "video/guild-battles-demo.jpg",
       "steps": [
         {
           "title": "Pick a fight",
@@ -1409,8 +1409,8 @@
     "title": "How to track ZvZ attendance in your Albion Online guild",
     "quick": {
       "tagline": "How many of the guild's fights each member was in, over the days and fight size you pick, and who was in none.",
-      "video": "",
-      "poster": "picture/guides/guild-attendance-1.jpg",
+      "video": "video/guild-attendance-demo.mp4",
+      "poster": "video/guild-attendance-demo.jpg",
       "steps": [
         {
           "title": "The numbers on top",
@@ -1494,8 +1494,8 @@
     "title": "How to do regears for your Albion Online guild",
     "quick": {
       "tagline": "Pick the fight, see every death of the guild with what the gear was worth, tick who is paid and buy what is missing.",
-      "video": "",
-      "poster": "picture/guides/guild-regear-1.jpg",
+      "video": "video/guild-regear-demo.mp4",
+      "poster": "video/guild-regear-demo.jpg",
       "steps": [
         {
           "title": "Pick and mark the fight",
@@ -1585,8 +1585,8 @@
     "title": "How to split mass loot from the Albion Online guild chest",
     "quick": {
       "tagline": "Paste the chest log, see who put in and took out what, split loot runs between the players and tick who got their silver.",
-      "video": "",
-      "poster": "picture/guides/guild-bank-1.jpg",
+      "video": "video/guild-bank-demo.mp4",
+      "poster": "video/guild-bank-demo.jpg",
       "steps": [
         {
           "title": "Add the chest log",
@@ -1676,8 +1676,8 @@
     "title": "How to get a daily Albion Online guild report in Discord",
     "quick": {
       "tagline": "Every morning a report of your guild in your Discord channel: members, joins and leaves, the last day's fights and the top fame gainers.",
-      "video": "",
-      "poster": "picture/guides/guild-discord-1.jpg",
+      "video": "video/guild-discord-demo.mp4",
+      "poster": "video/guild-discord-demo.jpg",
       "steps": [
         {
           "title": "Mark your guild",
@@ -1761,8 +1761,8 @@
     "title": "City crafting in Albion Online: craft and sell in one city",
     "quick": {
       "tagline": "Craft in the city that gives your item its bonus, sell it right there, and carry nothing through danger.",
-      "video": "",
-      "poster": "picture/guides/city-crafting-poster.jpg",
+      "video": "video/city-crafter-demo.mp4",
+      "poster": "video/city-crafter-demo.jpg",
       "steps": [
         {
           "title": "Pick the bonus city",
@@ -1885,6 +1885,363 @@
       {
         "q": "Should I sell with sell orders or instantly?",
         "a": "Sell orders earn more per item but take time and cost a 2.5% setup fee. Instant selling to buy orders is quick and only pays the tax, but at a lower price. When the gap between the two is small, sell instantly."
+      }
+    ]
+  },
+  "city-flipper": {
+    "title": "Albion Online market flipping: buy in one city, sell in another",
+    "quick": {
+      "tagline": "Every item, every city and the Black Market, fresh every 30 minutes: see which flips pay right now, after tax, and how many of them sell.",
+      "video": "video/city-flipper-demo.mp4",
+      "poster": "video/city-flipper-demo.jpg",
+      "steps": [
+        {
+          "title": "Pick the city you buy in",
+          "text": "Each city shows what its flips make a day, so you start where you stand.",
+          "image": "picture/guides/city-flipper-1.jpg"
+        },
+        {
+          "title": "Choose how you sell",
+          "text": "Into the best buy order now, or a sell order at the cheapest listing. Tax and fees come off.",
+          "image": "picture/guides/city-flipper-2.jpg"
+        },
+        {
+          "title": "Open a flip",
+          "text": "Both prices with their age, the trip step by step and what the other markets pay.",
+          "image": "picture/guides/city-flipper-3.jpg"
+        }
+      ]
+    },
+    "guide": {
+      "slug": "albion-online-market-flipping",
+      "h1": "Market flipping in Albion Online: city to city and the Black Market",
+      "title": "Albion Online Market Flipping Guide | Blackmarket Reader",
+      "description": "How to flip items between the royal cities, Caerleon, Brecilien and the Black Market in Albion Online: live prices, tax and setup fee, price age, sales per day and the risks of the trip.",
+      "keywords": "Albion Online flipping, Albion city flipping, Albion market flipping, Albion Black Market flipping, Albion trading guide",
+      "toolLabel": "City Flipper",
+      "premium": true
+    },
+    "summary": {
+      "intro": "A flip is an item bought on one market and sold on another for more. The City Flipper compares all 8 markets (the six royal cities, Brecilien and the Black Market) from the live prices of the last 30 minutes and keeps the flips that still pay after Albion's fees.",
+      "cards": [
+        {
+          "label": "Instant sell",
+          "formula": "buy order x (1 - tax) - price paid",
+          "text": "Sold into the best buy order at once. Tax is 4% with Albion premium, 8% without. The Black Market always buys this way."
+        },
+        {
+          "label": "Sell order",
+          "formula": "listing x (1 - tax - 2.5%) - price paid",
+          "text": "Listed at the cheapest sell order in the other city: more silver, but you wait, and the 2.5% setup fee is paid up front."
+        },
+        {
+          "label": "Silver a day",
+          "formula": "profit per item x sold per day",
+          "text": "A big profit on an item nobody buys is worth nothing. Sold per day is how many the market took on its last day."
+        }
+      ],
+      "tipsHeading": "Before you buy",
+      "tips": [
+        "Check the price age: an hour-old price may already be gone.",
+        "Prefer flips that sell many a day over one big margin.",
+        "Instant sell is safe from undercuts, a sell order pays more but waits.",
+        "Carrying through red or black zones can cost the whole load: plan the route."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "Where the prices come from",
+        "paragraphs": [
+          "Albion has no public price list. The prices come from the Albion Online Data Project: players run a small client that reads the market screens they open and shares what it saw. Every 30 minutes the City Flipper takes the newest of these prices for every item in all 8 markets.",
+          "That is why each price carries its age. A price seen five minutes ago is close to what you will find; one seen three hours ago may be long sold. The filters let you hide flips whose prices are older than you trust."
+        ]
+      },
+      {
+        "heading": "Instant sell or sell order",
+        "paragraphs": [
+          "There are two ways to sell. An instant sell fills the best buy order in the other city: you get the money at once, minus the sales tax (4% with Albion premium, 8% without). A sell order lists the item at the cheapest price on offer there: you get more, but only when a buyer comes, and listing costs a 2.5% setup fee on top of the tax.",
+          "The Black Market in Caerleon only has buy orders, so a flip to the Black Market is always an instant sell into its order.",
+          "A sell order is priced in the quality you bought. A Normal item does not sell for an Excellent's price, so the tool never mixes them."
+        ]
+      },
+      {
+        "heading": "Reading a flip",
+        "list": [
+          "Route: where you buy and where you sell.",
+          "Buy: the cheapest listing in the buy city, with its age.",
+          "Sell: the best buy order (instant) or the cheapest listing (sell order) in the other market, with its age.",
+          "Profit: what one item leaves after tax and fees.",
+          "Sold / day: how many the market you sell to took on its last day.",
+          "The trip: open a flip for the steps one by one and what every other market pays for the same item."
+        ]
+      },
+      {
+        "heading": "Picking flips that last",
+        "paragraphs": [
+          "Sort by silver a day rather than by profit per item. It weighs the margin by how many the market really buys, so a steady small flip beats a big one that sells once a week.",
+          "Use the minimum sold per day and minimum profit % filters to hide noise, and pick your tier if your budget is small. Buy no more than the other market takes in a day or two: the rest waits, and the price can turn."
+        ]
+      },
+      {
+        "heading": "The trip",
+        "paragraphs": [
+          "Between royal cities the road runs through yellow and red zones; Caerleon and the Black Market sit behind red zones from every side. A full mount of gear is a target. Many flippers carry less per trip, use safe routes through the yellow zones where they exist, or travel at quiet hours.",
+          "Brecilien is reached through the mists and its portals. It counts as its own market with its own prices."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How fresh are the prices?",
+        "a": "The tool takes a new snapshot every 30 minutes. Each price shows when a player last saw it, so you see at a glance which ones are recent."
+      },
+      {
+        "q": "Why is the profit lower than the price difference?",
+        "a": "Tax (4% with Albion premium, 8% without) and, for a sell order, the 2.5% setup fee come off the sale. The tool always shows the profit after them."
+      },
+      {
+        "q": "Does it include the Black Market?",
+        "a": "Yes. The Black Market is one of the 8 markets, always as an instant sell into its buy orders."
+      },
+      {
+        "q": "Is the City Flipper free?",
+        "a": "It is part of Blackmarket Reader Premium. Without premium you see a preview of the top flips of one city."
+      }
+    ]
+  },
+  "enchant-flipper": {
+    "title": "Enchanting for profit in Albion Online: runes, souls and relics",
+    "quick": {
+      "tagline": "Buy gear at .0, .1 or .2, enchant it with runes, souls or relics and sell it higher, in the same city: every step priced live.",
+      "video": "video/enchant-flipper-demo.mp4",
+      "poster": "video/enchant-flipper-demo.jpg",
+      "steps": [
+        {
+          "title": "Find an enchant that pays",
+          "text": "Every gear item in every city, sorted by what it makes a day.",
+          "image": "picture/guides/enchant-flipper-1.jpg"
+        },
+        {
+          "title": "Read the ladder",
+          "text": "The item at each level and what each step costs in runes, souls or relics.",
+          "image": "picture/guides/enchant-flipper-2.jpg"
+        },
+        {
+          "title": "Buy, enchant, sell",
+          "text": "Buy the item and the materials, enchant at any crafting station, list it in the same city.",
+          "image": "picture/guides/enchant-flipper-3.jpg"
+        }
+      ]
+    },
+    "guide": {
+      "slug": "albion-online-enchanting-profit",
+      "h1": "Enchanting for profit in Albion Online: runes, souls and relics",
+      "title": "Albion Online Enchanting Profit Guide | Blackmarket Reader",
+      "description": "How enchant flipping works in Albion Online: buy gear, enchant it with runes, souls or relics and sell it one or more levels higher. Material counts, quality, tax and how many sell a day.",
+      "keywords": "Albion Online enchanting, Albion enchant profit, Albion runes souls relics, Albion enchant flipping, Albion upgrade gear profit",
+      "toolLabel": "Enchant Flipper",
+      "premium": true
+    },
+    "summary": {
+      "intro": "Enchanting turns an item into the next level: runes take .0 to .1, souls .1 to .2, relics .2 to .3. When the enchanted item sells for more than the plain item plus the materials, the difference is yours, without leaving the city.",
+      "cards": [
+        {
+          "label": "Profit per item",
+          "formula": "sell x (1 - tax - fee) - item - materials",
+          "text": "Tax is 4% with Albion premium, 8% without; a sell order adds the 2.5% setup fee."
+        },
+        {
+          "label": "Materials per step",
+          "formula": "count x material price",
+          "text": "The count depends on the item: 96 for a helmet, shoes, cape or off-hand up to 384 for a two-handed weapon, the same for every step."
+        },
+        {
+          "label": "Silver a day",
+          "formula": "profit x sold per day",
+          "text": "How many the city sold of the enchanted item on its last day decides how many are worth doing."
+        }
+      ],
+      "tipsHeading": "Good to know",
+      "tips": [
+        "Enchanting keeps the quality: an Excellent .0 becomes an Excellent .1.",
+        "Runes, souls and relics are bought where they are cheapest among the cities you allow.",
+        "One step at a time: .0 to .2 needs runes and then souls.",
+        "The profit does not include the station's usage fee: check it before a big batch."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "How enchanting works",
+        "paragraphs": [
+          "You enchant at a crafting station that makes that kind of item: put the item and the materials in, and runes take it from .0 to .1, souls from .1 to .2 and relics from .2 to .3. It needs no focus and it never fails.",
+          "How many materials it takes depends on the item: as many as its recipe uses resources, times a fixed factor. A helmet, shoes, cape or off-hand takes 96, a chest armor or bag 192, a one-handed weapon 288 and a two-handed weapon 384, for each step.",
+          "The quality stays. An Excellent item stays Excellent after enchanting, so the tool buys and sells in the same quality."
+        ]
+      },
+      {
+        "heading": "The ladder",
+        "paragraphs": [
+          "For each item the tool shows a ladder: its price at every level and the cost of each step. You can start at .0, .1 or .2 and climb one or more steps. Sometimes buying a .1 and making it .2 pays better than starting at .0, because the .1 is cheap in that city right now.",
+          "Pick a flip in the list and the ladder follows it, so you see at once where the profit comes from."
+        ]
+      },
+      {
+        "heading": "Same city or another",
+        "paragraphs": [
+          "The safest flip is in one city: buy the item and the materials there, enchant, and list it on the same market. Nothing is carried, nothing can be lost on the road.",
+          "You can also let the tool buy the materials where they are cheapest or sell in the best city. That earns more, but means a trip."
+        ]
+      },
+      {
+        "heading": "Sell order or instant sell",
+        "paragraphs": [
+          "With a sell order you list the enchanted item at the cheapest price on offer in its quality: the most silver, but you wait for a buyer and pay the 2.5% setup fee. With an instant sell you fill the best buy order at once; buy orders take any quality, so the tool then buys the cheapest piece of any quality."
+        ]
+      },
+      {
+        "heading": "Reading a row",
+        "list": [
+          "Item and city: what to buy and where.",
+          "Step: from which level to which, for example .0 to .2.",
+          "Materials: how many runes, souls or relics, and where they are cheapest.",
+          "Profit: per item after tax and fees.",
+          "Sold / day: how many of the enchanted item the city sold on its last day."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Can enchanting fail?",
+        "a": "No. Enchanting always works and keeps the quality; only the materials are used up."
+      },
+      {
+        "q": "Where do I enchant?",
+        "a": "At a crafting station that makes that kind of item, with the item and the runes, souls or relics in your inventory. The station's usage fee is not in the tool's profit: check it before a big batch."
+      },
+      {
+        "q": "Why does the tool skip some items?",
+        "a": "When a price is missing or too old, or when the enchanted item does not pay after tax and fees, the item is left out. The filters for price age and minimum profit decide how strict it is."
+      },
+      {
+        "q": "Is the Enchant Flipper free?",
+        "a": "It is part of Blackmarket Reader Premium. Without premium you see a preview of the top enchants of one city."
+      }
+    ]
+  },
+  "focus-planner": {
+    "title": "How to use your focus in Albion Online: a daily crafting plan",
+    "quick": {
+      "tagline": "Type how much focus you want to spend and get the day's plan: which crafts, in which city, how many of each, and the silver it makes.",
+      "video": "video/focus-planner-demo.mp4",
+      "poster": "video/focus-planner-demo.jpg",
+      "steps": [
+        {
+          "title": "Type your focus",
+          "text": "10,000 is one day with Albion premium, 30,000 the most you can save up.",
+          "image": "picture/guides/focus-planner-1.jpg"
+        },
+        {
+          "title": "Read today's plan",
+          "text": "The best crafts by silver per focus point, never more than the city sells a day.",
+          "image": "picture/guides/focus-planner-2.jpg"
+        },
+        {
+          "title": "Open a craft",
+          "text": "Materials, focus cost and profit, with your specs from the Crafting Calculator.",
+          "image": "picture/guides/focus-planner-3.jpg"
+        }
+      ]
+    },
+    "guide": {
+      "slug": "albion-online-focus-guide",
+      "h1": "How to use your focus in Albion Online: a daily crafting plan",
+      "title": "Albion Online Focus Guide: Best Use of Focus | Blackmarket Reader",
+      "description": "Where your daily focus earns the most in Albion Online: silver per focus point, return rate with focus, focus cost and specs, and a crafting plan that never makes more than the city sells.",
+      "keywords": "Albion Online focus, Albion focus guide, Albion best use of focus, Albion silver per focus, Albion focus crafting",
+      "toolLabel": "Focus Planner",
+      "premium": true
+    },
+    "summary": {
+      "intro": "Focus raises the return rate of a craft, so more of the materials come back. It is limited: with Albion premium you get 10,000 a day and can save up to 30,000. The Focus Planner prices every craft with focus in every city and spends your focus where each point earns the most.",
+      "cards": [
+        {
+          "label": "Silver per focus",
+          "formula": "profit per craft / focus per craft",
+          "text": "The number that decides where focus goes. A craft with a smaller profit but a low focus cost can beat a big one."
+        },
+        {
+          "label": "Focus cost",
+          "formula": "base x 0.5^(efficiency / 10000)",
+          "text": "Every 10,000 points of focus efficiency from your specs halve the focus a craft needs."
+        },
+        {
+          "label": "Return rate with focus",
+          "formula": "18 + 15 + 59 = 92 points",
+          "text": "47.9% of the materials come back in the item's bonus city, 43.5% elsewhere."
+        }
+      ],
+      "tipsHeading": "Get more from each point",
+      "tips": [
+        "Fill in your specs in the Crafting Calculator: the planner uses them.",
+        "Spend focus in the bonus city of the item.",
+        "Craft no more than the city sells a day: the planner caps each line.",
+        "Save up to 30,000 and spend it in one go when prices are good."
+      ]
+    },
+    "sections": [
+      {
+        "heading": "What focus does",
+        "paragraphs": [
+          "Crafting with focus adds 59 production bonus points. In a royal city's bonus city for the item that makes 92 points, and the return rate becomes 1 - 1 / (1 + 92 / 100) = 47.9%: almost half of the materials come back. Without focus it would be 24.8%.",
+          "Focus regenerates over time: with Albion premium 10,000 points a day, and you can store at most 30,000. Without premium you get none."
+        ]
+      },
+      {
+        "heading": "Silver per focus point",
+        "paragraphs": [
+          "Because focus is the limited part, the question is not which craft makes the most silver but which makes the most silver per focus point. The planner divides each craft's profit by its focus cost and ranks every craft in every city by it.",
+          "A higher tier or enchant costs much more focus per craft. A T5 craft with a smaller profit can earn more per point than a T8, and then the planner picks it first."
+        ]
+      },
+      {
+        "heading": "Your specs",
+        "paragraphs": [
+          "Specs and masteries give focus cost efficiency: every 10,000 points halve the focus a craft costs. Higher specs also raise the chance of a better quality. The planner takes your specs from the Crafting Calculator (synced to your account), so the plan fits your character.",
+          "Without specs it plans for a fresh character; add yours and watch the silver per focus go up."
+        ]
+      },
+      {
+        "heading": "How the plan is made",
+        "list": [
+          "Every craft is priced with focus, crafting and selling in the same city.",
+          "The crafts are ranked by silver per focus point, best first.",
+          "Each one gets as many crafts as the focus left allows, but never more than the city sells of it a day.",
+          "The next craft gets what is left, until the focus runs out."
+        ]
+      },
+      {
+        "heading": "Doing the plan",
+        "paragraphs": [
+          "Open a line to see the materials and where they are cheapest. Buy them, turn focus on at the crafting station of the city in the plan, craft the number shown and list the results in the same city. Prices move, so plan again the next day."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "How much focus do I get?",
+        "a": "With Albion premium 10,000 a day, up to 30,000 stored. Without premium you do not get focus."
+      },
+      {
+        "q": "Why not just craft the item with the biggest profit?",
+        "a": "Focus is the limit. The best use of it is the craft that makes the most silver per focus point, not the most per craft."
+      },
+      {
+        "q": "Does the planner know my specs?",
+        "a": "Yes, when you are signed in: it uses the specs you entered in the Crafting Calculator."
+      },
+      {
+        "q": "Is the Focus Planner free?",
+        "a": "It is part of Blackmarket Reader Premium. Without premium you see a preview plan for 10,000, 20,000 and 30,000 focus."
       }
     ]
   }

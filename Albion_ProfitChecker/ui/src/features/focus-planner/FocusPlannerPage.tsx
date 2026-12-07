@@ -54,7 +54,7 @@ export function FocusPlannerPage() {
   const visible = premiumVisible();
   const { pathname } = useLocation();
   const [region, setRegion] = useRegion();
-  const { meta, layers } = useToolAccount(pathname, null, region, setRegion);
+  const { meta, layers } = useToolAccount(pathname, "focus-planner", region, setRegion);
   const festivities = useFestivities(region);
   const journals = useJournals(region);
 

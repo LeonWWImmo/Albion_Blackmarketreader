@@ -214,9 +214,10 @@ const GUIDE_ROUTES = [
     h1: "Albion Online guides",
     intro:
       "Every tool in a short clip and three steps. The full maths, formulas and examples are one click away in each guide.",
-    guidesIndex: Object.values(toolContent).map((entry) => entry.guide),
+    guidesIndex: Object.values(toolContent).map((entry) => entry.guide).filter((guide) => PREMIUM_OPEN || !guide.premium),
   },
-  ...Object.entries(toolContent).map(([toolSlug, entry]) => ({
+  // a premium tool's guide only once premium is open (GuidePage hides it the same way)
+  ...Object.entries(toolContent).filter(([, entry]) => PREMIUM_OPEN || !entry.guide.premium).map(([toolSlug, entry]) => ({
     path: `guides/${entry.guide.slug}`,
     ogImage: TOOL_OG_IMAGE[toolSlug],
     title: entry.guide.title,

@@ -124,7 +124,8 @@ export function GuidePage() {
     canonical: `${SITE}/guides/${guide?.slug || ""}`
   });
 
-  if (!found) return <Navigate to="/guides" replace />;
+  // a premium tool's guide stays hidden until premium is visible
+  if (!found || (found.entry.guide.premium && !premiumVisible())) return <Navigate to="/guides" replace />;
 
   const { toolSlug, entry } = found;
   const { sections, faq, quick } = entry;
@@ -281,7 +282,7 @@ export function GuidePage() {
         <aside className="guide-more">
           <h2>More Albion Online guides</h2>
           <ul>
-            {GUIDES.filter((g) => g.slug !== entry.guide.slug && !g.parent).map((g) => (
+            {GUIDES.filter((g) => g.slug !== entry.guide.slug && !g.parent && (!g.premium || premiumVisible())).map((g) => (
               <li key={g.slug}>
                 <Link to={`/guides/${g.slug}`}>{g.h1}</Link>
               </li>
