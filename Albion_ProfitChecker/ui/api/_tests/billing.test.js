@@ -330,6 +330,22 @@ describe("status, checkout and portal", () => {
     expect((await call("checkout", "token-bo")).status).toBe(200);
   });
 
+  it("after the launch a test purchase is gone: buy for real, no test customer, nothing to manage", async () => {
+    const testing = setup({ env: { allowTestMode: true } });
+    // a sandbox test clock can date its events ahead of real time
+    await testing.hook(event(subscription({ id: "sub_test", livemode: false, customer: "cus_test" }), { created: NOW_S + 60 * DAY }));
+    const launched = { ...testing.deps, env: { ...testing.deps.env, allowTestMode: false } };
+    const call = (action, token, opts = {}) => handleBilling(action, { method: opts.method ?? "POST", rawBody: null, signature: null, token, body: null }, launched);
+    expect((await call("status", "token-ann", { method: "GET" })).body).toMatchObject({ premium: false, status: null, renewsAt: null, manage: false });
+    expect((await call("portal", "token-ann")).status).toBe(404);
+    expect((await call("checkout", "token-ann")).status).toBe(200);
+    expect(testing.stripe.mock.calls[0][2]).toMatchObject({ customer_email: "ann@example.com" });
+    expect(testing.stripe.mock.calls[0][2].customer).toBeUndefined();
+    const raw = Buffer.from(JSON.stringify(event(subscription({ id: "sub_real" }))));
+    expect((await handleBilling("webhook", { method: "POST", rawBody: raw, signature: sign(raw), token: null }, launched)).body).toEqual({ ok: true });
+    expect(testing.store.rows.get(ANN)).toMatchObject({ subscriptionId: "sub_real", testMode: false, status: "active" });
+  });
+
   it("a Stripe failure is a plain 500, not a crash", async () => {
     const { call, stripe } = setup();
     stripe.mockRejectedValueOnce(new Error("Stripe POST checkout/sessions -> 500"));

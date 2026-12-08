@@ -88,6 +88,13 @@ export function hasPremium(row, userId, env, now) {
   return premiumOpenFor(env, userId) && isPremium(row, now) && (!row.testMode || Boolean(env.allowTestMode));
 }
 
+/**
+ * The player's stored subscription as far as it still counts: a test purchase is gone once testing
+ * is off (the launch), so the player can buy for real and its sandbox customer never reaches the
+ * live Stripe account.
+ */
+const counting = (row, env) => (row && row.testMode && !env.allowTestMode ? null : row);
+
 const iso = (seconds) => (typeof seconds === "number" ? new Date(seconds * 1000).toISOString() : null);
 
 /**
@@ -145,7 +152,7 @@ async function webhook(req, { store, env, now, notify }) {
   // a subscription made outside our checkout (by hand in Stripe): nobody to give premium to
   if (!userId) return answer(200, { ok: true, ignored: "subscription without a player id" });
   const next = { ...next0, userId };
-  const current = known ?? (await store.getByUser(userId));
+  const current = known ?? counting(await store.getByUser(userId), env);
   if (current && current.subscriptionId === next.subscriptionId) {
     // events can arrive out of order: keep the newest state of a subscription
     const was = new Date(current.providerUpdatedAt).getTime();
@@ -177,7 +184,7 @@ async function webhook(req, { store, env, now, notify }) {
 async function status(req, { store, userFromToken, now, env }) {
   const user = await userFromToken(req.token);
   if (!user) return answer(401, { error: "Sign in to see your premium." });
-  const row = store ? await store.getByUser(user.id) : null;
+  const row = store ? counting(await store.getByUser(user.id), env) : null;
   return answer(200, {
     premium: hasPremium(row, user.id, env, now()),
     status: row?.status ?? null,
@@ -198,7 +205,7 @@ async function checkout(req, { store, userFromToken, now, env }) {
   const user = await userFromToken(req.token);
   if (!user) return answer(401, { error: "Sign in to get premium." });
   if (!premiumOpenFor(env, user.id)) return answer(503, { error: "Premium is not open yet." });
-  const row = store ? await store.getByUser(user.id) : null;
+  const row = store ? counting(await store.getByUser(user.id), env) : null;
   if (isPremium(row, now()) || freePremium(env, user.id)) return answer(409, { error: "You already have premium." });
   const back = backTo(env, req.body?.path);
   const session = await env.stripe("POST", "checkout/sessions", {
@@ -223,7 +230,7 @@ async function portal(req, { store, userFromToken, env }) {
   if (!env.stripe) return answer(503, { error: "Premium is not open yet." });
   const user = await userFromToken(req.token);
   if (!user) return answer(401, { error: "Sign in to manage premium." });
-  const row = store ? await store.getByUser(user.id) : null;
+  const row = store ? counting(await store.getByUser(user.id), env) : null;
   if (!row?.customerId) return answer(404, { error: "No subscription to manage." });
   const session = await env.stripe("POST", "billing_portal/sessions", { customer: row.customerId, return_url: backTo(env, req.body?.path) });
   return answer(200, { url: session.url });
