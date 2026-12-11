@@ -1,12 +1,18 @@
 {
-  "generatedAt": "2026-12-10T10:06:32.691Z",
+  "generatedAt": "2026-12-11T10:07:03.322Z",
   "region": "us",
   "city": "ANY",
-  "count": 770,
+  "count": 902,
   "items": [
     {
       "itemId": "T4_ARTEFACT_2H_CLEAVER_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 1949
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_CLEAVER_HELL",
+      "city": "Caerleon",
+      "price": 4425
     },
     {
       "itemId": "T5_ARTEFACT_2H_CLEAVER_HELL",
@@ -14,30 +20,38 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_CLEAVER_HELL",
-      "city": "Lymhurst",
-      "price": 6460
+      "city": "Martlock",
+      "price": 6914
     },
     {
       "itemId": "T6_ARTEFACT_2H_CLEAVER_HELL",
-      "city": "Fort Sterling",
-      "price": 49981
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_CLEAVER_HELL",
-      "city": "Brecilien",
-      "price": 5889
+      "city": "Thetford",
+      "price": 7154
     },
     {
       "itemId": "T7_ARTEFACT_2H_CLEAVER_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 23946
+    },
+    {
+      "itemId": "T7_ARTEFACT_2H_CLEAVER_HELL",
+      "city": "Thetford",
+      "price": 23970
+    },
+    {
+      "itemId": "T7_ARTEFACT_2H_CLEAVER_HELL",
+      "city": "Bridgewatch",
+      "price": 22132
     },
     {
       "itemId": "T8_ARTEFACT_2H_CLEAVER_HELL",
-      "price": 0
+      "city": "Bridgewatch",
+      "price": 80000
     },
     {
       "itemId": "T4_ARTEFACT_2H_DUALSCIMITAR_UNDEAD",
-      "price": 0
+      "city": "Caerleon",
+      "price": 4440
     },
     {
       "itemId": "T5_ARTEFACT_2H_DUALSCIMITAR_UNDEAD",
@@ -45,20 +59,22 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_DUALSCIMITAR_UNDEAD",
-      "city": "Brecilien",
-      "price": 215786
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_2H_DUALSCIMITAR_UNDEAD",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 666665
     },
     {
       "itemId": "T8_ARTEFACT_2H_DUALSCIMITAR_UNDEAD",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 2499999
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_SWORD_CRYSTAL",
-      "price": 0
+      "city": "Caerleon",
+      "price": 129998
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_SWORD_CRYSTAL",
@@ -66,7 +82,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_SWORD_CRYSTAL",
-      "price": 0
+      "city": "Thetford",
+      "price": 349949
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_SWORD_CRYSTAL",
@@ -78,7 +95,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_CLAYMORE_AVALON",
-      "price": 0
+      "city": "Caerleon",
+      "price": 28999
     },
     {
       "itemId": "T5_ARTEFACT_2H_CLAYMORE_AVALON",
@@ -86,7 +104,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_CLAYMORE_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 11986
     },
     {
       "itemId": "T7_ARTEFACT_2H_CLAYMORE_AVALON",
@@ -94,53 +113,57 @@
     },
     {
       "itemId": "T8_ARTEFACT_2H_CLAYMORE_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 109986
     },
     {
       "itemId": "T4_ARTEFACT_2H_DUALAXE_KEEPER",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 70882
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_DUALAXE_KEEPER",
+      "city": "Caerleon",
+      "price": 77769
     },
     {
       "itemId": "T5_ARTEFACT_2H_DUALAXE_KEEPER",
-      "city": "Lymhurst",
-      "price": 79980
+      "city": "Martlock",
+      "price": 93997
     },
     {
       "itemId": "T6_ARTEFACT_2H_DUALAXE_KEEPER",
-      "price": 0
+      "city": "Martlock",
+      "price": 119997
     },
     {
       "itemId": "T7_ARTEFACT_2H_DUALAXE_KEEPER",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 99997
     },
     {
       "itemId": "T8_ARTEFACT_2H_DUALAXE_KEEPER",
-      "price": 0
+      "city": "Thetford",
+      "price": 1099980
     },
     {
       "itemId": "T4_ARTEFACT_2H_HALBERD_MORGANA",
-      "city": "Fort Sterling",
-      "price": 147
-    },
-    {
-      "itemId": "T4_ARTEFACT_2H_HALBERD_MORGANA",
-      "city": "Bridgewatch",
-      "price": 130
+      "city": "Martlock",
+      "price": 145
     },
     {
       "itemId": "T4_ARTEFACT_2H_HALBERD_MORGANA",
       "city": "Caerleon",
-      "price": 305
+      "price": 300
     },
     {
-      "itemId": "T5_ARTEFACT_2H_HALBERD_MORGANA",
-      "city": "Fort Sterling",
-      "price": 399
-    },
-    {
-      "itemId": "T5_ARTEFACT_2H_HALBERD_MORGANA",
+      "itemId": "T4_ARTEFACT_2H_HALBERD_MORGANA",
       "city": "Brecilien",
-      "price": 393
+      "price": 351
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_HALBERD_MORGANA",
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_HALBERD_MORGANA",
@@ -149,41 +172,55 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_HALBERD_MORGANA",
-      "city": "Fort Sterling",
-      "price": 1695
+      "city": "Martlock",
+      "price": 2265
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_HALBERD_MORGANA",
+      "city": "Bridgewatch",
+      "price": 1606
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_HALBERD_MORGANA",
+      "city": "Caerleon",
+      "price": 4500
     },
     {
       "itemId": "T7_ARTEFACT_2H_HALBERD_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 4617
     },
     {
       "itemId": "T8_ARTEFACT_2H_HALBERD_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 24982
     },
     {
       "itemId": "T4_ARTEFACT_2H_SCYTHE_CRYSTAL",
-      "city": "Fort Sterling",
-      "price": 209999
+      "city": "Lymhurst",
+      "price": 209896
     },
     {
       "itemId": "T4_ARTEFACT_2H_SCYTHE_CRYSTAL",
       "city": "Bridgewatch",
-      "price": 198993
+      "price": 198995
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_SCYTHE_CRYSTAL",
+      "city": "Caerleon",
+      "price": 150000
     },
     {
       "itemId": "T5_ARTEFACT_2H_SCYTHE_CRYSTAL",
-      "city": "Fort Sterling",
-      "price": 270594
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_SCYTHE_CRYSTAL",
-      "city": "Fort Sterling",
-      "price": 449990
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_2H_SCYTHE_CRYSTAL",
-      "city": "Fort Sterling",
-      "price": 1111107
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_2H_SCYTHE_CRYSTAL",
@@ -191,38 +228,52 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_SCYTHE_HELL",
-      "city": "Thetford",
-      "price": 804
+      "city": "Martlock",
+      "price": 1340
     },
     {
       "itemId": "T4_ARTEFACT_2H_SCYTHE_HELL",
-      "city": "Bridgewatch",
-      "price": 998
+      "city": "Caerleon",
+      "price": 7000
     },
     {
       "itemId": "T5_ARTEFACT_2H_SCYTHE_HELL",
-      "city": "Bridgewatch",
-      "price": 3205
+      "price": 0
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_SCYTHE_HELL",
+      "city": "Martlock",
+      "price": 8495
     },
     {
       "itemId": "T6_ARTEFACT_2H_SCYTHE_HELL",
       "city": "Fort Sterling",
-      "price": 6368
+      "price": 4092
     },
     {
       "itemId": "T6_ARTEFACT_2H_SCYTHE_HELL",
       "city": "Thetford",
-      "price": 6573
+      "price": 8968
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_SCYTHE_HELL",
+      "city": "Brecilien",
+      "price": 4989
     },
     {
       "itemId": "T7_ARTEFACT_2H_SCYTHE_HELL",
-      "city": "Fort Sterling",
-      "price": 22940
+      "city": "Lymhurst",
+      "price": 19785
     },
     {
       "itemId": "T7_ARTEFACT_2H_SCYTHE_HELL",
-      "city": "Thetford",
-      "price": 21940
+      "city": "Martlock",
+      "price": 23978
+    },
+    {
+      "itemId": "T7_ARTEFACT_2H_SCYTHE_HELL",
+      "city": "Caerleon",
+      "price": 20973
     },
     {
       "itemId": "T8_ARTEFACT_2H_SCYTHE_HELL",
@@ -230,37 +281,37 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_AXE_AVALON",
-      "city": "Thetford",
-      "price": 15679
+      "city": "Martlock",
+      "price": 14977
     },
     {
       "itemId": "T4_ARTEFACT_2H_AXE_AVALON",
-      "city": "Bridgewatch",
-      "price": 5549
+      "city": "Thetford",
+      "price": 15676
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_AXE_AVALON",
+      "city": "Caerleon",
+      "price": 5998
     },
     {
       "itemId": "T4_ARTEFACT_2H_AXE_AVALON",
       "city": "Brecilien",
-      "price": 4744
+      "price": 4154
     },
     {
       "itemId": "T5_ARTEFACT_2H_AXE_AVALON",
-      "city": "Bridgewatch",
-      "price": 6500
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_AXE_AVALON",
-      "city": "Fort Sterling",
-      "price": 32659
-    },
-    {
-      "itemId": "T7_ARTEFACT_2H_AXE_AVALON",
       "price": 0
     },
     {
-      "itemId": "T8_ARTEFACT_2H_AXE_AVALON",
+      "itemId": "T6_ARTEFACT_2H_AXE_AVALON",
       "city": "Thetford",
-      "price": 100000000
+      "price": 26593
+    },
+    {
+      "itemId": "T7_ARTEFACT_2H_AXE_AVALON",
+      "city": "Thetford",
+      "price": 20987
     },
     {
       "itemId": "T8_ARTEFACT_2H_AXE_AVALON",
@@ -270,12 +321,11 @@
     {
       "itemId": "T4_ARTEFACT_2H_MACE_MORGANA",
       "city": "Fort Sterling",
-      "price": 2996
+      "price": 3993
     },
     {
       "itemId": "T5_ARTEFACT_2H_MACE_MORGANA",
-      "city": "Fort Sterling",
-      "price": 6387
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_MACE_MORGANA",
@@ -283,85 +333,149 @@
     },
     {
       "itemId": "T7_ARTEFACT_2H_MACE_MORGANA",
-      "city": "Fort Sterling",
-      "price": 89999
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_2H_MACE_MORGANA",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 319994
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_MACE_HELL",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 2994
+    },
+    {
+      "itemId": "T4_ARTEFACT_MAIN_MACE_HELL",
+      "city": "Fort Sterling",
+      "price": 3894
+    },
+    {
+      "itemId": "T4_ARTEFACT_MAIN_MACE_HELL",
+      "city": "Caerleon",
+      "price": 1894
+    },
+    {
+      "itemId": "T4_ARTEFACT_MAIN_MACE_HELL",
+      "city": "Brecilien",
+      "price": 1791
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_MACE_HELL",
+      "city": "Martlock",
+      "price": 2298
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_MACE_HELL",
       "city": "Fort Sterling",
-      "price": 2497
+      "price": 2498
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_MACE_HELL",
-      "city": "Bridgewatch",
-      "price": 2527
+      "city": "Brecilien",
+      "price": 7486
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_MACE_HELL",
-      "city": "Thetford",
-      "price": 6885
+      "city": "Martlock",
+      "price": 6488
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_MACE_HELL",
-      "city": "Fort Sterling",
-      "price": 23104
+      "city": "Thetford",
+      "price": 22886
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_MACE_HELL",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 99969
+    },
+    {
+      "itemId": "T8_ARTEFACT_MAIN_MACE_HELL",
+      "city": "Thetford",
+      "price": 144930
     },
     {
       "itemId": "T4_ARTEFACT_2H_DUALMACE_AVALON",
-      "price": 0
+      "city": "Caerleon",
+      "price": 77766
     },
     {
       "itemId": "T5_ARTEFACT_2H_DUALMACE_AVALON",
-      "city": "Fort Sterling",
-      "price": 12513
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_DUALMACE_AVALON",
-      "city": "Fort Sterling",
-      "price": 12899
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_2H_DUALMACE_AVALON",
-      "city": "Fort Sterling",
-      "price": 45530
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_2H_DUALMACE_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 99987
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_DUALHAMMER_HELL",
+      "city": "Lymhurst",
+      "price": 1187
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_DUALHAMMER_HELL",
+      "city": "Martlock",
+      "price": 910
     },
     {
       "itemId": "T4_ARTEFACT_2H_DUALHAMMER_HELL",
       "city": "Fort Sterling",
-      "price": 852
+      "price": 906
     },
     {
       "itemId": "T4_ARTEFACT_2H_DUALHAMMER_HELL",
-      "city": "Bridgewatch",
-      "price": 977
+      "city": "Caerleon",
+      "price": 7983
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_DUALHAMMER_HELL",
+      "city": "Brecilien",
+      "price": 932
     },
     {
       "itemId": "T5_ARTEFACT_2H_DUALHAMMER_HELL",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 1996
     },
     {
       "itemId": "T6_ARTEFACT_2H_DUALHAMMER_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 7290
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_DUALHAMMER_HELL",
+      "city": "Fort Sterling",
+      "price": 5000
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_DUALHAMMER_HELL",
+      "city": "Bridgewatch",
+      "price": 6852
     },
     {
       "itemId": "T7_ARTEFACT_2H_DUALHAMMER_HELL",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 14937
+    },
+    {
+      "itemId": "T7_ARTEFACT_2H_DUALHAMMER_HELL",
+      "city": "Thetford",
+      "price": 24953
+    },
+    {
+      "itemId": "T7_ARTEFACT_2H_DUALHAMMER_HELL",
+      "city": "Caerleon",
+      "price": 24582
     },
     {
       "itemId": "T8_ARTEFACT_2H_DUALHAMMER_HELL",
@@ -370,7 +484,13 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_HAMMER_AVALON",
-      "price": 0
+      "city": "Caerleon",
+      "price": 35978
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_HAMMER_AVALON",
+      "city": "Brecilien",
+      "price": 6895
     },
     {
       "itemId": "T5_ARTEFACT_2H_HAMMER_AVALON",
@@ -378,25 +498,48 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_HAMMER_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 9361
     },
     {
       "itemId": "T7_ARTEFACT_2H_HAMMER_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 49967
     },
     {
       "itemId": "T8_ARTEFACT_2H_HAMMER_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 299999
     },
     {
       "itemId": "T4_ARTEFACT_2H_HAMMER_UNDEAD",
-      "city": "Thetford",
-      "price": 135
+      "city": "Lymhurst",
+      "price": 459
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_HAMMER_UNDEAD",
+      "city": "Martlock",
+      "price": 146
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_HAMMER_UNDEAD",
+      "city": "Caerleon",
+      "price": 1352
     },
     {
       "itemId": "T5_ARTEFACT_2H_HAMMER_UNDEAD",
       "city": "Lymhurst",
-      "price": 405
+      "price": 385
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_HAMMER_UNDEAD",
+      "city": "Martlock",
+      "price": 312
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_HAMMER_UNDEAD",
+      "city": "Fort Sterling",
+      "price": 796
     },
     {
       "itemId": "T5_ARTEFACT_2H_HAMMER_UNDEAD",
@@ -406,27 +549,22 @@
     {
       "itemId": "T5_ARTEFACT_2H_HAMMER_UNDEAD",
       "city": "Brecilien",
-      "price": 416
+      "price": 414
     },
     {
       "itemId": "T6_ARTEFACT_2H_HAMMER_UNDEAD",
-      "city": "Fort Sterling",
-      "price": 1677
+      "city": "Lymhurst",
+      "price": 397
     },
     {
       "itemId": "T6_ARTEFACT_2H_HAMMER_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 1596
+      "city": "Martlock",
+      "price": 1572
     },
     {
       "itemId": "T7_ARTEFACT_2H_HAMMER_UNDEAD",
-      "city": "Fort Sterling",
-      "price": 4192
-    },
-    {
-      "itemId": "T7_ARTEFACT_2H_HAMMER_UNDEAD",
-      "city": "Brecilien",
-      "price": 4043
+      "city": "Thetford",
+      "price": 4680
     },
     {
       "itemId": "T8_ARTEFACT_2H_HAMMER_UNDEAD",
@@ -434,21 +572,28 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_GLAIVE_CRYSTAL",
-      "city": "Thetford",
-      "price": 126980
+      "city": "Fort Sterling",
+      "price": 99977
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_GLAIVE_CRYSTAL",
+      "city": "Caerleon",
+      "price": 117976
     },
     {
       "itemId": "T5_ARTEFACT_2H_GLAIVE_CRYSTAL",
-      "city": "Thetford",
-      "price": 149984
+      "city": "Fort Sterling",
+      "price": 145988
     },
     {
       "itemId": "T6_ARTEFACT_2H_GLAIVE_CRYSTAL",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 449891
     },
     {
       "itemId": "T7_ARTEFACT_2H_GLAIVE_CRYSTAL",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 1154355
     },
     {
       "itemId": "T8_ARTEFACT_2H_GLAIVE_CRYSTAL",
@@ -457,7 +602,12 @@
     {
       "itemId": "T4_ARTEFACT_2H_HARPOON_HELL",
       "city": "Lymhurst",
-      "price": 1318
+      "price": 997
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_HARPOON_HELL",
+      "city": "Martlock",
+      "price": 874
     },
     {
       "itemId": "T4_ARTEFACT_2H_HARPOON_HELL",
@@ -465,26 +615,43 @@
       "price": 1598
     },
     {
+      "itemId": "T4_ARTEFACT_2H_HARPOON_HELL",
+      "city": "Caerleon",
+      "price": 3977
+    },
+    {
       "itemId": "T5_ARTEFACT_2H_HARPOON_HELL",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 2999
     },
     {
       "itemId": "T6_ARTEFACT_2H_HARPOON_HELL",
-      "city": "Brecilien",
-      "price": 7498
+      "city": "Martlock",
+      "price": 6144
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_HARPOON_HELL",
+      "city": "Thetford",
+      "price": 7290
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_HARPOON_HELL",
+      "city": "Bridgewatch",
+      "price": 6607
     },
     {
       "itemId": "T7_ARTEFACT_2H_HARPOON_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 49986
     },
     {
       "itemId": "T8_ARTEFACT_2H_HARPOON_HELL",
-      "city": "Lymhurst",
-      "price": 80000
+      "price": 0
     },
     {
       "itemId": "T4_ARTEFACT_2H_TRIDENT_UNDEAD",
-      "price": 0
+      "city": "Caerleon",
+      "price": 39996
     },
     {
       "itemId": "T5_ARTEFACT_2H_TRIDENT_UNDEAD",
@@ -492,8 +659,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_TRIDENT_UNDEAD",
-      "city": "Fort Sterling",
-      "price": 27999
+      "city": "Thetford",
+      "price": 29995
     },
     {
       "itemId": "T7_ARTEFACT_2H_TRIDENT_UNDEAD",
@@ -505,48 +672,32 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_BOW_KEEPER",
-      "city": "Thetford",
-      "price": 107973
+      "city": "Lymhurst",
+      "price": 99187
     },
     {
       "itemId": "T4_ARTEFACT_2H_BOW_KEEPER",
-      "city": "Bridgewatch",
-      "price": 92897
+      "city": "Caerleon",
+      "price": 85850
     },
     {
       "itemId": "T5_ARTEFACT_2H_BOW_KEEPER",
-      "city": "Thetford",
-      "price": 106869
-    },
-    {
-      "itemId": "T5_ARTEFACT_2H_BOW_KEEPER",
-      "city": "Bridgewatch",
-      "price": 78900
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_BOW_KEEPER",
-      "city": "Thetford",
-      "price": 60097
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_BOW_KEEPER",
-      "city": "Bridgewatch",
-      "price": 71994
-    },
-    {
-      "itemId": "T7_ARTEFACT_2H_BOW_KEEPER",
       "city": "Martlock",
-      "price": 90987
+      "price": 68385
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_BOW_KEEPER",
+      "city": "Thetford",
+      "price": 106841
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_BOW_KEEPER",
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_2H_BOW_KEEPER",
       "city": "Thetford",
-      "price": 99889
-    },
-    {
-      "itemId": "T7_ARTEFACT_2H_BOW_KEEPER",
-      "city": "Bridgewatch",
-      "price": 90000
+      "price": 162963
     },
     {
       "itemId": "T8_ARTEFACT_2H_BOW_KEEPER",
@@ -555,7 +706,7 @@
     {
       "itemId": "T4_ARTEFACT_2H_BOW_AVALON",
       "city": "Caerleon",
-      "price": 24999
+      "price": 24998
     },
     {
       "itemId": "T5_ARTEFACT_2H_BOW_AVALON",
@@ -563,77 +714,70 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_BOW_AVALON",
-      "city": "Caerleon",
-      "price": 28964
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_2H_BOW_AVALON",
-      "city": "Caerleon",
-      "price": 149994
+      "city": "Martlock",
+      "price": 31990
     },
     {
       "itemId": "T8_ARTEFACT_2H_BOW_AVALON",
-      "city": "Caerleon",
-      "price": 300210
+      "price": 0
     },
     {
       "itemId": "T4_ARTEFACT_2H_BOW_HELL",
+      "city": "Caerleon",
+      "price": 1794
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_BOW_HELL",
       "city": "Martlock",
-      "price": 940
-    },
-    {
-      "itemId": "T5_ARTEFACT_2H_BOW_HELL",
-      "city": "Lymhurst",
-      "price": 3444
-    },
-    {
-      "itemId": "T5_ARTEFACT_2H_BOW_HELL",
-      "city": "Bridgewatch",
-      "price": 3925
-    },
-    {
-      "itemId": "T5_ARTEFACT_2H_BOW_HELL",
-      "city": "Brecilien",
-      "price": 3475
+      "price": 1800
     },
     {
       "itemId": "T6_ARTEFACT_2H_BOW_HELL",
-      "city": "Brecilien",
-      "price": 6026
+      "city": "Thetford",
+      "price": 3797
     },
     {
       "itemId": "T7_ARTEFACT_2H_BOW_HELL",
-      "city": "Brecilien",
-      "price": 23898
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_2H_BOW_HELL",
-      "city": "Lymhurst",
-      "price": 126996
+      "city": "Thetford",
+      "price": 199892
     },
     {
       "itemId": "T4_ARTEFACT_2H_LONGBOW_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 145
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_LONGBOW_UNDEAD",
+      "city": "Caerleon",
+      "price": 363
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_LONGBOW_UNDEAD",
+      "city": "Martlock",
+      "price": 357
     },
     {
       "itemId": "T5_ARTEFACT_2H_LONGBOW_UNDEAD",
       "city": "Bridgewatch",
-      "price": 1427
+      "price": 1472
     },
     {
       "itemId": "T6_ARTEFACT_2H_LONGBOW_UNDEAD",
-      "city": "Lymhurst",
-      "price": 3096
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_LONGBOW_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 1617
+      "city": "Martlock",
+      "price": 1718
     },
     {
       "itemId": "T7_ARTEFACT_2H_LONGBOW_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 4399
+      "city": "Thetford",
+      "price": 4918
     },
     {
       "itemId": "T8_ARTEFACT_2H_LONGBOW_UNDEAD",
@@ -641,19 +785,28 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_DUALCROSSBOW_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 11123
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_DUALCROSSBOW_HELL",
+      "city": "Caerleon",
+      "price": 13000
     },
     {
       "itemId": "T5_ARTEFACT_2H_DUALCROSSBOW_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 12991
     },
     {
       "itemId": "T6_ARTEFACT_2H_DUALCROSSBOW_HELL",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 5490
     },
     {
       "itemId": "T7_ARTEFACT_2H_DUALCROSSBOW_HELL",
-      "price": 0
+      "city": "Caerleon",
+      "price": 21995
     },
     {
       "itemId": "T8_ARTEFACT_2H_DUALCROSSBOW_HELL",
@@ -661,8 +814,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_CROSSBOW_CANNON_AVALON",
-      "city": "Brecilien",
-      "price": 11970
+      "city": "Caerleon",
+      "price": 18598
     },
     {
       "itemId": "T5_ARTEFACT_2H_CROSSBOW_CANNON_AVALON",
@@ -670,72 +823,82 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_CROSSBOW_CANNON_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 8999
     },
     {
       "itemId": "T7_ARTEFACT_2H_CROSSBOW_CANNON_AVALON",
-      "city": "Lymhurst",
-      "price": 79972
+      "city": "Martlock",
+      "price": 87988
     },
     {
       "itemId": "T8_ARTEFACT_2H_CROSSBOW_CANNON_AVALON",
-      "price": 0
+      "city": "Martlock",
+      "price": 799997
     },
     {
-      "itemId": "T4_ARTEFACT_2H_CROSSBOWLARGE_MORGANA",
+      "itemId": "T8_ARTEFACT_2H_CROSSBOW_CANNON_AVALON",
       "city": "Thetford",
-      "price": 3986
+      "price": 1399997
     },
     {
       "itemId": "T4_ARTEFACT_2H_CROSSBOWLARGE_MORGANA",
-      "city": "Bridgewatch",
-      "price": 2990
+      "city": "Caerleon",
+      "price": 5550
     },
     {
       "itemId": "T5_ARTEFACT_2H_CROSSBOWLARGE_MORGANA",
-      "city": "Brecilien",
-      "price": 34994
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_CROSSBOWLARGE_MORGANA",
-      "city": "Brecilien",
-      "price": 18222
+      "city": "Thetford",
+      "price": 25958
     },
     {
       "itemId": "T7_ARTEFACT_2H_CROSSBOWLARGE_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 89997
     },
     {
       "itemId": "T8_ARTEFACT_2H_CROSSBOWLARGE_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 339998
     },
     {
       "itemId": "T4_ARTEFACT_2H_REPEATINGCROSSBOW_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 148
+      "city": "Martlock",
+      "price": 178
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_REPEATINGCROSSBOW_UNDEAD",
+      "city": "Caerleon",
+      "price": 240
     },
     {
       "itemId": "T5_ARTEFACT_2H_REPEATINGCROSSBOW_UNDEAD",
-      "city": "Thetford",
-      "price": 404
+      "city": "Martlock",
+      "price": 456
     },
     {
       "itemId": "T6_ARTEFACT_2H_REPEATINGCROSSBOW_UNDEAD",
-      "city": "Thetford",
-      "price": 1699
+      "city": "Martlock",
+      "price": 1794
     },
     {
       "itemId": "T7_ARTEFACT_2H_REPEATINGCROSSBOW_UNDEAD",
       "city": "Thetford",
-      "price": 4656
+      "price": 4689
     },
     {
       "itemId": "T8_ARTEFACT_2H_REPEATINGCROSSBOW_UNDEAD",
-      "price": 0
+      "city": "Thetford",
+      "price": 20000
     },
     {
       "itemId": "T4_ARTEFACT_2H_DAGGER_KATAR_AVALON",
-      "price": 0
+      "city": "Caerleon",
+      "price": 13979
     },
     {
       "itemId": "T5_ARTEFACT_2H_DAGGER_KATAR_AVALON",
@@ -743,8 +906,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_DAGGER_KATAR_AVALON",
-      "city": "Brecilien",
-      "price": 18991
+      "city": "Thetford",
+      "price": 11989
     },
     {
       "itemId": "T7_ARTEFACT_2H_DAGGER_KATAR_AVALON",
@@ -752,22 +915,17 @@
     },
     {
       "itemId": "T8_ARTEFACT_2H_DAGGER_KATAR_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 99861
     },
     {
       "itemId": "T4_ARTEFACT_2H_DAGGERPAIR_CRYSTAL",
-      "city": "Lymhurst",
-      "price": 160068
-    },
-    {
-      "itemId": "T4_ARTEFACT_2H_DAGGERPAIR_CRYSTAL",
-      "city": "Bridgewatch",
-      "price": 189997
+      "city": "Caerleon",
+      "price": 299991
     },
     {
       "itemId": "T5_ARTEFACT_2H_DAGGERPAIR_CRYSTAL",
-      "city": "Bridgewatch",
-      "price": 194995
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_DAGGERPAIR_CRYSTAL",
@@ -783,16 +941,28 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_ARCANESTAFF_CRYSTAL",
-      "city": "Bridgewatch",
-      "price": 119993
+      "city": "Lymhurst",
+      "price": 134983
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_ARCANESTAFF_CRYSTAL",
+      "city": "Caerleon",
+      "price": 130000
     },
     {
       "itemId": "T5_ARTEFACT_2H_ARCANESTAFF_CRYSTAL",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 160419
     },
     {
       "itemId": "T6_ARTEFACT_2H_ARCANESTAFF_CRYSTAL",
-      "price": 0
+      "city": "Thetford",
+      "price": 499999
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_ARCANESTAFF_CRYSTAL",
+      "city": "Brecilien",
+      "price": 424992
     },
     {
       "itemId": "T7_ARTEFACT_2H_ARCANESTAFF_CRYSTAL",
@@ -804,7 +974,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_ARCANE_RINGPAIR_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 31928
     },
     {
       "itemId": "T5_ARTEFACT_2H_ARCANE_RINGPAIR_AVALON",
@@ -812,7 +983,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_ARCANE_RINGPAIR_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 29944
     },
     {
       "itemId": "T7_ARTEFACT_2H_ARCANE_RINGPAIR_AVALON",
@@ -824,22 +996,22 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_ENIGMATICORB_MORGANA",
-      "price": 0
+      "city": "Caerleon",
+      "price": 4353
     },
     {
       "itemId": "T5_ARTEFACT_2H_ENIGMATICORB_MORGANA",
-      "city": "Brecilien",
-      "price": 5989
+      "city": "Martlock",
+      "price": 6398
     },
     {
       "itemId": "T6_ARTEFACT_2H_ENIGMATICORB_MORGANA",
-      "city": "Fort Sterling",
-      "price": 23988
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_2H_ENIGMATICORB_MORGANA",
-      "city": "Fort Sterling",
-      "price": 79978
+      "city": "Thetford",
+      "price": 81109
     },
     {
       "itemId": "T8_ARTEFACT_2H_ENIGMATICORB_MORGANA",
@@ -847,21 +1019,27 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_ARCANESTAFF_HELL",
-      "city": "Lymhurst",
-      "price": 1998
+      "city": "Martlock",
+      "price": 7697
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_ARCANESTAFF_HELL",
+      "city": "Caerleon",
+      "price": 1822
     },
     {
       "itemId": "T5_ARTEFACT_2H_ARCANESTAFF_HELL",
-      "city": "Lymhurst",
-      "price": 9967
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_ARCANESTAFF_HELL",
-      "price": 0
+      "city": "Brecilien",
+      "price": 6941
     },
     {
       "itemId": "T7_ARTEFACT_2H_ARCANESTAFF_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 28997
     },
     {
       "itemId": "T8_ARTEFACT_2H_ARCANESTAFF_HELL",
@@ -869,43 +1047,53 @@
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
-      "city": "Lymhurst",
-      "price": 120
+      "city": "Martlock",
+      "price": 980
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
-      "city": "Fort Sterling",
-      "price": 163
-    },
-    {
-      "itemId": "T4_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
-      "city": "Brecilien",
-      "price": 900
+      "city": "Caerleon",
+      "price": 592
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
-      "city": "Lymhurst",
-      "price": 721
+      "city": "Thetford",
+      "price": 347
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
+      "city": "Caerleon",
+      "price": 971
+    },
+    {
+      "itemId": "T6_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
+      "city": "Martlock",
+      "price": 1398
+    },
+    {
+      "itemId": "T6_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
+      "city": "Bridgewatch",
+      "price": 1545
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
       "city": "Brecilien",
-      "price": 2297
+      "price": 2399
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
-      "city": "Lymhurst",
-      "price": 4091
+      "city": "Martlock",
+      "price": 4073
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
       "city": "Fort Sterling",
-      "price": 4484
+      "price": 4186
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
-      "city": "Brecilien",
-      "price": 4502
+      "city": "Caerleon",
+      "price": 5536
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_ARCANESTAFF_UNDEAD",
@@ -913,15 +1101,28 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_SKULLORB_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 900
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_SKULLORB_HELL",
+      "city": "Caerleon",
+      "price": 2974
     },
     {
       "itemId": "T5_ARTEFACT_2H_SKULLORB_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 1991
     },
     {
       "itemId": "T6_ARTEFACT_2H_SKULLORB_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 5982
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_SKULLORB_HELL",
+      "city": "Thetford",
+      "price": 7485
     },
     {
       "itemId": "T7_ARTEFACT_2H_SKULLORB_HELL",
@@ -933,8 +1134,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_CURSEDSTAFF_MORGANA",
-      "city": "Fort Sterling",
-      "price": 3486
+      "city": "Bridgewatch",
+      "price": 4667
     },
     {
       "itemId": "T4_ARTEFACT_2H_CURSEDSTAFF_MORGANA",
@@ -959,35 +1160,38 @@
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_CURSEDSTAFF_UNDEAD",
-      "city": "Fort Sterling",
-      "price": 122
+      "city": "Martlock",
+      "price": 201
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_CURSEDSTAFF_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 137
+      "city": "Caerleon",
+      "price": 199
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_CURSEDSTAFF_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 410
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_CURSEDSTAFF_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 2983
+      "city": "Martlock",
+      "price": 1477
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_CURSEDSTAFF_UNDEAD",
       "city": "Thetford",
-      "price": 4246
+      "price": 4433
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_CURSEDSTAFF_UNDEAD",
-      "price": 0
+      "city": "Thetford",
+      "price": 23783
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_CURSEDSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Caerleon",
+      "price": 244995
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_CURSEDSTAFF_CRYSTAL",
@@ -995,7 +1199,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_CURSEDSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Thetford",
+      "price": 425237
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_CURSEDSTAFF_CRYSTAL",
@@ -1003,22 +1208,22 @@
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_CURSEDSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Thetford",
+      "price": 8999985
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_CURSEDSTAFF_AVALON",
-      "city": "Fort Sterling",
-      "price": 33990
+      "city": "Caerleon",
+      "price": 99995
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_CURSEDSTAFF_AVALON",
-      "city": "Fort Sterling",
-      "price": 15999
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_CURSEDSTAFF_AVALON",
-      "city": "Fort Sterling",
-      "price": 15900
+      "city": "Thetford",
+      "price": 14988
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_CURSEDSTAFF_AVALON",
@@ -1026,37 +1231,23 @@
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_CURSEDSTAFF_AVALON",
-      "price": 0
-    },
-    {
-      "itemId": "T4_ARTEFACT_2H_INFERNOSTAFF_MORGANA",
-      "city": "Fort Sterling",
-      "price": 37938
-    },
-    {
-      "itemId": "T4_ARTEFACT_2H_INFERNOSTAFF_MORGANA",
       "city": "Thetford",
-      "price": 49611
+      "price": 150000
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_INFERNOSTAFF_MORGANA",
+      "city": "Caerleon",
+      "price": 30995
     },
     {
       "itemId": "T5_ARTEFACT_2H_INFERNOSTAFF_MORGANA",
-      "city": "Fort Sterling",
-      "price": 30974
+      "city": "Caerleon",
+      "price": 51992
     },
     {
       "itemId": "T6_ARTEFACT_2H_INFERNOSTAFF_MORGANA",
-      "city": "Fort Sterling",
-      "price": 27758
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_INFERNOSTAFF_MORGANA",
-      "city": "Thetford",
-      "price": 41961
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_INFERNOSTAFF_MORGANA",
-      "city": "Brecilien",
-      "price": 28996
+      "city": "Bridgewatch",
+      "price": 29991
     },
     {
       "itemId": "T7_ARTEFACT_2H_INFERNOSTAFF_MORGANA",
@@ -1068,18 +1259,18 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_FIRESTAFF_HELL",
-      "city": "Thetford",
-      "price": 2005
-    },
-    {
-      "itemId": "T5_ARTEFACT_2H_FIRESTAFF_HELL",
-      "city": "Lymhurst",
-      "price": 2629
+      "city": "Caerleon",
+      "price": 2966
     },
     {
       "itemId": "T5_ARTEFACT_2H_FIRESTAFF_HELL",
       "city": "Thetford",
-      "price": 2720
+      "price": 5970
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_FIRESTAFF_HELL",
+      "city": "Caerleon",
+      "price": 3956
     },
     {
       "itemId": "T6_ARTEFACT_2H_FIRESTAFF_HELL",
@@ -1087,22 +1278,18 @@
       "price": 6603
     },
     {
-      "itemId": "T6_ARTEFACT_2H_FIRESTAFF_HELL",
-      "city": "Thetford",
-      "price": 6957
-    },
-    {
       "itemId": "T7_ARTEFACT_2H_FIRESTAFF_HELL",
-      "city": "Thetford",
-      "price": 18992
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_2H_FIRESTAFF_HELL",
-      "price": 0
+      "city": "Brecilien",
+      "price": 89720
     },
     {
       "itemId": "T4_ARTEFACT_2H_FIRE_RINGPAIR_AVALON",
-      "price": 0
+      "city": "Caerleon",
+      "price": 14395
     },
     {
       "itemId": "T5_ARTEFACT_2H_FIRE_RINGPAIR_AVALON",
@@ -1114,60 +1301,72 @@
     },
     {
       "itemId": "T7_ARTEFACT_2H_FIRE_RINGPAIR_AVALON",
-      "city": "Thetford",
-      "price": 20000
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_2H_FIRE_RINGPAIR_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 249998
+    },
+    {
+      "itemId": "T4_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
+      "city": "Lymhurst",
+      "price": 109
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
       "city": "Martlock",
-      "price": 120
+      "price": 126
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
       "city": "Fort Sterling",
-      "price": 210
+      "price": 139
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
-      "city": "Thetford",
-      "price": 361
-    },
-    {
-      "itemId": "T4_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
-      "city": "Bridgewatch",
-      "price": 100
+      "city": "Caerleon",
+      "price": 933
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
-      "city": "Brecilien",
-      "price": 1755
+      "city": "Martlock",
+      "price": 1980
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
+      "city": "Fort Sterling",
+      "price": 642
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
-      "city": "Thetford",
-      "price": 2375
+      "city": "Lymhurst",
+      "price": 2384
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
       "city": "Thetford",
-      "price": 3927
+      "price": 4490
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
-      "city": "Bridgewatch",
-      "price": 4565
+      "city": "Caerleon",
+      "price": 5994
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_FIRESTAFF_KEEPER",
-      "price": 0
+      "city": "Thetford",
+      "price": 24896
     },
     {
       "itemId": "T4_ARTEFACT_2H_FROSTSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Bridgewatch",
+      "price": 209787
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_FROSTSTAFF_CRYSTAL",
+      "city": "Caerleon",
+      "price": 140000
     },
     {
       "itemId": "T5_ARTEFACT_2H_FROSTSTAFF_CRYSTAL",
@@ -1175,7 +1374,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_FROSTSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Caerleon",
+      "price": 999963
     },
     {
       "itemId": "T7_ARTEFACT_2H_FROSTSTAFF_CRYSTAL",
@@ -1183,11 +1383,13 @@
     },
     {
       "itemId": "T8_ARTEFACT_2H_FROSTSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Martlock",
+      "price": 12885441
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_FROSTSTAFF_AVALON",
-      "price": 0
+      "city": "Caerleon",
+      "price": 99998
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_FROSTSTAFF_AVALON",
@@ -1195,11 +1397,23 @@
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_FROSTSTAFF_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 13431
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_FROSTSTAFF_AVALON",
-      "price": 0
+      "city": "Martlock",
+      "price": 44969
+    },
+    {
+      "itemId": "T7_ARTEFACT_MAIN_FROSTSTAFF_AVALON",
+      "city": "Fort Sterling",
+      "price": 49886
+    },
+    {
+      "itemId": "T7_ARTEFACT_MAIN_FROSTSTAFF_AVALON",
+      "city": "Thetford",
+      "price": 28087
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_FROSTSTAFF_AVALON",
@@ -1207,55 +1421,103 @@
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
-      "price": 0
+      "city": "Martlock",
+      "price": 305
+    },
+    {
+      "itemId": "T4_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
+      "city": "Caerleon",
+      "price": 179
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
+      "city": "Martlock",
+      "price": 515
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
+      "city": "Thetford",
+      "price": 777
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
+      "city": "Bridgewatch",
+      "price": 452
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
       "city": "Brecilien",
-      "price": 389
+      "price": 388
+    },
+    {
+      "itemId": "T6_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
+      "city": "Martlock",
+      "price": 1718
+    },
+    {
+      "itemId": "T6_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
+      "city": "Fort Sterling",
+      "price": 1586
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
       "city": "Thetford",
-      "price": 1498
+      "price": 1977
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
       "city": "Bridgewatch",
-      "price": 3055
+      "price": 2783
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
-      "price": 0
+      "city": "Thetford",
+      "price": 4685
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
-      "price": 0
+      "city": "Martlock",
+      "price": 30000
+    },
+    {
+      "itemId": "T8_ARTEFACT_MAIN_FROSTSTAFF_KEEPER",
+      "city": "Thetford",
+      "price": 31984
     },
     {
       "itemId": "T4_ARTEFACT_2H_ICECRYSTAL_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 12061
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_ICECRYSTAL_UNDEAD",
+      "city": "Caerleon",
+      "price": 8000
     },
     {
       "itemId": "T5_ARTEFACT_2H_ICECRYSTAL_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 18912
     },
     {
       "itemId": "T6_ARTEFACT_2H_ICECRYSTAL_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 89956
     },
     {
       "itemId": "T7_ARTEFACT_2H_ICECRYSTAL_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 324994
     },
     {
       "itemId": "T8_ARTEFACT_2H_ICECRYSTAL_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 612000
     },
     {
       "itemId": "T4_ARTEFACT_2H_HOLYSTAFF_HELL",
-      "city": "Fort Sterling",
-      "price": 1445
+      "city": "Martlock",
+      "price": 934
     },
     {
       "itemId": "T4_ARTEFACT_2H_HOLYSTAFF_HELL",
@@ -1264,26 +1526,22 @@
     },
     {
       "itemId": "T5_ARTEFACT_2H_HOLYSTAFF_HELL",
-      "city": "Lymhurst",
-      "price": 5972
-    },
-    {
-      "itemId": "T5_ARTEFACT_2H_HOLYSTAFF_HELL",
-      "city": "Fort Sterling",
-      "price": 48441
-    },
-    {
-      "itemId": "T5_ARTEFACT_2H_HOLYSTAFF_HELL",
-      "city": "Caerleon",
-      "price": 9594
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_HOLYSTAFF_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 7373
     },
     {
       "itemId": "T7_ARTEFACT_2H_HOLYSTAFF_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 19986
+    },
+    {
+      "itemId": "T7_ARTEFACT_2H_HOLYSTAFF_HELL",
+      "city": "Thetford",
+      "price": 26879
     },
     {
       "itemId": "T8_ARTEFACT_2H_HOLYSTAFF_HELL",
@@ -1291,23 +1549,23 @@
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_HOLYSTAFF_AVALON",
-      "city": "Lymhurst",
-      "price": 118988
-    },
-    {
-      "itemId": "T4_ARTEFACT_MAIN_HOLYSTAFF_AVALON",
-      "city": "Bridgewatch",
-      "price": 80500
+      "city": "Caerleon",
+      "price": 89997
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_HOLYSTAFF_AVALON",
-      "city": "Bridgewatch",
-      "price": 89900
+      "city": "Fort Sterling",
+      "price": 129989
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_HOLYSTAFF_AVALON",
+      "city": "Thetford",
+      "price": 114979
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_HOLYSTAFF_AVALON",
-      "city": "Brecilien",
-      "price": 111848
+      "city": "Thetford",
+      "price": 138486
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_HOLYSTAFF_AVALON",
@@ -1319,13 +1577,18 @@
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "city": "Fort Sterling",
-      "price": 288
+      "city": "Lymhurst",
+      "price": 114
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "city": "Bridgewatch",
-      "price": 91
+      "city": "Martlock",
+      "price": 482
+    },
+    {
+      "itemId": "T4_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
+      "city": "Fort Sterling",
+      "price": 199
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
@@ -1335,50 +1598,52 @@
     {
       "itemId": "T4_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
       "city": "Brecilien",
-      "price": 117
+      "price": 115
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "city": "Fort Sterling",
-      "price": 3493
-    },
-    {
-      "itemId": "T5_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "city": "Bridgewatch",
-      "price": 474
-    },
-    {
-      "itemId": "T5_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "city": "Caerleon",
-      "price": 585
+      "city": "Martlock",
+      "price": 415
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "city": "Lymhurst",
-      "price": 1785
-    },
-    {
-      "itemId": "T6_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "city": "Brecilien",
-      "price": 9974
+      "city": "Martlock",
+      "price": 1555
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "city": "Lymhurst",
-      "price": 4185
+      "city": "Thetford",
+      "price": 4790
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
-      "price": 0
+      "city": "Martlock",
+      "price": 20000
+    },
+    {
+      "itemId": "T8_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
+      "city": "Thetford",
+      "price": 24948
+    },
+    {
+      "itemId": "T8_ARTEFACT_MAIN_HOLYSTAFF_MORGANA",
+      "city": "Brecilien",
+      "price": 21799
     },
     {
       "itemId": "T4_ARTEFACT_2H_HOLYSTAFF_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 30969
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_HOLYSTAFF_UNDEAD",
+      "city": "Caerleon",
+      "price": 16661
     },
     {
       "itemId": "T5_ARTEFACT_2H_HOLYSTAFF_UNDEAD",
-      "city": "Brecilien",
-      "price": 55473
+      "city": "Lymhurst",
+      "price": 54935
     },
     {
       "itemId": "T6_ARTEFACT_2H_HOLYSTAFF_UNDEAD",
@@ -1394,32 +1659,27 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_NATURESTAFF_HELL",
+      "city": "Martlock",
+      "price": 3498
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_NATURESTAFF_HELL",
       "city": "Caerleon",
       "price": 9998
     },
     {
       "itemId": "T5_ARTEFACT_2H_NATURESTAFF_HELL",
-      "city": "Caerleon",
-      "price": 16073
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_NATURESTAFF_HELL",
-      "city": "Lymhurst",
-      "price": 7483
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_NATURESTAFF_HELL",
-      "city": "Caerleon",
-      "price": 10069
-    },
-    {
-      "itemId": "T6_ARTEFACT_2H_NATURESTAFF_HELL",
-      "city": "Brecilien",
-      "price": 6933
+      "city": "Martlock",
+      "price": 5077
     },
     {
       "itemId": "T7_ARTEFACT_2H_NATURESTAFF_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 13944
     },
     {
       "itemId": "T8_ARTEFACT_2H_NATURESTAFF_HELL",
@@ -1427,71 +1687,75 @@
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
-      "city": "Fort Sterling",
-      "price": 123
-    },
-    {
-      "itemId": "T4_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
-      "city": "Thetford",
-      "price": 125
+      "city": "Martlock",
+      "price": 122
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
       "city": "Bridgewatch",
-      "price": 66
+      "price": 161
     },
     {
-      "itemId": "T5_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
-      "city": "Thetford",
-      "price": 417
-    },
-    {
-      "itemId": "T5_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
-      "city": "Bridgewatch",
-      "price": 456
-    },
-    {
-      "itemId": "T5_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
+      "itemId": "T4_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
       "city": "Caerleon",
-      "price": 763
+      "price": 382
     },
     {
-      "itemId": "T6_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
-      "city": "Thetford",
-      "price": 1613
+      "itemId": "T4_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
+      "city": "Brecilien",
+      "price": 144
     },
     {
-      "itemId": "T6_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
+      "itemId": "T5_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
+      "city": "Martlock",
+      "price": 344
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
       "city": "Bridgewatch",
-      "price": 1608
+      "price": 449
+    },
+    {
+      "itemId": "T5_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
+      "city": "Brecilien",
+      "price": 407
+    },
+    {
+      "itemId": "T6_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
-      "city": "Brecilien",
-      "price": 4462
+      "city": "Martlock",
+      "price": 4100
+    },
+    {
+      "itemId": "T7_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
+      "city": "Thetford",
+      "price": 4491
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_NATURESTAFF_KEEPER",
-      "price": 0
+      "city": "Thetford",
+      "price": 24839
     },
     {
       "itemId": "T4_ARTEFACT_MAIN_NATURESTAFF_AVALON",
-      "city": "Lymhurst",
-      "price": 6983
+      "city": "Caerleon",
+      "price": 9998
     },
     {
       "itemId": "T5_ARTEFACT_MAIN_NATURESTAFF_AVALON",
-      "city": "Lymhurst",
-      "price": 9005
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_MAIN_NATURESTAFF_AVALON",
-      "city": "Lymhurst",
-      "price": 8989
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_MAIN_NATURESTAFF_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 24000
     },
     {
       "itemId": "T8_ARTEFACT_MAIN_NATURESTAFF_AVALON",
@@ -1500,17 +1764,17 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_NATURESTAFF_KEEPER",
-      "price": 0
+      "city": "Caerleon",
+      "price": 4431
     },
     {
       "itemId": "T5_ARTEFACT_2H_NATURESTAFF_KEEPER",
-      "city": "Brecilien",
-      "price": 8785
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_NATURESTAFF_KEEPER",
-      "city": "Brecilien",
-      "price": 21898
+      "city": "Thetford",
+      "price": 25680
     },
     {
       "itemId": "T7_ARTEFACT_2H_NATURESTAFF_KEEPER",
@@ -1518,12 +1782,8 @@
     },
     {
       "itemId": "T8_ARTEFACT_2H_NATURESTAFF_KEEPER",
-      "price": 0
-    },
-    {
-      "itemId": "T4_ARTEFACT_2H_COMBATSTAFF_MORGANA",
-      "city": "Lymhurst",
-      "price": 90
+      "city": "Thetford",
+      "price": 395919
     },
     {
       "itemId": "T4_ARTEFACT_2H_COMBATSTAFF_MORGANA",
@@ -1532,8 +1792,13 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_COMBATSTAFF_MORGANA",
+      "city": "Fort Sterling",
+      "price": 158
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_COMBATSTAFF_MORGANA",
       "city": "Bridgewatch",
-      "price": 118
+      "price": 133
     },
     {
       "itemId": "T4_ARTEFACT_2H_COMBATSTAFF_MORGANA",
@@ -1541,52 +1806,77 @@
       "price": 184
     },
     {
+      "itemId": "T4_ARTEFACT_2H_COMBATSTAFF_MORGANA",
+      "city": "Brecilien",
+      "price": 491
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_COMBATSTAFF_MORGANA",
+      "city": "Martlock",
+      "price": 197
+    },
+    {
       "itemId": "T5_ARTEFACT_2H_COMBATSTAFF_MORGANA",
       "city": "Fort Sterling",
-      "price": 399
+      "price": 140
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_COMBATSTAFF_MORGANA",
+      "city": "Thetford",
+      "price": 294
     },
     {
       "itemId": "T5_ARTEFACT_2H_COMBATSTAFF_MORGANA",
       "city": "Brecilien",
-      "price": 391
+      "price": 389
     },
     {
       "itemId": "T6_ARTEFACT_2H_COMBATSTAFF_MORGANA",
-      "city": "Fort Sterling",
-      "price": 1838
+      "city": "Martlock",
+      "price": 1579
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_COMBATSTAFF_MORGANA",
+      "city": "Thetford",
+      "price": 2742
     },
     {
       "itemId": "T6_ARTEFACT_2H_COMBATSTAFF_MORGANA",
       "city": "Bridgewatch",
-      "price": 1807
+      "price": 1967
     },
     {
       "itemId": "T7_ARTEFACT_2H_COMBATSTAFF_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 4940
     },
     {
       "itemId": "T8_ARTEFACT_2H_COMBATSTAFF_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 23544
     },
     {
       "itemId": "T4_ARTEFACT_2H_QUARTERSTAFF_AVALON",
       "city": "Fort Sterling",
-      "price": 5274
+      "price": 5271
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_QUARTERSTAFF_AVALON",
+      "city": "Caerleon",
+      "price": 47990
     },
     {
       "itemId": "T5_ARTEFACT_2H_QUARTERSTAFF_AVALON",
-      "city": "Fort Sterling",
-      "price": 6943
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_QUARTERSTAFF_AVALON",
-      "city": "Fort Sterling",
-      "price": 11899
+      "city": "Thetford",
+      "price": 12984
     },
     {
       "itemId": "T7_ARTEFACT_2H_QUARTERSTAFF_AVALON",
-      "city": "Fort Sterling",
-      "price": 29987
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_2H_QUARTERSTAFF_AVALON",
@@ -1594,7 +1884,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_DOUBLEBLADEDSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Caerleon",
+      "price": 273994
     },
     {
       "itemId": "T5_ARTEFACT_2H_DOUBLEBLADEDSTAFF_CRYSTAL",
@@ -1606,51 +1897,73 @@
     },
     {
       "itemId": "T7_ARTEFACT_2H_DOUBLEBLADEDSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Thetford",
+      "price": 1562998
     },
     {
       "itemId": "T8_ARTEFACT_2H_DOUBLEBLADEDSTAFF_CRYSTAL",
-      "price": 0
+      "city": "Caerleon",
+      "price": 7499999
     },
     {
       "itemId": "T4_ARTEFACT_2H_TWINSCYTHE_HELL",
       "city": "Lymhurst",
-      "price": 946
+      "price": 940
     },
     {
       "itemId": "T4_ARTEFACT_2H_TWINSCYTHE_HELL",
-      "city": "Brecilien",
-      "price": 824
+      "city": "Martlock",
+      "price": 923
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_TWINSCYTHE_HELL",
+      "city": "Bridgewatch",
+      "price": 1265
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_TWINSCYTHE_HELL",
+      "city": "Caerleon",
+      "price": 3393
     },
     {
       "itemId": "T5_ARTEFACT_2H_TWINSCYTHE_HELL",
-      "city": "Bridgewatch",
-      "price": 2675
+      "city": "Lymhurst",
+      "price": 2288
+    },
+    {
+      "itemId": "T5_ARTEFACT_2H_TWINSCYTHE_HELL",
+      "city": "Caerleon",
+      "price": 3333
     },
     {
       "itemId": "T6_ARTEFACT_2H_TWINSCYTHE_HELL",
-      "city": "Fort Sterling",
-      "price": 6450
+      "city": "Martlock",
+      "price": 6484
     },
     {
       "itemId": "T6_ARTEFACT_2H_TWINSCYTHE_HELL",
       "city": "Thetford",
-      "price": 5985
+      "price": 7489
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_TWINSCYTHE_HELL",
+      "city": "Caerleon",
+      "price": 9951
     },
     {
       "itemId": "T6_ARTEFACT_2H_TWINSCYTHE_HELL",
       "city": "Brecilien",
-      "price": 6015
+      "price": 5479
     },
     {
       "itemId": "T7_ARTEFACT_2H_TWINSCYTHE_HELL",
-      "city": "Fort Sterling",
-      "price": 21000
+      "city": "Lymhurst",
+      "price": 19938
     },
     {
       "itemId": "T7_ARTEFACT_2H_TWINSCYTHE_HELL",
-      "city": "Thetford",
-      "price": 23756
+      "city": "Caerleon",
+      "price": 24990
     },
     {
       "itemId": "T8_ARTEFACT_2H_TWINSCYTHE_HELL",
@@ -1658,7 +1971,13 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_ROCKSTAFF_KEEPER",
-      "price": 0
+      "city": "Martlock",
+      "price": 4288
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_ROCKSTAFF_KEEPER",
+      "city": "Caerleon",
+      "price": 5517
     },
     {
       "itemId": "T5_ARTEFACT_2H_ROCKSTAFF_KEEPER",
@@ -1666,7 +1985,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_ROCKSTAFF_KEEPER",
-      "price": 0
+      "city": "Thetford",
+      "price": 26998
     },
     {
       "itemId": "T7_ARTEFACT_2H_ROCKSTAFF_KEEPER",
@@ -1678,21 +1998,28 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_KNUCKLES_AVALON",
-      "price": 0
+      "city": "Caerleon",
+      "price": 49987
     },
     {
       "itemId": "T5_ARTEFACT_2H_KNUCKLES_AVALON",
-      "city": "Lymhurst",
-      "price": 13000
+      "city": "Bridgewatch",
+      "price": 11892
     },
     {
       "itemId": "T6_ARTEFACT_2H_KNUCKLES_AVALON",
-      "city": "Lymhurst",
-      "price": 15999
+      "city": "Thetford",
+      "price": 39982
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_KNUCKLES_AVALON",
+      "city": "Bridgewatch",
+      "price": 10000
     },
     {
       "itemId": "T7_ARTEFACT_2H_KNUCKLES_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 44943
     },
     {
       "itemId": "T8_ARTEFACT_2H_KNUCKLES_AVALON",
@@ -1700,8 +2027,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_KNUCKLES_HELL",
-      "city": "Bridgewatch",
-      "price": 894
+      "city": "Caerleon",
+      "price": 10999
     },
     {
       "itemId": "T5_ARTEFACT_2H_KNUCKLES_HELL",
@@ -1709,8 +2036,13 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_KNUCKLES_HELL",
+      "city": "Martlock",
+      "price": 6787
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_KNUCKLES_HELL",
       "city": "Brecilien",
-      "price": 2996
+      "price": 10887
     },
     {
       "itemId": "T7_ARTEFACT_2H_KNUCKLES_HELL",
@@ -1718,48 +2050,56 @@
     },
     {
       "itemId": "T8_ARTEFACT_2H_KNUCKLES_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 119951
     },
     {
       "itemId": "T4_ARTEFACT_2H_ICEGAUNTLETS_HELL",
-      "city": "Lymhurst",
-      "price": 1279
+      "city": "Martlock",
+      "price": 891
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_ICEGAUNTLETS_HELL",
+      "city": "Caerleon",
+      "price": 1300
     },
     {
       "itemId": "T5_ARTEFACT_2H_ICEGAUNTLETS_HELL",
-      "city": "Lymhurst",
-      "price": 2698
+      "city": "Martlock",
+      "price": 2138
     },
     {
       "itemId": "T6_ARTEFACT_2H_ICEGAUNTLETS_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 6571
     },
     {
       "itemId": "T7_ARTEFACT_2H_ICEGAUNTLETS_HELL",
-      "city": "Brecilien",
-      "price": 21629
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_2H_ICEGAUNTLETS_HELL",
-      "city": "Brecilien",
-      "price": 85991
+      "price": 0
     },
     {
       "itemId": "T4_ARTEFACT_2H_KNUCKLES_MORGANA",
-      "price": 0
+      "city": "Caerleon",
+      "price": 4459
     },
     {
       "itemId": "T5_ARTEFACT_2H_KNUCKLES_MORGANA",
       "city": "Martlock",
-      "price": 5698
+      "price": 6698
     },
     {
       "itemId": "T6_ARTEFACT_2H_KNUCKLES_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 23972
     },
     {
       "itemId": "T7_ARTEFACT_2H_KNUCKLES_MORGANA",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 99987
     },
     {
       "itemId": "T8_ARTEFACT_2H_KNUCKLES_MORGANA",
@@ -1768,12 +2108,12 @@
     {
       "itemId": "T4_ARTEFACT_2H_KNUCKLES_KEEPER",
       "city": "Lymhurst",
-      "price": 121
+      "price": 136
     },
     {
       "itemId": "T4_ARTEFACT_2H_KNUCKLES_KEEPER",
-      "city": "Fort Sterling",
-      "price": 199
+      "city": "Martlock",
+      "price": 148
     },
     {
       "itemId": "T4_ARTEFACT_2H_KNUCKLES_KEEPER",
@@ -1782,42 +2122,67 @@
     },
     {
       "itemId": "T5_ARTEFACT_2H_KNUCKLES_KEEPER",
-      "city": "Fort Sterling",
-      "price": 420
+      "city": "Lymhurst",
+      "price": 428
     },
     {
       "itemId": "T5_ARTEFACT_2H_KNUCKLES_KEEPER",
-      "city": "Caerleon",
-      "price": 499
+      "city": "Brecilien",
+      "price": 360
     },
     {
       "itemId": "T6_ARTEFACT_2H_KNUCKLES_KEEPER",
-      "city": "Lymhurst",
-      "price": 2164
+      "city": "Martlock",
+      "price": 1778
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_KNUCKLES_KEEPER",
+      "city": "Bridgewatch",
+      "price": 1707
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_KNUCKLES_KEEPER",
+      "city": "Brecilien",
+      "price": 2380
     },
     {
       "itemId": "T7_ARTEFACT_2H_KNUCKLES_KEEPER",
       "city": "Lymhurst",
-      "price": 4666
+      "price": 3028
+    },
+    {
+      "itemId": "T7_ARTEFACT_2H_KNUCKLES_KEEPER",
+      "city": "Martlock",
+      "price": 4441
     },
     {
       "itemId": "T8_ARTEFACT_2H_KNUCKLES_KEEPER",
-      "city": "Lymhurst",
-      "price": 23830
+      "city": "Thetford",
+      "price": 24980
+    },
+    {
+      "itemId": "T8_ARTEFACT_2H_KNUCKLES_KEEPER",
+      "city": "Bridgewatch",
+      "price": 29986
     },
     {
       "itemId": "T4_ARTEFACT_2H_SHAPESHIFTER_MORGANA",
-      "city": "Thetford",
-      "price": 5987
+      "city": "Martlock",
+      "price": 4997
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_SHAPESHIFTER_MORGANA",
+      "city": "Caerleon",
+      "price": 5777
     },
     {
       "itemId": "T5_ARTEFACT_2H_SHAPESHIFTER_MORGANA",
-      "city": "Fort Sterling",
-      "price": 69999
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_2H_SHAPESHIFTER_MORGANA",
-      "price": 0
+      "city": "Brecilien",
+      "price": 49978
     },
     {
       "itemId": "T7_ARTEFACT_2H_SHAPESHIFTER_MORGANA",
@@ -1829,7 +2194,13 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_SHAPESHIFTER_KEEPER",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 6000
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_SHAPESHIFTER_KEEPER",
+      "city": "Brecilien",
+      "price": 5010
     },
     {
       "itemId": "T5_ARTEFACT_2H_SHAPESHIFTER_KEEPER",
@@ -1837,7 +2208,8 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_SHAPESHIFTER_KEEPER",
-      "price": 0
+      "city": "Brecilien",
+      "price": 20379
     },
     {
       "itemId": "T7_ARTEFACT_2H_SHAPESHIFTER_KEEPER",
@@ -1849,8 +2221,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_SHAPESHIFTER_HELL",
-      "city": "Bridgewatch",
-      "price": 8793
+      "city": "Caerleon",
+      "price": 19996
     },
     {
       "itemId": "T5_ARTEFACT_2H_SHAPESHIFTER_HELL",
@@ -1858,7 +2230,18 @@
     },
     {
       "itemId": "T6_ARTEFACT_2H_SHAPESHIFTER_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 19999
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_SHAPESHIFTER_HELL",
+      "city": "Thetford",
+      "price": 79000
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_SHAPESHIFTER_HELL",
+      "city": "Brecilien",
+      "price": 4898
     },
     {
       "itemId": "T7_ARTEFACT_2H_SHAPESHIFTER_HELL",
@@ -1870,21 +2253,43 @@
     },
     {
       "itemId": "T4_ARTEFACT_2H_SHAPESHIFTER_AVALON",
+      "city": "Lymhurst",
+      "price": 8477
+    },
+    {
+      "itemId": "T4_ARTEFACT_2H_SHAPESHIFTER_AVALON",
       "city": "Caerleon",
-      "price": 19000
+      "price": 18995
     },
     {
       "itemId": "T5_ARTEFACT_2H_SHAPESHIFTER_AVALON",
-      "price": 0
+      "city": "Caerleon",
+      "price": 31999
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_SHAPESHIFTER_AVALON",
+      "city": "Lymhurst",
+      "price": 14499
     },
     {
       "itemId": "T6_ARTEFACT_2H_SHAPESHIFTER_AVALON",
       "city": "Caerleon",
-      "price": 19988
+      "price": 19987
+    },
+    {
+      "itemId": "T6_ARTEFACT_2H_SHAPESHIFTER_AVALON",
+      "city": "Brecilien",
+      "price": 19846
     },
     {
       "itemId": "T7_ARTEFACT_2H_SHAPESHIFTER_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 249950
+    },
+    {
+      "itemId": "T8_ARTEFACT_2H_SHAPESHIFTER_AVALON",
+      "city": "Thetford",
+      "price": 779987
     },
     {
       "itemId": "T8_ARTEFACT_2H_SHAPESHIFTER_AVALON",
@@ -1893,81 +2298,94 @@
     },
     {
       "itemId": "T4_ARTEFACT_OFF_SHIELD_AVALON",
-      "city": "Thetford",
-      "price": 48999
-    },
-    {
-      "itemId": "T4_ARTEFACT_OFF_SHIELD_AVALON",
-      "city": "Caerleon",
-      "price": 33969
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_OFF_SHIELD_AVALON",
       "city": "Thetford",
-      "price": 21999
+      "price": 200000
+    },
+    {
+      "itemId": "T6_ARTEFACT_OFF_SHIELD_AVALON",
+      "city": "Martlock",
+      "price": 54999
     },
     {
       "itemId": "T6_ARTEFACT_OFF_SHIELD_AVALON",
       "city": "Thetford",
-      "price": 65980
+      "price": 65973
     },
     {
       "itemId": "T7_ARTEFACT_OFF_SHIELD_AVALON",
-      "city": "Thetford",
-      "price": 46303
-    },
-    {
-      "itemId": "T7_ARTEFACT_OFF_SHIELD_AVALON",
-      "city": "Caerleon",
-      "price": 29999
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_OFF_SHIELD_AVALON",
       "city": "Martlock",
-      "price": 499999
+      "price": 499998
+    },
+    {
+      "itemId": "T8_ARTEFACT_OFF_SHIELD_AVALON",
+      "city": "Thetford",
+      "price": 500000
     },
     {
       "itemId": "T4_ARTEFACT_OFF_SHIELD_HELL",
-      "city": "Fort Sterling",
-      "price": 595
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_OFF_SHIELD_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 9699
+    },
+    {
+      "itemId": "T5_ARTEFACT_OFF_SHIELD_HELL",
+      "city": "Bridgewatch",
+      "price": 2100
     },
     {
       "itemId": "T6_ARTEFACT_OFF_SHIELD_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 4770
+    },
+    {
+      "itemId": "T6_ARTEFACT_OFF_SHIELD_HELL",
+      "city": "Thetford",
+      "price": 8168
     },
     {
       "itemId": "T7_ARTEFACT_OFF_SHIELD_HELL",
-      "city": "Caerleon",
-      "price": 102396
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_OFF_SHIELD_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 91987
     },
     {
       "itemId": "T4_ARTEFACT_OFF_CENSER_AVALON",
-      "price": 0
+      "city": "Martlock",
+      "price": 5403
     },
     {
       "itemId": "T5_ARTEFACT_OFF_CENSER_AVALON",
-      "price": 0
+      "city": "Martlock",
+      "price": 19992
     },
     {
       "itemId": "T6_ARTEFACT_OFF_CENSER_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 29994
     },
     {
       "itemId": "T7_ARTEFACT_OFF_CENSER_AVALON",
       "city": "Thetford",
-      "price": 19994
+      "price": 20162
     },
     {
       "itemId": "T8_ARTEFACT_OFF_CENSER_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 599954
     },
     {
       "itemId": "T4_ARTEFACT_OFF_LAMP_UNDEAD",
@@ -1975,11 +2393,13 @@
     },
     {
       "itemId": "T5_ARTEFACT_OFF_LAMP_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 12896
     },
     {
       "itemId": "T6_ARTEFACT_OFF_LAMP_UNDEAD",
-      "price": 0
+      "city": "Thetford",
+      "price": 31951
     },
     {
       "itemId": "T7_ARTEFACT_OFF_LAMP_UNDEAD",
@@ -1987,23 +2407,32 @@
     },
     {
       "itemId": "T8_ARTEFACT_OFF_LAMP_UNDEAD",
-      "city": "Caerleon",
-      "price": 1299999
+      "price": 0
+    },
+    {
+      "itemId": "T4_ARTEFACT_OFF_ORB_MORGANA",
+      "city": "Martlock",
+      "price": 435
     },
     {
       "itemId": "T4_ARTEFACT_OFF_ORB_MORGANA",
       "city": "Fort Sterling",
-      "price": 192
+      "price": 180
     },
     {
       "itemId": "T4_ARTEFACT_OFF_ORB_MORGANA",
-      "city": "Thetford",
-      "price": 569
+      "city": "Bridgewatch",
+      "price": 89
+    },
+    {
+      "itemId": "T4_ARTEFACT_OFF_ORB_MORGANA",
+      "city": "Caerleon",
+      "price": 966
     },
     {
       "itemId": "T5_ARTEFACT_OFF_ORB_MORGANA",
-      "city": "Lymhurst",
-      "price": 1143
+      "city": "Martlock",
+      "price": 1050
     },
     {
       "itemId": "T6_ARTEFACT_OFF_ORB_MORGANA",
@@ -2011,23 +2440,34 @@
       "price": 1702
     },
     {
-      "itemId": "T7_ARTEFACT_OFF_ORB_MORGANA",
-      "city": "Thetford",
-      "price": 4188
+      "itemId": "T6_ARTEFACT_OFF_ORB_MORGANA",
+      "city": "Martlock",
+      "price": 1564
     },
     {
       "itemId": "T7_ARTEFACT_OFF_ORB_MORGANA",
-      "city": "Bridgewatch",
-      "price": 4274
+      "city": "Lymhurst",
+      "price": 3990
+    },
+    {
+      "itemId": "T7_ARTEFACT_OFF_ORB_MORGANA",
+      "city": "Martlock",
+      "price": 4017
+    },
+    {
+      "itemId": "T7_ARTEFACT_OFF_ORB_MORGANA",
+      "city": "Thetford",
+      "price": 5468
     },
     {
       "itemId": "T7_ARTEFACT_OFF_ORB_MORGANA",
       "city": "Brecilien",
-      "price": 3845
+      "price": 4570
     },
     {
       "itemId": "T8_ARTEFACT_OFF_ORB_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 23954
     },
     {
       "itemId": "T4_ARTEFACT_OFF_SPIKEDSHIELD_MORGANA",
@@ -2035,16 +2475,22 @@
     },
     {
       "itemId": "T5_ARTEFACT_OFF_SPIKEDSHIELD_MORGANA",
-      "price": 0
+      "city": "Caerleon",
+      "price": 45836
     },
     {
       "itemId": "T6_ARTEFACT_OFF_SPIKEDSHIELD_MORGANA",
-      "price": 0
+      "city": "Martlock",
+      "price": 64961
+    },
+    {
+      "itemId": "T6_ARTEFACT_OFF_SPIKEDSHIELD_MORGANA",
+      "city": "Thetford",
+      "price": 64912
     },
     {
       "itemId": "T7_ARTEFACT_OFF_SPIKEDSHIELD_MORGANA",
-      "city": "Fort Sterling",
-      "price": 90747
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_OFF_SPIKEDSHIELD_MORGANA",
@@ -2052,42 +2498,68 @@
     },
     {
       "itemId": "T4_ARTEFACT_OFF_JESTERCANE_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 1981
+    },
+    {
+      "itemId": "T4_ARTEFACT_OFF_JESTERCANE_HELL",
+      "city": "Brecilien",
+      "price": 3665
     },
     {
       "itemId": "T5_ARTEFACT_OFF_JESTERCANE_HELL",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 9879
+    },
+    {
+      "itemId": "T5_ARTEFACT_OFF_JESTERCANE_HELL",
+      "city": "Martlock",
+      "price": 5984
     },
     {
       "itemId": "T6_ARTEFACT_OFF_JESTERCANE_HELL",
-      "city": "Brecilien",
-      "price": 8978
+      "city": "Martlock",
+      "price": 6140
     },
     {
       "itemId": "T7_ARTEFACT_OFF_JESTERCANE_HELL",
-      "price": 0
+      "city": "Caerleon",
+      "price": 29954
     },
     {
       "itemId": "T8_ARTEFACT_OFF_JESTERCANE_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 109996
     },
     {
       "itemId": "T4_ARTEFACT_OFF_HORN_KEEPER",
-      "city": "Thetford",
-      "price": 4900
+      "city": "Martlock",
+      "price": 2471
+    },
+    {
+      "itemId": "T4_ARTEFACT_OFF_HORN_KEEPER",
+      "city": "Fort Sterling",
+      "price": 1424
+    },
+    {
+      "itemId": "T4_ARTEFACT_OFF_HORN_KEEPER",
+      "city": "Caerleon",
+      "price": 2998
     },
     {
       "itemId": "T5_ARTEFACT_OFF_HORN_KEEPER",
-      "city": "Bridgewatch",
-      "price": 7987
+      "city": "Martlock",
+      "price": 10993
     },
     {
       "itemId": "T6_ARTEFACT_OFF_HORN_KEEPER",
-      "price": 0
+      "city": "Brecilien",
+      "price": 19975
     },
     {
       "itemId": "T7_ARTEFACT_OFF_HORN_KEEPER",
-      "price": 0
+      "city": "Martlock",
+      "price": 9979
     },
     {
       "itemId": "T8_ARTEFACT_OFF_HORN_KEEPER",
@@ -2099,12 +2571,18 @@
     },
     {
       "itemId": "T5_ARTEFACT_OFF_DEMONSKULL_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 49966
     },
     {
       "itemId": "T6_ARTEFACT_OFF_DEMONSKULL_HELL",
-      "city": "Lymhurst",
-      "price": 25896
+      "city": "Martlock",
+      "price": 14499
+    },
+    {
+      "itemId": "T6_ARTEFACT_OFF_DEMONSKULL_HELL",
+      "city": "Thetford",
+      "price": 21885
     },
     {
       "itemId": "T7_ARTEFACT_OFF_DEMONSKULL_HELL",
@@ -2112,20 +2590,22 @@
     },
     {
       "itemId": "T8_ARTEFACT_OFF_DEMONSKULL_HELL",
-      "price": 0
+      "city": "Brecilien",
+      "price": 99997
     },
     {
       "itemId": "T4_ARTEFACT_OFF_TALISMAN_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 4979
     },
     {
       "itemId": "T5_ARTEFACT_OFF_TALISMAN_AVALON",
-      "city": "Fort Sterling",
-      "price": 5999
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_OFF_TALISMAN_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 9183
     },
     {
       "itemId": "T7_ARTEFACT_OFF_TALISMAN_AVALON",
@@ -2137,12 +2617,18 @@
     },
     {
       "itemId": "T4_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 469
+    },
+    {
+      "itemId": "T4_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
+      "city": "Caerleon",
+      "price": 798
     },
     {
       "itemId": "T5_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
-      "city": "Brecilien",
-      "price": 1898
+      "city": "Martlock",
+      "price": 1988
     },
     {
       "itemId": "T6_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
@@ -2150,58 +2636,44 @@
       "price": 1995
     },
     {
-      "itemId": "T6_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 1992
-    },
-    {
       "itemId": "T7_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 4339
-    },
-    {
-      "itemId": "T7_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
-      "city": "Caerleon",
-      "price": 6967
+      "city": "Thetford",
+      "price": 4498
     },
     {
       "itemId": "T8_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 27999
+    },
+    {
+      "itemId": "T8_ARTEFACT_OFF_TOWERSHIELD_UNDEAD",
+      "city": "Caerleon",
+      "price": 49999
     },
     {
       "itemId": "T4_ARTEFACT_OFF_TOTEM_KEEPER",
-      "city": "Thetford",
-      "price": 10978
+      "city": "Martlock",
+      "price": 13940
+    },
+    {
+      "itemId": "T5_ARTEFACT_OFF_TOTEM_KEEPER",
+      "city": "Martlock",
+      "price": 15541
     },
     {
       "itemId": "T5_ARTEFACT_OFF_TOTEM_KEEPER",
       "city": "Thetford",
-      "price": 19987
-    },
-    {
-      "itemId": "T5_ARTEFACT_OFF_TOTEM_KEEPER",
-      "city": "Brecilien",
-      "price": 8791
+      "price": 19974
     },
     {
       "itemId": "T6_ARTEFACT_OFF_TOTEM_KEEPER",
       "city": "Thetford",
-      "price": 21985
-    },
-    {
-      "itemId": "T6_ARTEFACT_OFF_TOTEM_KEEPER",
-      "city": "Brecilien",
-      "price": 23964
+      "price": 21981
     },
     {
       "itemId": "T7_ARTEFACT_OFF_TOTEM_KEEPER",
       "city": "Thetford",
-      "price": 94984
-    },
-    {
-      "itemId": "T7_ARTEFACT_OFF_TOTEM_KEEPER",
-      "city": "Brecilien",
-      "price": 59998
+      "price": 99994
     },
     {
       "itemId": "T8_ARTEFACT_OFF_TOTEM_KEEPER",
@@ -2209,13 +2681,7 @@
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_CLOTH_AVALON",
-      "city": "Thetford",
-      "price": 85078
-    },
-    {
-      "itemId": "T4_ARTEFACT_HEAD_CLOTH_AVALON",
-      "city": "Brecilien",
-      "price": 44399
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_CLOTH_AVALON",
@@ -2223,11 +2689,13 @@
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_CLOTH_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 71108
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_CLOTH_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 199484
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_CLOTH_AVALON",
@@ -2239,7 +2707,8 @@
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_CLOTH_MORGANA",
-      "price": 0
+      "city": "Martlock",
+      "price": 44015
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_CLOTH_MORGANA",
@@ -2255,21 +2724,23 @@
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_PLATE_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 2147
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_PLATE_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 7990
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_PLATE_HELL",
       "city": "Brecilien",
-      "price": 6698
+      "price": 6653
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_PLATE_HELL",
-      "city": "Thetford",
-      "price": 38499
+      "city": "Martlock",
+      "price": 29976
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_PLATE_HELL",
@@ -2277,21 +2748,53 @@
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_CLOTH_KEEPER",
-      "city": "Fort Sterling",
-      "price": 1686
+      "city": "Lymhurst",
+      "price": 1468
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_CLOTH_KEEPER",
+      "city": "Martlock",
+      "price": 919
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_CLOTH_KEEPER",
+      "city": "Bridgewatch",
+      "price": 622
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_CLOTH_KEEPER",
+      "city": "Caerleon",
+      "price": 4012
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_CLOTH_KEEPER",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 1271
+    },
+    {
+      "itemId": "T5_ARTEFACT_HEAD_CLOTH_KEEPER",
+      "city": "Martlock",
+      "price": 2473
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_CLOTH_KEEPER",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 9450
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_CLOTH_KEEPER",
+      "city": "Martlock",
+      "price": 7995
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_CLOTH_KEEPER",
+      "city": "Thetford",
+      "price": 9997
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_CLOTH_KEEPER",
-      "city": "Brecilien",
-      "price": 3797
+      "city": "Martlock",
+      "price": 4368
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_CLOTH_KEEPER",
@@ -2299,8 +2802,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_PLATE_FEY",
-      "city": "Thetford",
-      "price": 12989
+      "city": "Bridgewatch",
+      "price": 8886
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_PLATE_FEY",
@@ -2312,6 +2815,16 @@
       "price": 178997
     },
     {
+      "itemId": "T6_ARTEFACT_HEAD_PLATE_FEY",
+      "city": "Martlock",
+      "price": 49999
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_PLATE_FEY",
+      "city": "Brecilien",
+      "price": 34996
+    },
+    {
       "itemId": "T7_ARTEFACT_HEAD_PLATE_FEY",
       "price": 0
     },
@@ -2321,8 +2834,7 @@
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_CLOTH_FEY",
-      "city": "Lymhurst",
-      "price": 12335
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_CLOTH_FEY",
@@ -2330,21 +2842,32 @@
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_CLOTH_FEY",
-      "city": "Fort Sterling",
-      "price": 79997
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_CLOTH_FEY",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 105996
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_CLOTH_FEY",
-      "price": 0
+      "city": "Thetford",
+      "price": 374981
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_CLOTH_HELL",
-      "city": "Thetford",
-      "price": 22890
+      "city": "Martlock",
+      "price": 12974
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_CLOTH_HELL",
+      "city": "Fort Sterling",
+      "price": 15000
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_CLOTH_HELL",
+      "city": "Caerleon",
+      "price": 23995
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_CLOTH_HELL",
@@ -2354,11 +2877,32 @@
     {
       "itemId": "T5_ARTEFACT_HEAD_CLOTH_HELL",
       "city": "Fort Sterling",
-      "price": 43988
+      "price": 28088
+    },
+    {
+      "itemId": "T5_ARTEFACT_HEAD_CLOTH_HELL",
+      "city": "Bridgewatch",
+      "price": 35000
+    },
+    {
+      "itemId": "T5_ARTEFACT_HEAD_CLOTH_HELL",
+      "city": "Caerleon",
+      "price": 30000
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_CLOTH_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 11964
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_CLOTH_HELL",
+      "city": "Fort Sterling",
+      "price": 11656
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_CLOTH_HELL",
+      "city": "Brecilien",
+      "price": 7450
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_CLOTH_HELL",
@@ -2366,15 +2910,48 @@
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_CLOTH_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 190499
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_PLATE_UNDEAD",
-      "price": 0
+      "city": "Bridgewatch",
+      "price": 420
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_PLATE_UNDEAD",
+      "city": "Caerleon",
+      "price": 1698
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_PLATE_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 1698
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_PLATE_UNDEAD",
+      "city": "Lymhurst",
+      "price": 1467
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_PLATE_UNDEAD",
+      "city": "Martlock",
+      "price": 1534
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_PLATE_UNDEAD",
+      "city": "Fort Sterling",
+      "price": 4499
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_PLATE_UNDEAD",
+      "city": "Thetford",
+      "price": 1385
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_PLATE_UNDEAD",
+      "city": "Bridgewatch",
+      "price": 1351
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_PLATE_UNDEAD",
@@ -2383,25 +2960,53 @@
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_PLATE_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 5000
+    },
+    {
+      "itemId": "T7_ARTEFACT_HEAD_PLATE_UNDEAD",
+      "city": "Thetford",
+      "price": 8000
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_PLATE_UNDEAD",
-      "price": 0
+      "city": "Thetford",
+      "price": 68993
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_LEATHER_HELL",
-      "city": "Fort Sterling",
-      "price": 4493
+      "city": "Martlock",
+      "price": 6233
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_LEATHER_HELL",
+      "city": "Bridgewatch",
+      "price": 7121
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_LEATHER_HELL",
-      "city": "Brecilien",
-      "price": 17972
+      "city": "Martlock",
+      "price": 9867
+    },
+    {
+      "itemId": "T5_ARTEFACT_HEAD_LEATHER_HELL",
+      "city": "Bridgewatch",
+      "price": 9995
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_LEATHER_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 9788
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_LEATHER_HELL",
+      "city": "Bridgewatch",
+      "price": 8965
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_LEATHER_HELL",
+      "city": "Brecilien",
+      "price": 47487
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_LEATHER_HELL",
@@ -2409,20 +3014,27 @@
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_LEATHER_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 140000
+    },
+    {
+      "itemId": "T8_ARTEFACT_HEAD_LEATHER_HELL",
+      "city": "Thetford",
+      "price": 109990
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_PLATE_AVALON",
-      "city": "Fort Sterling",
-      "price": 108978
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_PLATE_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 84966
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_PLATE_AVALON",
-      "price": 0
+      "city": "Brecilien",
+      "price": 69955
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_PLATE_AVALON",
@@ -2430,27 +3042,30 @@
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_PLATE_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 1899890
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_LEATHER_AVALON",
-      "city": "Caerleon",
-      "price": 39896
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_LEATHER_AVALON",
-      "city": "Caerleon",
-      "price": 44999
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_LEATHER_AVALON",
-      "city": "Caerleon",
-      "price": 19997
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_LEATHER_AVALON",
-      "city": "Caerleon",
-      "price": 7000
+      "city": "Lymhurst",
+      "price": 34999
+    },
+    {
+      "itemId": "T7_ARTEFACT_HEAD_LEATHER_AVALON",
+      "city": "Brecilien",
+      "price": 9995
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_LEATHER_AVALON",
@@ -2458,16 +3073,18 @@
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_PLATE_KEEPER",
-      "city": "Lymhurst",
-      "price": 8881
+      "city": "Bridgewatch",
+      "price": 9252
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_PLATE_KEEPER",
-      "price": 0
+      "city": "Brecilien",
+      "price": 20880
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_PLATE_KEEPER",
-      "price": 0
+      "city": "Brecilien",
+      "price": 29989
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_PLATE_KEEPER",
@@ -2479,8 +3096,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_LEATHER_FEY",
-      "city": "Bridgewatch",
-      "price": 36998
+      "city": "Lymhurst",
+      "price": 34090
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_LEATHER_FEY",
@@ -2492,18 +3109,8 @@
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_LEATHER_FEY",
-      "city": "Lymhurst",
-      "price": 65000
-    },
-    {
-      "itemId": "T7_ARTEFACT_HEAD_LEATHER_FEY",
-      "city": "Martlock",
-      "price": 126115
-    },
-    {
-      "itemId": "T7_ARTEFACT_HEAD_LEATHER_FEY",
       "city": "Thetford",
-      "price": 90990
+      "price": 114998
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_LEATHER_FEY",
@@ -2515,11 +3122,18 @@
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_LEATHER_UNDEAD",
-      "price": 0
+      "city": "Thetford",
+      "price": 24989
+    },
+    {
+      "itemId": "T5_ARTEFACT_HEAD_LEATHER_UNDEAD",
+      "city": "Bridgewatch",
+      "price": 39957
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_LEATHER_UNDEAD",
-      "price": 0
+      "city": "Bridgewatch",
+      "price": 34564
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_LEATHER_UNDEAD",
@@ -2531,56 +3145,63 @@
     },
     {
       "itemId": "T4_ARTEFACT_HEAD_LEATHER_MORGANA",
-      "city": "Thetford",
-      "price": 196
+      "city": "Martlock",
+      "price": 1057
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_LEATHER_MORGANA",
+      "city": "Bridgewatch",
+      "price": 780
+    },
+    {
+      "itemId": "T4_ARTEFACT_HEAD_LEATHER_MORGANA",
+      "city": "Caerleon",
+      "price": 3997
     },
     {
       "itemId": "T5_ARTEFACT_HEAD_LEATHER_MORGANA",
-      "price": 0
-    },
-    {
-      "itemId": "T6_ARTEFACT_HEAD_LEATHER_MORGANA",
       "city": "Bridgewatch",
-      "price": 5088
+      "price": 3896
     },
     {
       "itemId": "T6_ARTEFACT_HEAD_LEATHER_MORGANA",
-      "city": "Brecilien",
-      "price": 5381
+      "city": "Martlock",
+      "price": 5078
+    },
+    {
+      "itemId": "T6_ARTEFACT_HEAD_LEATHER_MORGANA",
+      "city": "Thetford",
+      "price": 2490
     },
     {
       "itemId": "T7_ARTEFACT_HEAD_LEATHER_MORGANA",
-      "price": 0
+      "city": "Martlock",
+      "price": 4491
+    },
+    {
+      "itemId": "T7_ARTEFACT_HEAD_LEATHER_MORGANA",
+      "city": "Thetford",
+      "price": 5940
     },
     {
       "itemId": "T8_ARTEFACT_HEAD_LEATHER_MORGANA",
       "city": "Thetford",
-      "price": 49971
-    },
-    {
-      "itemId": "T8_ARTEFACT_HEAD_LEATHER_MORGANA",
-      "city": "Brecilien",
-      "price": 18997
+      "price": 45969
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_PLATE_AVALON",
-      "city": "Lymhurst",
-      "price": 63899
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_PLATE_AVALON",
-      "city": "Thetford",
-      "price": 47800
+      "city": "Bridgewatch",
+      "price": 35175
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_PLATE_AVALON",
-      "city": "Thetford",
-      "price": 24999
+      "city": "Bridgewatch",
+      "price": 44977
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_AVALON",
-      "city": "Thetford",
-      "price": 29000
+      "city": "Bridgewatch",
+      "price": 91980
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_PLATE_AVALON",
@@ -2588,8 +3209,7 @@
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_PLATE_AVALON",
-      "city": "Thetford",
-      "price": 1000000
+      "price": 0
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_CLOTH_MORGANA",
@@ -2597,8 +3217,8 @@
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_CLOTH_MORGANA",
-      "city": "Lymhurst",
-      "price": 29983
+      "city": "Brecilien",
+      "price": 28983
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_CLOTH_MORGANA",
@@ -2606,26 +3226,26 @@
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_CLOTH_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 89987
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_CLOTH_MORGANA",
-      "price": 0
+      "city": "Thetford",
+      "price": 449992
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_PLATE_HELL",
-      "city": "Thetford",
-      "price": 24900
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_PLATE_HELL",
-      "city": "Thetford",
-      "price": 23993
+      "city": "Bridgewatch",
+      "price": 16984
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_HELL",
-      "city": "Thetford",
-      "price": 16999
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_PLATE_HELL",
@@ -2633,71 +3253,59 @@
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_PLATE_HELL",
-      "city": "Thetford",
-      "price": 99999
+      "price": 0
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_CLOTH_KEEPER",
-      "city": "Thetford",
-      "price": 895
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_CLOTH_KEEPER",
-      "city": "Brecilien",
-      "price": 2929
+      "city": "Martlock",
+      "price": 644
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_CLOTH_KEEPER",
-      "price": 0
+      "city": "Martlock",
+      "price": 9997
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_CLOTH_KEEPER",
-      "price": 0
+      "city": "Martlock",
+      "price": 13191
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_CLOTH_KEEPER",
-      "city": "Bridgewatch",
-      "price": 4193
-    },
-    {
-      "itemId": "T8_ARTEFACT_ARMOR_CLOTH_KEEPER",
-      "city": "Fort Sterling",
-      "price": 69994
-    },
-    {
-      "itemId": "T8_ARTEFACT_ARMOR_CLOTH_KEEPER",
-      "city": "Brecilien",
-      "price": 18990
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_PLATE_FEY",
-      "city": "Lymhurst",
-      "price": 19000
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_PLATE_FEY",
       "city": "Thetford",
-      "price": 13500
+      "price": 10871
+    },
+    {
+      "itemId": "T8_ARTEFACT_ARMOR_CLOTH_KEEPER",
+      "price": 0
+    },
+    {
+      "itemId": "T4_ARTEFACT_ARMOR_PLATE_FEY",
+      "city": "Caerleon",
+      "price": 69995
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_PLATE_FEY",
-      "city": "Thetford",
-      "price": 157942
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_FEY",
       "city": "Thetford",
-      "price": 179986
+      "price": 199981
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_PLATE_FEY",
-      "city": "Thetford",
-      "price": 139988
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_PLATE_FEY",
       "city": "Thetford",
-      "price": 319956
+      "price": 319972
+    },
+    {
+      "itemId": "T8_ARTEFACT_ARMOR_PLATE_FEY",
+      "city": "Caerleon",
+      "price": 426661
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_CLOTH_FEY",
@@ -2709,25 +3317,38 @@
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_CLOTH_FEY",
-      "price": 0
+      "city": "Martlock",
+      "price": 349998
+    },
+    {
+      "itemId": "T6_ARTEFACT_ARMOR_CLOTH_FEY",
+      "city": "Thetford",
+      "price": 400000
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_CLOTH_FEY",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 339984
+    },
+    {
+      "itemId": "T7_ARTEFACT_ARMOR_CLOTH_FEY",
+      "city": "Thetford",
+      "price": 394000
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_CLOTH_FEY",
-      "price": 0
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_CLOTH_HELL",
-      "city": "Lymhurst",
-      "price": 12987
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_CLOTH_HELL",
       "city": "Thetford",
-      "price": 3069
+      "price": 1600000
+    },
+    {
+      "itemId": "T4_ARTEFACT_ARMOR_CLOTH_HELL",
+      "city": "Martlock",
+      "price": 1737
+    },
+    {
+      "itemId": "T4_ARTEFACT_ARMOR_CLOTH_HELL",
+      "city": "Fort Sterling",
+      "price": 3999
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_CLOTH_HELL",
@@ -2736,12 +3357,28 @@
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_CLOTH_HELL",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 12499
+    },
+    {
+      "itemId": "T6_ARTEFACT_ARMOR_CLOTH_HELL",
+      "city": "Martlock",
+      "price": 6560
+    },
+    {
+      "itemId": "T6_ARTEFACT_ARMOR_CLOTH_HELL",
+      "city": "Fort Sterling",
+      "price": 6989
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_CLOTH_HELL",
       "city": "Thetford",
-      "price": 6900
+      "price": 7500
+    },
+    {
+      "itemId": "T6_ARTEFACT_ARMOR_CLOTH_HELL",
+      "city": "Caerleon",
+      "price": 11545
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_CLOTH_HELL",
@@ -2749,77 +3386,78 @@
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_CLOTH_HELL",
-      "price": 0
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_PLATE_UNDEAD",
-      "city": "Fort Sterling",
-      "price": 2392
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_PLATE_UNDEAD",
       "city": "Thetford",
-      "price": 795
+      "price": 99960
+    },
+    {
+      "itemId": "T4_ARTEFACT_ARMOR_PLATE_UNDEAD",
+      "city": "Martlock",
+      "price": 877
+    },
+    {
+      "itemId": "T4_ARTEFACT_ARMOR_PLATE_UNDEAD",
+      "city": "Caerleon",
+      "price": 1000
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_PLATE_UNDEAD",
-      "city": "Thetford",
-      "price": 6897
+      "city": "Martlock",
+      "price": 2476
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_UNDEAD",
       "city": "Lymhurst",
-      "price": 14496
+      "price": 13989
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_UNDEAD",
       "city": "Martlock",
-      "price": 5000
+      "price": 22222
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_UNDEAD",
       "city": "Fort Sterling",
-      "price": 2472
+      "price": 1766
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_UNDEAD",
       "city": "Thetford",
-      "price": 2974
+      "price": 2969
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_UNDEAD",
       "city": "Brecilien",
-      "price": 34966
+      "price": 34964
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_PLATE_UNDEAD",
       "city": "Thetford",
-      "price": 4400
+      "price": 4870
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_PLATE_UNDEAD",
       "city": "Thetford",
-      "price": 47891
+      "price": 79896
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_LEATHER_HELL",
-      "city": "Lymhurst",
-      "price": 16899
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_LEATHER_HELL",
-      "city": "Brecilien",
-      "price": 27918
+      "city": "Thetford",
+      "price": 21069
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_LEATHER_HELL",
-      "city": "Bridgewatch",
-      "price": 45905
+      "city": "Martlock",
+      "price": 24000
+    },
+    {
+      "itemId": "T5_ARTEFACT_ARMOR_LEATHER_HELL",
+      "city": "Thetford",
+      "price": 144999
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_LEATHER_HELL",
-      "city": "Brecilien",
-      "price": 15546
+      "city": "Caerleon",
+      "price": 29999
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_LEATHER_HELL",
@@ -2835,8 +3473,7 @@
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_LEATHER_AVALON",
-      "city": "Brecilien",
-      "price": 30074
+      "price": 0
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_LEATHER_AVALON",
@@ -2844,8 +3481,13 @@
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_LEATHER_AVALON",
+      "city": "Lymhurst",
+      "price": 38165
+    },
+    {
+      "itemId": "T7_ARTEFACT_ARMOR_LEATHER_AVALON",
       "city": "Brecilien",
-      "price": 48969
+      "price": 48968
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_LEATHER_AVALON",
@@ -2853,33 +3495,29 @@
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 99997
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 249989
+      "city": "Brecilien",
+      "price": 212953
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 234999
+      "price": 0
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 399968
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 4499000
+      "price": 0
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_LEATHER_FEY",
       "city": "Lymhurst",
-      "price": 240000
+      "price": 248992
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_LEATHER_FEY",
@@ -2891,22 +3529,16 @@
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_LEATHER_FEY",
-      "city": "Lymhurst",
-      "price": 270000
-    },
-    {
-      "itemId": "T8_ARTEFACT_ARMOR_LEATHER_FEY",
       "price": 0
     },
     {
-      "itemId": "T4_ARTEFACT_ARMOR_CLOTH_AVALON",
-      "city": "Fort Sterling",
-      "price": 129991
+      "itemId": "T8_ARTEFACT_ARMOR_LEATHER_FEY",
+      "city": "Thetford",
+      "price": 949989
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_CLOTH_AVALON",
-      "city": "Bridgewatch",
-      "price": 110965
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_CLOTH_AVALON",
@@ -2926,21 +3558,18 @@
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_LEATHER_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 6483
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_LEATHER_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 6069
-    },
-    {
-      "itemId": "T5_ARTEFACT_ARMOR_LEATHER_UNDEAD",
-      "city": "Caerleon",
-      "price": 26400
+      "city": "Martlock",
+      "price": 11148
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_LEATHER_UNDEAD",
-      "price": 0
+      "city": "Caerleon",
+      "price": 24999
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_LEATHER_UNDEAD",
@@ -2952,38 +3581,43 @@
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_LEATHER_MORGANA",
-      "city": "Lymhurst",
-      "price": 249
-    },
-    {
-      "itemId": "T4_ARTEFACT_ARMOR_LEATHER_MORGANA",
-      "city": "Fort Sterling",
-      "price": 429
+      "city": "Martlock",
+      "price": 760
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_LEATHER_MORGANA",
       "city": "Thetford",
-      "price": 981
+      "price": 987
     },
     {
       "itemId": "T4_ARTEFACT_ARMOR_LEATHER_MORGANA",
       "city": "Bridgewatch",
-      "price": 299
+      "price": 293
+    },
+    {
+      "itemId": "T5_ARTEFACT_ARMOR_LEATHER_MORGANA",
+      "city": "Martlock",
+      "price": 1996
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_LEATHER_MORGANA",
       "city": "Fort Sterling",
-      "price": 2979
+      "price": 692
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_LEATHER_MORGANA",
       "city": "Bridgewatch",
-      "price": 1797
+      "price": 1620
     },
     {
       "itemId": "T5_ARTEFACT_ARMOR_LEATHER_MORGANA",
-      "city": "Caerleon",
-      "price": 1994
+      "city": "Brecilien",
+      "price": 899
+    },
+    {
+      "itemId": "T6_ARTEFACT_ARMOR_LEATHER_MORGANA",
+      "city": "Lymhurst",
+      "price": 4199
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_LEATHER_MORGANA",
@@ -2992,23 +3626,33 @@
     },
     {
       "itemId": "T6_ARTEFACT_ARMOR_LEATHER_MORGANA",
-      "city": "Fort Sterling",
-      "price": 4487
+      "city": "Bridgewatch",
+      "price": 5938
+    },
+    {
+      "itemId": "T6_ARTEFACT_ARMOR_LEATHER_MORGANA",
+      "city": "Caerleon",
+      "price": 14972
+    },
+    {
+      "itemId": "T7_ARTEFACT_ARMOR_LEATHER_MORGANA",
+      "city": "Martlock",
+      "price": 6490
     },
     {
       "itemId": "T7_ARTEFACT_ARMOR_LEATHER_MORGANA",
       "city": "Bridgewatch",
-      "price": 4299
-    },
-    {
-      "itemId": "T7_ARTEFACT_ARMOR_LEATHER_MORGANA",
-      "city": "Caerleon",
-      "price": 5962
+      "price": 4349
     },
     {
       "itemId": "T8_ARTEFACT_ARMOR_LEATHER_MORGANA",
-      "city": "Brecilien",
-      "price": 29999
+      "city": "Thetford",
+      "price": 69995
+    },
+    {
+      "itemId": "T8_ARTEFACT_ARMOR_LEATHER_MORGANA",
+      "city": "Bridgewatch",
+      "price": 31977
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_PLATE_AVALON",
@@ -3032,8 +3676,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_CLOTH_MORGANA",
-      "city": "Thetford",
-      "price": 6971
+      "city": "Martlock",
+      "price": 8949
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_CLOTH_MORGANA",
@@ -3042,12 +3686,18 @@
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_CLOTH_MORGANA",
+      "city": "Martlock",
+      "price": 5395
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_CLOTH_MORGANA",
       "city": "Brecilien",
-      "price": 9990
+      "price": 9981
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_CLOTH_MORGANA",
-      "price": 0
+      "city": "Martlock",
+      "price": 26891
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_CLOTH_MORGANA",
@@ -3059,32 +3709,18 @@
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_PLATE_HELL",
-      "city": "Lymhurst",
-      "price": 2498
-    },
-    {
-      "itemId": "T4_ARTEFACT_SHOES_PLATE_HELL",
-      "city": "Bridgewatch",
-      "price": 4996
-    },
-    {
-      "itemId": "T4_ARTEFACT_SHOES_PLATE_HELL",
-      "city": "Caerleon",
-      "price": 9949
+      "city": "Martlock",
+      "price": 3662
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_PLATE_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 12993
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_PLATE_HELL",
       "city": "Martlock",
-      "price": 8390
-    },
-    {
-      "itemId": "T6_ARTEFACT_SHOES_PLATE_HELL",
-      "city": "Caerleon",
-      "price": 19989
+      "price": 8389
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_PLATE_HELL",
@@ -3096,43 +3732,78 @@
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_CLOTH_KEEPER",
-      "city": "Fort Sterling",
-      "price": 133
+      "city": "Martlock",
+      "price": 192
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_CLOTH_KEEPER",
-      "city": "Thetford",
-      "price": 203
+      "city": "Caerleon",
+      "price": 4983
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_CLOTH_KEEPER",
-      "price": 0
+      "city": "Martlock",
+      "price": 4359
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_CLOTH_KEEPER",
+      "city": "Brecilien",
+      "price": 1387
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_CLOTH_KEEPER",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 3972
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_CLOTH_KEEPER",
+      "city": "Martlock",
+      "price": 2992
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_CLOTH_KEEPER",
+      "city": "Thetford",
+      "price": 3977
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_CLOTH_KEEPER",
+      "city": "Bridgewatch",
+      "price": 3236
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_CLOTH_KEEPER",
-      "city": "Bridgewatch",
-      "price": 3892
+      "city": "Thetford",
+      "price": 4758
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_CLOTH_KEEPER",
-      "price": 0
+      "city": "Thetford",
+      "price": 27850
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_PLATE_FEY",
-      "city": "Fort Sterling",
-      "price": 7200
+      "city": "Lymhurst",
+      "price": 4663
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_PLATE_FEY",
-      "price": 0
+      "city": "Thetford",
+      "price": 18000
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_PLATE_FEY",
-      "price": 0
+      "city": "Martlock",
+      "price": 29999
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_PLATE_FEY",
+      "city": "Bridgewatch",
+      "price": 26999
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_PLATE_FEY",
+      "city": "Brecilien",
+      "price": 37882
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_PLATE_FEY",
@@ -3144,21 +3815,28 @@
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_CLOTH_FEY",
-      "city": "Lymhurst",
-      "price": 7995
+      "city": "Martlock",
+      "price": 6999
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_CLOTH_FEY",
-      "price": 0
+      "city": "Martlock",
+      "price": 29997
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_CLOTH_FEY",
+      "city": "Bridgewatch",
+      "price": 39992
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_CLOTH_FEY",
-      "city": "Fort Sterling",
-      "price": 60000
+      "city": "Martlock",
+      "price": 68980
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_CLOTH_FEY",
-      "price": 0
+      "city": "Thetford",
+      "price": 127997
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_CLOTH_FEY",
@@ -3166,70 +3844,138 @@
       "price": 350000
     },
     {
-      "itemId": "T4_ARTEFACT_SHOES_CLOTH_HELL",
+      "itemId": "T8_ARTEFACT_SHOES_CLOTH_FEY",
       "city": "Fort Sterling",
-      "price": 1103
+      "price": 398983
+    },
+    {
+      "itemId": "T8_ARTEFACT_SHOES_CLOTH_FEY",
+      "city": "Thetford",
+      "price": 300000
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_CLOTH_HELL",
-      "city": "Thetford",
-      "price": 942
+      "city": "Martlock",
+      "price": 1111
+    },
+    {
+      "itemId": "T4_ARTEFACT_SHOES_CLOTH_HELL",
+      "city": "Fort Sterling",
+      "price": 991
+    },
+    {
+      "itemId": "T4_ARTEFACT_SHOES_CLOTH_HELL",
+      "city": "Caerleon",
+      "price": 4894
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_CLOTH_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 4769
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_CLOTH_HELL",
+      "city": "Fort Sterling",
+      "price": 1784
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_CLOTH_HELL",
+      "city": "Caerleon",
+      "price": 14999
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_CLOTH_HELL",
+      "city": "Brecilien",
+      "price": 4398
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_CLOTH_HELL",
+      "city": "Fort Sterling",
+      "price": 6504
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_CLOTH_HELL",
       "city": "Thetford",
-      "price": 6984
+      "price": 7228
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_CLOTH_HELL",
+      "city": "Caerleon",
+      "price": 19976
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_CLOTH_HELL",
+      "city": "Brecilien",
+      "price": 3481
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_CLOTH_HELL",
-      "price": 0
+      "city": "Brecilien",
+      "price": 21500
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_CLOTH_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 96985
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_PLATE_UNDEAD",
-      "city": "Bridgewatch",
-      "price": 553
+      "city": "Martlock",
+      "price": 1792
+    },
+    {
+      "itemId": "T4_ARTEFACT_SHOES_PLATE_UNDEAD",
+      "city": "Thetford",
+      "price": 3493
+    },
+    {
+      "itemId": "T4_ARTEFACT_SHOES_PLATE_UNDEAD",
+      "city": "Caerleon",
+      "price": 1969
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_PLATE_UNDEAD",
-      "price": 0
+      "city": "Martlock",
+      "price": 13985
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_PLATE_UNDEAD",
+      "city": "Thetford",
+      "price": 7988
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_PLATE_UNDEAD",
+      "city": "Lymhurst",
+      "price": 3993
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_PLATE_UNDEAD",
       "city": "Martlock",
-      "price": 5485
+      "price": 5976
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_PLATE_UNDEAD",
       "city": "Fort Sterling",
-      "price": 7998
-    },
-    {
-      "itemId": "T6_ARTEFACT_SHOES_PLATE_UNDEAD",
-      "city": "Thetford",
-      "price": 8864
-    },
-    {
-      "itemId": "T6_ARTEFACT_SHOES_PLATE_UNDEAD",
-      "city": "Bridgewatch",
       "price": 2985
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_PLATE_UNDEAD",
+      "city": "Thetford",
+      "price": 7797
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_PLATE_UNDEAD",
+      "city": "Bridgewatch",
+      "price": 2190
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_PLATE_UNDEAD",
       "city": "Brecilien",
-      "price": 24996
+      "price": 19996
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_PLATE_UNDEAD",
-      "city": "Brecilien",
-      "price": 4786
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_PLATE_UNDEAD",
@@ -3237,7 +3983,8 @@
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_LEATHER_HELL",
-      "price": 0
+      "city": "Martlock",
+      "price": 10984
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_HELL",
@@ -3245,13 +3992,13 @@
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_LEATHER_HELL",
-      "city": "Lymhurst",
-      "price": 8473
+      "city": "Caerleon",
+      "price": 79985
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_LEATHER_HELL",
       "city": "Brecilien",
-      "price": 6939
+      "price": 10800
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_LEATHER_HELL",
@@ -3259,56 +4006,40 @@
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_LEATHER_HELL",
-      "price": 0
+      "city": "Thetford",
+      "price": 139993
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 7997
-    },
-    {
-      "itemId": "T5_ARTEFACT_SHOES_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 7989
-    },
-    {
-      "itemId": "T5_ARTEFACT_SHOES_PLATE_KEEPER",
-      "city": "Brecilien",
-      "price": 6879
-    },
-    {
-      "itemId": "T6_ARTEFACT_SHOES_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 18999
-    },
-    {
-      "itemId": "T6_ARTEFACT_SHOES_PLATE_KEEPER",
-      "city": "Brecilien",
-      "price": 86998
-    },
-    {
-      "itemId": "T7_ARTEFACT_SHOES_PLATE_KEEPER",
-      "city": "Thetford",
-      "price": 54999
-    },
-    {
-      "itemId": "T7_ARTEFACT_SHOES_PLATE_KEEPER",
-      "city": "Brecilien",
-      "price": 55999
-    },
-    {
-      "itemId": "T8_ARTEFACT_SHOES_PLATE_KEEPER",
       "price": 0
     },
     {
-      "itemId": "T4_ARTEFACT_SHOES_LEATHER_FEY",
-      "city": "Lymhurst",
-      "price": 139000
+      "itemId": "T5_ARTEFACT_SHOES_PLATE_KEEPER",
+      "city": "Martlock",
+      "price": 32987
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_PLATE_KEEPER",
+      "city": "Thetford",
+      "price": 7982
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_PLATE_KEEPER",
+      "price": 0
+    },
+    {
+      "itemId": "T7_ARTEFACT_SHOES_PLATE_KEEPER",
+      "city": "Thetford",
+      "price": 82999
+    },
+    {
+      "itemId": "T8_ARTEFACT_SHOES_PLATE_KEEPER",
+      "city": "Martlock",
+      "price": 350000
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_LEATHER_FEY",
-      "city": "Bridgewatch",
-      "price": 75000
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_FEY",
@@ -3320,13 +4051,7 @@
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_LEATHER_FEY",
-      "city": "Martlock",
-      "price": 85000
-    },
-    {
-      "itemId": "T7_ARTEFACT_SHOES_LEATHER_FEY",
-      "city": "Thetford",
-      "price": 90000
+      "price": 0
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_LEATHER_FEY",
@@ -3334,46 +4059,67 @@
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_CLOTH_AVALON",
-      "city": "Thetford",
-      "price": 11996
+      "city": "Lymhurst",
+      "price": 19944
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_CLOTH_AVALON",
-      "city": "Brecilien",
-      "price": 11992
+      "city": "Caerleon",
+      "price": 7000000
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_CLOTH_AVALON",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 20790
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_CLOTH_AVALON",
+      "city": "Martlock",
+      "price": 17688
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_CLOTH_AVALON",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 27896
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_CLOTH_AVALON",
+      "city": "Thetford",
+      "price": 50000
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_CLOTH_AVALON",
-      "price": 0
+      "city": "Lymhurst",
+      "price": 88959
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_CLOTH_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 1400062
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_LEATHER_AVALON",
-      "city": "Lymhurst",
-      "price": 117984
+      "price": 0
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 79999
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_LEATHER_AVALON",
-      "price": 0
+      "city": "Thetford",
+      "price": 80000
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_LEATHER_AVALON",
-      "price": 0
+      "city": "Fort Sterling",
+      "price": 159978
+    },
+    {
+      "itemId": "T7_ARTEFACT_SHOES_LEATHER_AVALON",
+      "city": "Thetford",
+      "price": 159000
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_LEATHER_AVALON",
@@ -3385,16 +4131,28 @@
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_UNDEAD",
-      "price": 0
+      "city": "Thetford",
+      "price": 7486
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_LEATHER_UNDEAD",
+      "city": "Bridgewatch",
+      "price": 10988
+    },
+    {
+      "itemId": "T5_ARTEFACT_SHOES_LEATHER_UNDEAD",
+      "city": "Brecilien",
+      "price": 7498
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_LEATHER_UNDEAD",
-      "city": "Brecilien",
-      "price": 19459
+      "city": "Bridgewatch",
+      "price": 22899
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_LEATHER_UNDEAD",
-      "price": 0
+      "city": "Thetford",
+      "price": 154996
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_LEATHER_UNDEAD",
@@ -3403,85 +4161,117 @@
     {
       "itemId": "T4_ARTEFACT_SHOES_LEATHER_MORGANA",
       "city": "Lymhurst",
-      "price": 772
+      "price": 754
     },
     {
       "itemId": "T4_ARTEFACT_SHOES_LEATHER_MORGANA",
       "city": "Martlock",
-      "price": 1077
+      "price": 1291
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_MORGANA",
       "city": "Lymhurst",
-      "price": 14996
+      "price": 14980
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_MORGANA",
       "city": "Martlock",
-      "price": 19971
+      "price": 19957
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_MORGANA",
       "city": "Fort Sterling",
-      "price": 14949
+      "price": 15966
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_MORGANA",
       "city": "Thetford",
-      "price": 17782
+      "price": 17777
     },
     {
       "itemId": "T5_ARTEFACT_SHOES_LEATHER_MORGANA",
       "city": "Bridgewatch",
-      "price": 11140
+      "price": 15975
     },
     {
-      "itemId": "T5_ARTEFACT_SHOES_LEATHER_MORGANA",
-      "city": "Brecilien",
-      "price": 17450
+      "itemId": "T6_ARTEFACT_SHOES_LEATHER_MORGANA",
+      "city": "Lymhurst",
+      "price": 38964
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_LEATHER_MORGANA",
+      "city": "Martlock",
+      "price": 29000
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_LEATHER_MORGANA",
+      "city": "Fort Sterling",
+      "price": 26580
     },
     {
       "itemId": "T6_ARTEFACT_SHOES_LEATHER_MORGANA",
       "city": "Thetford",
-      "price": 23499
+      "price": 22996
+    },
+    {
+      "itemId": "T6_ARTEFACT_SHOES_LEATHER_MORGANA",
+      "city": "Bridgewatch",
+      "price": 24990
     },
     {
       "itemId": "T7_ARTEFACT_SHOES_LEATHER_MORGANA",
-      "price": 0
+      "city": "Martlock",
+      "price": 13998
+    },
+    {
+      "itemId": "T7_ARTEFACT_SHOES_LEATHER_MORGANA",
+      "city": "Fort Sterling",
+      "price": 19782
+    },
+    {
+      "itemId": "T7_ARTEFACT_SHOES_LEATHER_MORGANA",
+      "city": "Thetford",
+      "price": 18195
     },
     {
       "itemId": "T8_ARTEFACT_SHOES_LEATHER_MORGANA",
-      "price": 0
+      "city": "Martlock",
+      "price": 64996
     },
     {
       "itemId": "T4_SKILLBOOK_STANDARD",
       "city": "Lymhurst",
-      "price": 25235
+      "price": 27734
     },
     {
       "itemId": "T4_SKILLBOOK_STANDARD",
       "city": "Martlock",
-      "price": 25000
+      "price": 25963
     },
     {
       "itemId": "T4_SKILLBOOK_STANDARD",
       "city": "Fort Sterling",
-      "price": 25093
+      "price": 26974
+    },
+    {
+      "itemId": "T4_SKILLBOOK_STANDARD",
+      "city": "Thetford",
+      "price": 25948
     },
     {
       "itemId": "T4_SKILLBOOK_STANDARD",
       "city": "Bridgewatch",
-      "price": 25675
+      "price": 26791
     },
     {
       "itemId": "T4_SKILLBOOK_STANDARD",
       "city": "Caerleon",
-      "price": 25959
+      "price": 23846
     },
     {
       "itemId": "T4_SKILLBOOK_STANDARD",
       "city": "Brecilien",
-      "price": 23978
+      "price": 24094
     },
     {
       "itemId": "T5_SKILLBOOK_STANDARD",
