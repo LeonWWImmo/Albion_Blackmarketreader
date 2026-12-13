@@ -10,6 +10,14 @@ Keep them short and player-friendly (not technical), and without emoji.
 
 ## Unreleased
 
+- New: Blackmarket Reader Premium, 4.99 a month, cancel any time. Every free tool stays free - Premium adds live prices and new tools on top. All of it on the new Premium page.
+- Premium, City Flipper: every item in every city and the Black Market on live prices, fresh every 30 minutes. City to city flips and Black Market deals with price age and sales per day.
+- Premium, Enchant Flipper: buy gear, put runes, souls or relics in and sell it one step higher - in the same city or where it pays more.
+- Premium, City Crafter: buy, craft and sell in one city, nothing to carry. Every craft ranked by profit a day. Without Premium you still see the top 3 crafts of Lymhurst.
+- Premium, Focus Planner: type your focus and get the day's plan - what to craft, where and how often, ranked by silver per focus point.
+- Premium, live crafting: the Crafting Calculator, BM Crafter, Refining Calculator and Food & Potion Crafter on live prices, each price marked live or daily.
+- Premium, price alerts: name your price on up to 25 items and get a ping in your own Discord channel when the market hits it.
+- Premium, Guild Pro: a ZvZ report in Discord after every big fight, up to 5 guilds per server and attendance over 30 and 90 days.
 - The Dashboard is now called Blackmarket Flipper: same Black Market deals, a clearer name.
 - Journal profit is now much more accurate: higher tiers and enchanted items fill journals far faster than the tools used to count, and the journal sale now follows your tax setting.
 - Small "i" icons next to more settings and columns explain what a number means, in every tool.

@@ -3,11 +3,11 @@
 import { createAuthService, type AuthService } from "@shared/auth/authService";
 
 /**
- * Off until launch: visitors see nothing of premium (account panel, /premium).
+ * On since the launch (was off before: visitors saw nothing of premium, account panel, /premium).
  * `localStorage["bmr-premium-preview"] = "1"` shows it for testing. This only hides: the server has
  * its own gate (PREMIUM_LAUNCHED / PREMIUM_TESTERS, api/billing.js).
  */
-export const PREMIUM_OPEN = false;
+export const PREMIUM_OPEN = true;
 
 export function premiumVisible(): boolean {
   if (PREMIUM_OPEN) return true;
