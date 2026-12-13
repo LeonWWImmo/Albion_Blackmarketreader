@@ -90,7 +90,7 @@ export function CityCrafterPage() {
   const specsSet = Object.values(specs.progress.specs).filter((n) => n > 0).length + Object.values(specs.progress.masteries).filter((n) => n > 0).length;
 
   useSeo({
-    title: "City Crafter | Blackmarket Reader",
+    title: "Albion Online City Crafter | Blackmarket Reader",
     description: "Buy, craft and sell in one Albion Online city: every craft priced live, ranked by what it earns a day.",
     canonical: "https://blackmarketreader.com/city-crafter",
     noindex: !PREMIUM_OPEN

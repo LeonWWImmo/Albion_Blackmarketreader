@@ -10,9 +10,9 @@ export function assetUrl(path: string): string {
 export const assets = {
   logo: assetUrl("picture/testo ohne background.png"),
   avatarFallback: assetUrl("picture/accountsymbol.png"),
-  bmCrafterPreview: assetUrl("picture/bm-crafter-table.png"),
-  craftingCalcPreview: assetUrl("picture/crafting-calc-preview.png"),
-  refiningCalcPreview: assetUrl("picture/refining-calc-preview.png"),
+  bmCrafterPreview: assetUrl("picture/bm-crafter-table.webp"),
+  craftingCalcPreview: assetUrl("picture/crafting-calc-preview.webp"),
+  refiningCalcPreview: assetUrl("picture/refining-calc-preview.webp"),
   foodPotionCrafterPreview: assetUrl("picture/food-potion-crafter-preview.png"),
   favicon: assetUrl("favicon.ico")
 };

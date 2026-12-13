@@ -22,7 +22,8 @@ for (const id of ids) {
   const dest = path.join(iconsDir, `${id}.png`);
   try { await fs.access(dest); skip += 1; continue; } catch { /* download */ }
   try {
-    const res = await fetch(`${CDN}/${id}.png?quality=1`);
+    // 168 px like the rest of public/itemicons: shown at most 84 CSS px, sharp on 2x screens
+    const res = await fetch(`${CDN}/${id}.png?quality=1&size=168`);
     if (!res.ok) { fail += 1; console.log("FAIL", id, res.status); continue; }
     const buf = Buffer.from(await res.arrayBuffer());
     await fs.writeFile(dest, buf);

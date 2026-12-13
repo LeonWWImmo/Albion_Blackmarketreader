@@ -367,12 +367,12 @@ async function loadResultsByRegion(region: MarketRegion): Promise<ResultItem[]> 
       }
     }
   } catch {
-    // keep loading legacy sparse result shards below
+    // keep loading the Black Market shards below
   }
 
-  const files = region === "eu"
-    ? ["results-crafting-eu.js", "results-eu.js", "results-eu-1.js", "results-eu-2.js"]
-    : ["results-crafting-us.js", "results.js", "results-1.js", "results-2.js"];
+  // The shards the Dashboard uses. (results-crafting-<region>.js was the same prices as the JSON
+  // above, row by row, and is no longer made; results.js / results-eu.js do not exist.)
+  const files = region === "eu" ? ["results-eu-1.js", "results-eu-2.js"] : ["results-1.js", "results-2.js"];
 
   for (const file of files) {
     try {

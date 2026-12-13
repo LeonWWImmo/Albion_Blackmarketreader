@@ -137,8 +137,10 @@ export function enchantsForTier(tier: Tier): ReadonlyArray<Enchant> {
   return ENCHANTS.filter((enchant) => isEnchantAvailable(tier, enchant));
 }
 
+// 160 px: the largest icon here is 70 CSS px (side panel), so it stays sharp on 2x screens, at
+// about half the bytes of the 217 px default (the page shows ~270 of them)
 function iconFor(materialKey: MaterialKey, tier: Tier, enchant: Enchant): string {
-  return `https://render.albiononline.com/v1/item/${refinedItemIdFor(materialKey, tier, enchant)}.png`;
+  return `https://render.albiononline.com/v1/item/${refinedItemIdFor(materialKey, tier, enchant)}.png?size=160`;
 }
 
 function labelFor(tier: Tier, enchant: Enchant): string {

@@ -107,6 +107,10 @@ Everything premium is built and hidden; the launch is these switches, in this or
 - Line endings: `.gitattributes` stores LF; whatever an editor writes is normalized on commit. A
   hook warns before a commit that rewrites whole files.
 - `CHANGELOG.md`: player-friendly bullets under `## Unreleased`, no emoji.
+- Material Symbols: only the icons in `icon_names` load (`index.html` and the same URL in
+  `bmCrafter.css`, sorted); a new icon goes into both (`src/shared/ui/iconFont.test.ts` checks).
+  Images: `public/itemicons` are 168 px, crests 256 px, big screenshots get a `.webp` beside the PNG
+  (PNG stays for og:image); Albion render icons take `?size=` (e.g. 160) when shown small.
 - Guild data is private per account for now (shared guild-wide data is a later step).
 - Albion's cache in front of the killboard sometimes serves pages that are days old (`Age` header):
   `api/_lib/gameinfo.js` asks such a page once more past it. The Americas host gets a 16 s timeout.

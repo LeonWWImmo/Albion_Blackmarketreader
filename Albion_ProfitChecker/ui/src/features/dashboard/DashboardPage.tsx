@@ -1083,7 +1083,7 @@ export function DashboardPage() {
                 <span className="premium-badge"><span className="premium-dot" />New</span>
               </div>
               <button className="premium-preview" type="button" onClick={() => setShowPremiumPreview(true)}>
-                <img src={assetUrl("picture/bm-crafter-table.png")} alt="Blackmarket Crafter tool preview" />
+                <img src={assetUrl("picture/bm-crafter-table.webp")} alt="Blackmarket Crafter tool preview" />
               </button>
               <a className="premium-button" href="/#bm-crafter-access">Crafting tools</a>
             </div>
@@ -1235,7 +1235,7 @@ export function DashboardPage() {
         <div className="preview-modal" onClick={() => setShowPremiumPreview(false)}>
           <div className="preview-card" onClick={(e) => e.stopPropagation()}>
             <button className="preview-close" onClick={() => setShowPremiumPreview(false)} aria-label="Close preview">x</button>
-            <img src={assetUrl("picture/bm-crafter-table.png")} alt="Blackmarket Crafter full tool preview" />
+            <img src={assetUrl("picture/bm-crafter-table.webp")} alt="Blackmarket Crafter full tool preview" />
           </div>
         </div>
       ) : null}

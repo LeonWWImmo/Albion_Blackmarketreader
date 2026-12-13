@@ -20,7 +20,6 @@ const REGION_DELAY_MS = 20000;
 
 const rootDir = process.cwd();
 const publicDataDir = path.join(rootDir, "public", "data");
-const publicDir = path.join(rootDir, "public");
 const recipesPath = path.join(rootDir, "public", "items-categorized-crafting.json");
 
 function sleep(ms) {
@@ -264,29 +263,6 @@ function buildCraftingResultsPayload(region, itemIds, priceMap) {
   };
 }
 
-function buildLegacyCraftingRows(itemIds, priceMap) {
-  const rows = [];
-
-  for (const itemId of itemIds) {
-    const tierMatch = itemId.match(/^T(\d+)_/);
-    const enchantMatch = itemId.match(/@(\d+)$/);
-    const tier = tierMatch ? Number(tierMatch[1]) : 0;
-    const enchant = enchantMatch ? Number(enchantMatch[1]) : 0;
-
-    for (const city of CITIES) {
-      rows.push({
-        city,
-        id: itemId,
-        price: Number(priceMap.get(`${itemId}::${city}`)?.price || 0),
-        tier,
-        enchant
-      });
-    }
-  }
-
-  return rows;
-}
-
 async function loadRecipeIds() {
   const payload = JSON.parse(await fs.readFile(recipesPath, "utf8"));
   const categories = Array.isArray(payload?.categories) ? payload.categories : [];
@@ -319,13 +295,6 @@ async function loadRecipeIds() {
 async function writeJson(filename, payload) {
   await fs.mkdir(publicDataDir, { recursive: true });
   await fs.writeFile(path.join(publicDataDir, filename), `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-}
-
-async function writeLegacyResults(region, itemIds, priceMap) {
-  await fs.mkdir(publicDir, { recursive: true });
-  const payload = buildLegacyCraftingRows(itemIds, priceMap);
-  const filename = `results-crafting-${region}.js`;
-  await fs.writeFile(path.join(publicDir, filename), `window.resultsCrafting = ${JSON.stringify(payload)};\n`, "utf8");
 }
 
 async function refreshRegion(region) {
@@ -374,7 +343,6 @@ async function refreshRegion(region) {
   await writeJson(`materials-${region}.json`, buildMaterialsAnyPayload(region, materialItemIds, materialPrices));
   await writeJson(`artefacts-${region}.json`, buildArtefactsPayload(region, specialItemIds, specialPrices));
   await writeJson(`crafting-results-${region}.json`, buildCraftingResultsPayload(region, craftedItemIds, craftedPrices));
-  await writeLegacyResults(region, craftedItemIds, craftedPrices);
 
   console.log(`[${region}] refresh complete`);
 }

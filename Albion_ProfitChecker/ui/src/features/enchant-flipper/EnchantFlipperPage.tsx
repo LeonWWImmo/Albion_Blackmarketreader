@@ -245,7 +245,7 @@ export function EnchantFlipperPage() {
   }, [index]);
 
   useSeo({
-    title: "Enchant Flipper | Blackmarket Reader",
+    title: "Albion Online Enchant Flipper | Blackmarket Reader",
     description: "Live Albion Online enchant flips: buy gear, add runes, souls or relics and sell it higher, in the same city or another one, after tax.",
     canonical: "https://blackmarketreader.com/enchant-flipper",
     noindex: !PREMIUM_OPEN

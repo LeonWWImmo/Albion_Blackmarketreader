@@ -193,7 +193,7 @@ export function PremiumPage() {
   const { meta, layers } = useToolAccount("/premium", null, region, setRegion);
 
   useSeo({
-    title: "Premium | Blackmarket Reader",
+    title: "Premium: Live Albion Online Market Tools | Blackmarket Reader",
     description:
       "Blackmarket Reader Premium: the City Flipper and Enchant Flipper on live prices every 30 minutes, price alerts in Discord, Guild Pro with ZvZ reports, live prices in every calculator, the City Crafter and the Focus Planner. Every free tool stays free.",
     canonical: "https://blackmarketreader.com/premium",

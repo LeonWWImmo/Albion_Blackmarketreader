@@ -90,7 +90,7 @@ export function FocusPlannerPage() {
   const specsSet = Object.values(specs.progress.specs).filter((n) => n > 0).length + Object.values(specs.progress.masteries).filter((n) => n > 0).length;
 
   useSeo({
-    title: "Focus Planner | Blackmarket Reader",
+    title: "Albion Online Focus Planner | Blackmarket Reader",
     description: "Spend your Albion Online focus where it pays most: every craft priced with focus and your specs, ranked by silver per focus point.",
     canonical: "https://blackmarketreader.com/focus-planner",
     noindex: !PREMIUM_OPEN

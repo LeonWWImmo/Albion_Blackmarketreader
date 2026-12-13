@@ -445,7 +445,9 @@ export function LandingPage() {
               <figure className="screen-card">
                 <img
                   className="zoomable"
-                  src={assetUrl("picture/Silver-dashboard.png")}
+                  src={assetUrl("picture/Silver-dashboard.webp")}
+                  loading="lazy"
+                  decoding="async"
                   alt="Blackmarket Flipper silver profit"
                   onClick={(event) => setZoomSrc((event.currentTarget as HTMLImageElement).src)}
                 />
@@ -454,7 +456,9 @@ export function LandingPage() {
               <figure className="screen-card offset">
                 <img
                   className="zoomable"
-                  src={assetUrl("picture/Profit-Dashboard.png")}
+                  src={assetUrl("picture/Profit-Dashboard.webp")}
+                  loading="lazy"
+                  decoding="async"
                   alt="Blackmarket Flipper percent profit"
                   onClick={(event) => setZoomSrc((event.currentTarget as HTMLImageElement).src)}
                 />

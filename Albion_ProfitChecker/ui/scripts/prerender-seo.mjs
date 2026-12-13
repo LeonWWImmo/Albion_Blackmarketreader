@@ -229,7 +229,69 @@ const GUIDE_ROUTES = [
   })),
 ];
 
-ROUTES.push(...GUIDE_ROUTES);
+/**
+ * The premium pages, once premium is open. Without their own HTML a crawler would get the
+ * homepage's title and canonical here. Same title and description as the page's useSeo; only
+ * meta and the noscript text, never premium data (that stays behind /api/market for subscribers).
+ */
+const PREMIUM_OFFER = { "@type": "Offer", price: "4.99", priceCurrency: "EUR" };
+const PREMIUM_OG_IMAGE = `${SITE}/picture/premium-preview.png`;
+const PREMIUM_ROUTES = [
+  {
+    path: "premium",
+    title: "Premium: Live Albion Online Market Tools | Blackmarket Reader",
+    description:
+      "Blackmarket Reader Premium: the City Flipper and Enchant Flipper on live prices every 30 minutes, price alerts in Discord, Guild Pro with ZvZ reports, live prices in every calculator, the City Crafter and the Focus Planner. Every free tool stays free.",
+    keywords: "Blackmarket Reader Premium, Albion Online live prices, Albion Online flipper, Albion price alerts, Albion guild tools",
+    h1: "Blackmarket Reader Premium",
+    ogImage: PREMIUM_OG_IMAGE,
+    offer: PREMIUM_OFFER,
+    intro:
+      "Premium adds live Albion Online prices, refreshed every 30 minutes, to Blackmarket Reader: the City Flipper, the Enchant Flipper, the City Crafter and the Focus Planner, live prices in every calculator, price alerts in Discord and Guild Pro with ZvZ reports. 4.99 a month, cancel any time. Every free tool stays free.",
+  },
+  {
+    path: "city-flipper",
+    title: "Albion Online City Flipper | Blackmarket Reader",
+    description: "Live Albion Online flips between every city and the Black Market, after tax, from prices refreshed every 30 minutes.",
+    keywords: "Albion Online flipping, Albion market flipper, Albion city flip, Albion Black Market flip, Albion trading",
+    h1: "Albion Online City Flipper",
+    ogImage: PREMIUM_OG_IMAGE,
+    offer: PREMIUM_OFFER,
+    intro: toolContent["city-flipper"].quick.tagline,
+  },
+  {
+    path: "enchant-flipper",
+    title: "Albion Online Enchant Flipper | Blackmarket Reader",
+    description: "Live Albion Online enchant flips: buy gear, add runes, souls or relics and sell it higher, in the same city or another one, after tax.",
+    keywords: "Albion Online enchanting profit, Albion enchant flip, Albion runes souls relics, Albion enchanting calculator",
+    h1: "Albion Online Enchant Flipper",
+    ogImage: PREMIUM_OG_IMAGE,
+    offer: PREMIUM_OFFER,
+    intro: toolContent["enchant-flipper"].quick.tagline,
+  },
+  {
+    path: "city-crafter",
+    title: "Albion Online City Crafter | Blackmarket Reader",
+    description: "Buy, craft and sell in one Albion Online city: every craft priced live, ranked by what it earns a day.",
+    keywords: "Albion Online city crafting, Albion crafting profit, Albion city bonus crafting, Albion live crafting prices",
+    h1: "Albion Online City Crafter",
+    ogImage: PREMIUM_OG_IMAGE,
+    offer: PREMIUM_OFFER,
+    intro: toolContent["city-crafter"].quick.tagline,
+  },
+  {
+    path: "focus-planner",
+    title: "Albion Online Focus Planner | Blackmarket Reader",
+    description: "Spend your Albion Online focus where it pays most: every craft priced with focus and your specs, ranked by silver per focus point.",
+    keywords: "Albion Online focus, Albion silver per focus, Albion focus crafting, Albion focus planner",
+    h1: "Albion Online Focus Planner",
+    ogImage: PREMIUM_OG_IMAGE,
+    offer: PREMIUM_OFFER,
+    intro: toolContent["focus-planner"].quick.tagline,
+  },
+];
+
+ROUTES.push(...(PREMIUM_OPEN ? PREMIUM_ROUTES : []), ...GUIDE_ROUTES);
 
 /**
  * The quiet guide link at the foot of a tool page (mirrors the ToolGuideLink component),
@@ -368,7 +430,7 @@ function softwareAppLd(route, canonical) {
     operatingSystem: "Web",
     url: canonical,
     description: route.description,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    offers: route.offer || { "@type": "Offer", price: "0", priceCurrency: "USD" },
     publisher: { "@type": "Organization", name: "Blackmarket Reader" },
   };
 }

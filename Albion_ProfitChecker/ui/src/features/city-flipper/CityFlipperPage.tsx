@@ -162,7 +162,7 @@ export function CityFlipperPage() {
   }, [index]);
 
   useSeo({
-    title: "City Flipper | Blackmarket Reader",
+    title: "Albion Online City Flipper | Blackmarket Reader",
     description: "Live Albion Online flips between every city and the Black Market, after tax, from prices refreshed every 30 minutes.",
     canonical: "https://blackmarketreader.com/city-flipper",
     noindex: !PREMIUM_OPEN
