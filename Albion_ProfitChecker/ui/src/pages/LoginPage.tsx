@@ -19,7 +19,12 @@ const ALLOWED_NEXT_PATHS = new Set([
   "/prices",
   "/guild",
   "/community",
-  "/legal"
+  "/legal",
+  "/premium",
+  "/city-flipper",
+  "/enchant-flipper",
+  "/city-crafter",
+  "/focus-planner"
 ]);
 // pages below a tool, allowed as patterns: Price Checker items (/prices/adepts-bag) and guild pages
 // (/guild/eu/angry-fuzzies, /guild/eu/angry-fuzzies/activity)
