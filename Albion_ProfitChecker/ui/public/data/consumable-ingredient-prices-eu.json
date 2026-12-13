@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:01:01.411Z",
+  "generatedAt": "2026-12-13T04:01:07.553Z",
   "region": "eu",
   "cities": [
     "Lymhurst",
@@ -16,122 +16,130 @@
       "itemId": "T1_CARROT",
       "tier": 1,
       "prices": {
-        "Lymhurst": 443,
-        "Martlock": 502,
-        "Thetford": 549,
-        "Bridgewatch": 480,
-        "Brecilien": 456
+        "Lymhurst": 430,
+        "Martlock": 499,
+        "Fort Sterling": 462,
+        "Thetford": 537,
+        "Bridgewatch": 492,
+        "Brecilien": 465
       }
     },
     {
       "itemId": "T1_FISHCHOPS",
       "tier": 1,
       "prices": {
-        "Lymhurst": 239,
-        "Martlock": 239,
-        "Fort Sterling": 234,
+        "Lymhurst": 243,
+        "Martlock": 255,
+        "Fort Sterling": 238,
         "Thetford": 248,
-        "Brecilien": 274
+        "Bridgewatch": 251,
+        "Caerleon": 331,
+        "Brecilien": 255
       }
     },
     {
       "itemId": "T1_SEAWEED",
       "tier": 1,
       "prices": {
-        "Martlock": 729,
-        "Bridgewatch": 646,
-        "Brecilien": 732
+        "Lymhurst": 663,
+        "Martlock": 626,
+        "Fort Sterling": 626,
+        "Thetford": 593,
+        "Bridgewatch": 778,
+        "Brecilien": 1998
       }
     },
     {
       "itemId": "T2_AGARIC",
       "tier": 2,
       "prices": {
-        "Lymhurst": 437,
-        "Martlock": 459,
-        "Fort Sterling": 448,
-        "Thetford": 420,
-        "Bridgewatch": 473,
-        "Brecilien": 399
+        "Lymhurst": 491,
+        "Martlock": 475,
+        "Fort Sterling": 464,
+        "Thetford": 476,
+        "Bridgewatch": 841,
+        "Caerleon": 398,
+        "Brecilien": 430
       }
     },
     {
       "itemId": "T2_BEAN",
       "tier": 2,
       "prices": {
-        "Lymhurst": 440,
-        "Martlock": 512,
-        "Thetford": 600,
-        "Brecilien": 456
+        "Thetford": 592,
+        "Brecilien": 458
       }
     },
     {
       "itemId": "T3_COMFREY",
       "tier": 3,
       "prices": {
-        "Lymhurst": 572,
-        "Martlock": 650,
-        "Fort Sterling": 539,
-        "Thetford": 650,
+        "Lymhurst": 619,
+        "Martlock": 649,
+        "Fort Sterling": 598,
+        "Thetford": 697,
         "Bridgewatch": 560,
-        "Brecilien": 552
+        "Brecilien": 529
       }
     },
     {
       "itemId": "T3_FARM_CHICKEN_GROWN",
       "tier": 3,
-      "prices": {
-        "Thetford": 9124
-      }
+      "prices": {}
     },
     {
       "itemId": "T3_FLOUR",
       "tier": 3,
-      "prices": {}
+      "prices": {
+        "Lymhurst": 556,
+        "Thetford": 602
+      }
     },
     {
       "itemId": "T3_FISH_FRESHWATER_SWAMP_RARE",
       "tier": 3,
       "prices": {
-        "Martlock": 2053,
-        "Thetford": 2074
+        "Fort Sterling": 2097,
+        "Thetford": 2189,
+        "Bridgewatch": 2187
       }
     },
     {
       "itemId": "T3_FISH_FRESHWATER_FOREST_RARE",
       "tier": 3,
       "prices": {
-        "Martlock": 2024,
-        "Thetford": 2037
+        "Martlock": 2015,
+        "Fort Sterling": 2084,
+        "Thetford": 2209,
+        "Bridgewatch": 2118
       }
     },
     {
       "itemId": "T3_EGG",
       "tier": 3,
       "prices": {
-        "Lymhurst": 534,
-        "Martlock": 243,
-        "Fort Sterling": 229,
-        "Thetford": 268,
-        "Bridgewatch": 188,
-        "Caerleon": 234,
-        "Brecilien": 377
+        "Lymhurst": 600,
+        "Martlock": 199,
+        "Fort Sterling": 218,
+        "Thetford": 258,
+        "Bridgewatch": 192,
+        "Brecilien": 495
       }
     },
     {
       "itemId": "T3_FISH_FRESHWATER_STEPPE_RARE",
       "tier": 3,
       "prices": {
-        "Bridgewatch": 1794
+        "Lymhurst": 2195,
+        "Martlock": 2196,
+        "Bridgewatch": 2150
       }
     },
     {
       "itemId": "T3_MEAT",
       "tier": 3,
       "prices": {
-        "Lymhurst": 561,
-        "Martlock": 479,
-        "Fort Sterling": 481,
+        "Lymhurst": 554,
         "Caerleon": 469
       }
     },
@@ -139,295 +147,350 @@
       "itemId": "T3_ALCHEMY_RARE_EAGLE",
       "tier": 3,
       "prices": {
-        "Thetford": 17483,
-        "Brecilien": 17886
+        "Lymhurst": 15997,
+        "Martlock": 19591,
+        "Fort Sterling": 18499,
+        "Thetford": 17400,
+        "Bridgewatch": 16484,
+        "Brecilien": 15000
       }
     },
     {
       "itemId": "T3_ALCHEMY_RARE_IMP",
       "tier": 3,
-      "prices": {
-        "Thetford": 26995,
-        "Brecilien": 24983
-      }
+      "prices": {}
     },
     {
       "itemId": "T3_ALCHEMY_RARE_ELEMENTAL",
       "tier": 3,
       "prices": {
-        "Lymhurst": 49995,
-        "Brecilien": 21109
+        "Lymhurst": 39999,
+        "Martlock": 37997,
+        "Fort Sterling": 24845,
+        "Thetford": 22721,
+        "Bridgewatch": 17986,
+        "Brecilien": 21100
       }
     },
     {
       "itemId": "T3_ALCHEMY_RARE_PANTHER",
       "tier": 3,
       "prices": {
-        "Lymhurst": 43887,
-        "Fort Sterling": 53099,
-        "Brecilien": 40992
+        "Lymhurst": 42884,
+        "Martlock": 46792,
+        "Fort Sterling": 52500,
+        "Thetford": 45700,
+        "Bridgewatch": 45967,
+        "Brecilien": 49980
       }
     },
     {
       "itemId": "T3_ALCHEMY_RARE_DIREBEAR",
       "tier": 3,
       "prices": {
-        "Lymhurst": 31952,
-        "Thetford": 14995,
-        "Brecilien": 18797
+        "Lymhurst": 25994,
+        "Thetford": 19944
       }
     },
     {
       "itemId": "T3_ALCHEMY_RARE_ENT",
       "tier": 3,
       "prices": {
-        "Brecilien": 19997
+        "Lymhurst": 29995,
+        "Martlock": 27996,
+        "Fort Sterling": 32795,
+        "Bridgewatch": 22476
       }
     },
     {
       "itemId": "T3_ALCHEMY_RARE_WEREWOLF",
       "tier": 3,
       "prices": {
-        "Fort Sterling": 30979,
-        "Brecilien": 19999
+        "Brecilien": 26485
       }
     },
     {
       "itemId": "T3_FISH_SALTWATER_ALL_RARE",
       "tier": 3,
-      "prices": {}
+      "prices": {
+        "Fort Sterling": 2500,
+        "Bridgewatch": 2180
+      }
     },
     {
       "itemId": "T3_WHEAT",
       "tier": 3,
       "prices": {
-        "Lymhurst": 601,
-        "Martlock": 508,
-        "Thetford": 596,
-        "Brecilien": 509
+        "Lymhurst": 574,
+        "Martlock": 497,
+        "Thetford": 560,
+        "Bridgewatch": 540,
+        "Brecilien": 510
       }
     },
     {
       "itemId": "T3_FISH_FRESHWATER_HIGHLANDS_RARE",
       "tier": 3,
-      "prices": {
-        "Lymhurst": 2199
-      }
+      "prices": {}
     },
     {
       "itemId": "T3_FISH_FRESHWATER_MOUNTAIN_RARE",
       "tier": 3,
       "prices": {
-        "Bridgewatch": 1895
+        "Martlock": 2181,
+        "Fort Sterling": 2085
       }
     },
     {
       "itemId": "T3_FISH_FRESHWATER_AVALON_RARE",
       "tier": 3,
       "prices": {
-        "Lymhurst": 2219
+        "Fort Sterling": 2397,
+        "Thetford": 2233,
+        "Brecilien": 2203
       }
     },
     {
       "itemId": "T4_BREAD",
       "tier": 4,
       "prices": {
-        "Martlock": 393,
-        "Bridgewatch": 470
+        "Lymhurst": 483,
+        "Fort Sterling": 566,
+        "Thetford": 550
       }
     },
     {
       "itemId": "T4_BURDOCK",
       "tier": 4,
       "prices": {
-        "Lymhurst": 559,
-        "Martlock": 680,
-        "Fort Sterling": 597,
-        "Thetford": 567,
-        "Bridgewatch": 602,
-        "Brecilien": 538
+        "Lymhurst": 549,
+        "Martlock": 709,
+        "Fort Sterling": 629,
+        "Thetford": 578,
+        "Bridgewatch": 599,
+        "Brecilien": 543
       }
     },
     {
       "itemId": "T4_FARM_GOAT_GROWN",
       "tier": 4,
-      "prices": {
-        "Lymhurst": 7493,
-        "Bridgewatch": 9385,
-        "Brecilien": 13998
-      }
+      "prices": {}
     },
     {
       "itemId": "T4_BUTTER",
       "tier": 4,
       "prices": {
-        "Lymhurst": 900,
-        "Fort Sterling": 397,
-        "Thetford": 299,
-        "Brecilien": 550
+        "Lymhurst": 469,
+        "Martlock": 444,
+        "Fort Sterling": 398,
+        "Thetford": 295,
+        "Bridgewatch": 256,
+        "Brecilien": 557
       }
     },
     {
       "itemId": "T4_MILK",
       "tier": 4,
       "prices": {
-        "Lymhurst": 450,
-        "Martlock": 322,
-        "Fort Sterling": 345,
-        "Thetford": 539,
-        "Bridgewatch": 254,
-        "Brecilien": 368
+        "Lymhurst": 386,
+        "Martlock": 311,
+        "Fort Sterling": 280,
+        "Thetford": 535,
+        "Bridgewatch": 265,
+        "Brecilien": 366
       }
     },
     {
       "itemId": "T4_MEAT",
       "tier": 4,
       "prices": {
-        "Lymhurst": 459,
-        "Martlock": 471,
-        "Fort Sterling": 455,
-        "Bridgewatch": 469
+        "Lymhurst": 470,
+        "Bridgewatch": 483
       }
     },
     {
       "itemId": "T4_TURNIP",
       "tier": 4,
       "prices": {
-        "Lymhurst": 450,
-        "Martlock": 489,
-        "Thetford": 518,
-        "Brecilien": 474
+        "Lymhurst": 443,
+        "Martlock": 507,
+        "Thetford": 517,
+        "Brecilien": 548
       }
     },
     {
       "itemId": "T5_CABBAGE",
       "tier": 5,
       "prices": {
-        "Lymhurst": 578,
-        "Martlock": 542,
-        "Fort Sterling": 517,
-        "Thetford": 515,
-        "Bridgewatch": 525,
-        "Brecilien": 485
+        "Lymhurst": 569,
+        "Martlock": 509,
+        "Fort Sterling": 529,
+        "Thetford": 516,
+        "Bridgewatch": 506,
+        "Caerleon": 517,
+        "Brecilien": 500
       }
     },
     {
       "itemId": "T5_FISH_FRESHWATER_AVALON_RARE",
       "tier": 5,
       "prices": {
-        "Lymhurst": 4761,
-        "Brecilien": 4997
+        "Lymhurst": 5377,
+        "Fort Sterling": 4992,
+        "Caerleon": 6989,
+        "Brecilien": 4560
       }
     },
     {
       "itemId": "T5_TEASEL",
       "tier": 5,
       "prices": {
-        "Lymhurst": 595,
-        "Martlock": 604,
-        "Fort Sterling": 600,
-        "Thetford": 767,
-        "Bridgewatch": 498,
-        "Brecilien": 589
+        "Lymhurst": 1015,
+        "Martlock": 636,
+        "Fort Sterling": 677,
+        "Thetford": 662,
+        "Bridgewatch": 633,
+        "Caerleon": 470,
+        "Brecilien": 621
       }
     },
     {
       "itemId": "T5_FISH_FRESHWATER_STEPPE_RARE",
       "tier": 5,
       "prices": {
-        "Martlock": 3999,
-        "Thetford": 5189
+        "Lymhurst": 4456,
+        "Thetford": 4678,
+        "Bridgewatch": 3999,
+        "Caerleon": 6997,
+        "Brecilien": 6695
       }
     },
     {
       "itemId": "T5_ALCHEMY_RARE_EAGLE",
       "tier": 5,
       "prices": {
-        "Thetford": 27294,
-        "Brecilien": 27951
+        "Lymhurst": 29925,
+        "Martlock": 28793,
+        "Fort Sterling": 30863,
+        "Thetford": 27298,
+        "Bridgewatch": 28701,
+        "Brecilien": 29060
       }
     },
     {
       "itemId": "T5_ALCHEMY_RARE_IMP",
       "tier": 5,
       "prices": {
-        "Brecilien": 27935
+        "Lymhurst": 28686,
+        "Martlock": 29960,
+        "Fort Sterling": 31764,
+        "Bridgewatch": 27272,
+        "Caerleon": 39878,
+        "Brecilien": 29067
       }
     },
     {
       "itemId": "T5_ALCHEMY_RARE_ELEMENTAL",
       "tier": 5,
       "prices": {
-        "Lymhurst": 29998,
-        "Fort Sterling": 39991,
-        "Brecilien": 27958
+        "Lymhurst": 30000,
+        "Martlock": 34990,
+        "Fort Sterling": 39898,
+        "Thetford": 28987,
+        "Bridgewatch": 30992,
+        "Caerleon": 28937,
+        "Brecilien": 27000
       }
     },
     {
       "itemId": "T5_ALCHEMY_RARE_PANTHER",
       "tier": 5,
       "prices": {
-        "Lymhurst": 92341,
-        "Brecilien": 69998
+        "Lymhurst": 84998,
+        "Martlock": 84989,
+        "Fort Sterling": 89000,
+        "Thetford": 84000,
+        "Bridgewatch": 89997,
+        "Caerleon": 89984,
+        "Brecilien": 79886
       }
     },
     {
       "itemId": "T5_ALCHEMY_RARE_DIREBEAR",
       "tier": 5,
       "prices": {
-        "Brecilien": 45866
+        "Fort Sterling": 65947,
+        "Caerleon": 76998,
+        "Brecilien": 36969
       }
     },
     {
       "itemId": "T5_ALCHEMY_RARE_ENT",
       "tier": 5,
-      "prices": {}
+      "prices": {
+        "Lymhurst": 40999,
+        "Martlock": 54067,
+        "Fort Sterling": 51990,
+        "Bridgewatch": 42988,
+        "Brecilien": 27856
+      }
     },
     {
       "itemId": "T5_ALCHEMY_RARE_WEREWOLF",
       "tier": 5,
       "prices": {
-        "Bridgewatch": 34999,
-        "Brecilien": 28923
+        "Lymhurst": 46591,
+        "Caerleon": 59987,
+        "Brecilien": 28942
       }
     },
     {
       "itemId": "T5_FARM_GOOSE_GROWN",
       "tier": 5,
       "prices": {
-        "Lymhurst": 10461
+        "Lymhurst": 9996
       }
     },
     {
       "itemId": "T5_EGG",
       "tier": 5,
       "prices": {
-        "Lymhurst": 443,
-        "Martlock": 611,
-        "Fort Sterling": 434,
-        "Thetford": 449,
-        "Bridgewatch": 449,
-        "Brecilien": 482
+        "Lymhurst": 480,
+        "Martlock": 552,
+        "Fort Sterling": 492,
+        "Thetford": 441,
+        "Bridgewatch": 498,
+        "Caerleon": 450,
+        "Brecilien": 495
       }
     },
     {
       "itemId": "T5_FISH_SALTWATER_ALL_RARE",
       "tier": 5,
-      "prices": {}
+      "prices": {
+        "Lymhurst": 4555,
+        "Brecilien": 4978
+      }
     },
     {
       "itemId": "T5_FISH_FRESHWATER_MOUNTAIN_RARE",
       "tier": 5,
       "prices": {
-        "Martlock": 4119,
-        "Fort Sterling": 4698
+        "Martlock": 4117,
+        "Fort Sterling": 5049,
+        "Bridgewatch": 4176,
+        "Brecilien": 5198
       }
     },
     {
       "itemId": "T5_FISH_FRESHWATER_SWAMP_RARE",
       "tier": 5,
       "prices": {
-        "Martlock": 4000
+        "Fort Sterling": 4396,
+        "Thetford": 4377,
+        "Bridgewatch": 4276,
+        "Caerleon": 5978,
+        "Brecilien": 5550
       }
     },
     {
@@ -435,71 +498,80 @@
       "tier": 5,
       "prices": {
         "Lymhurst": 480,
-        "Thetford": 624,
-        "Bridgewatch": 518
+        "Fort Sterling": 544,
+        "Caerleon": 578,
+        "Brecilien": 509
       }
     },
     {
       "itemId": "T5_FISH_FRESHWATER_FOREST_RARE",
       "tier": 5,
       "prices": {
-        "Martlock": 3999
+        "Lymhurst": 4258,
+        "Fort Sterling": 4579,
+        "Thetford": 4499,
+        "Bridgewatch": 4389,
+        "Caerleon": 6766,
+        "Brecilien": 6989
       }
     },
     {
       "itemId": "T5_FISH_FRESHWATER_HIGHLANDS_RARE",
       "tier": 5,
       "prices": {
-        "Bridgewatch": 3500,
-        "Brecilien": 5032
+        "Lymhurst": 4248,
+        "Fort Sterling": 4430,
+        "Thetford": 5000,
+        "Brecilien": 5031
       }
     },
     {
       "itemId": "QUESTITEM_TOKEN_AVALON",
       "tier": 0,
       "prices": {
-        "Lymhurst": 7449,
-        "Martlock": 6980,
-        "Fort Sterling": 7057,
-        "Thetford": 9200,
-        "Bridgewatch": 6789,
-        "Caerleon": 6983,
-        "Brecilien": 6979
+        "Lymhurst": 7257,
+        "Martlock": 6685,
+        "Fort Sterling": 7158,
+        "Thetford": 6978,
+        "Bridgewatch": 6978,
+        "Caerleon": 7791,
+        "Brecilien": 6745
       }
     },
     {
       "itemId": "T6_FOXGLOVE",
       "tier": 6,
       "prices": {
-        "Lymhurst": 552,
-        "Martlock": 582,
-        "Fort Sterling": 647,
-        "Thetford": 620,
-        "Bridgewatch": 588,
-        "Brecilien": 621
+        "Lymhurst": 600,
+        "Martlock": 634,
+        "Fort Sterling": 610,
+        "Thetford": 608,
+        "Bridgewatch": 595,
+        "Caerleon": 534,
+        "Brecilien": 652
       }
     },
     {
       "itemId": "T6_ALCOHOL",
       "tier": 6,
       "prices": {
-        "Lymhurst": 369,
-        "Martlock": 580,
-        "Fort Sterling": 413,
-        "Thetford": 752,
-        "Bridgewatch": 434,
-        "Brecilien": 549
+        "Lymhurst": 386,
+        "Martlock": 569,
+        "Fort Sterling": 514,
+        "Thetford": 701,
+        "Bridgewatch": 435,
+        "Brecilien": 476
       }
     },
     {
       "itemId": "T6_POTATO",
       "tier": 6,
       "prices": {
-        "Lymhurst": 558,
-        "Martlock": 480,
-        "Fort Sterling": 796,
-        "Thetford": 525,
-        "Bridgewatch": 700,
+        "Lymhurst": 560,
+        "Martlock": 515,
+        "Fort Sterling": 505,
+        "Thetford": 515,
+        "Caerleon": 503,
         "Brecilien": 568
       }
     },
@@ -507,73 +579,83 @@
       "itemId": "T6_MEAT",
       "tier": 6,
       "prices": {
-        "Lymhurst": 522,
-        "Martlock": 490,
-        "Bridgewatch": 535,
-        "Brecilien": 569
+        "Lymhurst": 543,
+        "Martlock": 479,
+        "Fort Sterling": 480,
+        "Caerleon": 479,
+        "Brecilien": 514
       }
     },
     {
       "itemId": "T6_FARM_SHEEP_GROWN",
       "tier": 6,
       "prices": {
-        "Lymhurst": 9892,
-        "Martlock": 9954,
-        "Bridgewatch": 11077
+        "Fort Sterling": 9774,
+        "Caerleon": 9995,
+        "Brecilien": 14999
       }
     },
     {
       "itemId": "T6_BUTTER",
       "tier": 6,
       "prices": {
-        "Lymhurst": 766,
-        "Martlock": 692,
-        "Fort Sterling": 598,
-        "Thetford": 541,
-        "Brecilien": 530
+        "Lymhurst": 757,
+        "Martlock": 648,
+        "Fort Sterling": 789,
+        "Thetford": 544,
+        "Bridgewatch": 600,
+        "Caerleon": 550,
+        "Brecilien": 700
       }
     },
     {
       "itemId": "T6_MILK",
       "tier": 6,
       "prices": {
-        "Lymhurst": 450,
-        "Martlock": 453,
-        "Fort Sterling": 410,
-        "Thetford": 475,
-        "Bridgewatch": 490,
-        "Brecilien": 416
+        "Lymhurst": 565,
+        "Martlock": 439,
+        "Fort Sterling": 479,
+        "Thetford": 467,
+        "Bridgewatch": 487,
+        "Caerleon": 543,
+        "Brecilien": 422
       }
     },
     {
       "itemId": "T7_FISH_FRESHWATER_SWAMP_RARE",
       "tier": 7,
       "prices": {
-        "Martlock": 5592,
-        "Thetford": 6490
+        "Lymhurst": 6982,
+        "Fort Sterling": 9289,
+        "Thetford": 6885,
+        "Bridgewatch": 6987,
+        "Caerleon": 4999,
+        "Brecilien": 7998
       }
     },
     {
       "itemId": "T7_CORN",
       "tier": 7,
       "prices": {
-        "Lymhurst": 521,
-        "Martlock": 566,
-        "Fort Sterling": 640,
-        "Thetford": 697,
-        "Bridgewatch": 480,
-        "Brecilien": 520
+        "Lymhurst": 539,
+        "Martlock": 516,
+        "Fort Sterling": 627,
+        "Thetford": 590,
+        "Bridgewatch": 509,
+        "Caerleon": 621,
+        "Brecilien": 514
       }
     },
     {
       "itemId": "T7_ALCOHOL",
       "tier": 7,
       "prices": {
-        "Lymhurst": 724,
-        "Martlock": 573,
-        "Fort Sterling": 596,
-        "Thetford": 657,
-        "Bridgewatch": 447,
+        "Lymhurst": 545,
+        "Martlock": 537,
+        "Fort Sterling": 592,
+        "Thetford": 654,
+        "Bridgewatch": 645,
+        "Caerleon": 467,
         "Brecilien": 516
       }
     },
@@ -581,263 +663,334 @@
       "itemId": "T7_FISH_FRESHWATER_FOREST_RARE",
       "tier": 7,
       "prices": {
-        "Martlock": 119951
+        "Lymhurst": 126755,
+        "Martlock": 114500,
+        "Fort Sterling": 123998,
+        "Bridgewatch": 124353,
+        "Caerleon": 131994,
+        "Brecilien": 122896
       }
     },
     {
       "itemId": "T7_FISH_SALTWATER_ALL_RARE",
       "tier": 7,
       "prices": {
-        "Lymhurst": 19975,
-        "Bridgewatch": 22997
+        "Lymhurst": 18999,
+        "Martlock": 17983,
+        "Fort Sterling": 24894,
+        "Thetford": 20893,
+        "Bridgewatch": 22990,
+        "Caerleon": 29990,
+        "Brecilien": 19997
       }
     },
     {
       "itemId": "T7_FISH_FRESHWATER_STEPPE_RARE",
       "tier": 7,
       "prices": {
-        "Martlock": 6979
+        "Lymhurst": 7266,
+        "Martlock": 6799,
+        "Fort Sterling": 11351,
+        "Bridgewatch": 7581,
+        "Caerleon": 14993,
+        "Brecilien": 7771
       }
     },
     {
       "itemId": "T7_ALCHEMY_RARE_EAGLE",
       "tier": 7,
       "prices": {
-        "Brecilien": 70807
+        "Lymhurst": 71982,
+        "Martlock": 64999,
+        "Fort Sterling": 69995,
+        "Thetford": 69499,
+        "Bridgewatch": 94999,
+        "Caerleon": 64000,
+        "Brecilien": 72832
       }
     },
     {
       "itemId": "T7_ALCHEMY_RARE_IMP",
       "tier": 7,
       "prices": {
-        "Brecilien": 89933
+        "Lymhurst": 81996,
+        "Martlock": 74885,
+        "Bridgewatch": 79994,
+        "Caerleon": 90000,
+        "Brecilien": 78878
       }
     },
     {
       "itemId": "T7_ALCHEMY_RARE_ELEMENTAL",
       "tier": 7,
       "prices": {
-        "Lymhurst": 74483,
-        "Martlock": 73997,
-        "Brecilien": 64995
+        "Lymhurst": 74482,
+        "Martlock": 72783,
+        "Fort Sterling": 72000,
+        "Thetford": 68700,
+        "Bridgewatch": 76994,
+        "Caerleon": 69962,
+        "Brecilien": 72967
       }
     },
     {
       "itemId": "T7_ALCHEMY_RARE_PANTHER",
       "tier": 7,
       "prices": {
-        "Lymhurst": 189988,
-        "Bridgewatch": 172992,
-        "Brecilien": 152998
+        "Lymhurst": 189980,
+        "Martlock": 156999,
+        "Fort Sterling": 169997,
+        "Thetford": 179924,
+        "Bridgewatch": 165000,
+        "Caerleon": 189999,
+        "Brecilien": 174897
       }
     },
     {
       "itemId": "T7_ALCHEMY_RARE_DIREBEAR",
       "tier": 7,
       "prices": {
-        "Lymhurst": 139987
+        "Lymhurst": 139983,
+        "Martlock": 113108,
+        "Bridgewatch": 124973,
+        "Caerleon": 145000,
+        "Brecilien": 98987
       }
     },
     {
       "itemId": "T7_ALCHEMY_RARE_ENT",
       "tier": 7,
       "prices": {
-        "Brecilien": 119993
+        "Lymhurst": 148967,
+        "Martlock": 107998,
+        "Fort Sterling": 115000,
+        "Bridgewatch": 108555,
+        "Brecilien": 134953
       }
     },
     {
       "itemId": "T7_ALCHEMY_RARE_WEREWOLF",
       "tier": 7,
       "prices": {
-        "Brecilien": 67991
+        "Lymhurst": 69987,
+        "Martlock": 69982,
+        "Bridgewatch": 72990,
+        "Caerleon": 74998,
+        "Brecilien": 72973
       }
     },
     {
       "itemId": "T7_MULLEIN",
       "tier": 7,
       "prices": {
-        "Lymhurst": 649,
-        "Martlock": 617,
-        "Fort Sterling": 600,
-        "Thetford": 508,
-        "Bridgewatch": 663,
-        "Brecilien": 549
+        "Lymhurst": 663,
+        "Martlock": 612,
+        "Fort Sterling": 615,
+        "Thetford": 595,
+        "Bridgewatch": 646,
+        "Caerleon": 438,
+        "Brecilien": 675
       }
     },
     {
       "itemId": "T7_FISH_FRESHWATER_MOUNTAIN_RARE",
       "tier": 7,
       "prices": {
-        "Lymhurst": 7725,
-        "Martlock": 7471,
-        "Bridgewatch": 10958
+        "Lymhurst": 7629,
+        "Martlock": 7428,
+        "Fort Sterling": 8477,
+        "Bridgewatch": 10952,
+        "Caerleon": 9999,
+        "Brecilien": 9975
       }
     },
     {
       "itemId": "T7_FARM_PIG_GROWN",
       "tier": 7,
-      "prices": {}
+      "prices": {
+        "Lymhurst": 10496,
+        "Martlock": 10330,
+        "Fort Sterling": 10504,
+        "Bridgewatch": 10496,
+        "Caerleon": 14899,
+        "Brecilien": 12962
+      }
     },
     {
       "itemId": "T7_FISH_FRESHWATER_AVALON_RARE",
       "tier": 7,
       "prices": {
-        "Brecilien": 102499
+        "Lymhurst": 98956,
+        "Martlock": 102000,
+        "Bridgewatch": 99984,
+        "Caerleon": 94996,
+        "Brecilien": 98000
       }
     },
     {
       "itemId": "T7_MEAT",
       "tier": 7,
       "prices": {
-        "Lymhurst": 521,
-        "Martlock": 508,
-        "Thetford": 468,
-        "Bridgewatch": 484,
-        "Caerleon": 509,
-        "Brecilien": 670
+        "Lymhurst": 490,
+        "Martlock": 505,
+        "Fort Sterling": 517,
+        "Thetford": 475,
+        "Bridgewatch": 490,
+        "Caerleon": 572,
+        "Brecilien": 601
       }
     },
     {
       "itemId": "T7_FISH_FRESHWATER_HIGHLANDS_RARE",
       "tier": 7,
       "prices": {
-        "Brecilien": 11999
+        "Lymhurst": 11775,
+        "Martlock": 12192,
+        "Fort Sterling": 24971,
+        "Thetford": 11828,
+        "Bridgewatch": 10992,
+        "Caerleon": 16990,
+        "Brecilien": 11996
       }
     },
     {
       "itemId": "T8_FARM_COW_GROWN",
       "tier": 8,
       "prices": {
-        "Lymhurst": 10996
+        "Lymhurst": 10994,
+        "Martlock": 10032,
+        "Fort Sterling": 9900,
+        "Bridgewatch": 10030,
+        "Caerleon": 11994,
+        "Brecilien": 13963
       }
     },
     {
       "itemId": "T8_BUTTER",
       "tier": 8,
       "prices": {
-        "Lymhurst": 690,
-        "Martlock": 328,
-        "Fort Sterling": 455,
-        "Thetford": 386,
-        "Bridgewatch": 386,
+        "Lymhurst": 549,
+        "Martlock": 377,
+        "Fort Sterling": 467,
+        "Thetford": 384,
+        "Bridgewatch": 389,
         "Caerleon": 398,
-        "Brecilien": 489
+        "Brecilien": 477
       }
     },
     {
       "itemId": "T8_MILK",
       "tier": 8,
       "prices": {
-        "Lymhurst": 373,
-        "Martlock": 364,
-        "Fort Sterling": 447,
+        "Lymhurst": 383,
+        "Martlock": 369,
+        "Fort Sterling": 442,
         "Thetford": 415,
-        "Bridgewatch": 390,
-        "Caerleon": 460,
-        "Brecilien": 416
+        "Bridgewatch": 380,
+        "Caerleon": 454,
+        "Brecilien": 398
       }
     },
     {
       "itemId": "T8_YARROW",
       "tier": 8,
       "prices": {
-        "Lymhurst": 499,
-        "Martlock": 469,
-        "Fort Sterling": 435,
-        "Thetford": 478,
-        "Brecilien": 474
+        "Lymhurst": 448,
+        "Martlock": 470,
+        "Fort Sterling": 447,
+        "Thetford": 485,
+        "Bridgewatch": 470,
+        "Caerleon": 450,
+        "Brecilien": 504
       }
     },
     {
       "itemId": "T8_PUMPKIN",
       "tier": 8,
       "prices": {
-        "Lymhurst": 440,
-        "Martlock": 508,
-        "Fort Sterling": 477,
-        "Thetford": 516,
-        "Brecilien": 492
+        "Lymhurst": 438,
+        "Martlock": 501,
+        "Fort Sterling": 464,
+        "Thetford": 510,
+        "Bridgewatch": 480,
+        "Caerleon": 547,
+        "Brecilien": 491
       }
     },
     {
       "itemId": "T8_ALCOHOL",
       "tier": 8,
       "prices": {
-        "Lymhurst": 368,
-        "Martlock": 478,
+        "Lymhurst": 364,
+        "Martlock": 475,
         "Fort Sterling": 385,
-        "Thetford": 489,
-        "Bridgewatch": 536,
+        "Thetford": 485,
+        "Bridgewatch": 526,
         "Caerleon": 383,
-        "Brecilien": 315
+        "Brecilien": 330
       }
     },
     {
       "itemId": "T8_MEAT",
       "tier": 8,
       "prices": {
-        "Lymhurst": 519,
-        "Martlock": 479,
-        "Fort Sterling": 547,
-        "Thetford": 578,
-        "Bridgewatch": 498,
-        "Brecilien": 494
+        "Lymhurst": 507,
+        "Martlock": 478,
+        "Fort Sterling": 482,
+        "Thetford": 553,
+        "Bridgewatch": 480,
+        "Caerleon": 532,
+        "Brecilien": 497
       }
     },
     {
       "itemId": "T1_FISHSAUCE_LEVEL1",
       "tier": 1,
       "prices": {
-        "Lymhurst": 4099,
         "Martlock": 3995,
-        "Bridgewatch": 4494,
-        "Brecilien": 4290
+        "Fort Sterling": 4000,
+        "Thetford": 3974,
+        "Bridgewatch": 4398,
+        "Brecilien": 4288
       }
     },
     {
       "itemId": "T1_FISHSAUCE_LEVEL2",
       "tier": 1,
       "prices": {
-        "Martlock": 12999,
-        "Thetford": 12475,
-        "Bridgewatch": 12979,
-        "Brecilien": 13740
+        "Fort Sterling": 13498,
+        "Thetford": 13593,
+        "Bridgewatch": 12955
       }
     },
     {
       "itemId": "T1_FISHSAUCE_LEVEL3",
       "tier": 1,
       "prices": {
-        "Lymhurst": 34800,
-        "Martlock": 34099,
-        "Fort Sterling": 39285,
-        "Thetford": 36993
+        "Martlock": 35900,
+        "Fort Sterling": 39277,
+        "Thetford": 35437
       }
     },
     {
       "itemId": "T1_ALCHEMY_EXTRACT_LEVEL1",
       "tier": 1,
       "prices": {
-        "Thetford": 3499,
-        "Bridgewatch": 3493
+        "Thetford": 3498,
+        "Bridgewatch": 3480
       }
     },
     {
       "itemId": "T1_ALCHEMY_EXTRACT_LEVEL2",
       "tier": 1,
       "prices": {
-        "Thetford": 19981,
-        "Bridgewatch": 13000,
-        "Brecilien": 9892
+        "Thetford": 19960
       }
     },
     {
       "itemId": "T1_ALCHEMY_EXTRACT_LEVEL3",
       "tier": 1,
-      "prices": {
-        "Thetford": 25000,
-        "Bridgewatch": 35000
-      }
+      "prices": {}
     }
   ]
 }
