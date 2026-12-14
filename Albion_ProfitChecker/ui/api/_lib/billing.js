@@ -283,22 +283,73 @@ async function portal(req, { store, userFromToken, env }) {
 
 const day = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
 
-/** The mail a day before a free trial ends: what happens then and how to cancel. */
+/**
+ * The mail a day before a free trial ends: what happens then and how to cancel. Same look as the
+ * account mails (supabase/templates/): email-safe tables, inline styles, no images.
+ */
 export function trialReminderMail(endsAt, siteUrl) {
   const when = day(endsAt);
+  const manage = `${siteUrl}/premium`;
   const subject = "Your Blackmarket Reader Premium trial ends tomorrow";
   const text = [
-    "Hi,",
+    "Your free trial ends tomorrow",
     "",
-    `your free Premium trial ends on ${when}. After that your subscription starts and renews every month at the price you saw at checkout.`,
+    `Your Blackmarket Reader Premium trial ends on ${when}. After that your subscription starts and renews every month at the price you saw at checkout.`,
     "",
     "Want to keep Premium? Nothing to do.",
-    `Don't want it? Cancel before the trial ends and you pay nothing: ${siteUrl}/premium, then "Manage subscription".`,
+    `Don't want it? Cancel before the trial ends and you pay nothing: ${manage}, then "Manage subscription".`,
     "",
-    "Blackmarket Reader"
+    "Problems or questions? Ask us on Discord: https://discord.gg/HF2Ctg73m5 (replies to this email are not read)."
   ].join("\n");
   const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const html = `<p>Hi,</p><p>your free Premium trial ends on <b>${esc(when)}</b>. After that your subscription starts and renews every month at the price you saw at checkout.</p><p>Want to keep Premium? Nothing to do.</p><p>Don't want it? Cancel before the trial ends and you pay nothing: <a href="${esc(siteUrl)}/premium">${esc(siteUrl)}/premium</a>, then "Manage subscription".</p><p>Blackmarket Reader</p>`;
+  const p = (body, color = "#d7dce6", size = "15px") => `<p style="margin:0 0 12px;font-size:${size};line-height:1.6;color:${color};">${body}</p>`;
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="supported-color-schemes" content="dark light">
+<title>${esc(subject)}</title>
+</head>
+<body style="margin:0;padding:0;background:#0b0f17;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Keep Premium or cancel before ${esc(when)}.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b0f17" style="background:#0b0f17;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+        <tr>
+          <td align="center" style="padding:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;letter-spacing:4px;color:#e3b45a;text-transform:uppercase;">Blackmarket Reader</td>
+        </tr>
+        <tr>
+          <td bgcolor="#141b2b" style="background:#141b2b;border:1px solid #273149;border-radius:14px;padding:32px 28px;font-family:Arial,Helvetica,sans-serif;color:#d7dce6;">
+            <h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;color:#ffffff;font-weight:bold;">Your free trial ends tomorrow</h1>
+            ${p(`Your Premium trial ends on <b style="color:#ffffff;">${esc(when)}</b>. After that your subscription starts and renews every month at the price you saw at checkout.`)}
+            ${p(`<b style="color:#ffffff;">Want to keep Premium?</b> Nothing to do.`)}
+            ${p(`<b style="color:#ffffff;">Don't want it?</b> Cancel before the trial ends and you pay nothing.`)}
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 22px;">
+              <tr>
+                <td bgcolor="#e3b45a" style="border-radius:10px;background:#e3b45a;">
+                  <a href="${esc(manage)}" style="display:inline-block;padding:13px 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:#10141d;text-decoration:none;border-radius:10px;">Manage subscription</a>
+                </td>
+              </tr>
+            </table>
+            ${p(`The button opens the Premium page: sign in there and choose "Manage subscription" to cancel.`, "#8b93a7", "13px")}
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:20px 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;line-height:1.6;color:#646d82;">
+            You get this email because you started a free Premium trial at <a href="https://blackmarketreader.com" style="color:#8b93a7;">blackmarketreader.com</a>.<br>
+            Blackmarket Reader is not affiliated with Sandbox Interactive.<br>
+            Problems or questions? <a href="https://discord.gg/HF2Ctg73m5" style="color:#8b93a7;">Ask us on Discord</a>: replies to this email are not read.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`;
   return { subject, text, html };
 }
 

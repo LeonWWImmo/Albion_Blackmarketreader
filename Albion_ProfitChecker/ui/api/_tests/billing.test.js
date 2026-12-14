@@ -475,6 +475,7 @@ describe("free trial", () => {
     expect(mail.text).toContain("24 November");
     expect(mail.text).toContain("https://blackmarketreader.com/premium");
     expect(mail.text).toMatch(/pay nothing/);
-    expect(mail.html).toContain('<a href="https://blackmarketreader.com/premium">');
+    expect(mail.html).toContain("Manage subscription");
+    expect(mail.html).toContain('href="https://blackmarketreader.com/premium"');
   });
 });
