@@ -518,6 +518,16 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
       </>
     );
   }
+  if ((state.status === "unpaid" || state.status === "past_due") && state.manage) {
+    return (
+      <>
+        <button type="button" className="ob-cta is-quiet" onClick={onManage} disabled={busy}>
+          <span>{busy ? "Opening…" : "Manage subscription"}</span>
+        </button>
+        <p className="ob-note ob-warn">Your payment did not go through: update your card to get Premium.</p>
+      </>
+    );
+  }
   if (waiting) {
     return (
       <button type="button" className="ob-cta" disabled>

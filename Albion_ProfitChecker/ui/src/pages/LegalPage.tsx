@@ -114,7 +114,8 @@ export function LegalPage() {
                 Free trial: an account that never had Premium gets the first 3 days free, once per account and once
                 per card. A card is needed to start it. When the 3 days end, the subscription starts and the first
                 month is charged, unless you cancel before: then nothing is charged. We send a reminder by email a
-                day before the trial ends.
+                day before the trial ends. If that first payment does not go through, Premium stops until the card
+                is updated.
               </li>
               <li>
                 Renewal and cancelling: the subscription renews every month until you cancel it. Cancel at any time

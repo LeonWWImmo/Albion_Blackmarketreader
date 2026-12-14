@@ -112,6 +112,12 @@ const iso = (seconds) => (typeof seconds === "number" ? new Date(seconds * 1000)
  * on_trial, active, past_due, cancelled (still paid until ends_at), expired (over), and Stripe's
  * own for the rest (unpaid, incomplete, incomplete_expired, paused), which give no premium.
  */
+/** The billing period right after a free trial (it starts when the trial ends): nothing was paid yet. */
+function firstPeriodAfterTrial(sub) {
+  const start = sub.current_period_start ?? sub.items?.data?.[0]?.current_period_start;
+  return typeof sub.trial_end === "number" && typeof start === "number" && start <= sub.trial_end + 3600;
+}
+
 export function rowFromSubscription(sub, eventCreated) {
   // the period end moved from the subscription to its items in newer Stripe API versions
   const periodEnd = iso(sub.current_period_end ?? sub.items?.data?.[0]?.current_period_end);
@@ -129,6 +135,11 @@ export function rowFromSubscription(sub, eventCreated) {
     renewsAt = null;
     endsAt = iso(sub.cancel_at) ?? periodEnd;
   } else if (sub.status === "trialing") status = "on_trial";
+  else if (sub.status === "past_due" && firstPeriodAfterTrial(sub)) {
+    // the first payment after a free trial failed: no premium (no grace like a failed renewal, or a
+    // card without money would get the trial plus two weeks); Stripe keeps retrying it
+    status = "unpaid";
+  }
   return {
     userId: typeof userId === "string" && UUID.test(userId) ? userId : null,
     subscriptionId: String(sub.id),
@@ -140,6 +151,11 @@ export function rowFromSubscription(sub, eventCreated) {
     testMode: sub.livemode === false,
     providerUpdatedAt: iso(eventCreated) ?? new Date(0).toISOString()
   };
+}
+
+/** A failed payment Stripe still retries (the first two weeks): the player fixes the card, no new subscription. */
+export function paymentDue(row, now) {
+  return Boolean(row && ["past_due", "unpaid"].includes(row.status) && now.getTime() - new Date(row.providerUpdatedAt ?? 0).getTime() < PAST_DUE_GRACE_MS);
 }
 
 const STRIPE_ID = /^[a-z]+_[A-Za-z0-9]+$/;
@@ -245,6 +261,8 @@ async function checkout(req, { store, userFromToken, now, env }) {
   if (!premiumOpenFor(env, user.id)) return answer(503, { error: "Premium is not open yet." });
   const row = store ? counting(await store.getByUser(user.id), env) : null;
   if (isPremium(row, now()) || freePremium(env, user.id)) return answer(409, { error: "You already have premium." });
+  // a payment Stripe still retries: a new subscription would charge twice once the card works
+  if (paymentDue(row, now())) return answer(409, { error: "Your last payment did not go through: update your card under Manage subscription." });
   const back = backTo(env, req.body?.path);
   // never had a subscription on this account: the free trial (one per card, see checkTrialCard)
   const trial = !row;

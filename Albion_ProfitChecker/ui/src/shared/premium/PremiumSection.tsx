@@ -63,6 +63,19 @@ export function PremiumSection({ open }: { open: boolean }) {
             </p>
           ) : null}
         </>
+      ) : (state.status === "unpaid" || state.status === "past_due") && state.manage ? (
+        <>
+          <p className="prem-note">Your payment did not go through: update your card to get premium.</p>
+          <button type="button" className="prem-btn" onClick={() => void go(portalUrl)} disabled={busy}>
+            {busy ? "Opening…" : "Manage subscription"}
+            <span aria-hidden="true"> &rsaquo;</span>
+          </button>
+          {error ? (
+            <p className="prem-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </>
       ) : state.open ? (
         <>
           <p className="prem-note">Guild reports, price alerts and more tools. Every tool stays free.</p>

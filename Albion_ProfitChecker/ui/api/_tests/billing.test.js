@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { handleBilling, hasPremium, isPremium, isValidSignature, premiumEnv, premiumOpenFor, rowFromSubscription, TRIAL_DAYS, trialReminderMail } from "../_lib/billing.js";
+import { handleBilling, hasPremium, isPremium, isValidSignature, premiumEnv, premiumOpenFor, paymentDue, rowFromSubscription, TRIAL_DAYS, trialReminderMail } from "../_lib/billing.js";
 import { createMemoryBillingStore } from "../_lib/billingStore.js";
 import { formEncode } from "../_lib/stripeApi.js";
 
@@ -477,5 +477,30 @@ describe("free trial", () => {
     expect(mail.text).toMatch(/pay nothing/);
     expect(mail.html).toContain("Manage subscription");
     expect(mail.html).toContain('href="https://blackmarketreader.com/premium"');
+  });
+
+  it("a failed first payment after the trial gives no premium (no two weeks of grace); a failed renewal later still does", async () => {
+    const trialEnd = NOW_S - 3600;
+    const first = { ...subscription({ status: "past_due", periodEnd: trialEnd + 30 * DAY }), trial_end: trialEnd, current_period_start: trialEnd };
+    const row = rowFromSubscription(first, NOW_S);
+    expect(row.status).toBe("unpaid");
+    expect(isPremium(row, NOW)).toBe(false);
+    const later = { ...subscription({ status: "past_due", periodEnd: trialEnd + 60 * DAY }), trial_end: trialEnd, current_period_start: trialEnd + 30 * DAY };
+    expect(rowFromSubscription(later, NOW_S).status).toBe("past_due");
+    // the trial ended early (repeat card): the period starts at that moment, same rule
+    const early = { ...subscription({ status: "past_due" }), trial_end: NOW_S - 60, items: { data: [{ current_period_start: NOW_S - 60, current_period_end: NOW_S + 30 * DAY, price: { id: "price_1" } }] } };
+    expect(rowFromSubscription(early, NOW_S).status).toBe("unpaid");
+  });
+
+  it("while Stripe retries a failed payment the player fixes the card: no second subscription", async () => {
+    const { hook, call, stripe } = setup();
+    const trialEnd = NOW_S - 3600;
+    await hook(event({ ...subscription({ status: "past_due" }), trial_end: trialEnd, current_period_start: trialEnd }));
+    expect((await call("status", "token-ann", { method: "GET" })).body).toMatchObject({ premium: false, status: "unpaid", trial: false, manage: true });
+    const res = await call("checkout", "token-ann");
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/update your card/);
+    expect(stripe).not.toHaveBeenCalled();
+    expect(paymentDue({ status: "unpaid", providerUpdatedAt: new Date(NOW.getTime() - 15 * DAY * 1000).toISOString() }, NOW)).toBe(false);
   });
 });
