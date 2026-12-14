@@ -153,6 +153,35 @@ export function rowFromSubscription(sub, eventCreated) {
   };
 }
 
+const shortDay = (at) => (at ? new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "?");
+
+/**
+ * The line for the private Discord #premium channel when a subscription changes (a log to see that
+ * trials, purchases and cancellations work): null when nothing a person cares about happened.
+ * prev: the stored state of the same subscription before this event (null for a new one).
+ */
+export function saleLine(prev, next) {
+  const was = prev?.status ?? null;
+  const is = next.status;
+  if (is === was) {
+    // the monthly payment went through: the period moved on
+    if (is === "active" && prev.renewsAt && next.renewsAt && new Date(next.renewsAt) - new Date(prev.renewsAt) > 86_400_000) return `🔁 **Renewed** · paid until ${shortDay(next.renewsAt)}`;
+    return null;
+  }
+  if (is === "on_trial") return was === "cancelled" ? `↩️ **Trial cancellation undone** · trial until ${shortDay(next.renewsAt)}` : `🆓 **Free trial started** · ends ${shortDay(next.renewsAt)}, then paid`;
+  if (is === "active") {
+    if (was === "on_trial") return `💰 **Trial turned paid** · first payment done, renews ${shortDay(next.renewsAt)}`;
+    if (was === "past_due" || was === "unpaid") return `✅ **Payment went through** after all · renews ${shortDay(next.renewsAt)}`;
+    if (was === "cancelled") return `↩️ **Cancellation undone** · renews ${shortDay(next.renewsAt)}`;
+    return `💰 **Premium bought** · renews ${shortDay(next.renewsAt)}`;
+  }
+  if (is === "cancelled") return `🚫 **${was === "on_trial" ? "Trial cancelled" : "Cancelled"}** · premium until ${shortDay(next.endsAt)}${was === "on_trial" ? ", nothing charged" : ""}`;
+  if (is === "unpaid") return `⚠️ **First payment after the trial failed** · no premium until the card works`;
+  if (is === "past_due") return `⚠️ **Payment failed** · Stripe retries, premium stays for now`;
+  if (is === "expired") return `⌛ **Ended** · ${was === "cancelled" ? "after the cancellation" : "subscription over"}`;
+  return null;
+}
+
 /** A failed payment Stripe still retries (the first two weeks): the player fixes the card, no new subscription. */
 export function paymentDue(row, now) {
   return Boolean(row && ["past_due", "unpaid"].includes(row.status) && now.getTime() - new Date(row.providerUpdatedAt ?? 0).getTime() < PAST_DUE_GRACE_MS);
@@ -179,7 +208,7 @@ export function paymentMethodKey(method) {
  * webhook (a webhook that keeps failing gets switched off by Stripe), it goes to Discord and the
  * trial runs.
  */
-async function checkTrialCard(sub, row, { store, env, notify }) {
+async function checkTrialCard(sub, row, { store, env, notify, sale }) {
   if (!env.stripe || !store.claimTrialCard || !STRIPE_ID.test(row.subscriptionId)) return;
   const pm = typeof sub.default_payment_method === "string" ? sub.default_payment_method : sub.default_payment_method?.id;
   try {
@@ -190,14 +219,14 @@ async function checkTrialCard(sub, row, { store, env, notify }) {
     const owner = await store.claimTrialCard(key, row.userId, row.subscriptionId);
     if (!owner || owner === row.userId) return;
     await env.stripe("POST", `subscriptions/${row.subscriptionId}`, { trial_end: "now" });
-    await notify?.(`Billing: the card of player ${row.userId} already had a free trial (player ${owner}): trial of ${row.subscriptionId} ended, Stripe charges now.`);
+    await sale?.(row, `🔒 **No second trial** · this card had a free trial on another account (${owner.slice(0, 8)}), Stripe charges now`);
   } catch (error) {
     console.error("billing trial card", error);
     await notify?.(`Billing: could not check the trial card of ${row.subscriptionId}: ${error.message}`).catch(() => {});
   }
 }
 
-async function webhook(req, { store, env, now, notify }) {
+async function webhook(req, { store, env, now, notify, sale }) {
   if (req.method !== "POST") return answer(405, { error: "POST only" });
   if (!isValidSignature(env.webhookSecret, req.rawBody, req.signature, now())) return answer(401, { error: "bad signature" });
   if (!store) return answer(503, { error: "no database" });
@@ -259,7 +288,9 @@ async function webhook(req, { store, env, now, notify }) {
     }
   }
   await store.save(next);
-  if (next.status === "on_trial") await checkTrialCard(event.data.object, next, { store, env, notify });
+  const line = saleLine(known, next);
+  if (line && sale) await sale(next, line).catch((error) => console.error("billing sale", error));
+  if (next.status === "on_trial") await checkTrialCard(event.data.object, next, { store, env, notify, sale: sale && ((row, text) => sale(row, text).catch((error) => console.error("billing sale", error))) });
   return answer(200, { ok: true });
 }
 

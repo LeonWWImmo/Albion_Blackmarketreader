@@ -51,6 +51,27 @@ async function notifyOwner(text) {
   if (!discord.ok) throw new Error(`Discord answered ${discord.status}`);
 }
 
+// every purchase, trial, cancellation and failed payment goes to the private Discord #💎-premium
+// channel (owner + bot): a log to see that billing works
+const PREMIUM_CHANNEL = "1582130707835125841";
+async function postSale(db, row, line) {
+  if (!process.env.DISCORD_BOT_TOKEN) return;
+  let name = null;
+  if (db) {
+    const { data } = await db.auth.admin.getUserById(row.userId).catch(() => ({ data: null }));
+    name = data?.user?.user_metadata?.display_name ?? null;
+  }
+  const dashboard = `https://dashboard.stripe.com/${row.testMode ? "test/" : ""}subscriptions/${row.subscriptionId}`;
+  const content = `${row.testMode ? "🧪 *Sandbox* · " : ""}${line}\n👤 **${name ?? "no name"}** · \`${row.userId.slice(0, 8)}\` · [Stripe](<${dashboard}>)`;
+  const discord = await fetch(`https://discord.com/api/v10/channels/${PREMIUM_CHANNEL}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ content: content.slice(0, 1900), allowed_mentions: { parse: [] } }),
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!discord.ok) throw new Error(`Discord answered ${discord.status}`);
+}
+
 // the trial reminder: from the address Supabase's auth mails use (Resend, mail.blackmarketreader.com)
 async function sendMail({ to, subject, text, html }) {
   const res = await fetch("https://api.resend.com/emails", {
@@ -90,6 +111,7 @@ export default async function handler(req, res) {
       userFromToken: (token) => (live ? userFromToken(live.db, token) : null),
       now: () => new Date(),
       notify: notifyOwner,
+      sale: (row, line) => postSale(live?.db, row, line),
       sendMail: process.env.RESEND_API_KEY ? sendMail : null,
       userEmail: live ? (id) => emailOf(live.db, id) : null,
       env: {
