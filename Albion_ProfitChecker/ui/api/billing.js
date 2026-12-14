@@ -12,6 +12,7 @@
 // - PREMIUM_FREE: comma-separated user ids with premium for free, before and after the launch
 // - CRON_SECRET: Vercel Cron's secret, for the hourly trial-reminders job
 // - RESEND_API_KEY: a sending-only Resend key, for the trial reminder mail
+// - DISCORD_PREMIUM_WEBHOOK: webhook of the private #💎-premium channel, the log of every sale
 import { sendResult } from "./_lib/aodp.js";
 import { handleBilling, premiumEnv } from "./_lib/billing.js";
 import { createBillingStore } from "./_lib/billingStore.js";
@@ -52,21 +53,37 @@ async function notifyOwner(text) {
 }
 
 // every purchase, trial, cancellation and failed payment goes to the private Discord #💎-premium
-// channel (owner + bot): a log to see that billing works
-const PREMIUM_CHANNEL = "1582130707835125841";
-async function postSale(db, row, line) {
-  if (!process.env.DISCORD_BOT_TOKEN) return;
+// channel (owner + bot) as one tile each: a log to see that billing works. Through the channel's
+// webhook DISCORD_PREMIUM_WEBHOOK ("Premium log", tools/discord/premiumchannel.mjs): the bot itself
+// may not post embeds.
+const TONES = { good: 0x3ba55d, trial: 0xe0b252, warn: 0xed4245, off: 0x747f8d };
+export function saleTile(row, { title, detail, tone }, name, at = new Date()) {
+  const dashboard = `https://dashboard.stripe.com/${row.testMode ? "test/" : ""}subscriptions/${row.subscriptionId}`;
+  return {
+    title: row.testMode ? `🧪 ${title}` : title,
+    description: detail,
+    color: TONES[tone] ?? TONES.off,
+    fields: [
+      { name: "Player", value: name ? String(name).slice(0, 100) : "no name", inline: true },
+      { name: "Account", value: `\`${row.userId.slice(0, 8)}\``, inline: true },
+      { name: "Stripe", value: `[Open subscription](${dashboard})`, inline: true }
+    ],
+    footer: { text: row.testMode ? "Sandbox (test payment)" : "Live" },
+    timestamp: at.toISOString()
+  };
+}
+async function postSale(db, row, event) {
+  const webhook = process.env.DISCORD_PREMIUM_WEBHOOK;
+  if (!webhook || !/^https:\/\/discord\.com\/api\/webhooks\//.test(webhook)) return;
   let name = null;
   if (db) {
     const { data } = await db.auth.admin.getUserById(row.userId).catch(() => ({ data: null }));
     name = data?.user?.user_metadata?.display_name ?? null;
   }
-  const dashboard = `https://dashboard.stripe.com/${row.testMode ? "test/" : ""}subscriptions/${row.subscriptionId}`;
-  const content = `${row.testMode ? "🧪 *Sandbox* · " : ""}${line}\n👤 **${name ?? "no name"}** · \`${row.userId.slice(0, 8)}\` · [Stripe](<${dashboard}>)`;
-  const discord = await fetch(`https://discord.com/api/v10/channels/${PREMIUM_CHANNEL}/messages`, {
+  const discord = await fetch(webhook, {
     method: "POST",
-    headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ content: content.slice(0, 1900), allowed_mentions: { parse: [] } }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ embeds: [saleTile(row, event, name)], allowed_mentions: { parse: [] } }),
     signal: AbortSignal.timeout(5000)
   });
   if (!discord.ok) throw new Error(`Discord answered ${discord.status}`);
@@ -111,7 +128,7 @@ export default async function handler(req, res) {
       userFromToken: (token) => (live ? userFromToken(live.db, token) : null),
       now: () => new Date(),
       notify: notifyOwner,
-      sale: (row, line) => postSale(live?.db, row, line),
+      sale: (row, event) => postSale(live?.db, row, event),
       sendMail: process.env.RESEND_API_KEY ? sendMail : null,
       userEmail: live ? (id) => emailOf(live.db, id) : null,
       env: {
