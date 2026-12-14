@@ -1,7 +1,7 @@
 // /api/billing/<action> (vercel.json rewrites it to /api/billing?action=<action>): premium
 // subscriptions through Stripe, see api/_lib/billing.js. Env (Vercel):
-// - STRIPE_SECRET_KEY: restricted key (checkout sessions + customer portal write; subscriptions,
-//   customers, products, prices read)
+// - STRIPE_SECRET_KEY: restricted key (checkout sessions, customer portal, subscriptions write;
+//   payment methods, customers, products, prices read)
 // - STRIPE_PRICE_ID: the monthly premium price; without it premium is not open yet
 // - STRIPE_WEBHOOK_SECRET: signing secret of the webhook endpoint (whsec_...)
 // - STRIPE_TEST_MODE=1: also accept test-mode subscriptions (while testing, never on launch)

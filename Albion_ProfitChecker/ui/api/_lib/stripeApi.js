@@ -1,6 +1,7 @@
 // A minimal Stripe REST client (no SDK): form-encoded requests with the secret key.
-// The key is a restricted key: checkout sessions + customer portal (write), subscriptions,
-// customers, products, prices (read). It cannot refund or touch payouts.
+// The key is a restricted key: checkout sessions + customer portal + subscriptions (write: the free
+// trial ends a repeat card's trial, cancels a second trial), payment methods (read: the card's
+// fingerprint), customers, products, prices (read). It cannot refund or touch payouts.
 
 /** Stripe's form encoding: { a: { b: 1 }, list: [x] } -> a[b]=1&list[0]=x */
 export function formEncode(params, prefix = "", out = new URLSearchParams()) {

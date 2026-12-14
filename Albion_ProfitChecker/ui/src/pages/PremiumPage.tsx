@@ -541,7 +541,7 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
         <button type="button" className="ob-cta" onClick={onBuy} disabled={busy}>
           <span>{busy ? "Opening checkout…" : state.trial ? "Start 3-day free trial" : "Get Premium"}</span>
         </button>
-        {state.trial ? <p className="ob-note">Card needed. Free for 3 days, then €4.99 / month. Cancel before it ends and you pay nothing.</p> : null}
+        {state.trial ? <p className="ob-note">Card needed, one free trial per card. Free for 3 days, then €4.99 / month. Cancel before it ends and you pay nothing.</p> : null}
       </>
     );
   }

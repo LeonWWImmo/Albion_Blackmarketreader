@@ -82,7 +82,7 @@ export function PremiumSection({ open }: { open: boolean }) {
           <button type="button" className="prem-btn" onClick={() => void go(checkoutUrl)} disabled={busy}>
             {busy ? "Opening checkout…" : state.trial ? "Start 3-day free trial" : "Get premium"}
           </button>
-          {state.trial ? <p className="prem-note">Card needed. Free for 3 days, then €4.99 / month. Cancel before it ends and you pay nothing.</p> : null}
+          {state.trial ? <p className="prem-note">Card needed, one free trial per card. Free for 3 days, then €4.99 / month. Cancel before it ends and you pay nothing.</p> : null}
           <More />
           {error ? (
             <p className="prem-error" role="alert">

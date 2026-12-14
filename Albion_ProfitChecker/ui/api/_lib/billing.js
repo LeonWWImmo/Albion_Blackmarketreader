@@ -161,19 +161,33 @@ export function paymentDue(row, now) {
 const STRIPE_ID = /^[a-z]+_[A-Za-z0-9]+$/;
 
 /**
- * One free trial per card: Stripe gives the same card the same fingerprint on every account. The
- * first trial with a card claims it (public.trial_cards); a trial of another account with that card
- * ends right away, so Stripe charges now. Needs the key's Payment Methods read and Subscriptions
- * write. A failure here never fails the webhook (the trial then simply runs), it goes to Discord.
+ * What identifies a payment method across accounts: Stripe's fingerprint (cards, bank accounts: the
+ * same card gives the same one on every account), for Link and PayPal their account's email.
+ */
+export function paymentMethodKey(method) {
+  const type = method?.type;
+  const own = typeof type === "string" ? method[type] : null;
+  if (typeof own?.fingerprint === "string" && own.fingerprint) return `${type}:${own.fingerprint}`;
+  const email = type === "link" ? own?.email : type === "paypal" ? own?.payer_email : null;
+  return typeof email === "string" && email ? `${type}:${email.trim().toLowerCase()}` : null;
+}
+
+/**
+ * One free trial per card: the first trial with a card (or Link / PayPal account) claims it
+ * (public.trial_cards); a trial of another account with it ends right away, so Stripe charges now.
+ * Needs the key's Payment Methods read and Subscriptions write. A failure here never fails the
+ * webhook (a webhook that keeps failing gets switched off by Stripe), it goes to Discord and the
+ * trial runs.
  */
 async function checkTrialCard(sub, row, { store, env, notify }) {
+  if (!env.stripe || !store.claimTrialCard || !STRIPE_ID.test(row.subscriptionId)) return;
   const pm = typeof sub.default_payment_method === "string" ? sub.default_payment_method : sub.default_payment_method?.id;
-  if (!pm || !STRIPE_ID.test(pm) || !STRIPE_ID.test(row.subscriptionId) || !env.stripe || !store.claimTrialCard) return;
   try {
+    if (!pm || !STRIPE_ID.test(pm)) throw new Error("the subscription has no payment method");
     const method = await env.stripe("GET", `payment_methods/${pm}`);
-    const fingerprint = method?.card?.fingerprint;
-    if (typeof fingerprint !== "string" || !fingerprint) return;
-    const owner = await store.claimTrialCard(fingerprint, row.userId, row.subscriptionId);
+    const key = paymentMethodKey(method);
+    if (!key) throw new Error(`no fingerprint for a ${method?.type} payment method`);
+    const owner = await store.claimTrialCard(key, row.userId, row.subscriptionId);
     if (!owner || owner === row.userId) return;
     await env.stripe("POST", `subscriptions/${row.subscriptionId}`, { trial_end: "now" });
     await notify?.(`Billing: the card of player ${row.userId} already had a free trial (player ${owner}): trial of ${row.subscriptionId} ended, Stripe charges now.`);
@@ -219,6 +233,22 @@ async function webhook(req, { store, env, now, notify }) {
     // must not replace a running one, and a test purchase never replaces a real one
     if (current.testMode === false && next.testMode) return answer(200, { ok: true, ignored: "test subscription next to a real one" });
     const at = new Date(next.providerUpdatedAt);
+    // a second trial of a player who already has premium: two checkouts opened before the first
+    // webhook (a trial is offered while the account has no subscription). It ends with its trial
+    // and is never charged; the running one stays.
+    const sub = event.data.object;
+    if (isPremium(current, at) && sub.status === "trialing" && current.testMode === next.testMode) {
+      if (!sub.cancel_at_period_end && env.stripe && STRIPE_ID.test(next.subscriptionId)) {
+        try {
+          await env.stripe("POST", `subscriptions/${next.subscriptionId}`, { cancel_at_period_end: true });
+          await notify?.(`Billing: player ${userId} started a second trial (${next.subscriptionId}) next to ${current.subscriptionId}: it ends with its trial, nothing charged.`);
+        } catch (error) {
+          console.error("billing second trial", error);
+          await notify?.(`Billing: player ${userId} has a second trial ${next.subscriptionId} next to ${current.subscriptionId}: could not cancel it (${error.message}), cancel it in Stripe.`).catch(() => {});
+        }
+      }
+      return answer(200, { ok: true, ignored: "second trial next to a running subscription" });
+    }
     if (isPremium(current, at) && !isPremium(next, at)) return answer(200, { ok: true, ignored: "ended subscription next to a running one" });
     // two running at once (two checkouts before the first webhook): both are charged, one must be
     // refunded and cancelled by hand in Stripe
@@ -385,9 +415,18 @@ async function trialReminders(req, { store, env, now, sendMail, userEmail }) {
   for (const row of due) {
     try {
       const to = await userEmail(row.userId);
-      if (to) await sendMail({ to, ...trialReminderMail(row.renewsAt, env.siteUrl) });
+      // marked before sending, so a failed save can never send it again every hour; a failed
+      // mail takes the mark back and is tried again the next hour
       await store.markTrialReminded(row.subscriptionId, at);
-      if (to) sent++;
+      if (to) {
+        try {
+          await sendMail({ to, ...trialReminderMail(row.renewsAt, env.siteUrl) });
+        } catch (error) {
+          await store.markTrialReminded(row.subscriptionId, null).catch(() => {});
+          throw error;
+        }
+        sent++;
+      }
     } catch (error) {
       console.error("billing trial reminder", row.subscriptionId, error);
       failed.push(row.subscriptionId);

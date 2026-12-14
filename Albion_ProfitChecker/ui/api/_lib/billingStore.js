@@ -41,7 +41,7 @@ export function createBillingStore(db) {
         })
       );
     },
-    /** Claims a card for a free trial (public.trial_cards); returns the player it belongs to. */
+    /** Claims a card for a free trial (public.trial_cards, key from paymentMethodKey); returns the player it belongs to. */
     async claimTrialCard(fingerprint, userId, subscriptionId) {
       must(await db.from("trial_cards").upsert({ fingerprint, user_id: userId, subscription_id: subscriptionId }, { onConflict: "fingerprint", ignoreDuplicates: true }));
       return must(await db.from("trial_cards").select("user_id").eq("fingerprint", fingerprint).maybeSingle())?.user_id ?? null;
@@ -59,7 +59,7 @@ export function createBillingStore(db) {
       return must(await query).map(fromDb);
     },
     async markTrialReminded(subscriptionId, at) {
-      must(await db.from("subscriptions").update({ trial_reminded_at: at.toISOString() }).eq("subscription_id", subscriptionId));
+      must(await db.from("subscriptions").update({ trial_reminded_at: at ? at.toISOString() : null }).eq("subscription_id", subscriptionId));
     }
   };
 }
@@ -88,7 +88,7 @@ export function createMemoryBillingStore() {
       );
     },
     async markTrialReminded(subscriptionId, at) {
-      for (const r of rows.values()) if (r.subscriptionId === subscriptionId) r.trialRemindedAt = at.toISOString();
+      for (const r of rows.values()) if (r.subscriptionId === subscriptionId) r.trialRemindedAt = at ? at.toISOString() : null;
     }
   };
 }

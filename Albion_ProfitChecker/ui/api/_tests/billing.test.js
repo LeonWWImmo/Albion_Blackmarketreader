@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { handleBilling, hasPremium, isPremium, isValidSignature, premiumEnv, premiumOpenFor, paymentDue, rowFromSubscription, TRIAL_DAYS, trialReminderMail } from "../_lib/billing.js";
+import { handleBilling, hasPremium, isPremium, isValidSignature, premiumEnv, premiumOpenFor, paymentDue, paymentMethodKey, rowFromSubscription, TRIAL_DAYS, trialReminderMail } from "../_lib/billing.js";
 import { createMemoryBillingStore } from "../_lib/billingStore.js";
 import { formEncode } from "../_lib/stripeApi.js";
 
@@ -370,7 +370,7 @@ describe("free trial", () => {
   const trialing = (opts = {}, pm = "pm_1") => ({ ...subscription({ status: "trialing", periodEnd: NOW_S + TRIAL_DAYS * DAY, ...opts }), default_payment_method: pm });
   // Stripe: the card's fingerprint per payment method, every other call answered plainly
   const withCards = (cards) =>
-    vi.fn(async (method, path, params) => (path.startsWith("payment_methods/") ? { id: path.split("/")[1], card: { fingerprint: cards[path.split("/")[1]] } } : { url: `https://stripe.test/${path}`, params }));
+    vi.fn(async (method, path, params) => (path.startsWith("payment_methods/") ? { id: path.split("/")[1], type: "card", card: { fingerprint: cards[path.split("/")[1]] } } : { url: `https://stripe.test/${path}`, params }));
 
   it("an account that never had a subscription gets the trial at checkout, card asked for", async () => {
     const { call, stripe } = setup();
@@ -413,7 +413,7 @@ describe("free trial", () => {
     // the same event again (Stripe resends): the card stays Ann's, nothing ended
     await hook(event(trialing({ id: "sub_A" }, "pm_ann"), { type: "customer.subscription.updated" }));
     expect(stripe.mock.calls.filter(([m]) => m === "POST")).toEqual([]);
-    expect(store.cards.get("fp_same")).toEqual({ userId: ANN, subscriptionId: "sub_A" });
+    expect(store.cards.get("card:fp_same")).toEqual({ userId: ANN, subscriptionId: "sub_A" });
     await hook(event(trialing({ id: "sub_B", user: BO, customer: "cus_2" }, "pm_bo"), { type: "customer.subscription.created" }));
     expect(stripe).toHaveBeenCalledWith("POST", "subscriptions/sub_B", { trial_end: "now" });
     expect(deps.notify.mock.calls[0][0]).toMatch(/already had a free trial/);
@@ -424,16 +424,17 @@ describe("free trial", () => {
     expect(stripe.mock.calls.filter(([m]) => m === "POST")).toEqual([]);
   });
 
-  it("the card check never fails the webhook: no card yet, a paid subscription, or Stripe refusing", async () => {
+  it("the card check never fails the webhook: no card, a paid subscription, or Stripe refusing (the owner is told)", async () => {
     const stripe = vi.fn(async () => {
       throw new Error("Stripe GET payment_methods/pm_1 -> 403 Permission denied");
     });
     const { hook, store, deps } = setup({ env: { stripe } });
     expect((await hook(event(trialing({}, null)))).status).toBe(200);
     expect(stripe).not.toHaveBeenCalled();
+    expect(deps.notify.mock.calls[0][0]).toMatch(/could not check the trial card of sub_A: the subscription has no payment method/);
     expect((await hook(event(trialing(), { created: NOW_S - 30 }))).status).toBe(200);
     expect(store.rows.get(ANN).status).toBe("on_trial");
-    expect(deps.notify.mock.calls[0][0]).toMatch(/could not check the trial card of sub_A: .*403/);
+    expect(deps.notify.mock.calls[1][0]).toMatch(/could not check the trial card of sub_A: .*403/);
     stripe.mockClear();
     await hook(event({ ...subscription(), default_payment_method: "pm_1" }, { created: NOW_S - 10 }));
     expect(stripe).not.toHaveBeenCalled();
@@ -502,5 +503,56 @@ describe("free trial", () => {
     expect(res.body.error).toMatch(/update your card/);
     expect(stripe).not.toHaveBeenCalled();
     expect(paymentDue({ status: "unpaid", providerUpdatedAt: new Date(NOW.getTime() - 15 * DAY * 1000).toISOString() }, NOW)).toBe(false);
+  });
+
+  it("paymentMethodKey: card fingerprint, Link / PayPal by their email, nothing for the rest", () => {
+    expect(paymentMethodKey({ type: "card", card: { fingerprint: "AbC1" } })).toBe("card:AbC1");
+    expect(paymentMethodKey({ type: "link", link: { email: " Ann@Example.com " } })).toBe("link:ann@example.com");
+    expect(paymentMethodKey({ type: "paypal", paypal: { payer_email: "a@b.c" } })).toBe("paypal:a@b.c");
+    expect(paymentMethodKey({ type: "sepa_debit", sepa_debit: { fingerprint: "S1" } })).toBe("sepa_debit:S1");
+    expect(paymentMethodKey({ type: "klarna", klarna: {} })).toBeNull();
+    expect(paymentMethodKey(null)).toBeNull();
+  });
+
+  it("a Link account counts like a card: one trial", async () => {
+    const stripe = vi.fn(async (method, path) => (path.startsWith("payment_methods/") ? { type: "link", link: { email: "same@example.com" } } : {}));
+    const { hook } = setup({ env: { stripe } });
+    await hook(event(trialing({ id: "sub_A" }, "pm_a")));
+    await hook(event(trialing({ id: "sub_B", user: BO, customer: "cus_2" }, "pm_b")));
+    expect(stripe).toHaveBeenCalledWith("POST", "subscriptions/sub_B", { trial_end: "now" });
+  });
+
+  it("two checkouts opened before the first webhook: the second trial ends with its trial, never charged", async () => {
+    const { hook, store, stripe, deps } = setup();
+    await hook(event(trialing({ id: "sub_A" }, null), { created: NOW_S - 300 }));
+    const second = await hook(event(trialing({ id: "sub_B" }, null), { created: NOW_S - 200 }));
+    expect(second.body.ignored).toBe("second trial next to a running subscription");
+    expect(stripe).toHaveBeenCalledWith("POST", "subscriptions/sub_B", { cancel_at_period_end: true });
+    expect(deps.notify.mock.calls.at(-1)[0]).toMatch(/second trial \(sub_B\)/);
+    expect(store.rows.get(ANN).subscriptionId).toBe("sub_A");
+    // its next event (now cancelling) changes nothing and asks Stripe nothing more
+    stripe.mockClear();
+    await hook(event(trialing({ id: "sub_B", cancelAtPeriodEnd: true }, null), { created: NOW_S - 100 }));
+    expect(stripe).not.toHaveBeenCalled();
+    expect(store.rows.get(ANN)).toMatchObject({ subscriptionId: "sub_A", status: "on_trial" });
+    // a trial next to a paid subscription too
+    const paid = setup();
+    await paid.hook(event(subscription({ id: "sub_P" }), { created: NOW_S - 300 }));
+    await paid.hook(event(trialing({ id: "sub_T" }, null), { created: NOW_S - 200 }));
+    expect(paid.store.rows.get(ANN).subscriptionId).toBe("sub_P");
+  });
+
+  it("trial-reminders: a mail that went out is never sent again, even if a later step fails", async () => {
+    const sendMail = vi.fn(async () => {});
+    const { hook, store, deps, call } = setup({ env: { cronSecret: "cron-s" } });
+    Object.assign(deps, { sendMail, userEmail: async () => "ann@example.com" });
+    await hook(event(trialing({ periodEnd: NOW_S + 3600 }, null)));
+    // the mark is saved before the mail: a crash after sending leaves it marked
+    const mark = store.markTrialReminded;
+    store.markTrialReminded = vi.fn(async (id, at) => mark(id, at));
+    await call("trial-reminders", "cron-s", { method: "GET" });
+    expect(store.markTrialReminded.mock.invocationCallOrder[0]).toBeLessThan(sendMail.mock.invocationCallOrder[0]);
+    await call("trial-reminders", "cron-s", { method: "GET" });
+    expect(sendMail).toHaveBeenCalledTimes(1);
   });
 });

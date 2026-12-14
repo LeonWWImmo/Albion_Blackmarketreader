@@ -1,7 +1,7 @@
 -- Premium free trial (3 days, card needed), api/_lib/billing.js:
--- 1. trial_cards: one free trial per card. Stripe's card fingerprint (the same for the same card on
---    every account, not the card number) of every card that started a trial. A second account with
---    the same card gets no trial: the webhook ends its trial right away (Stripe charges then).
+-- 1. trial_cards: one free trial per card. "<type>:<id>": Stripe's fingerprint of a card (the same
+--    for the same card on every account, not the card number), for Link / PayPal its email. A second
+--    account with the same card gets no trial: the webhook ends its trial at once (Stripe charges).
 -- 2. subscriptions.trial_reminded_at: when the "your trial ends tomorrow" mail went out, so the
 --    hourly job sends it once.
 -- Server only, like public.subscriptions' writes.
