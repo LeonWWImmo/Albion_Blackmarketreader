@@ -111,6 +111,12 @@ export function LegalPage() {
                 never see your card or bank details.
               </li>
               <li>
+                Free trial: an account that never had Premium gets the first 3 days free, once per account and once
+                per card. A card is needed to start it. When the 3 days end, the subscription starts and the first
+                month is charged, unless you cancel before: then nothing is charged. We send a reminder by email a
+                day before the trial ends.
+              </li>
+              <li>
                 Renewal and cancelling: the subscription renews every month until you cancel it. Cancel at any time
                 in your account panel (Premium, Manage subscription): Premium stays active until the end of the
                 month you paid for, and nothing is charged after that.
@@ -121,7 +127,8 @@ export function LegalPage() {
               </li>
               <li>
                 What we store: your Stripe customer number, the subscription's status and its dates, so the site
-                knows that your account has Premium.
+                knows that your account has Premium. For the free trial also Stripe's fingerprint of the card (a code
+                that recognises the same card again, not the card number), so each card gets one trial.
               </li>
               <li>
                 Premium uses data from third parties (Albion Online Data Project, Albion Online's game data). If a

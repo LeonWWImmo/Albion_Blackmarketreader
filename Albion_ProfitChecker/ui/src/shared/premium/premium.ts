@@ -26,6 +26,8 @@ export type PremiumStatus = {
   endsAt: string | null;
   /** false while the shop is not open yet (no Stripe price on the server) */
   open: boolean;
+  /** true when a checkout starts with the free trial (the account never had a subscription) */
+  trial: boolean;
   /** true when there is a subscription to manage in Stripe's customer portal */
   manage: boolean;
 };

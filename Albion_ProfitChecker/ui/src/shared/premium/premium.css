@@ -5,6 +5,10 @@
   opacity: 0.6;
   line-height: 1.4;
 }
+/* the trial's terms right under its button */
+.prem .prem-btn + .prem-note {
+  margin-top: 8px;
+}
 
 /* the player's premium: a small gold card (always gold, whatever the tool's accent), a light runs over it */
 .prem-card {

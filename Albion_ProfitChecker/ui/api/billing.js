@@ -10,6 +10,8 @@
 // - PREMIUM_LAUNCHED=1: premium open to everyone; until then only to PREMIUM_TESTERS
 // - PREMIUM_TESTERS: comma-separated user ids that can buy and use premium before the launch
 // - PREMIUM_FREE: comma-separated user ids with premium for free, before and after the launch
+// - CRON_SECRET: Vercel Cron's secret, for the hourly trial-reminders job
+// - RESEND_API_KEY: a sending-only Resend key, for the trial reminder mail
 import { sendResult } from "./_lib/aodp.js";
 import { handleBilling, premiumEnv } from "./_lib/billing.js";
 import { createBillingStore } from "./_lib/billingStore.js";
@@ -49,6 +51,23 @@ async function notifyOwner(text) {
   if (!discord.ok) throw new Error(`Discord answered ${discord.status}`);
 }
 
+// the trial reminder: from the address Supabase's auth mails use (Resend, mail.blackmarketreader.com)
+async function sendMail({ to, subject, text, html }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: "Blackmarket Reader <support@mail.blackmarketreader.com>", to: [to], subject, text, html }),
+    signal: AbortSignal.timeout(10_000)
+  });
+  if (!res.ok) throw new Error(`Resend answered ${res.status}`);
+}
+
+async function emailOf(db, id) {
+  const { data, error } = await db.auth.admin.getUserById(id);
+  if (error) throw new Error(error.message);
+  return data?.user?.email ?? null;
+}
+
 let store = null;
 const stripe = process.env.STRIPE_SECRET_KEY ? createStripe(process.env.STRIPE_SECRET_KEY) : null;
 
@@ -71,12 +90,15 @@ export default async function handler(req, res) {
       userFromToken: (token) => (live ? userFromToken(live.db, token) : null),
       now: () => new Date(),
       notify: notifyOwner,
+      sendMail: process.env.RESEND_API_KEY ? sendMail : null,
+      userEmail: live ? (id) => emailOf(live.db, id) : null,
       env: {
         stripe,
         priceId: process.env.STRIPE_PRICE_ID,
         webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
         allowTestMode: process.env.STRIPE_TEST_MODE === "1",
         managedPayments: process.env.STRIPE_MANAGED_PAYMENTS === "1",
+        cronSecret: process.env.CRON_SECRET,
         ...premiumEnv(process.env),
         siteUrl: (process.env.SITE_URL || "https://blackmarketreader.com").replace(/\/+$/, "")
       }

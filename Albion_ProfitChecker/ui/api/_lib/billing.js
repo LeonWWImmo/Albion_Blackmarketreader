@@ -4,6 +4,8 @@
 // - checkout (POST, signed in): a Stripe Checkout for this player, created here so the
 //   subscription carries their id (nobody can buy premium onto another account)
 // - portal   (POST, signed in): Stripe's customer portal to change the card or cancel
+// - trial-reminders (GET, Vercel Cron with CRON_SECRET, hourly): mails players whose free trial
+//   ends within a day
 // Pure logic with the store, Stripe client and env given in, like guildApi.js; api/billing.js wires
 // it to Vercel.
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -14,6 +16,14 @@ const SIGNATURE_TOLERANCE_S = 300;
 const SUBSCRIPTION_EVENTS = new Set(["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "customer.subscription.paused", "customer.subscription.resumed"]);
 
 const answer = (status, body) => ({ status, body, maxAge: 0 });
+
+/**
+ * The free trial: an account that never had a subscription gets this many days, card needed (Stripe
+ * charges when they end unless the player cancels). One trial per card: see checkTrialCard.
+ */
+export const TRIAL_DAYS = 3;
+/** The reminder mail goes out once the trial ends within this time (the job runs every hour). */
+export const TRIAL_REMINDER_MS = 24 * 3_600_000;
 
 /**
  * True when the Stripe-Signature header ("t=...,v1=...") signs "<t>.<raw body>" with the endpoint
@@ -109,16 +119,16 @@ export function rowFromSubscription(sub, eventCreated) {
   let status = sub.status;
   let renewsAt = periodEnd;
   let endsAt = null;
-  if (sub.status === "trialing") status = "on_trial";
-  else if (sub.status === "canceled") {
+  if (sub.status === "canceled") {
     status = "expired";
     renewsAt = null;
     endsAt = iso(sub.ended_at) ?? periodEnd;
-  } else if (sub.status === "active" && (sub.cancel_at_period_end || sub.cancel_at)) {
+  } else if ((sub.status === "active" || sub.status === "trialing") && (sub.cancel_at_period_end || sub.cancel_at)) {
+    // a trial cancelled before its end stays premium until then and is never charged
     status = "cancelled";
     renewsAt = null;
     endsAt = iso(sub.cancel_at) ?? periodEnd;
-  }
+  } else if (sub.status === "trialing") status = "on_trial";
   return {
     userId: typeof userId === "string" && UUID.test(userId) ? userId : null,
     subscriptionId: String(sub.id),
@@ -130,6 +140,31 @@ export function rowFromSubscription(sub, eventCreated) {
     testMode: sub.livemode === false,
     providerUpdatedAt: iso(eventCreated) ?? new Date(0).toISOString()
   };
+}
+
+const STRIPE_ID = /^[a-z]+_[A-Za-z0-9]+$/;
+
+/**
+ * One free trial per card: Stripe gives the same card the same fingerprint on every account. The
+ * first trial with a card claims it (public.trial_cards); a trial of another account with that card
+ * ends right away, so Stripe charges now. Needs the key's Payment Methods read and Subscriptions
+ * write. A failure here never fails the webhook (the trial then simply runs), it goes to Discord.
+ */
+async function checkTrialCard(sub, row, { store, env, notify }) {
+  const pm = typeof sub.default_payment_method === "string" ? sub.default_payment_method : sub.default_payment_method?.id;
+  if (!pm || !STRIPE_ID.test(pm) || !STRIPE_ID.test(row.subscriptionId) || !env.stripe || !store.claimTrialCard) return;
+  try {
+    const method = await env.stripe("GET", `payment_methods/${pm}`);
+    const fingerprint = method?.card?.fingerprint;
+    if (typeof fingerprint !== "string" || !fingerprint) return;
+    const owner = await store.claimTrialCard(fingerprint, row.userId, row.subscriptionId);
+    if (!owner || owner === row.userId) return;
+    await env.stripe("POST", `subscriptions/${row.subscriptionId}`, { trial_end: "now" });
+    await notify?.(`Billing: the card of player ${row.userId} already had a free trial (player ${owner}): trial of ${row.subscriptionId} ended, Stripe charges now.`);
+  } catch (error) {
+    console.error("billing trial card", error);
+    await notify?.(`Billing: could not check the trial card of ${row.subscriptionId}: ${error.message}`).catch(() => {});
+  }
 }
 
 async function webhook(req, { store, env, now, notify }) {
@@ -178,6 +213,7 @@ async function webhook(req, { store, env, now, notify }) {
     }
   }
   await store.save(next);
+  if (next.status === "on_trial") await checkTrialCard(event.data.object, next, { store, env, notify });
   return answer(200, { ok: true });
 }
 
@@ -191,6 +227,8 @@ async function status(req, { store, userFromToken, now, env }) {
     renewsAt: row?.renewsAt ?? null,
     endsAt: row?.endsAt ?? null,
     open: Boolean(env.priceId && env.stripe && premiumOpenFor(env, user.id)),
+    // the free trial is for an account that never had a subscription
+    trial: !row && !freePremium(env, user.id),
     // the customer portal needs a Stripe customer, which only a checkout creates
     manage: Boolean(row?.customerId && env.stripe)
   });
@@ -208,13 +246,20 @@ async function checkout(req, { store, userFromToken, now, env }) {
   const row = store ? counting(await store.getByUser(user.id), env) : null;
   if (isPremium(row, now()) || freePremium(env, user.id)) return answer(409, { error: "You already have premium." });
   const back = backTo(env, req.body?.path);
+  // never had a subscription on this account: the free trial (one per card, see checkTrialCard)
+  const trial = !row;
   const session = await env.stripe("POST", "checkout/sessions", {
     mode: "subscription",
     line_items: [{ price: env.priceId, quantity: 1 }],
     client_reference_id: user.id,
     // a returning player keeps their Stripe customer (and card), a new one is created
     ...(row?.customerId ? { customer: row.customerId } : user.email ? { customer_email: user.email } : {}),
-    subscription_data: { metadata: { user_id: user.id } },
+    subscription_data: {
+      metadata: { user_id: user.id },
+      ...(trial ? { trial_period_days: TRIAL_DAYS, trial_settings: { end_behavior: { missing_payment_method: "cancel" } } } : {})
+    },
+    // the card is asked for also with a free trial
+    payment_method_collection: "always",
     metadata: { user_id: user.id },
     allow_promotion_codes: true,
     // Stripe sells as merchant of record: it charges and pays the VAT/sales tax of every country
@@ -236,7 +281,53 @@ async function portal(req, { store, userFromToken, env }) {
   return answer(200, { url: session.url });
 }
 
-const ACTIONS = { webhook, status, checkout, portal };
+const day = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
+
+/** The mail a day before a free trial ends: what happens then and how to cancel. */
+export function trialReminderMail(endsAt, siteUrl) {
+  const when = day(endsAt);
+  const subject = "Your Blackmarket Reader Premium trial ends tomorrow";
+  const text = [
+    "Hi,",
+    "",
+    `your free Premium trial ends on ${when}. After that your subscription starts and renews every month at the price you saw at checkout.`,
+    "",
+    "Want to keep Premium? Nothing to do.",
+    `Don't want it? Cancel before the trial ends and you pay nothing: ${siteUrl}/premium, then "Manage subscription".`,
+    "",
+    "Blackmarket Reader"
+  ].join("\n");
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const html = `<p>Hi,</p><p>your free Premium trial ends on <b>${esc(when)}</b>. After that your subscription starts and renews every month at the price you saw at checkout.</p><p>Want to keep Premium? Nothing to do.</p><p>Don't want it? Cancel before the trial ends and you pay nothing: <a href="${esc(siteUrl)}/premium">${esc(siteUrl)}/premium</a>, then "Manage subscription".</p><p>Blackmarket Reader</p>`;
+  return { subject, text, html };
+}
+
+/**
+ * Hourly (Vercel Cron, CRON_SECRET): the reminder mail to every trial that ends within a day, once
+ * (subscriptions.trial_reminded_at). A failed mail is tried again the next hour.
+ */
+async function trialReminders(req, { store, env, now, sendMail, userEmail }) {
+  if (!env.cronSecret || req.token !== env.cronSecret) return answer(401, { error: "Unauthorized" });
+  if (!store || !sendMail || !userEmail) return answer(503, { error: "no database or mail" });
+  const at = now();
+  const due = await store.trialsToRemind(at, new Date(at.getTime() + TRIAL_REMINDER_MS), Boolean(env.allowTestMode));
+  let sent = 0;
+  const failed = [];
+  for (const row of due) {
+    try {
+      const to = await userEmail(row.userId);
+      if (to) await sendMail({ to, ...trialReminderMail(row.renewsAt, env.siteUrl) });
+      await store.markTrialReminded(row.subscriptionId, at);
+      if (to) sent++;
+    } catch (error) {
+      console.error("billing trial reminder", row.subscriptionId, error);
+      failed.push(row.subscriptionId);
+    }
+  }
+  return answer(failed.length ? 500 : 200, { due: due.length, sent, failed });
+}
+
+const ACTIONS = { webhook, status, checkout, portal, "trial-reminders": trialReminders };
 
 /** req: { method, rawBody (Buffer, webhook only), signature, token, body }. */
 export async function handleBilling(action, req, deps) {

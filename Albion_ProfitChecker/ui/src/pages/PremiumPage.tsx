@@ -352,7 +352,9 @@ export function PremiumPage() {
             <PlanAction state={state} busy={busy} waiting={waiting} onBuy={() => void go(checkoutUrl)} onManage={() => void go(portalUrl)} onRetry={reload} />
             {error ? <p className="ob-error">{error}</p> : null}
           </div>
-          <p className="ob-fine">Cancel any time · Paid through Stripe · <a href="/legal#premium">Premium terms</a></p>
+          <p className="ob-fine">
+            3 days free for new accounts · Cancel any time · Paid through Stripe · <a href="/legal#premium">Premium terms</a>
+          </p>
           <div className="ob-free">
             <span>Always free</span>
             {FREE.map((tool) => (
@@ -488,13 +490,19 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
         <a className="ob-cta" href={`/login?next=${encodeURIComponent("/premium")}`}>
           <span>Sign in to get Premium</span>
         </a>
-        <p className="ob-note">Premium belongs to your account.</p>
+        <p className="ob-note">Premium belongs to your account. New accounts try it 3 days for free.</p>
       </>
     );
   }
   if (state.premium) {
     const until =
-      state.status === "cancelled" && state.endsAt ? `Ends on ${premiumDay(state.endsAt)}` : state.renewsAt ? `Renews on ${premiumDay(state.renewsAt)}` : "Active";
+      state.status === "on_trial" && state.renewsAt
+        ? `Free trial until ${premiumDay(state.renewsAt)}, then €4.99 / month`
+        : state.status === "cancelled" && state.endsAt
+          ? `Ends on ${premiumDay(state.endsAt)}`
+          : state.renewsAt
+            ? `Renews on ${premiumDay(state.renewsAt)}`
+            : "Active";
     return (
       <>
         <p className="ob-active">
@@ -519,9 +527,12 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
   }
   if (state.open) {
     return (
-      <button type="button" className="ob-cta" onClick={onBuy} disabled={busy}>
-        <span>{busy ? "Opening checkout…" : "Get Premium"}</span>
-      </button>
+      <>
+        <button type="button" className="ob-cta" onClick={onBuy} disabled={busy}>
+          <span>{busy ? "Opening checkout…" : state.trial ? "Start 3-day free trial" : "Get Premium"}</span>
+        </button>
+        {state.trial ? <p className="ob-note">Card needed. Free for 3 days, then €4.99 / month. Cancel before it ends and you pay nothing.</p> : null}
+      </>
     );
   }
   return (

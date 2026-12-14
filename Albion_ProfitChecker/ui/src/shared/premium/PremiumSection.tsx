@@ -40,7 +40,9 @@ export function PremiumSection({ open }: { open: boolean }) {
                 <i aria-hidden="true" />
                 {state.status === "past_due"
                   ? "payment due"
-                  : state.status === "cancelled" && state.endsAt
+                  : state.status === "on_trial" && state.renewsAt
+                    ? `free trial · until ${day(state.renewsAt)}`
+                    : state.status === "cancelled" && state.endsAt
                     ? `ends on ${day(state.endsAt)}`
                     : state.renewsAt
                       ? `active · renews ${day(state.renewsAt)}`
@@ -65,8 +67,9 @@ export function PremiumSection({ open }: { open: boolean }) {
         <>
           <p className="prem-note">Guild reports, price alerts and more tools. Every tool stays free.</p>
           <button type="button" className="prem-btn" onClick={() => void go(checkoutUrl)} disabled={busy}>
-            {busy ? "Opening checkout…" : "Get premium"}
+            {busy ? "Opening checkout…" : state.trial ? "Start 3-day free trial" : "Get premium"}
           </button>
+          {state.trial ? <p className="prem-note">Card needed. Free for 3 days, then €4.99 / month. Cancel before it ends and you pay nothing.</p> : null}
           <More />
           {error ? (
             <p className="prem-error" role="alert">

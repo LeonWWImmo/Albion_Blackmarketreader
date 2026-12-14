@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { handleBilling, hasPremium, isPremium, isValidSignature, premiumEnv, premiumOpenFor, rowFromSubscription } from "../_lib/billing.js";
+import { handleBilling, hasPremium, isPremium, isValidSignature, premiumEnv, premiumOpenFor, rowFromSubscription, TRIAL_DAYS, trialReminderMail } from "../_lib/billing.js";
 import { createMemoryBillingStore } from "../_lib/billingStore.js";
 import { formEncode } from "../_lib/stripeApi.js";
 
@@ -254,7 +254,7 @@ describe("status, checkout and portal", () => {
 
   it("status without a subscription: free, nothing to manage", async () => {
     const { call } = setup();
-    expect((await call("status", "token-bo", { method: "GET" })).body).toEqual({ premium: false, status: null, renewsAt: null, endsAt: null, open: true, manage: false });
+    expect((await call("status", "token-bo", { method: "GET" })).body).toEqual({ premium: false, status: null, renewsAt: null, endsAt: null, open: true, trial: true, manage: false });
   });
 
   it("checkout is created by the server with the player's id on the subscription", async () => {
@@ -363,5 +363,118 @@ describe("formEncode", () => {
     expect(decodeURIComponent(formEncode({ mode: "subscription", line_items: [{ price: "p", quantity: 1 }], meta: { a: "b" }, skip: undefined }).toString())).toBe(
       "mode=subscription&line_items[0][price]=p&line_items[0][quantity]=1&meta[a]=b"
     );
+  });
+});
+
+describe("free trial", () => {
+  const trialing = (opts = {}, pm = "pm_1") => ({ ...subscription({ status: "trialing", periodEnd: NOW_S + TRIAL_DAYS * DAY, ...opts }), default_payment_method: pm });
+  // Stripe: the card's fingerprint per payment method, every other call answered plainly
+  const withCards = (cards) =>
+    vi.fn(async (method, path, params) => (path.startsWith("payment_methods/") ? { id: path.split("/")[1], card: { fingerprint: cards[path.split("/")[1]] } } : { url: `https://stripe.test/${path}`, params }));
+
+  it("an account that never had a subscription gets the trial at checkout, card asked for", async () => {
+    const { call, stripe } = setup();
+    expect((await call("status", "token-ann", { method: "GET" })).body.trial).toBe(true);
+    await call("checkout", "token-ann");
+    expect(stripe.mock.calls[0][2]).toMatchObject({
+      payment_method_collection: "always",
+      subscription_data: { metadata: { user_id: ANN }, trial_period_days: 3, trial_settings: { end_behavior: { missing_payment_method: "cancel" } } }
+    });
+  });
+
+  it("no second trial on the same account, also after the first ended or was cancelled", async () => {
+    const { call, hook, stripe } = setup();
+    await hook(event(trialing({ cancelAtPeriodEnd: true }), { created: NOW_S - 900 }));
+    expect((await call("status", "token-ann", { method: "GET" })).body).toMatchObject({ premium: true, status: "cancelled", trial: false });
+    await hook(event(trialing({ status: "canceled", endedAt: NOW_S - 100 }), { created: NOW_S - 100 }));
+    stripe.mockClear();
+    await call("checkout", "token-ann");
+    const params = stripe.mock.calls.find(([, path]) => path === "checkout/sessions")[2];
+    expect(params.subscription_data.trial_period_days).toBeUndefined();
+    expect(params.payment_method_collection).toBe("always");
+    // free premium: nothing to try
+    const free = setup({ env: { free: [BO] } });
+    expect((await free.call("status", "token-bo", { method: "GET" })).body.trial).toBe(false);
+  });
+
+  it("a trial is premium; cancelled during the trial it stays premium until the trial ends and renews nothing", async () => {
+    const on = rowFromSubscription(trialing(), NOW_S);
+    expect(on).toMatchObject({ status: "on_trial", renewsAt: new Date((NOW_S + 3 * DAY) * 1000).toISOString(), endsAt: null });
+    const off = rowFromSubscription(trialing({ cancelAtPeriodEnd: true }), NOW_S);
+    expect(off).toMatchObject({ status: "cancelled", renewsAt: null, endsAt: new Date((NOW_S + 3 * DAY) * 1000).toISOString() });
+    expect(isPremium(off, NOW)).toBe(true);
+    expect(isPremium(off, new Date((NOW_S + 3 * DAY + 1) * 1000))).toBe(false);
+  });
+
+  it("one trial per card: the same card on another account ends that trial at once (Stripe charges)", async () => {
+    const stripe = withCards({ pm_ann: "fp_same", pm_bo: "fp_same", pm_new: "fp_other" });
+    const { hook, store, deps } = setup({ env: { stripe } });
+    await hook(event(trialing({ id: "sub_A" }, "pm_ann"), { type: "customer.subscription.created" }));
+    // the same event again (Stripe resends): the card stays Ann's, nothing ended
+    await hook(event(trialing({ id: "sub_A" }, "pm_ann"), { type: "customer.subscription.updated" }));
+    expect(stripe.mock.calls.filter(([m]) => m === "POST")).toEqual([]);
+    expect(store.cards.get("fp_same")).toEqual({ userId: ANN, subscriptionId: "sub_A" });
+    await hook(event(trialing({ id: "sub_B", user: BO, customer: "cus_2" }, "pm_bo"), { type: "customer.subscription.created" }));
+    expect(stripe).toHaveBeenCalledWith("POST", "subscriptions/sub_B", { trial_end: "now" });
+    expect(deps.notify.mock.calls[0][0]).toMatch(/already had a free trial/);
+    // another card: a trial like any
+    stripe.mockClear();
+    const other = setup({ env: { stripe } });
+    await other.hook(event(trialing({ id: "sub_C", user: BO }, "pm_new")));
+    expect(stripe.mock.calls.filter(([m]) => m === "POST")).toEqual([]);
+  });
+
+  it("the card check never fails the webhook: no card yet, a paid subscription, or Stripe refusing", async () => {
+    const stripe = vi.fn(async () => {
+      throw new Error("Stripe GET payment_methods/pm_1 -> 403 Permission denied");
+    });
+    const { hook, store, deps } = setup({ env: { stripe } });
+    expect((await hook(event(trialing({}, null)))).status).toBe(200);
+    expect(stripe).not.toHaveBeenCalled();
+    expect((await hook(event(trialing(), { created: NOW_S - 30 }))).status).toBe(200);
+    expect(store.rows.get(ANN).status).toBe("on_trial");
+    expect(deps.notify.mock.calls[0][0]).toMatch(/could not check the trial card of sub_A: .*403/);
+    stripe.mockClear();
+    await hook(event({ ...subscription(), default_payment_method: "pm_1" }, { created: NOW_S - 10 }));
+    expect(stripe).not.toHaveBeenCalled();
+  });
+
+  it("trial-reminders: once per trial, about a day before it ends, only with Vercel Cron's secret", async () => {
+    const sendMail = vi.fn(async () => {});
+    const { hook, store, deps, call } = setup({ env: { cronSecret: "cron-s" } });
+    deps.sendMail = sendMail;
+    deps.userEmail = async (id) => (id === ANN ? "ann@example.com" : null);
+    const users = { [ANN]: "sub_A", [BO]: "sub_B" };
+    // Ann's trial ends in 20 hours, Bo's in 2 days
+    await hook(event(trialing({ id: users[ANN], periodEnd: NOW_S + 20 * 3600 }, null)));
+    await hook(event(trialing({ id: users[BO], user: BO, customer: "cus_2", periodEnd: NOW_S + 2 * DAY }, null)));
+    expect((await call("trial-reminders", null, { method: "GET" })).status).toBe(401);
+    expect((await call("trial-reminders", "wrong", { method: "GET" })).status).toBe(401);
+    const first = await call("trial-reminders", "cron-s", { method: "GET" });
+    expect(first.body).toEqual({ due: 1, sent: 1, failed: [] });
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(sendMail.mock.calls[0][0]).toMatchObject({ to: "ann@example.com", subject: "Your Blackmarket Reader Premium trial ends tomorrow" });
+    expect((await call("trial-reminders", "cron-s", { method: "GET" })).body).toEqual({ due: 0, sent: 0, failed: [] });
+    // a cancelled trial gets no reminder
+    expect(store.rows.get(BO).trialRemindedAt).toBeNull();
+    await hook(event(trialing({ id: users[BO], user: BO, customer: "cus_2", periodEnd: NOW_S + 20 * 3600, cancelAtPeriodEnd: true }, null), { created: NOW_S - 10 }));
+    expect((await call("trial-reminders", "cron-s", { method: "GET" })).body.due).toBe(0);
+  });
+
+  it("trial-reminders: a failed mail is tried again next hour", async () => {
+    const sendMail = vi.fn().mockRejectedValueOnce(new Error("Resend answered 500")).mockResolvedValue(undefined);
+    const { hook, deps, call } = setup({ env: { cronSecret: "cron-s" } });
+    Object.assign(deps, { sendMail, userEmail: async () => "ann@example.com" });
+    await hook(event(trialing({ periodEnd: NOW_S + 3600 }, null)));
+    expect((await call("trial-reminders", "cron-s", { method: "GET" })).body).toEqual({ due: 1, sent: 0, failed: ["sub_A"] });
+    expect((await call("trial-reminders", "cron-s", { method: "GET" })).body).toEqual({ due: 1, sent: 1, failed: [] });
+  });
+
+  it("the reminder mail says when, what happens then and how to cancel", () => {
+    const mail = trialReminderMail("2026-11-24T12:00:00.000Z", "https://blackmarketreader.com");
+    expect(mail.text).toContain("24 November");
+    expect(mail.text).toContain("https://blackmarketreader.com/premium");
+    expect(mail.text).toMatch(/pay nothing/);
+    expect(mail.html).toContain('<a href="https://blackmarketreader.com/premium">');
   });
 });
