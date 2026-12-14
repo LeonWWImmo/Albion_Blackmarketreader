@@ -8,6 +8,7 @@ import { timeAgo } from "../core/view";
 import { CopyButton } from "./CopyButton";
 import { Loading } from "./Loading";
 import { InfoTip } from "@shared/ui/InfoTip";
+import { TRIAL_CTA } from "@shared/premium/premium";
 
 const RANGES = [
   { days: 1, label: "24 hours", pro: false },
@@ -121,7 +122,7 @@ export function AttendanceTab({ data }: { data: GuildPageData }) {
               <b>Attendance over 30 and 90 days is part of Guild Pro.</b>
               <p className="gd-muted">Albion's killboard only lists the last days. With Guild Pro the site keeps every fight of your guilds, so you see who showed up all season.</p>
               <Link className="gd-btn is-primary" to="/premium">
-                Get Premium
+                {TRIAL_CTA}
               </Link>
             </div>
           ) : (

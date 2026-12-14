@@ -195,7 +195,7 @@ export function PremiumPage() {
   useSeo({
     title: "Premium: Live Albion Online Market Tools | Blackmarket Reader",
     description:
-      "Blackmarket Reader Premium: the City Flipper and Enchant Flipper on live prices every 30 minutes, price alerts in Discord, Guild Pro with ZvZ reports, live prices in every calculator, the City Crafter and the Focus Planner. Every free tool stays free.",
+      "Blackmarket Reader Premium: the City Flipper and Enchant Flipper on live prices every 30 minutes, price alerts in Discord, Guild Pro with ZvZ reports, live prices in every calculator, the City Crafter and the Focus Planner. Try it 3 days free; every free tool stays free.",
     canonical: "https://blackmarketreader.com/premium",
     noindex: !PREMIUM_OPEN
   });
@@ -264,8 +264,8 @@ export function PremiumPage() {
           </h1>
           <p className="ob-sub">See the market before everyone else.</p>
           <a className="ob-cta ob-magnet" href="#price">
-            <span>{hasPremium ? "Your Premium" : "Get Premium"}</span>
-            <b>€4.99 / month</b>
+            <span>{hasPremium ? "Your Premium" : "Try 3 days free"}</span>
+            <b>{hasPremium ? "€4.99 / month" : "then €4.99 / month"}</b>
           </a>
         </div>
         <span className="ob-scroll" aria-hidden="true" />
@@ -344,6 +344,7 @@ export function PremiumPage() {
             One plan. Everything.
             <i />
           </p>
+          {hasPremium ? null : <p className="ob-trial">First 3 days free</p>}
           <h2 id="ob-price-title" className="ob-amount">
             <span className="ob-foil">€4.99</span>
             <small>/ month</small>
@@ -488,9 +489,9 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
     return (
       <>
         <a className="ob-cta" href={`/login?next=${encodeURIComponent("/premium")}`}>
-          <span>Sign in to get Premium</span>
+          <span>Sign in · 3 days free</span>
         </a>
-        <p className="ob-note">Premium belongs to your account. New accounts try it 3 days for free.</p>
+        <p className="ob-note">Premium belongs to your account. The free trial is for new accounts.</p>
       </>
     );
   }

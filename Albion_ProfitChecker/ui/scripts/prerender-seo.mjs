@@ -241,7 +241,7 @@ const PREMIUM_ROUTES = [
     path: "premium",
     title: "Premium: Live Albion Online Market Tools | Blackmarket Reader",
     description:
-      "Blackmarket Reader Premium: the City Flipper and Enchant Flipper on live prices every 30 minutes, price alerts in Discord, Guild Pro with ZvZ reports, live prices in every calculator, the City Crafter and the Focus Planner. Every free tool stays free.",
+      "Blackmarket Reader Premium: the City Flipper and Enchant Flipper on live prices every 30 minutes, price alerts in Discord, Guild Pro with ZvZ reports, live prices in every calculator, the City Crafter and the Focus Planner. Try it 3 days free; every free tool stays free.",
     keywords: "Blackmarket Reader Premium, Albion Online live prices, Albion Online flipper, Albion price alerts, Albion guild tools",
     h1: "Blackmarket Reader Premium",
     ogImage: PREMIUM_OG_IMAGE,

@@ -36,6 +36,7 @@ import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "../city-flipper/cityFlipper.css";
 import "./enchantFlipper.css";
+import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
 
 const PAGE = 40;
 /** The job runs every 30 minutes; a little later the next snapshot is there. */
@@ -818,7 +819,7 @@ function TeaserList({ data, guest, nameOf }: { data: EnchantTeaser; guest: boole
           <b>{more > 0 ? `${more.toLocaleString("de-DE")} more enchants that pay, in every city` : "Every enchant that pays, in every city"}</b>
           <p>Premium shows every item from .0 to .3 in every city, sold where you buy or carried to the city that pays more, with your own settings.</p>
           <a className="cc-cta" href={href}>
-            {guest ? "Sign in" : "Get Premium"}
+            {guest ? TRIAL_CTA_GUEST : TRIAL_CTA}
           </a>
         </div>
       </div>
@@ -845,7 +846,7 @@ function Locked({ guest }: { guest: boolean }) {
           <b>Every enchant that pays, in every city</b>
           <p>Every item from .0 to .3 with runes, souls and relics, fresh every 30 minutes, with the price age and how much sells a day.</p>
           <a className="cc-cta" href={href}>
-            {guest ? "Sign in" : "Get Premium"}
+            {guest ? TRIAL_CTA_GUEST : TRIAL_CTA}
           </a>
         </div>
       </div>

@@ -22,7 +22,7 @@ export function LandingPremium() {
     <section className="section lp-premium" id="premium" aria-labelledby="lp-premium-title">
       <div className="container lp-premium-in">
         <div className="lp-premium-head">
-          <span className="lp-premium-kicker">✦ Premium · optional</span>
+          <span className="lp-premium-kicker">✦ Premium · 3 days free</span>
           <h2 id="lp-premium-title">Want the live layer?</h2>
           <p>Every tool above stays free. Premium adds the live market and tools that save you hours.</p>
         </div>
@@ -49,7 +49,7 @@ export function LandingPremium() {
         </div>
 
         <a className="lp-premium-more" href="/premium">
-          See what Premium adds <span aria-hidden="true">→</span>
+          Try Premium 3 days free <span aria-hidden="true">→</span>
         </a>
       </div>
     </section>

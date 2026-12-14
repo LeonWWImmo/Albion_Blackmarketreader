@@ -6,6 +6,7 @@ import { usePremium } from "@shared/premium/usePremium";
 import type { Region } from "@shared/types";
 import type { MyGuild } from "../useMyGuild";
 import { Loading } from "./Loading";
+import { TRIAL_CTA } from "@shared/premium/premium";
 
 const WEBHOOK = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d{15,25}\/[\w-]{20,100}$/;
 
@@ -217,7 +218,7 @@ function ZvzSwitch({ token, region, hook, onChange }: { token: string; region: R
           </button>
         ) : (
           <a className="gd-btn gd-zvz-get" href="/premium">
-            Get Premium
+            {TRIAL_CTA}
           </a>
         )}
       </div>

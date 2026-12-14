@@ -7,6 +7,7 @@ import { MARKETS } from "../core/quotes";
 import { ENCHANT_COLOR, QUALITIES } from "../ui/badges";
 import { useAlerts, type NewAlert, type PriceAlert } from "./useAlerts";
 import "./alerts.css";
+import { TRIAL_CTA } from "@shared/premium/premium";
 
 type Props = {
   /** everything of the new alert but the rule the player picks */
@@ -95,7 +96,7 @@ export function AlertPanel({ base, cheapest, bestSell }: Props) {
         <div className="pa-gate">
           <p>Price alerts are part of Premium: up to 25 items, checked every 30 minutes, straight to your Discord.</p>
           <a className="pa-cta" href="/premium">
-            Get Premium
+            {TRIAL_CTA}
           </a>
         </div>
       ) : null}

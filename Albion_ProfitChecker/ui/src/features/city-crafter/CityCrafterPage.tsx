@@ -26,6 +26,7 @@ import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs"
 import "../bm-crafter/ui/bmCrafter.css";
 import "../focus-planner/focusPlanner.css";
 import "./cityCrafter.css";
+import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
 
 const PAGE = 40;
 /** The live job runs every 30 minutes; a little later the next snapshot is there. */
@@ -633,11 +634,11 @@ function Teaser({ region, guest }: { region: string; guest: boolean }) {
             </p>
             {guest ? (
               <a className="cc-cta" href={`/login?next=${encodeURIComponent("/city-crafter")}`}>
-                Sign in
+                {TRIAL_CTA_GUEST}
               </a>
             ) : (
               <a className="cc-cta" href="/premium">
-                Get Premium
+                {TRIAL_CTA}
               </a>
             )}
           </div>
@@ -658,7 +659,7 @@ function Gate({ status }: { status: LiveStatus }) {
       <>
         <p>Sign in with Premium to see what pays in every city right now.</p>
         <a className="cc-cta" href={`/login?next=${encodeURIComponent("/city-crafter")}`}>
-          Sign in
+          {TRIAL_CTA_GUEST}
         </a>
       </>
     );
@@ -667,7 +668,7 @@ function Gate({ status }: { status: LiveStatus }) {
       <>
         <p>The City Crafter is part of Premium: every craft in every city, priced live every 30 minutes.</p>
         <a className="cc-cta" href="/premium">
-          Get Premium
+          {TRIAL_CTA}
         </a>
       </>
     );

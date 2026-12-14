@@ -9,6 +9,11 @@ import { createAuthService, type AuthService } from "@shared/auth/authService";
  */
 export const PREMIUM_OPEN = true;
 
+/** The free trial on every premium call to action (server: TRIAL_DAYS in api/_lib/billing.js). */
+export const TRIAL_CTA = "Try 3 days free";
+/** The same for a guest, who signs in first. */
+export const TRIAL_CTA_GUEST = "Sign in · 3 days free";
+
 export function premiumVisible(): boolean {
   if (PREMIUM_OPEN) return true;
   try {

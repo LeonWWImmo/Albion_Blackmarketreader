@@ -26,7 +26,7 @@ export function PremiumSection({ open }: { open: boolean }) {
         <>
           <p className="prem-note">Guild reports, price alerts and more tools. Every tool stays free.</p>
           <a className="prem-btn" href={login}>
-            Sign in to get premium
+            Sign in · 3 days free
           </a>
           <More />
         </>

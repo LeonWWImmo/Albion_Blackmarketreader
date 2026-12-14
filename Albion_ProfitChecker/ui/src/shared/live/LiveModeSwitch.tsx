@@ -49,7 +49,7 @@ export function LiveModeSwitch({ mode, setMode, status }: { mode: LiveMode; setM
         ) : null}
         {status.kind === "locked" ? (
           <>
-            Live prices are part of <a href="/premium">Premium</a> · showing daily
+            Live prices are part of <a href="/premium">Premium</a>, 3 days free · showing daily
           </>
         ) : null}
         {status.kind === "error" ? <>{status.message} · showing daily</> : null}

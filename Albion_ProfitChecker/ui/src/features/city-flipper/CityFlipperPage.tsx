@@ -19,6 +19,7 @@ import { ageLabel, BLACK_MARKET, bestPerItem, computeRoutes, SALES_TAX, SETUP_FE
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "./cityFlipper.css";
+import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
 
 const PAGE = 40;
 /** The job runs every 30 minutes; a little later the next snapshot is there. */
@@ -724,7 +725,7 @@ function Teaser({ region, guest, nameOf }: { region: string; guest: boolean; nam
               settings.
             </p>
             <a className="cc-cta" href={href}>
-              {guest ? "Sign in" : "Get Premium"}
+              {guest ? TRIAL_CTA_GUEST : TRIAL_CTA}
             </a>
           </div>
         </div>
@@ -764,7 +765,7 @@ function Locked({ guest }: { guest: boolean }) {
             <b>Every flip between all 8 markets</b>
             <p>Every item in every city and the Black Market, fresh every 30 minutes, with the price age and how much sells a day.</p>
             <a className="cc-cta" href={href}>
-              {guest ? "Sign in" : "Get Premium"}
+              {guest ? TRIAL_CTA_GUEST : TRIAL_CTA}
             </a>
           </div>
         </div>

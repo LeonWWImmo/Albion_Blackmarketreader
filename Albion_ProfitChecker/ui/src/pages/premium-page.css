@@ -512,6 +512,12 @@ body.ob-locked { overflow: hidden; }
   to { --turn: 360deg; }
 }
 .ob-price-in { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ob-trial {
+  display: inline-block; margin: 18px 0 0; padding: 7px 16px; border-radius: 999px;
+  font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #1a1206;
+  background: linear-gradient(120deg, #b8862f, #ffe7a8 45%, #e0b252 70%, #9a6b22);
+  box-shadow: 0 6px 22px rgba(224, 178, 82, 0.28);
+}
 .ob-amount { margin: 22px 0 30px; display: flex; flex-direction: column; align-items: center; }
 .ob-amount .ob-foil { font-size: clamp(96px, 17vw, 200px); line-height: 0.9; }
 .ob-amount small { margin-top: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ob-muted); }

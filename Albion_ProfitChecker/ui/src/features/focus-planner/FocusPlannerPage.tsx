@@ -27,6 +27,7 @@ import { focusRows, planFocus, rankFocus, type FocusCandidate } from "./core/pla
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "./focusPlanner.css";
+import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
 
 const BUDGETS = [10000, 20000, 30000];
 const MORE = 25;
@@ -442,7 +443,7 @@ function Teaser({ region, guest }: { region: string; guest: boolean }) {
   const href = guest ? `/login?next=${encodeURIComponent("/focus-planner")}` : "/premium";
   const cta = (
     <a className="cc-cta" href={href}>
-      {guest ? "Sign in" : "Get Premium"}
+      {guest ? TRIAL_CTA_GUEST : TRIAL_CTA}
     </a>
   );
   if (data === "failed")
