@@ -1,9 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { ago, auditSummary, buildCard, buildCoverageMessage, cardHtml, cityCoverage, coverageCardHtml, coverageProblems, killboardSection, oldErrorPosts, overall } from "./health-check.mjs";
+import { ago, auditSummary, buildCard, buildCoverageMessage, cardHtml, cityCoverage, coverageCardHtml, coverageProblems, dailyPost, gameDayStart, killboardSection, oldErrorPosts, overall } from "./health-check.mjs";
 
 const at = Date.parse("2026-11-04T14:02:00Z");
 const ok = (label) => ({ label, status: "ok", value: "1/1", caption: "fine", summary: "1/1 fine", problems: [] });
 const report = (sections, speed = []) => ({ at, seconds: 95, sections, speed });
+
+describe("daily post", () => {
+  const run = (updated, more = {}) => ({ display_title: "Discord Daily Update", status: "completed", conclusion: "success", updated_at: updated, ...more });
+  it("counts the game day from the 10:00 UTC reset", () => {
+    expect(new Date(gameDayStart(Date.parse("2026-12-15T14:00:00Z"))).toISOString()).toBe("2026-12-15T10:00:00.000Z");
+    expect(new Date(gameDayStart(Date.parse("2026-12-15T07:46:00Z"))).toISOString()).toBe("2026-12-14T10:00:00.000Z");
+  });
+  it("shows when the post went out, not a run that only skipped", () => {
+    const now = Date.parse("2026-12-15T14:00:00Z");
+    expect(dailyPost([run("2026-12-15T10:16:00Z"), run("2026-12-15T10:47:00Z", { posted: true })], now)).toMatchObject({ status: "ok", value: "10:47" });
+    expect(dailyPost([run("2026-12-15T10:16:00Z")], now)).toMatchObject({ status: "fail", value: "MISSING" });
+  });
+  it("waits for a running job, is not due before 11:00 UTC, says when a run failed", () => {
+    expect(dailyPost([run("2026-12-15T10:16:00Z", { status: "in_progress", conclusion: null })], Date.parse("2026-12-15T12:00:00Z"))).toMatchObject({ status: "warn", value: "WAITING" });
+    expect(dailyPost([], Date.parse("2026-12-15T10:30:00Z"))).toMatchObject({ status: "ok", value: "LATER" });
+    expect(dailyPost([run("2026-12-15T11:00:00Z", { conclusion: "failure" })], Date.parse("2026-12-15T14:00:00Z"))).toMatchObject({ status: "fail", problems: ["today's run failed"] });
+  });
+});
 
 describe("killboard", () => {
   const up = (ms) => ({ state: "ok", code: 200, ms });

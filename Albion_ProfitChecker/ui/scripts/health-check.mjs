@@ -369,33 +369,34 @@ async function checkSecurity() {
   return section("Security", level ?? "ok", { value: days === null ? "?" : `${Math.floor(days)}d`, caption: `SSL left · ${vulns}`, problems });
 }
 
+/** The game day starts at the 10:00 UTC reset; before it, it is the day that started yesterday. */
+export function gameDayStart(now) {
+  const reset = new Date(now).setUTCHours(10, 0, 0, 0);
+  return now < reset ? reset - 24 * HOUR : reset;
+}
+
+/**
+ * The daily post of this game day from its real runs. `posted` marks a run whose post job ran: a run
+ * that skipped (already posted, or a late schedule run) also ends as success.
+ */
+export function dailyPost(runs, now) {
+  const posted = runs.filter((r) => r.posted).sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at))[0];
+  if (posted) return { status: "ok", value: utcTime(Date.parse(posted.updated_at)), caption: "daily post (UTC)", problems: [] };
+  if (runs.some((r) => r.status !== "completed")) return { status: "warn", value: "WAITING", caption: "for today's bonus", problems: [] };
+  // Vercel Cron starts the daily post at 10:15 UTC
+  if (now - gameDayStart(now) < HOUR && !runs.length) return { status: "ok", value: "LATER", caption: "daily post not due yet", problems: [] };
+  return { status: "fail", value: "MISSING", caption: "no daily post today", problems: runs.some((r) => r.conclusion === "failure") ? ["today's run failed"] : [] };
+}
+
 async function checkDiscord(now) {
-  const problems = [];
-  const today = new Date(now).toISOString().slice(0, 10);
-  const { workflow_runs: runs } = await github(`/actions/workflows/discord-daily.yml/runs?per_page=20&created=%3E%3D${today}`);
+  const since = new Date(gameDayStart(now)).toISOString().slice(0, 19) + "Z";
+  const { workflow_runs: runs } = await github(`/actions/workflows/discord-daily.yml/runs?per_page=20&created=%3E%3D${since}`);
   const real = runs.filter((r) => r.display_title === "Discord Daily Update");
-  const posted = real.filter((r) => r.conclusion === "success").sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at))[0];
-  const waiting = real.find((r) => r.status !== "completed");
-  let status = "ok";
-  let value;
-  let caption;
-  if (posted) {
-    value = utcTime(Date.parse(posted.updated_at));
-    caption = "daily post (UTC)";
-  } else if (waiting) {
-    status = "warn";
-    value = "WAITING";
-    caption = "for today's bonus";
-  } else if (new Date(now).getUTCHours() < 11 && !real.length) {
-    // a manual run before Vercel Cron starts the daily post at 10:15 UTC
-    value = "LATER";
-    caption = "daily post not due yet";
-  } else {
-    status = "fail";
-    value = "MISSING";
-    caption = "no daily post today";
-    if (real.some((r) => r.conclusion === "failure")) problems.push("today's run failed");
+  for (const r of real.filter((r) => r.conclusion === "success")) {
+    const { jobs } = await github(`/actions/runs/${r.id}/jobs`);
+    r.posted = jobs.some((j) => j.name === "post" && j.conclusion === "success");
   }
+  let { status, value, caption, problems } = dailyPost(real, now);
 
   // the role buttons: Discord's endpoint must refuse unsigned requests
   try {
