@@ -12,7 +12,10 @@ run-name: ${{ format('{0}', inputs.dry_run) == 'true' && 'Discord Daily Update (
 # Vercel Cron starts it at 10:15 UTC by workflow_dispatch (api/cron.js), because
 # GitHub's schedule trigger can run hours late. The schedule stays as a backup. Every real run
 # does nothing when today's update was already posted (the channels are public, so no double
-# pings), unless it is started by hand with "force".
+# pings), unless it is started by hand with "force". "Today" is the game day, from the 10:00 UTC
+# reset: a late schedule run after midnight once counted as the new day's post, posted
+# yesterday's bonus and made the 10:15 run skip. A schedule run that starts after the 16:00
+# deadline is too late for its day and does nothing.
 on:
   schedule:
     - cron: "20 10 * * *"
@@ -52,12 +55,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ inputs.dry_run }}
           FORCE: ${{ inputs.force }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           posted=false
+          # the game day starts at the 10:00 UTC reset
+          now=$(date -u +%s)
+          reset=$(date -u -d "$(date -u +%F) 10:00" +%s)
+          if [ "$now" -lt "$reset" ]; then reset=$((reset - 86400)); fi
           if [ "$DRY_RUN" != "true" ] && [ "$FORCE" != "true" ]; then
-            runs=$(gh run list -R "$GITHUB_REPOSITORY" --workflow discord-daily.yml --status success --created ">=$(date -u +%F)" --json displayTitle -q '[.[] | select(.displayTitle == "Discord Daily Update")] | length')
-            if [ "$runs" -gt 0 ]; then posted=true; fi
+            if [ "$EVENT" = "schedule" ] && [ $((now - reset)) -ge $((6 * 3600)) ]; then
+              echo "schedule run $(( (now - reset) / 3600 )) h after the reset: too late for its day"
+              posted=true
+            else
+              runs=$(gh run list -R "$GITHUB_REPOSITORY" --workflow discord-daily.yml --status success --created ">=$(date -u -d "@$reset" +%FT%TZ)" --json displayTitle -q '[.[] | select(.displayTitle == "Discord Daily Update")] | length')
+              if [ "$runs" -gt 0 ]; then posted=true; fi
+            fi
           fi
           echo "posted=$posted" >> "$GITHUB_OUTPUT"
           echo "already posted today: $posted"
