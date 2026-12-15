@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T10:45:36.082Z",
+  "generatedAt": "2026-12-15T10:45:23.772Z",
   "region": "us",
   "cities": [
     "Lymhurst",
@@ -26,243 +26,251 @@
   "journals": {
     "warrior": {
       "4": {
-        "empty": {},
+        "empty": {
+          "Lymhurst": 2056,
+          "Thetford": 2309,
+          "Brecilien": 2190
+        },
         "full": {
-          "Lymhurst": 3000
+          "Thetford": 3283
         }
       },
       "5": {
         "empty": {
-          "Martlock": 4977,
-          "Thetford": 4154
+          "Lymhurst": 3669,
+          "Martlock": 6400,
+          "Fort Sterling": 3899,
+          "Thetford": 3882,
+          "Bridgewatch": 3500,
+          "Caerleon": 4494
         },
         "full": {
-          "Lymhurst": 7369,
-          "Martlock": 7979,
-          "Thetford": 8678,
-          "Caerleon": 12298
+          "Lymhurst": 7474,
+          "Martlock": 7896,
+          "Thetford": 9148,
+          "Caerleon": 12350
         }
       },
       "6": {
         "empty": {
-          "Lymhurst": 5189,
-          "Fort Sterling": 5782,
-          "Thetford": 8359,
-          "Caerleon": 5998
+          "Martlock": 8470,
+          "Fort Sterling": 5795,
+          "Thetford": 8344,
+          "Bridgewatch": 8925,
+          "Caerleon": 5995
         },
         "full": {
-          "Lymhurst": 20992,
-          "Thetford": 22250,
-          "Caerleon": 23979
+          "Lymhurst": 20239,
+          "Fort Sterling": 19923,
+          "Thetford": 24381,
+          "Bridgewatch": 19278,
+          "Caerleon": 19996
         }
       },
       "7": {
         "empty": {
-          "Fort Sterling": 13283,
-          "Caerleon": 13998
+          "Fort Sterling": 13274,
+          "Thetford": 19987,
+          "Caerleon": 13996
         },
         "full": {
-          "Fort Sterling": 56000,
-          "Thetford": 54418,
-          "Caerleon": 55455
+          "Thetford": 54413,
+          "Caerleon": 59999
         }
       },
       "8": {
-        "empty": {
-          "Lymhurst": 14818,
-          "Bridgewatch": 14997
-        },
-        "full": {}
+        "empty": {},
+        "full": {
+          "Fort Sterling": 169116
+        }
       }
     },
     "hunter": {
       "4": {
         "empty": {
-          "Lymhurst": 3041,
-          "Martlock": 1768,
-          "Fort Sterling": 2289,
-          "Thetford": 1999,
-          "Bridgewatch": 1884
+          "Lymhurst": 2991,
+          "Fort Sterling": 2284,
+          "Thetford": 3285,
+          "Bridgewatch": 1898,
+          "Brecilien": 2795
         },
         "full": {
-          "Lymhurst": 3449,
-          "Fort Sterling": 2951,
-          "Thetford": 2799,
-          "Bridgewatch": 3424
+          "Lymhurst": 3235,
+          "Fort Sterling": 3194,
+          "Thetford": 2838
         }
       },
       "5": {
         "empty": {
-          "Lymhurst": 4301,
-          "Martlock": 4312,
-          "Fort Sterling": 4182,
-          "Thetford": 4457,
-          "Bridgewatch": 3477
+          "Lymhurst": 3749,
+          "Martlock": 5930,
+          "Fort Sterling": 3996,
+          "Thetford": 4456,
+          "Bridgewatch": 3945
         },
         "full": {
-          "Lymhurst": 11994,
-          "Martlock": 11700,
-          "Fort Sterling": 11997,
-          "Thetford": 11992
+          "Lymhurst": 12412,
+          "Martlock": 11995,
+          "Fort Sterling": 13857,
+          "Thetford": 13999,
+          "Bridgewatch": 12000
         }
       },
       "6": {
         "empty": {
-          "Lymhurst": 6598,
-          "Martlock": 6436,
-          "Fort Sterling": 7244,
-          "Thetford": 6499
+          "Lymhurst": 6580,
+          "Martlock": 7554,
+          "Fort Sterling": 7237,
+          "Thetford": 9594,
+          "Bridgewatch": 5510,
+          "Caerleon": 6895
         },
         "full": {
-          "Lymhurst": 24850,
-          "Fort Sterling": 24335,
-          "Thetford": 25882
+          "Lymhurst": 25972,
+          "Fort Sterling": 25207,
+          "Thetford": 26790,
+          "Bridgewatch": 28999
         }
       },
       "7": {
         "empty": {
-          "Lymhurst": 15891,
-          "Thetford": 18809
+          "Thetford": 18817,
+          "Caerleon": 19963
         },
         "full": {
-          "Lymhurst": 80974,
-          "Martlock": 79997,
-          "Thetford": 78980
+          "Thetford": 78950
         }
       },
       "8": {
         "empty": {
-          "Martlock": 23993,
-          "Thetford": 31930
+          "Fort Sterling": 21826,
+          "Thetford": 29485
         },
         "full": {
-          "Martlock": 169993,
-          "Thetford": 173990
+          "Fort Sterling": 181187,
+          "Thetford": 199490
         }
       }
     },
     "mage": {
       "4": {
         "empty": {
-          "Martlock": 1928,
-          "Fort Sterling": 2700,
-          "Thetford": 3973,
-          "Bridgewatch": 1862,
-          "Caerleon": 1097
+          "Lymhurst": 2308,
+          "Martlock": 1959,
+          "Thetford": 3974,
+          "Brecilien": 2498
         },
         "full": {
-          "Martlock": 3045,
-          "Fort Sterling": 2689,
-          "Thetford": 2764,
-          "Bridgewatch": 4939,
-          "Caerleon": 4789
+          "Lymhurst": 2645,
+          "Martlock": 3025,
+          "Thetford": 2752
         }
       },
       "5": {
         "empty": {
-          "Lymhurst": 5996,
-          "Fort Sterling": 4486,
-          "Thetford": 4160,
-          "Bridgewatch": 4959,
-          "Caerleon": 2200
+          "Lymhurst": 4189,
+          "Martlock": 4600,
+          "Fort Sterling": 4500,
+          "Thetford": 5957,
+          "Bridgewatch": 4883
         },
         "full": {
-          "Lymhurst": 8782,
-          "Fort Sterling": 9373,
-          "Thetford": 9485,
-          "Bridgewatch": 9322,
-          "Caerleon": 11218
+          "Lymhurst": 8992,
+          "Martlock": 9992,
+          "Fort Sterling": 9267,
+          "Thetford": 8948,
+          "Bridgewatch": 11897
         }
       },
       "6": {
         "empty": {
           "Lymhurst": 6184,
-          "Fort Sterling": 7155,
-          "Thetford": 6479,
-          "Bridgewatch": 5396
+          "Martlock": 6490,
+          "Fort Sterling": 7147,
+          "Thetford": 6576,
+          "Bridgewatch": 4890
         },
         "full": {
-          "Fort Sterling": 21140,
-          "Thetford": 22355
+          "Lymhurst": 22293,
+          "Martlock": 22441,
+          "Fort Sterling": 22500,
+          "Thetford": 22336,
+          "Caerleon": 22491
         }
       },
       "7": {
         "empty": {
-          "Fort Sterling": 15481,
-          "Thetford": 15987,
-          "Caerleon": 13000,
-          "Brecilien": 11994
+          "Lymhurst": 14676,
+          "Martlock": 16985,
+          "Fort Sterling": 16184,
+          "Thetford": 15970
         },
         "full": {
-          "Fort Sterling": 61147,
-          "Thetford": 59975,
-          "Caerleon": 64999
+          "Lymhurst": 55991,
+          "Fort Sterling": 61000,
+          "Thetford": 69990,
+          "Caerleon": 64997
         }
       },
       "8": {
         "empty": {
-          "Bridgewatch": 14789
+          "Thetford": 24998
         },
-        "full": {}
+        "full": {
+          "Fort Sterling": 177758,
+          "Thetford": 164949
+        }
       }
     },
     "toolmaker": {
       "4": {
         "empty": {
-          "Fort Sterling": 2125,
-          "Bridgewatch": 2728,
-          "Brecilien": 2950
+          "Martlock": 3025,
+          "Fort Sterling": 2671
         },
         "full": {
-          "Bridgewatch": 3885,
           "Brecilien": 3310
         }
       },
       "5": {
         "empty": {
-          "Fort Sterling": 3205,
-          "Thetford": 3589,
-          "Bridgewatch": 4266,
-          "Brecilien": 6295
+          "Martlock": 4400,
+          "Fort Sterling": 2994,
+          "Thetford": 3586,
+          "Bridgewatch": 4264,
+          "Caerleon": 2997,
+          "Brecilien": 6498
         },
         "full": {
-          "Fort Sterling": 10065,
-          "Bridgewatch": 8825,
-          "Brecilien": 8800
+          "Thetford": 8860
         }
       },
       "6": {
         "empty": {
-          "Martlock": 7996,
-          "Fort Sterling": 6988,
-          "Bridgewatch": 7500
+          "Lymhurst": 8032,
+          "Fort Sterling": 6541,
+          "Thetford": 7099,
+          "Caerleon": 6499
         },
         "full": {
-          "Martlock": 23900,
-          "Fort Sterling": 24979,
-          "Bridgewatch": 25933,
-          "Brecilien": 19476
+          "Caerleon": 22993
         }
       },
       "7": {
         "empty": {
-          "Fort Sterling": 14996,
-          "Thetford": 15130,
-          "Brecilien": 16100
+          "Fort Sterling": 14989,
+          "Caerleon": 9989
         },
-        "full": {
-          "Fort Sterling": 71994,
-          "Thetford": 64995,
-          "Bridgewatch": 63997,
-          "Brecilien": 79993
-        }
+        "full": {}
       },
       "8": {
         "empty": {
-          "Bridgewatch": 32999
+          "Fort Sterling": 30316,
+          "Caerleon": 36983
         },
         "full": {
-          "Bridgewatch": 170989
+          "Fort Sterling": 189973,
+          "Caerleon": 179952
         }
       }
     }
