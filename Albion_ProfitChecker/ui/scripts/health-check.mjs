@@ -15,6 +15,7 @@ import path from "node:path";
 import { connect } from "node:tls";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { JOBS } from "../api/cron.js";
+import { DATA_FILES } from "./data-branch.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_ROOT = path.resolve(ROOT, "../..");
@@ -100,7 +101,7 @@ async function checkGithub(now) {
   const problems = [];
   let healthy = 0;
   for (const w of watched) {
-    const { workflow_runs: runs } = await github(`/actions/workflows/${w.file}/runs?per_page=15&exclude_pull_requests=true`);
+    const { workflow_runs: runs } = await github(`/actions/workflows/${w.file}/runs?branch=main&per_page=15&exclude_pull_requests=true`);
     const done = runs.filter((r) => r.status === "completed");
     const found = [];
     if (done[0] && ["failure", "timed_out", "startup_failure"].includes(done[0].conclusion)) found.push(`${w.name}: last run failed`);
@@ -267,7 +268,10 @@ export function coverageProblems(region, cities) {
 }
 
 async function checkData(now, coverage) {
-  const files = readdirSync(path.join(ROOT, "public/data")).filter((f) => f.endsWith(".json"));
+  // the tracked files plus the daily ones of the data branch, all read from the live site: no pull
+  // needed, so a problem with the data branch cannot stop this report
+  const daily = DATA_FILES.filter((f) => f.startsWith("data/")).map((f) => f.slice("data/".length));
+  const files = [...new Set([...readdirSync(path.join(ROOT, "public/data")).filter((f) => f.endsWith(".json")), ...daily])].sort();
   const problems = [];
   const ages = [];
   let level = null;

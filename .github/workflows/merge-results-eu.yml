@@ -104,4 +104,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-        run: node scripts/data-branch.mjs push "chore: refresh bm crafter data" data/bm-crafter-us.json data/bm-crafter-eu.json data/bm-crafter-metadata.json
+        run: |
+          node scripts/data-branch.mjs push "chore: refresh bm crafter data" data/bm-crafter-us.json data/bm-crafter-eu.json data/bm-crafter-metadata.json

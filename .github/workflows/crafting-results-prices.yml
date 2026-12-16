@@ -32,4 +32,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-        run: node scripts/data-branch.mjs push "chore: refresh crafting calculator data" data/materials-cities-eu.json data/materials-cities-us.json data/materials-eu.json data/materials-us.json data/artefacts-eu.json data/artefacts-us.json data/crafting-results-eu.json data/crafting-results-us.json
+        run: |
+          node scripts/data-branch.mjs push "chore: refresh crafting calculator data" data/materials-cities-eu.json data/materials-cities-us.json data/materials-eu.json data/materials-us.json data/artefacts-eu.json data/artefacts-us.json data/crafting-results-eu.json data/crafting-results-us.json

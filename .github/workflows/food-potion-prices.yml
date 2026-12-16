@@ -32,4 +32,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-        run: node scripts/data-branch.mjs push "chore: update food & potion prices (eu/us)" data/consumable-ingredient-prices-eu.json data/consumable-ingredient-prices-us.json data/food-prices-eu.json data/food-prices-us.json data/potion-prices-eu.json data/potion-prices-us.json
+        run: |
+          node scripts/data-branch.mjs push "chore: update food & potion prices (eu/us)" data/consumable-ingredient-prices-eu.json data/consumable-ingredient-prices-us.json data/food-prices-eu.json data/food-prices-us.json data/potion-prices-eu.json data/potion-prices-us.json

@@ -34,4 +34,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-        run: node scripts/data-branch.mjs push "chore: data refresh topf2" results-2.js
+        run: |
+          node scripts/data-branch.mjs push "chore: data refresh topf2" results-2.js

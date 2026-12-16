@@ -53,11 +53,6 @@ jobs:
           done
           exit 1
 
-      # the freshness check reads the daily files of public/data
-      - name: Load the price data (data branch)
-        working-directory: Albion_ProfitChecker/ui
-        run: node scripts/data-branch.mjs pull
-
       - name: Run checks
         env:
           GITHUB_TOKEN: ${{ github.token }}

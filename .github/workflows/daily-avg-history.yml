@@ -88,4 +88,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-        run: node scripts/data-branch.mjs push "chore: daily avg profit history" avg-profit-history.json
+        run: |
+          node scripts/data-branch.mjs push "chore: daily avg profit history" avg-profit-history.json

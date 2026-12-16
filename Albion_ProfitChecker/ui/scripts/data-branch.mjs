@@ -75,7 +75,7 @@ const hide = (text) => (token() ? String(text).split(token()).join("***") : Stri
 
 function git(args, cwd) {
   try {
-    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+    return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120000 }).trim();
   } catch (error) {
     throw new Error(hide(`git ${args.find((a, i) => !a.startsWith("-") && args[i - 1] !== "-c") ?? ""} failed: ${(error.stderr || error.message || "").trim()}`));
   }
@@ -98,7 +98,8 @@ async function download(dir) {
   const archive = path.join(dir, "..", `${path.basename(dir)}.tar.gz`);
   writeFileSync(archive, Buffer.from(await res.arrayBuffer()));
   mkdirSync(dir, { recursive: true });
-  execFileSync("tar", ["-xzf", archive, "-C", dir, "--strip-components=1"], { stdio: "ignore" });
+  // relative path: GNU tar on Windows reads a "C:" path as a remote host
+  execFileSync("tar", ["-xzf", path.join("..", path.basename(archive)), "--strip-components=1"], { cwd: dir, stdio: "ignore", timeout: 120000 });
   rmSync(archive, { force: true });
   return "tarball";
 }

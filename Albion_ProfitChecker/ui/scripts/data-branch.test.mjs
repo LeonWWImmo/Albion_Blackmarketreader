@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -35,7 +36,7 @@ describe("data branch", () => {
     const pulls = commands("pull");
     for (const c of pulls) checkNames(c.files.length ? c.files : DATA_FILES);
     const pulling = new Set(pulls.map((c) => c.file));
-    for (const file of ["market-live.yml", "discord-daily.yml", "health-check.yml", "merge-results.yml", "merge-results-eu.yml", "daily-avg-history.yml"]) expect(pulling, file).toContain(file);
+    for (const file of ["market-live.yml", "discord-daily.yml", "merge-results.yml", "merge-results-eu.yml", "daily-avg-history.yml"]) expect(pulling, file).toContain(file);
     // the site build pulls first; a failed pull fails the build and the last deploy stays live
     expect(JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).scripts.prebuild).toBe("node scripts/data-branch.mjs pull");
   });
@@ -57,7 +58,21 @@ describe("data branch", () => {
     expect(contentProblem("results-1.js", "window.results = [[1,2]")).toBe("is not valid JSON");
   });
 
-  it("accepts today's real files", () => {
+  it("is not tracked on main any more", () => {
+    const tracked = execFileSync("git", ["ls-files", "public"], { cwd: ROOT, encoding: "utf8" }).split("\n").map((l) => l.replace(/^public\//, ""));
+    expect(DATA_FILES.filter((f) => tracked.includes(f))).toEqual([]);
+  });
+
+  it("writes run commands that GitHub can parse", () => {
+    // a plain `run:` value with ": " in it (e.g. a "chore: ..." message) is invalid YAML and the
+    // whole workflow fails to start; such commands need `run: |`
+    for (const { file, text } of workflows) {
+      const bad = text.split("\n").filter((l) => /^\s+(- )?run: (?![|>])/.test(l) && /: /.test(l.replace(/^\s+(- )?run: /, "")));
+      expect(bad, file).toEqual([]);
+    }
+  });
+
+  it.skipIf(!DATA_FILES.every((f) => existsSync(path.join(ROOT, "public", f))))("accepts today's real files (after npm run data:pull)", () => {
     for (const f of DATA_FILES) expect(contentProblem(f, readFileSync(path.join(ROOT, "public", f), "utf8")), f).toBeNull();
   });
 });
