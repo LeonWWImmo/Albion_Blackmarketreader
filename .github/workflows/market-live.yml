@@ -34,13 +34,13 @@ jobs:
             /Albion_ProfitChecker/ui/api/_lib/
             /Albion_ProfitChecker/ui/scripts/
             /Albion_ProfitChecker/ui/public/items-categorized-crafting.json
-            /Albion_ProfitChecker/ui/public/data/raw-materials-cities-eu.json
-            /Albion_ProfitChecker/ui/public/data/food-prices-eu.json
-            /Albion_ProfitChecker/ui/public/data/potion-prices-eu.json
-            /Albion_ProfitChecker/ui/public/data/consumable-ingredient-prices-eu.json
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # the daily files it takes extra item ids from (scripts/market-live.mjs EXTRA_FILES)
+      - name: Load the price data (data branch)
+        working-directory: Albion_ProfitChecker/ui
+        run: node scripts/data-branch.mjs pull data/raw-materials-cities-eu.json data/food-prices-eu.json data/potion-prices-eu.json data/consumable-ingredient-prices-eu.json
       - name: Send the snapshot
         working-directory: Albion_ProfitChecker/ui
         env:

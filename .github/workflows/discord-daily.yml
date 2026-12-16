@@ -95,6 +95,10 @@ jobs:
         working-directory: Albion_ProfitChecker/ui
         run: npm ci --no-audit --no-fund
 
+      - name: Load the price data (data branch)
+        working-directory: Albion_ProfitChecker/ui
+        run: node scripts/data-branch.mjs pull
+
       - name: Post daily update
         working-directory: Albion_ProfitChecker/ui
         # the webhooks only reach this step, not npm ci and its install scripts

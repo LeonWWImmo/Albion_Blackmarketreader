@@ -1,0 +1,63 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { DATA_FILES, checkNames, contentProblem } from "./data-branch.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const WORKFLOWS = path.resolve(ROOT, "../../.github/workflows");
+const workflows = readdirSync(WORKFLOWS)
+  .filter((f) => f.endsWith(".yml"))
+  .map((file) => ({ file, text: readFileSync(path.join(WORKFLOWS, file), "utf8") }));
+const commands = (verb) =>
+  workflows.flatMap(({ file, text }) =>
+    [...text.matchAll(new RegExp(`data-branch\\.mjs ${verb}(?: "[^"]*")?([^\\n]*)`, "g"))].map((m) => ({ file, files: m[1].trim().split(/\s+/).filter(Boolean) }))
+  );
+
+describe("data branch", () => {
+  it("keeps every data file out of main (.gitignore)", () => {
+    const ignored = readFileSync(path.join(ROOT, ".gitignore"), "utf8")
+      .split("\n")
+      .filter((l) => l.startsWith("/public/"))
+      .map((l) => l.slice("/public/".length));
+    expect([...ignored].sort()).toEqual([...DATA_FILES].sort());
+  });
+
+  it("has a job that writes every data file, and no job pushes to main", () => {
+    const pushed = commands("push").flatMap((c) => c.files);
+    expect([...new Set(pushed)].sort()).toEqual([...DATA_FILES].sort());
+    // each file has exactly one writer, so two jobs never fight over it
+    expect(pushed.length).toBe(new Set(pushed).size);
+    for (const { file, text } of workflows) if (file !== "test-two-items.yml") expect(text, file).not.toMatch(/git push/);
+  });
+
+  it("loads the data before a job reads it", () => {
+    const pulls = commands("pull");
+    for (const c of pulls) checkNames(c.files.length ? c.files : DATA_FILES);
+    const pulling = new Set(pulls.map((c) => c.file));
+    for (const file of ["market-live.yml", "discord-daily.yml", "health-check.yml", "merge-results.yml", "merge-results-eu.yml", "daily-avg-history.yml"]) expect(pulling, file).toContain(file);
+    // the site build pulls first; a failed pull fails the build and the last deploy stays live
+    expect(JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).scripts.prebuild).toBe("node scripts/data-branch.mjs pull");
+  });
+
+  it("accepts only known data files", () => {
+    expect(() => checkNames(["data/journals-eu.json"])).not.toThrow();
+    expect(() => checkNames(["data/items-index.json"])).toThrow(/not a data file/);
+    expect(() => checkNames(["../../.env"])).toThrow(/not a data file/);
+    expect(() => checkNames([])).toThrow(/no files/);
+  });
+
+  it("refuses empty or broken files", () => {
+    expect(contentProblem("data/journals-eu.json", '{"generatedAt":"2026-12-16","items":[]}')).toBeNull();
+    expect(contentProblem("data/journals-eu.json", "")).toBe("is empty");
+    expect(contentProblem("data/journals-eu.json", '{"generatedAt":"2026-12-16","items":[')).toBe("is not valid JSON");
+    expect(contentProblem("results-1.js", 'window.results = [["Lymhurst","T4_BAG",1,2,3]];')).toBeNull();
+    expect(contentProblem("results-1.js", '﻿window.results=[["Lymhurst","T4_BAG"]]')).toBeNull();
+    expect(contentProblem("results-1.js", '[["Lymhurst","T4_BAG",1,2,3]]')).toMatch(/window.results/);
+    expect(contentProblem("results-1.js", "window.results = [[1,2]")).toBe("is not valid JSON");
+  });
+
+  it("accepts today's real files", () => {
+    for (const f of DATA_FILES) expect(contentProblem(f, readFileSync(path.join(ROOT, "public", f), "utf8")), f).toBeNull();
+  });
+});

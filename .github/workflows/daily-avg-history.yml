@@ -13,6 +13,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Load the price data (data branch)
+        working-directory: Albion_ProfitChecker/ui
+        run: node scripts/data-branch.mjs pull avg-profit-history.json results-1.js results-2.js results-eu-1.js results-eu-2.js
+
       - name: Build avg-profit-history.json from results files
         working-directory: Albion_ProfitChecker/ui
         run: |
@@ -78,44 +82,10 @@ jobs:
           console.log('Saved', historyPath);
           NODE
 
-      - name: Commit avg-profit-history.json
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain Albion_ProfitChecker/ui/public/avg-profit-history.json)" ]; then
-            git add Albion_ProfitChecker/ui/public/avg-profit-history.json
-            git commit -m "chore: daily avg profit history"
-          else
-            echo "No changes in avg-profit-history.json"
-          fi
-
-      - name: Push changes
-        if: success()
-        run: |
-          branch=$(git rev-parse --abbrev-ref HEAD)
-          git pull --rebase origin "$branch" || true
-          if [ -z "$(git log "origin/${branch}..HEAD")" ]; then
-            echo "Nothing to push"
-            exit 0
-          fi
-          # GitHub occasionally answers a push with a 500 (Internal Server Error). That is
-          # not a failure of this job, so retry instead of going red, rebasing again each
-          # time in case another scheduled job landed a commit in between.
-          for attempt in 1 2 3 4 5; do
-            if git push origin "HEAD:${branch}"; then
-              echo "Pushed on attempt ${attempt}"
-              exit 0
-            fi
-            if [ "${attempt}" -eq 5 ]; then break; fi
-            wait=$((attempt * 15))
-            echo "Push attempt ${attempt} failed, retrying in ${wait}s"
-            sleep "${wait}"
-            git pull --rebase origin "$branch" || true
-          done
-          echo "Push still failing after 5 attempts"
-          exit 1
-      - name: Trigger Vercel Deploy Hook
-        if: env.VERCEL_DEPLOY_HOOK_URL != ''
+      - name: Save to the data branch
+        working-directory: Albion_ProfitChecker/ui
+        # the site reads this data from the "data" branch; the script starts the Vercel build
         env:
+          GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-        run: curl -X POST "$VERCEL_DEPLOY_HOOK_URL"
+        run: node scripts/data-branch.mjs push "chore: daily avg profit history" avg-profit-history.json

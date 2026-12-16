@@ -14,6 +14,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Load the price data (data branch)
+        working-directory: Albion_ProfitChecker/ui
+        run: node scripts/data-branch.mjs pull results-1.js results-2.js
+
       - name: Validate split result files
         working-directory: Albion_ProfitChecker/ui
         run: |

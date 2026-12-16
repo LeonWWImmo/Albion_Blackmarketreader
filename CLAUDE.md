@@ -42,7 +42,7 @@ The user writes German; answer in German, short. Code, comments, commits and UI 
 | `src/shared/premium/`, `src/pages/PremiumPage.tsx` | premium status, account-panel section, `/premium` page (per feature a picture and a clip of the real tool, `public/picture/premium/`, `public/video/premium/`, made by `scripts/e2e/record-premium-demos.mjs`); all hidden until launch (`PREMIUM_OPEN`, preview: `localStorage["bmr-premium-preview"]="1"`). New premium UI goes behind `premiumVisible()`; keep `/premium` out of the sitemap until launch |
 | `src/shared/account/accountMail.ts`, `AccountSecurity.tsx`, `src/pages/AccountPage.tsx` | password reset / change and email change: every account panel shows `AccountSecurity`; mail links lead to `/account/password` and `/account/email`; "Forgot password?" on `/login`. Mails go through Supabase's SMTP = Resend (`support@mail.blackmarketreader.com`); the templates are `../../supabase/templates/` (set in Supabase by hand or via the Management API) |
 | `scripts/` | data refresh jobs, prerender, health check; `scripts/e2e/` browser checks |
-| `public/data/`, `public/results-*.js` | market data, refreshed by bots on `main` (never edit by hand) |
+| `public/data/`, `public/results-*.js` | market data: the files in `DATA_FILES` live on the `data` branch (one commit, replaced on every update), not on main, so the repo does not grow. The data jobs save them with `scripts/data-branch.mjs push` (then the Vercel deploy hook), the build (`prebuild`) and every job that reads them run `pull`; never edit by hand |
 | `../../supabase/migrations/` | SQL migrations (run by the user) |
 | `../../.github/workflows/` | data refresh, Discord changelog, health check |
 
@@ -65,6 +65,7 @@ The same job then runs `/api/market/alerts-run`: price alerts (premium, `api/_li
 
 ## Commands (in `Albion_ProfitChecker/ui`)
 
+- `npm run data:pull`: the daily market data from the `data` branch into `public/` (needed for `npm test` and the tools locally; `npm run dev` fetches it when missing).
 - `npm test` (vitest, ~420 tests), `npx tsc --noEmit -p .` (types only), `npm run build`
   (tsc + vite + prerender of the SEO pages; Vercel runs this, not the tests).
 - `npx vite --port 5199 --strictPort`: dev server with the guild API in memory (no database).
@@ -73,12 +74,12 @@ The same job then runs `/api/market/alerts-run`: price alerts (premium, `api/_li
   regear tick + marked fight, bank log + split), left as found. `E2E_QUICK=1` for guest/desktop only.
 - `graphify query "<question>"` before reading code broadly (see `ui/CLAUDE.md`); the graph updates
   itself after edits (hook).
-- `src/features/bm-crafter/hooks/parity.integration.test.ts` checks the committed daily data: when it
+- `src/features/bm-crafter/hooks/parity.integration.test.ts` checks the daily data (`npm run data:pull`): when it
   fails right after a data refresh it is the market data, not the code.
 
 ## Release (only after "auf main releasen")
 
-1. On `dev`: `git fetch && git merge --no-edit origin/main` (main only has bot data commits), tests,
+1. On `dev`: `git fetch && git merge --no-edit origin/main` (main has no bot commits since the data moved to the `data` branch), tests,
    build, push `dev`.
 2. `git checkout main && git merge --ff-only dev && git push origin main # user-approved-main`,
    back to `dev`.

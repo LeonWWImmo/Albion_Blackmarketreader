@@ -26,45 +26,10 @@ jobs:
         working-directory: Albion_ProfitChecker/ui
         run: node scripts/refresh-food-potion-data.mjs
 
-      - name: Commit outputs
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          FILES="Albion_ProfitChecker/ui/public/data/consumable-ingredient-prices-eu.json \
-                 Albion_ProfitChecker/ui/public/data/consumable-ingredient-prices-us.json \
-                 Albion_ProfitChecker/ui/public/data/food-prices-eu.json \
-                 Albion_ProfitChecker/ui/public/data/food-prices-us.json \
-                 Albion_ProfitChecker/ui/public/data/potion-prices-eu.json \
-                 Albion_ProfitChecker/ui/public/data/potion-prices-us.json"
-          if [ -n "$(git status --porcelain $FILES)" ]; then
-            git add $FILES
-            git commit -m "chore: update food & potion prices (eu/us)"
-          else
-            echo "No food & potion price changes"
-          fi
-
-      - name: Push changes
-        if: success()
-        run: |
-          branch=$(git rev-parse --abbrev-ref HEAD)
-          git pull --rebase origin "$branch" || true
-          if [ -z "$(git log "origin/${branch}..HEAD")" ]; then
-            echo "Nothing to push"
-            exit 0
-          fi
-          # GitHub occasionally answers a push with a 500 (Internal Server Error). That is
-          # not a failure of this job, so retry instead of going red, rebasing again each
-          # time in case another scheduled job landed a commit in between.
-          for attempt in 1 2 3 4 5; do
-            if git push origin "HEAD:${branch}"; then
-              echo "Pushed on attempt ${attempt}"
-              exit 0
-            fi
-            if [ "${attempt}" -eq 5 ]; then break; fi
-            wait=$((attempt * 15))
-            echo "Push attempt ${attempt} failed, retrying in ${wait}s"
-            sleep "${wait}"
-            git pull --rebase origin "$branch" || true
-          done
-          echo "Push still failing after 5 attempts"
-          exit 1
+      - name: Save to the data branch
+        working-directory: Albion_ProfitChecker/ui
+        # the site reads this data from the "data" branch; the script starts the Vercel build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: node scripts/data-branch.mjs push "chore: update food & potion prices (eu/us)" data/consumable-ingredient-prices-eu.json data/consumable-ingredient-prices-us.json data/food-prices-eu.json data/food-prices-us.json data/potion-prices-eu.json data/potion-prices-us.json
