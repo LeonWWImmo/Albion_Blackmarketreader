@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { AodpStop, createAodpClient, packIds } from "../api/_lib/aodpClient.js";
 
 /**
  * Refreshes Food & Potion price data from the Albion Online Data Project.
@@ -19,19 +20,10 @@ const REGIONS = {
 
 const CITIES = ["Lymhurst", "Martlock", "Fort Sterling", "Thetford", "Bridgewatch", "Caerleon", "Brecilien"];
 const MAX_PRICE_AGE_DAYS = 30;
-const BATCH_SIZE = 40;
-const BATCH_DELAY_MS = 250;
-const MAX_RETRIES = 5;
-const SINGLE_ITEM_RETRIES = 4;
-const SINGLE_ITEM_DELAY_MS = 15000;
-const REGION_DELAY_MS = 20000;
+const aodp = createAodpClient();
 
 const rootDir = process.cwd();
 const publicDataDir = path.join(rootDir, "public", "data");
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 function parseApiDate(raw) {
   const date = new Date(String(raw || ""));
@@ -43,21 +35,8 @@ async function readJson(file) {
   return JSON.parse(raw);
 }
 
-async function fetchPriceBatch(host, itemIds, cities) {
-  const url = `https://${host}.albion-online-data.com/api/v2/stats/prices/${itemIds.map(encodeURIComponent).join(",")}.json?locations=${encodeURIComponent(cities.join(","))}`;
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
-    const response = await fetch(url, { headers: { "accept-encoding": "gzip" } });
-    if (response.ok) return response.json();
-    if (response.status === 429 && attempt < MAX_RETRIES) {
-      const retryAfter = Number(response.headers.get("retry-after") || 0);
-      const delayMs = retryAfter > 0 ? retryAfter * 1000 : Math.min(8000, 1000 * (attempt + 1));
-      await sleep(delayMs);
-      continue;
-    }
-    throw new Error(`price request failed: ${response.status} ${response.statusText}`);
-  }
-  throw new Error("price request failed after retries");
-}
+const priceUrl = (host, itemIds, cities) =>
+  `https://${host}.albion-online-data.com/api/v2/stats/prices/${itemIds.map(encodeURIComponent).join(",")}.json?locations=${encodeURIComponent(cities.join(","))}`;
 
 function pickBestPrices(rows) {
   const best = new Map();
@@ -91,34 +70,12 @@ function pickBestPrices(rows) {
   return best;
 }
 
-async function fetchBatchWithFallback(host, itemIds, cities, singleItemAttempt = 0) {
-  try {
-    return await fetchPriceBatch(host, itemIds, cities);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (!message.includes("429")) throw error;
-
-    if (itemIds.length <= 1) {
-      if (singleItemAttempt >= SINGLE_ITEM_RETRIES) throw error;
-      await sleep(SINGLE_ITEM_DELAY_MS * (singleItemAttempt + 1));
-      return fetchBatchWithFallback(host, itemIds, cities, singleItemAttempt + 1);
-    }
-
-    const midpoint = Math.ceil(itemIds.length / 2);
-    const firstRows = await fetchBatchWithFallback(host, itemIds.slice(0, midpoint), cities);
-    await sleep(BATCH_DELAY_MS);
-    const secondRows = await fetchBatchWithFallback(host, itemIds.slice(midpoint), cities);
-    return [...firstRows, ...secondRows];
-  }
-}
-
+// as many ids per request as the URL takes; the client keeps AODP's limits and waits out a 429
 async function fetchAllPrices(host, itemIds, cities) {
   const best = new Map();
-  for (let i = 0; i < itemIds.length; i += BATCH_SIZE) {
-    const batch = itemIds.slice(i, i + BATCH_SIZE);
-    const rows = await fetchBatchWithFallback(host, batch, cities);
+  for (const batch of packIds(itemIds, (ids) => priceUrl(host, ids, cities))) {
+    const rows = await aodp.getJson(priceUrl(host, batch, cities));
     for (const [key, value] of pickBestPrices(rows)) best.set(key, value);
-    if (i + BATCH_SIZE < itemIds.length) await sleep(BATCH_DELAY_MS);
   }
   return best;
 }
@@ -126,25 +83,15 @@ async function fetchAllPrices(host, itemIds, cities) {
 const HISTORY_BATCH_SIZE = 20;
 
 /** One history batch (daily item_count) for the given items across all cities. */
-async function fetchHistoryBatch(host, itemIds, cities) {
-  const url = `https://${host}.albion-online-data.com/api/v2/stats/history/${itemIds.map(encodeURIComponent).join(",")}.json?time-scale=24&locations=${encodeURIComponent(cities.join(","))}`;
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
-    const response = await fetch(url, { headers: { "accept-encoding": "gzip" } });
-    if (response.ok) return response.json();
-    if (response.status === 429 && attempt < MAX_RETRIES) {
-      const retryAfter = Number(response.headers.get("retry-after") || 0);
-      await sleep(retryAfter > 0 ? retryAfter * 1000 : Math.min(8000, 1000 * (attempt + 1)));
-      continue;
-    }
-    throw new Error(`history request failed: ${response.status} ${response.statusText}`);
-  }
-  throw new Error("history request failed after retries");
+function fetchHistoryBatch(host, itemIds, cities) {
+  return aodp.getJson(`https://${host}.albion-online-data.com/api/v2/stats/history/${itemIds.map(encodeURIComponent).join(",")}.json?time-scale=24&locations=${encodeURIComponent(cities.join(","))}`);
 }
 
 /**
  * Average units sold per day per item, aggregated across all cities.
  * AODP history (time-scale 24) returns daily item_count buckets; we average the
- * total daily volume over the days returned. Never throws — returns Map(itemId -> sold).
+ * total daily volume over the days returned. A failed batch leaves its items without a volume;
+ * only AodpStop (AODP keeps throttling) ends the job. Returns Map(itemId -> sold).
  */
 async function fetchAllSold(host, itemIds, cities) {
   const sold = new Map();
@@ -154,6 +101,7 @@ async function fetchAllSold(host, itemIds, cities) {
     try {
       rows = await fetchHistoryBatch(host, batch, cities);
     } catch (error) {
+      if (error instanceof AodpStop) throw error;
       console.error("history batch failed", error instanceof Error ? error.message : error);
       rows = [];
     }
@@ -175,7 +123,6 @@ async function fetchAllSold(host, itemIds, cities) {
       const days = Math.max(1, acc.days.size);
       sold.set(itemId, Math.round(acc.total / days));
     }
-    if (i + HISTORY_BATCH_SIZE < itemIds.length) await sleep(BATCH_DELAY_MS);
   }
   return sold;
 }
@@ -238,15 +185,11 @@ async function refreshRegion(region, ids) {
   console.log(`[${region}] fetching ${ids.ingredientIds.length} ingredients + ${ids.foodIds.length} food + ${ids.potionIds.length} potions...`);
 
   const ingredientPrices = await fetchAllPrices(host, ids.ingredientIds, CITIES);
-  await sleep(BATCH_DELAY_MS);
   const foodPrices = await fetchAllPrices(host, ids.foodIds, CITIES);
-  await sleep(BATCH_DELAY_MS);
   const potionPrices = await fetchAllPrices(host, ids.potionIds, CITIES);
-  await sleep(BATCH_DELAY_MS);
 
   // Real units-sold-per-day for the crafted outputs (food + potions).
   const foodSold = await fetchAllSold(host, ids.foodIds, CITIES);
-  await sleep(BATCH_DELAY_MS);
   const potionSold = await fetchAllSold(host, ids.potionIds, CITIES);
 
   await fs.writeFile(
@@ -270,14 +213,13 @@ async function main() {
   const regions = arg === "us" || arg === "eu" ? [arg] : ["eu", "us"];
   const ids = await loadItemIds();
 
-  for (let i = 0; i < regions.length; i += 1) {
-    await refreshRegion(regions[i], ids);
-    if (i < regions.length - 1) await sleep(REGION_DELAY_MS);
-  }
+  for (const region of regions) await refreshRegion(region, ids);
   console.log("Food & Potion price refresh complete.");
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => aodp.report());

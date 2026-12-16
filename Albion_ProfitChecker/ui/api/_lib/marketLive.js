@@ -14,16 +14,13 @@
 
 import { createHash } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
+import { createAodpClient, packIds } from "./aodpClient.js";
 
 /** The markets of a snapshot, in the order every price array uses. */
 export const LIVE_LOCATIONS = ["Black Market", "Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 
 const HOSTS = { eu: "europe", us: "west" };
 export const LIVE_REGIONS = Object.keys(HOSTS);
-const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
-
-/** Item ids per AODP request (the URL stays well below its length limit). */
-export const LIVE_CHUNK = 100;
 /** Orders older than this are left out: they are probably filled or cancelled by now. */
 const PRICE_FRESH_MS = 72 * 3600 * 1000;
 /** The sales volume is the average of this many days. */
@@ -157,44 +154,28 @@ export function parseLiveVolume(rows, now = new Date()) {
   return out;
 }
 
-const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** GET an AODP url as JSON with gzip (AODP throttles clients without it), retried on 429/5xx. */
-async function aodpJson(url, { fetchImpl = fetch, retries = 3, wait = pause } = {}) {
-  for (let attempt = 0; ; attempt += 1) {
-    const response = await fetchImpl(url, {
-      headers: { "User-Agent": USER_AGENT, "Accept-Encoding": "gzip, deflate", Accept: "application/json" },
-      signal: AbortSignal.timeout(20000)
-    });
-    if (response.ok) return response.json();
-    if (attempt >= retries || !(response.status === 429 || response.status >= 500)) throw new Error(`AODP ${response.status} for ${url.slice(0, 120)}`);
-    await wait(response.status === 429 ? 30000 * (attempt + 1) : 3000 * (attempt + 1));
-  }
-}
-
 /**
- * Asks AODP for every id in chunks, `concurrency` at a time with a short pause between rounds (be
- * nice to the community server). part "prices" (all qualities) or "volume" (daily history). Returns
- * the raw rows.
+ * Asks AODP for every id, as many ids per request as the URL takes, one request at a time through
+ * the shared client (api/_lib/aodpClient.js: AODP's limits, gzip, waits out a 429, stops after
+ * repeated 429s). part "prices" (all qualities) or "volume" (daily history). Returns the raw rows.
+ * opts.client: the job's client, so all its regions share one limiter; without it a new one with
+ * opts.clientOptions (the price alerts).
  */
-export async function fetchRows(region, ids, part, { fetchImpl = fetch, wait = pause, gapMs = 150, concurrency = 1, retries = 3 } = {}) {
+export async function fetchRows(region, ids, part, { client, clientOptions } = {}) {
   const host = HOSTS[region];
   if (!host) throw new Error(`unknown region ${region}`);
+  const aodp = client ?? createAodpClient(clientOptions);
   const locations = encodeURIComponent(LIVE_LOCATIONS.join(","));
-  const urls = [];
-  for (let i = 0; i < ids.length; i += LIVE_CHUNK) {
-    const chunk = ids.slice(i, i + LIVE_CHUNK).map(encodeURIComponent).join(",");
-    urls.push(
-      part === "prices"
-        ? `https://${host}.albion-online-data.com/api/v2/stats/prices/${chunk}.json?locations=${locations}`
-        : `https://${host}.albion-online-data.com/api/v2/stats/history/${chunk}?locations=${locations}&time-scale=24`
-    );
-  }
+  const urlFor = (chunk) => {
+    const list = chunk.map(encodeURIComponent).join(",");
+    return part === "prices"
+      ? `https://${host}.albion-online-data.com/api/v2/stats/prices/${list}.json?locations=${locations}`
+      : `https://${host}.albion-online-data.com/api/v2/stats/history/${list}?locations=${locations}&time-scale=24`;
+  };
   const rows = [];
-  for (let i = 0; i < urls.length; i += concurrency) {
-    const bodies = await Promise.all(urls.slice(i, i + concurrency).map((url) => aodpJson(url, { fetchImpl, wait, retries })));
-    for (const body of bodies) if (Array.isArray(body)) rows.push(...body);
-    if (gapMs) await wait(gapMs);
+  for (const chunk of packIds(ids, urlFor)) {
+    const body = await aodp.getJson(urlFor(chunk));
+    if (Array.isArray(body)) rows.push(...body);
   }
   return rows;
 }

@@ -1,13 +1,13 @@
 import { gunzipSync } from "node:zlib";
 import { beforeEach, describe, expect, it } from "vitest";
 import { sendResult } from "../_lib/aodp.js";
+import { AodpStop, createAodpClient, MAX_URL_LENGTH } from "../_lib/aodpClient.js";
 import {
   clearLiveCache,
   createMarketStore,
   createMemoryMarketStore,
   fetchLive,
   handleMarket,
-  LIVE_CHUNK,
   LIVE_LOCATIONS,
   MIN_ITEMS,
   liveItemIds,
@@ -121,7 +121,13 @@ describe("parseLiveVolume", () => {
 });
 
 describe("fetchLive", () => {
-  it("asks AODP in chunks with gzip and retries a throttled answer", async () => {
+  /** the shared client on a fake clock: its waits pass at once */
+  const fakeClient = (fetchImpl) => {
+    let clock = NOW.getTime();
+    return createAodpClient({ fetchImpl, now: () => clock, sleep: async (ms) => void (clock += ms), log: () => {} });
+  };
+
+  it("asks AODP in full requests with gzip and waits out a throttled answer", async () => {
     const calls = [];
     let throttled = false;
     const fetchImpl = async (url, init) => {
@@ -132,17 +138,30 @@ describe("fetchLive", () => {
       }
       return { ok: true, status: 200, json: async () => [row("Martlock", 1, 3000, 2500)] };
     };
-    const ids = liveItemIds(["BAG", "CAPE", "2H_AXE", "MAIN_SWORD", "HEAD_PLATE_SET1"]);
-    const out = await fetchLive("eu", ids, "prices", { fetchImpl, now: NOW, wait: async () => {} });
-    expect(calls).toHaveLength(Math.ceil(ids.length / LIVE_CHUNK) + 1);
+    const ids = liveItemIds(["BAG", "CAPE", "2H_AXE", "MAIN_SWORD", "HEAD_PLATE_SET1", "2H_DUALSWORD", "OFF_SHIELD", "ARMOR_LEATHER_SET2"]);
+    const client = fakeClient(fetchImpl);
+    const out = await fetchLive("eu", ids, "prices", { client, now: NOW });
+    expect(calls[0].url).toBe(calls[1].url); // the throttled one again, after the wait
+    const asked = calls.slice(1).map((c) => decodeURIComponent(c.url.match(/prices\/(.*)\.json/)[1]).split(","));
+    expect(asked.flat()).toEqual(ids);
+    expect(asked.length).toBeLessThan(Math.ceil(ids.length / 100)); // fuller than the old 100 a request
+    for (const c of calls) expect(c.url.length).toBeLessThanOrEqual(MAX_URL_LENGTH);
     expect(calls[0].url).toMatch(/^https:\/\/europe\.albion-online-data\.com\/api\/v2\/stats\/prices\//);
     expect(calls[0].init.headers["Accept-Encoding"]).toMatch(/gzip/);
+    expect(client.stats.throttled).toBe(1);
     expect(out.T4_BAG[at("Martlock")][0]).toBe(3000);
   });
 
   it("gives up after the retries", async () => {
     const fetchImpl = async () => ({ ok: false, status: 503, json: async () => null });
-    await expect(fetchLive("us", ["T4_BAG"], "volume", { fetchImpl, wait: async () => {} })).rejects.toThrow(/AODP 503/);
+    await expect(fetchLive("us", ["T4_BAG"], "volume", { client: fakeClient(fetchImpl) })).rejects.toThrow(/AODP 503/);
+  });
+
+  it("stops at once when AODP keeps throttling", async () => {
+    let n = 0;
+    const fetchImpl = async () => (n++, { ok: false, status: 429, json: async () => null });
+    await expect(fetchLive("eu", liveItemIds(["BAG"]), "prices", { client: fakeClient(fetchImpl) })).rejects.toBeInstanceOf(AodpStop);
+    expect(n).toBe(3);
   });
 });
 

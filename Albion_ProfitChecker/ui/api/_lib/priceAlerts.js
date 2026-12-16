@@ -218,8 +218,9 @@ export async function handleAlerts(action, req, deps) {
       await runAlerts({
         store: deps.store,
         premium: deps.premium ?? (async () => false),
-        // one retry only: the job's request gives up after 90 seconds, a 429 waits 30
-        fetchRows: deps.fetchRows ?? ((region, ids) => fetchRows(region, ids, "prices", { gapMs: 100, retries: 1 })),
+        // the job's request gives up after 90 seconds: no waiting out a 429 here, that server's
+        // alerts wait for the next run (strikes 1: the first 429 ends it)
+        fetchRows: deps.fetchRows ?? ((region, ids) => fetchRows(region, ids, "prices", { clientOptions: { strikes: 1, retries: 1 } })),
         post: deps.discord?.post ?? postWebhook,
         now: deps.now
       })
