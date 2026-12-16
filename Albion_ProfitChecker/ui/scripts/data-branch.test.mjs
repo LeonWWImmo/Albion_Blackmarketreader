@@ -76,3 +76,22 @@ describe("data branch", () => {
     for (const f of DATA_FILES) expect(contentProblem(f, readFileSync(path.join(ROOT, "public", f), "utf8")), f).toBeNull();
   });
 });
+
+describe("test runs stay off the live data", () => {
+  it("only main's GitHub runs, production builds and local use work on the data branch", async () => {
+    const { targetBranch } = await import("./data-branch.mjs");
+    expect(targetBranch({})).toBe("data");
+    expect(targetBranch({ GITHUB_ACTIONS: "true", GITHUB_REF: "refs/heads/main" })).toBe("data");
+    expect(targetBranch({ GITHUB_ACTIONS: "true", GITHUB_REF: "refs/heads/dev" })).toBe("data-test");
+    expect(targetBranch({ GITHUB_ACTIONS: "true", GITHUB_REF: "refs/heads/asia" })).toBe("data-test");
+    expect(targetBranch({ GITHUB_ACTIONS: "true" })).toBe("data-test");
+    expect(targetBranch({ VERCEL: "1", VERCEL_ENV: "production" })).toBe("data");
+    expect(targetBranch({ VERCEL: "1" })).toBe("data");
+    expect(targetBranch({ VERCEL: "1", VERCEL_ENV: "preview" })).toBe("data-test");
+  });
+
+  it("the extra deploy hook of merge-results only runs on main", () => {
+    const text = readFileSync(path.join(ROOT, "../../.github/workflows/merge-results.yml"), "utf8");
+    expect(text).toMatch(/if: github\.ref == 'refs\/heads\/main'/);
+  });
+});

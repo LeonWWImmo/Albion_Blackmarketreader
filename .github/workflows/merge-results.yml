@@ -34,8 +34,9 @@ jobs:
           console.log('Dashboard reads split result files directly. Skipping merged results.js generation.');
           NODE
 
+      # the site is built from main's data only; test runs from other branches build nothing
       - name: Trigger Vercel Deploy Hook
-        if: env.VERCEL_DEPLOY_HOOK_URL != ''
+        if: github.ref == 'refs/heads/main'
         env:
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: curl -X POST "$VERCEL_DEPLOY_HOOK_URL"

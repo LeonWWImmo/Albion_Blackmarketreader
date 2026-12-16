@@ -16,6 +16,12 @@
 //
 // The branch keeps the repository's paths (Albion_ProfitChecker/ui/public/...) and holds a
 // vercel.json that turns Vercel deployments off for it.
+//
+// Test runs never touch the live data: a GitHub run started from any branch but main, and a Vercel
+// preview build, read and write the branch "data-test" instead (made from "data" on first use),
+// and start no site build. Only main's runs, production builds and local use work on "data".
+//   node scripts/data-branch.mjs reset-test
+//       makes "data-test" a fresh copy of "data" again (for a new round of tests).
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -25,6 +31,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = path.join(ROOT, "public");
 export const BRANCH = "data";
+export const TEST_BRANCH = "data-test";
 export const PREFIX = "Albion_ProfitChecker/ui/public";
 const DEFAULT_REPO = "LeonWWImmo/Albion_Blackmarketreader";
 const BOT = ["-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"];
@@ -65,6 +72,17 @@ export function checkNames(files) {
   if (!files.length) throw new Error("no files given");
 }
 
+/**
+ * The branch this run works on: "data" for main's GitHub runs, Vercel production builds and local
+ * use; "data-test" for GitHub runs from other branches and for Vercel preview builds.
+ */
+export function targetBranch(env = process.env) {
+  // a build reads the live data unless Vercel says for sure that it is a preview
+  if (env.VERCEL) return env.VERCEL_ENV === "preview" ? TEST_BRANCH : BRANCH;
+  if (env.GITHUB_ACTIONS) return env.GITHUB_REF === "refs/heads/main" ? BRANCH : TEST_BRANCH;
+  return BRANCH;
+}
+
 const repo = () =>
   process.env.GITHUB_REPOSITORY ||
   (process.env.VERCEL_GIT_REPO_OWNER && process.env.VERCEL_GIT_REPO_SLUG ? `${process.env.VERCEL_GIT_REPO_OWNER}/${process.env.VERCEL_GIT_REPO_SLUG}` : DEFAULT_REPO);
@@ -84,17 +102,17 @@ function git(args, cwd) {
 const tempDir = () => mkdtempSync(path.join(os.tmpdir(), "bmr-data-"));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The branch's files into `dir`: git, or GitHub's tarball where git is missing or fails. */
-async function download(dir) {
+/** A branch's files into `dir`: git, or GitHub's tarball where git is missing or fails. */
+async function download(dir, branch) {
   try {
     // the files exactly as stored (LF), also on Windows with core.autocrlf
-    git(["-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--branch", BRANCH, "--single-branch", remote(false), dir]);
+    git(["-c", "core.autocrlf=false", "clone", "--quiet", "--depth", "1", "--branch", branch, "--single-branch", remote(false), dir]);
     return git(["log", "-1", "--format=%h %cI"], dir);
   } catch (error) {
     console.log(`git clone did not work (${error.message.split("\n")[0]}), trying the tarball`);
   }
-  const res = await fetch(`https://codeload.github.com/${repo()}/tar.gz/refs/heads/${BRANCH}`, { signal: AbortSignal.timeout(60000) });
-  if (!res.ok) throw new Error(`tarball of the ${BRANCH} branch: HTTP ${res.status}`);
+  const res = await fetch(`https://codeload.github.com/${repo()}/tar.gz/refs/heads/${branch}`, { signal: AbortSignal.timeout(60000) });
+  if (!res.ok) throw new Error(`tarball of the ${branch} branch: HTTP ${res.status}`);
   const archive = path.join(dir, "..", `${path.basename(dir)}.tar.gz`);
   writeFileSync(archive, Buffer.from(await res.arrayBuffer()));
   mkdirSync(dir, { recursive: true });
@@ -111,12 +129,23 @@ async function pull(args) {
   checkNames(wanted);
   if (ifMissing && wanted.every((f) => existsSync(path.join(PUBLIC, f)))) return console.log("data: all files are here already");
   const dir = path.join(tempDir(), "branch");
+  let branch = targetBranch();
   try {
-    const version = await download(dir);
+    let version;
+    try {
+      version = await download(dir, branch);
+    } catch (error) {
+      // a test run before "data-test" exists reads the live data (read only)
+      if (branch === BRANCH) throw error;
+      console.log(`no ${branch} branch yet, reading ${BRANCH}`);
+      rmSync(dir, { recursive: true, force: true });
+      branch = BRANCH;
+      version = await download(dir, branch);
+    }
     // check everything first, then copy: a broken branch leaves public/ as it was
     const problems = wanted.flatMap((f) => {
       const source = path.join(dir, PREFIX, f);
-      if (!existsSync(source)) return [`${f} is missing on the ${BRANCH} branch`];
+      if (!existsSync(source)) return [`${f} is missing on the ${branch} branch`];
       const problem = contentProblem(f, readFileSync(source, "utf8"));
       return problem ? [`${f} ${problem}`] : [];
     });
@@ -125,7 +154,7 @@ async function pull(args) {
       mkdirSync(path.dirname(path.join(PUBLIC, f)), { recursive: true });
       copyFileSync(path.join(dir, PREFIX, f), path.join(PUBLIC, f));
     }
-    console.log(`data: ${wanted.length} files from the ${BRANCH} branch (${version})`);
+    console.log(`data: ${wanted.length} files from the ${branch} branch (${version})`);
   } finally {
     rmSync(path.dirname(dir), { recursive: true, force: true });
   }
@@ -158,6 +187,8 @@ async function push([message, ...files]) {
   });
   if (problems.length) throw new Error(`not saving broken data:\n  ${problems.join("\n  ")}`);
   if (process.env.GITHUB_ACTIONS && !token()) throw new Error("GH_TOKEN is not set");
+  const branch = targetBranch();
+  if (branch !== BRANCH) console.log(`test run: saving to the ${branch} branch, the live data stays as it is`);
 
   // each attempt starts from a fresh copy of the branch, so another job's files saved in between
   // stay; --force-with-lease refuses when the branch moved since that copy
@@ -166,8 +197,16 @@ async function push([message, ...files]) {
     const dir = path.join(base, "branch");
     let changed;
     try {
-      git(["clone", "--quiet", "--depth", "1", "--branch", BRANCH, "--single-branch", remote(true), dir]);
-      const before = git(["rev-parse", "HEAD"], dir);
+      // "data-test" starts as a copy of "data": then the lease expects that it does not exist yet
+      let before = "";
+      try {
+        git(["clone", "--quiet", "--depth", "1", "--branch", branch, "--single-branch", remote(true), dir]);
+        before = git(["rev-parse", "HEAD"], dir);
+      } catch (error) {
+        if (branch === BRANCH) throw error;
+        rmSync(dir, { recursive: true, force: true });
+        git(["clone", "--quiet", "--depth", "1", "--branch", BRANCH, "--single-branch", remote(true), dir]);
+      }
       for (const f of files) {
         mkdirSync(path.dirname(path.join(dir, PREFIX, f)), { recursive: true });
         copyFileSync(path.join(PUBLIC, f), path.join(dir, PREFIX, f));
@@ -177,7 +216,7 @@ async function push([message, ...files]) {
       if (changed) {
         // replace the one commit: the branch never grows a history
         git([...BOT, "commit", "--quiet", "--amend", "--reset-author", "-m", message], dir);
-        git(["push", "--quiet", `--force-with-lease=refs/heads/${BRANCH}:${before}`, "origin", `HEAD:refs/heads/${BRANCH}`], dir);
+        git(["push", "--quiet", `--force-with-lease=refs/heads/${branch}:${before}`, "origin", `HEAD:refs/heads/${branch}`], dir);
       }
     } catch (error) {
       if (attempt === 6) throw error;
@@ -193,7 +232,22 @@ async function push([message, ...files]) {
     console.log(`data: ${changed ? "saved" : "already on the branch:"} ${files.join(", ")} (attempt ${attempt})`);
     break;
   }
-  await deploy();
+  // the site is built from "data" only
+  if (branch === BRANCH) await deploy();
+  else console.log("test run: no site build");
+}
+
+/** "data-test" becomes a copy of "data" (one commit, as "data"). */
+async function resetTest() {
+  const base = tempDir();
+  const dir = path.join(base, "branch");
+  try {
+    git(["clone", "--quiet", "--depth", "1", "--branch", BRANCH, "--single-branch", remote(true), dir]);
+    git(["push", "--quiet", "--force", "origin", `HEAD:refs/heads/${TEST_BRANCH}`], dir);
+    console.log(`data: ${TEST_BRANCH} is now a copy of ${BRANCH} (${git(["log", "-1", "--format=%h %cI"], dir)})`);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 }
 
 async function seed() {
@@ -223,9 +277,9 @@ async function seed() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, ...args] = process.argv.slice(2);
-  const run = { pull, push, seed }[command];
+  const run = { pull, push, seed, "reset-test": resetTest }[command];
   if (!run) {
-    console.error("usage: data-branch.mjs pull [--if-missing] [file ...] | push <message> <file ...> | seed");
+    console.error("usage: data-branch.mjs pull [--if-missing] [file ...] | push <message> <file ...> | reset-test | seed");
     process.exit(2);
   }
   run(args).catch((error) => {
