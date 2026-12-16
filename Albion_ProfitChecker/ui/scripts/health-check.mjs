@@ -130,7 +130,8 @@ async function checkGithub(now) {
   const warnings = [];
   let healthy = 0;
   for (const w of watched) {
-    const { workflow_runs: runs } = await github(`/actions/workflows/${w.file}/runs?branch=main&per_page=15&exclude_pull_requests=true`);
+    // the AODP jobs: enough runs for the throttle check to see 24 hours (market-live runs every 30 min)
+    const { workflow_runs: runs } = await github(`/actions/workflows/${w.file}/runs?branch=main&per_page=${AODP_WORKFLOWS.has(w.file) ? 60 : 15}&exclude_pull_requests=true`);
     const done = runs.filter((r) => r.status === "completed");
     const found = [];
     if (done[0] && ["failure", "timed_out", "startup_failure"].includes(done[0].conclusion)) found.push(`${w.name}: last run failed`);

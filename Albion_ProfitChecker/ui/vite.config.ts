@@ -121,13 +121,16 @@ function devApi(): Plugin {
       const cacheFile = (region: string) => path.join(rootDir, `node_modules/.cache/bmr-market-${region}.json`);
       const alertStore = import("./api/_lib/priceAlerts.js").then((m) => m.memoryAlertStore());
       const marketFetching = new Map<string, Promise<void>>();
+      // one AODP client for the dev server: every local fetch shares its limits (api/_lib/aodpClient.js)
+      const devAodp = import("./api/_lib/aodpClient.js").then((m) => m.createAodpClient());
       server.middlewares.use("/api/market", async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");
-        const [market, { sendResult }, { createClient }, envJs] = await Promise.all([
+        const [market, { sendResult }, { createClient }, envJs, aodp] = await Promise.all([
           import("./api/_lib/marketLive.js"),
           import("./api/_lib/aodp.js"),
           import("@supabase/supabase-js"),
-          readFile(path.join(rootDir, "public/env.js"), "utf8")
+          readFile(path.join(rootDir, "public/env.js"), "utf8"),
+          devAodp
         ]);
         const action = url.pathname.replace(/^\/+/, "");
         const store = await marketStore;
@@ -157,14 +160,14 @@ function devApi(): Plugin {
             };
             const at = new Date().toISOString();
             const job = market
-              .fetchLive(region, ids, "prices", { concurrency: 4 })
+              .fetchLive(region, ids, "prices", { client: aodp })
               .then((prices) => store.write(region, { prices, pricesAt: at }))
               .then(save)
               .finally(() => marketFetching.delete(region));
             marketFetching.set(region, job);
             // the volume changes slowly: after the prices, without holding up the page
             void job
-              .then(() => market.fetchLive(region, ids, "volume", { concurrency: 4 }))
+              .then(() => market.fetchLive(region, ids, "volume", { client: aodp }))
               .then((volume) => store.write(region, { volume, volumeAt: new Date().toISOString() }))
               .then(save)
               .catch((err) => console.warn("dev live market volume", err instanceof Error ? err.message : err));

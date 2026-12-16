@@ -53,10 +53,11 @@ namespace AlbionProfitChecker.Services
         {
             while (true)
             {
-                string? stopped;
-                lock (_state) stopped = _stopped;
-                if (stopped != null) throw new AodpStopException(stopped);
+                ThrowIfStopped();
                 await TakeSlotAsync();
+                // a stop while this request waited for its slot: it does not go out
+                ThrowIfStopped();
+                lock (_state) Requests++;
                 var resp = await http.GetAsync(url);
                 if (resp.StatusCode != HttpStatusCode.TooManyRequests)
                 {
@@ -72,18 +73,24 @@ namespace AlbionProfitChecker.Services
                     Throttled++;
                     _streak++;
                     var shortUrl = url.Length > 120 ? url[..120] : url;
+                    // the pause holds every waiting request, also when the job stops right here
+                    var until = DateTime.UtcNow + wait;
+                    if (until > _pausedUntil) _pausedUntil = until;
                     if (_streak >= Strikes)
                         _stopped = $"AODP throttled {_streak} times in a row: stopped, nothing more is asked ({shortUrl})";
                     else if (wait > MaxWait)
                         _stopped = $"AODP asks us to wait {(int)wait.TotalSeconds} s: stopped ({shortUrl})";
                     else
-                    {
                         Console.WriteLine($"AODP throttled (429): waiting {(int)wait.TotalSeconds} s as it asks");
-                        var until = DateTime.UtcNow + wait;
-                        if (until > _pausedUntil) _pausedUntil = until;
-                    }
                 }
             }
+        }
+
+        private void ThrowIfStopped()
+        {
+            string? stopped;
+            lock (_state) stopped = _stopped;
+            if (stopped != null) throw new AodpStopException(stopped);
         }
 
         /// <summary>RateLimit-Reset as Unix seconds (or seconds from now when small), then Retry-After, then 60 s; plus the margin.</summary>
@@ -127,7 +134,6 @@ namespace AlbionProfitChecker.Services
                     if (ms <= TimeSpan.Zero)
                     {
                         _sent.Enqueue(now);
-                        lock (_state) Requests++;
                         return;
                     }
                     ms += TimeSpan.FromMilliseconds(1);

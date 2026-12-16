@@ -20,7 +20,8 @@ namespace AlbionProfitChecker.Services
         public const string UserAgent = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
         /// <summary>
         /// Each item's history per location, asked once per run: the sync needs the Black Market history
-        /// of an item for every city it checks, and it is the same answer each time. Failed calls are not kept.
+        /// of an item for every city it checks, and it is the same answer each time. Failed calls and empty
+        /// answers are not kept: those are asked again, as before (the --history-retries retry).
         /// </summary>
         private readonly ConcurrentDictionary<string, Lazy<Task<List<HistoryPoint>?>>> _history = new(StringComparer.OrdinalIgnoreCase);
         private const int MAX_PRICE_AGE_DAYS = 90; 
@@ -125,9 +126,9 @@ namespace AlbionProfitChecker.Services
                 _history.TryRemove(new KeyValuePair<string, Lazy<Task<List<HistoryPoint>?>>>(key, entry));
                 throw;
             }
-            if (all == null)
+            if (all == null || all.Count == 0)
             {
-                // failed: not kept, a later call asks again
+                // failed or empty: not kept, a later call asks again
                 _history.TryRemove(new KeyValuePair<string, Lazy<Task<List<HistoryPoint>?>>>(key, entry));
                 return new();
             }
