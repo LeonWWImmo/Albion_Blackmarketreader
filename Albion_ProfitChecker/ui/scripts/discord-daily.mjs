@@ -8,15 +8,20 @@
 // done. At DEADLINE_UTC_HOUR it posts what it has (gold, "bonus not reported yet").
 //
 // The site's own maths is reused (festivities, gold stats, BM crafter rows) through Vite's SSR
-// loader, so the numbers match what the tools show.
+// loader, so the numbers match what the tools show. The message shows them as three pictures
+// (scripts/daily-card.mjs, rendered with Playwright) with link buttons; if the pictures cannot be
+// made it posts the text layout (buildMessage) instead. The job needs the Playwright browser.
 //
 //   node scripts/discord-daily.mjs            post (needs DISCORD_WEBHOOK_EU / _US)
-//   node scripts/discord-daily.mjs --dry-run  print the messages, post nothing, do not wait
+//   node scripts/discord-daily.mjs --dry-run  print the messages and save the pictures to the temp
+//                                             folder (bmr-daily-preview), post nothing, do not wait
 //   --region eu|us                            only that server
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { craftsHtml, goldHtml, renderPictures, silver, todayHtml } from "./daily-card.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://blackmarketreader.com";
@@ -28,8 +33,8 @@ const TOP_CRAFTS = 3;
 const BM_SETTINGS = { craftCity: "Lymhurst", returnRatePercent: 15.25, usageFeePer100: 1500, minSold: 1, premium: true };
 
 const REGIONS = {
-  eu: { name: "Europe", flag: "🇪🇺", webhook: process.env.DISCORD_WEBHOOK_EU, role: process.env.DISCORD_ROLE_EU, color: 0x3b82f6 },
-  us: { name: "America", flag: "🇺🇸", webhook: process.env.DISCORD_WEBHOOK_US, role: process.env.DISCORD_ROLE_US, color: 0xef4444 }
+  eu: { name: "Europe", short: "EU", flag: "🇪🇺", webhook: process.env.DISCORD_WEBHOOK_EU, role: process.env.DISCORD_ROLE_EU, color: 0x3b82f6 },
+  us: { name: "America", short: "US", flag: "🇺🇸", webhook: process.env.DISCORD_WEBHOOK_US, role: process.env.DISCORD_ROLE_US, color: 0xef4444 }
 };
 
 const args = process.argv.slice(2);
@@ -89,7 +94,12 @@ async function todaysBonuses(region, now) {
     const event = snapshot.events.find((e) => e.kind === 2 && e.name === bonus.name);
     return event && Date.parse(event.start) >= lastReset(now);
   });
-  return { bonuses: bonuses.length ? bonuses : null, weekly: fest.weeklyEvents(snapshot, now).filter((e) => e.active) };
+  const weekly = fest.weeklyEvents(snapshot, now);
+  return {
+    bonuses: bonuses.length ? bonuses : null,
+    weekly: weekly.filter((e) => e.active),
+    next: weekly.filter((e) => !e.active && Date.parse(e.start) > now).sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0] ?? null
+  };
 }
 
 async function goldSummary(region) {
@@ -100,7 +110,7 @@ async function goldSummary(region) {
   const stats = gold.rangeStats(month);
   const position = gold.pricePosition(month, price);
   const day = gold.changeOver(points, gold.DAY);
-  return { price, stats, position, day, isLow: !!stats && price <= stats.low };
+  return { price, stats, position, day, isLow: !!stats && price <= stats.low, points: month.map((p) => p[1]) };
 }
 
 function bestCrafts(region, bonuses) {
@@ -181,8 +191,9 @@ const linkButton = (label, emoji, url) => ({ type: 2, style: 5, label, emoji: { 
 
 /** A picture for the bonus: the category's item, or its refined resource / consumable. */
 const BONUS_PICTURES = { ore: "T6_METALBAR", wood: "T6_PLANKS", fiber: "T6_CLOTH", hide: "T6_LEATHER", rock: "T6_STONEBLOCK", food: "T6_MEAL_STEW", potion: "T6_POTION_HEAL" };
+const bonusItem = (bonus) => BONUS_PICTURES[bonus.category] ?? (fest.craftItemFor(bonus.category) ? `T6_${fest.craftItemFor(bonus.category)}` : null);
 function bonusPicture(bonus) {
-  const item = BONUS_PICTURES[bonus.category] ?? (fest.craftItemFor(bonus.category) ? `T6_${fest.craftItemFor(bonus.category)}` : null);
+  const item = bonusItem(bonus);
   return item ? itemImage(item) : null;
 }
 
@@ -278,22 +289,123 @@ function buildMessage(region, now, bonusInfo, goldInfo, crafts) {
   };
 }
 
-async function post(region, message) {
-  const res = await fetch(`${REGIONS[region].webhook}?wait=true&with_components=true`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(message)
+/**
+ * The picture layout: the same facts as buildMessage as three pictures (scripts/daily-card.mjs),
+ * each with its link buttons below it. Returns the message and the pages to render.
+ */
+function buildPictureMessage(region, now, bonusInfo, goldInfo, crafts) {
+  const cfg = REGIONS[region];
+  const card = { name: cfg.name, short: cfg.short, color: `#${cfg.color.toString(16).padStart(6, "0")}` };
+  const media = (file, description) => ({ type: 12, items: [{ media: { url: `attachment://${file}` }, description }] });
+  const pages = {};
+  const parts = [];
+
+  const bonuses = bonusInfo.bonuses ?? [];
+  pages[`${region}-today.png`] = todayHtml({
+    now,
+    region: card,
+    bonuses: bonuses.map((b) => ({ percent: b.percent, label: b.label, item: bonusItem(b) })),
+    event: bonusInfo.weekly[0] ?? null,
+    nextEvent: bonusInfo.next
   });
+  const eventText = bonusInfo.weekly[0] ? ` Event this week: ${bonusInfo.weekly[0].title}.` : "";
+  parts.push(media(`${region}-today.png`, `${bonuses.length ? `Crafting bonus today: ${bonuses.map((b) => `+${b.percent}% ${b.label}`).join(", ")}.` : "Crafting bonus not reported yet."}${eventText}`));
+  if (bonuses.length) parts.push({ type: 1, components: bonuses.slice(0, 5).map((b) => linkButton(`Craft ${b.label}`.slice(0, 80), "⚒️", toolLink(region, b))) });
+  else parts.push(text(`-# Check the [Dashboard](${SITE}/dashboard) later for today's bonus.`));
+
+  if (bonuses.length && crafts.length) {
+    pages[`${region}-crafts.png`] = craftsHtml({
+      now,
+      crafts: crafts.map((row) => {
+        const e = row.economics;
+        return { name: row.displayName, tier: row.tier, enchant: row.enchant, item: row.item.id, cost: e.craftCost + e.stationFee, sell: e.craftCost + e.stationFee + e.salesTax + e.profit, profit: e.profit, profitPct: e.profitPct, sold: Number(row.item.sold) };
+      }),
+      note: `Crafted in ${BM_SETTINGS.craftCity} · ${BM_SETTINGS.returnRatePercent}% return rate + bonus · after ${BM_SETTINGS.premium ? "4% Premium" : "8%"} tax`
+    });
+    parts.push(media(`${region}-crafts.png`, `Top Black Market crafts: ${crafts.map((r) => `${tierLabel(r)}${r.displayName} +${Math.round(r.economics.profitPct)}%`).join(", ")}.`));
+    parts.push({
+      type: 1,
+      components: crafts.map((row, i) => linkButton(`${tierLabel(row)}${row.displayName}`.slice(0, 80), MEDALS[i], calculatorLink(region, bmDomain.normalizeItemId(row.item.id), row.tier, row.enchant)))
+    });
+  } else if (bonuses.length) {
+    parts.push(text(`No Black Market craft over 20% profit with today's bonus.\n-# [Browse all crafts in the BM Crafter](${SITE}/bm-crafter)`));
+  }
+
+  if (goldInfo?.stats && goldInfo.points.length > 1) {
+    pages[`${region}-gold.png`] = goldHtml({
+      region: card,
+      gold: {
+        price: goldInfo.price,
+        dayPct: goldInfo.day?.pct ?? NaN,
+        low: goldInfo.stats.low,
+        high: goldInfo.stats.high,
+        avg: goldInfo.stats.avg,
+        position: goldInfo.position?.position,
+        percentile: goldInfo.position?.percentile,
+        verdict: goldInfo.position?.verdict,
+        isLow: goldInfo.isLow,
+        points: goldInfo.points
+      }
+    });
+    parts.push(media(`${region}-gold.png`, `Gold price ${silver(goldInfo.price)} silver, 30-day low ${silver(goldInfo.stats.low)}, high ${silver(goldInfo.stats.high)}.`));
+  }
+  parts.push({ type: 1, components: [linkButton("Gold Tracker", "💰", `${SITE}/gold-tracker`), linkButton("All BM crafts", "🏆", `${SITE}/bm-crafter`)] });
+  parts.push(text("-# blackmarketreader.com · free Albion Online crafting tools"));
+
+  // the line above the card is what a phone notification shows
+  const headline = [...bonuses.map((b) => `+${b.percent}% ${b.label}`), ...(goldInfo ? [`Gold ${silver(goldInfo.price)}`] : [])].join(" · ");
+  const files = Object.keys(pages);
+  return {
+    pages,
+    message: {
+      username: "Blackmarket Reader",
+      flags: V2,
+      allowed_mentions: { roles: cfg.role ? [cfg.role] : [] },
+      attachments: files.map((filename, id) => ({ id, filename })),
+      components: [text(`${cfg.role ? `<@&${cfg.role}> ` : ""}${cfg.flag} **Daily update · ${cfg.name}**${headline ? ` · ${headline}` : ""}`), { type: 17, accent_color: cfg.color, components: parts }]
+    }
+  };
+}
+
+async function post(region, message, pictures = {}) {
+  const url = `${REGIONS[region].webhook}?wait=true&with_components=true`;
+  const names = Object.keys(pictures);
+  let body;
+  let headers = {};
+  if (names.length) {
+    body = new FormData();
+    body.append("payload_json", JSON.stringify(message));
+    names.forEach((name, i) => body.append(`files[${i}]`, new Blob([pictures[name]], { type: "image/png" }), name));
+  } else {
+    body = JSON.stringify(message);
+    headers = { "Content-Type": "application/json" };
+  }
+  const res = await fetch(url, { method: "POST", headers, body });
   if (!res.ok) throw new Error(`Discord ${region}: HTTP ${res.status} ${await res.text()}`);
 }
 
 async function publish(region, now, bonusInfo) {
   const goldInfo = await goldSummary(region).catch((error) => (console.error(`gold ${region}:`, error.message), null));
   const crafts = bonusInfo.bonuses ? bestCrafts(region, bonusInfo.bonuses) : [];
-  const message = buildMessage(region, now, bonusInfo, goldInfo, crafts);
-  if (dryRun) console.log(`--- ${region} ---\n${JSON.stringify(message, null, 2)}`);
-  else await post(region, message);
-  console.log(`${region}: ${dryRun ? "printed" : "posted"} (${bonusInfo.bonuses ? "with" : "without"} bonus)`);
+  // the picture layout; if the pictures cannot be made, the text layout, so the post never fails for it
+  let message;
+  let pictures = {};
+  try {
+    const built = buildPictureMessage(region, now, bonusInfo, goldInfo, crafts);
+    pictures = await renderPictures(built.pages);
+    message = built.message;
+  } catch (error) {
+    console.error(`${region}: pictures failed, posting the text layout:`, error.message);
+    message = buildMessage(region, now, bonusInfo, goldInfo, crafts);
+    pictures = {};
+  }
+  if (dryRun) {
+    const dir = path.join(os.tmpdir(), "bmr-daily-preview");
+    mkdirSync(dir, { recursive: true });
+    for (const [name, png] of Object.entries(pictures)) writeFileSync(path.join(dir, name), png);
+    console.log(`--- ${region} --- pictures in ${dir}: ${Object.keys(pictures).join(", ") || "none"}\n${JSON.stringify(message, null, 2)}`);
+  } else await post(region, message, pictures);
+  console.log(`${region}: ${dryRun ? "printed" : "posted"} (${bonusInfo.bonuses ? "with" : "without"} bonus, ${Object.keys(pictures).length ? `${Object.keys(pictures).length} pictures` : "text layout"})`);
 }
 
 let pending = Object.keys(REGIONS).filter((region) => !onlyRegion || region === onlyRegion);

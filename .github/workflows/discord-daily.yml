@@ -4,7 +4,8 @@ name: Discord Daily Update
 run-name: ${{ format('{0}', inputs.dry_run) == 'true' && 'Discord Daily Update (dry run)' || 'Discord Daily Update' }}
 
 # One run per day for both servers: today's crafting bonus, the gold price and the best Black
-# Market crafts with the bonus, one message per region channel that pings the region role.
+# Market crafts with the bonus, one message per region channel that pings the region role, as
+# three pictures with link buttons (scripts/daily-card.mjs).
 # The job starts after the 10:00 UTC reset and waits inside the script until AODP reports the
 # new bonus (checks every 30 min, posts each region once, gives up at 16:00 UTC), so it never
 # starts more than once a day. See Albion_ProfitChecker/ui/scripts/discord-daily.mjs.
@@ -98,6 +99,18 @@ jobs:
       - name: Load the price data (data branch)
         working-directory: Albion_ProfitChecker/ui
         run: node scripts/data-branch.mjs pull
+
+      # the browser for the pictures; if it cannot be installed the post goes out in the text layout
+      - name: Install browser
+        working-directory: Albion_ProfitChecker/ui
+        continue-on-error: true
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "install attempt $attempt failed, trying again in 30 s"
+            sleep 30
+          done
+          exit 1
 
       - name: Post daily update
         working-directory: Albion_ProfitChecker/ui
