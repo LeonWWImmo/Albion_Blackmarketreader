@@ -3,6 +3,7 @@
 // checks that they give the same answers as src/shared/albion/festivities.ts and
 // src/features/gold-tracker/goldStats.ts, so a change there that is not copied here fails the tests.
 import { createRequire } from "node:module";
+import { REGIONS as REGION_LIST } from "./regions.js";
 
 // a plain require() with a fixed path, so Vercel's file tracer packs the JSON into the function
 const require = createRequire(import.meta.url);
@@ -10,10 +11,8 @@ const craftBonusData = require("../../src/shared/albion/craftBonusData.json");
 
 export const SITE = "https://blackmarketreader.com";
 export const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
-export const REGIONS = {
-  eu: { name: "Europe", flag: "🇪🇺", color: 0x3b82f6 },
-  us: { name: "America", flag: "🇺🇸", color: 0xef4444 }
-};
+/** id -> { name, short, flag, color, resetHour } of every server (regions.js). */
+export const REGIONS = Object.fromEntries(REGION_LIST.map((r) => [r.id, { name: r.name, short: r.short, flag: r.flag, color: r.color, resetHour: r.resetHour }]));
 
 const DAY_S = 24 * 3600;
 
@@ -94,10 +93,43 @@ export function weeklyEvents(snapshot, now) {
   return out.sort((a, b) => Number(b.active) - Number(a.active) || Date.parse(a.start) - Date.parse(b.start));
 }
 
-export function nextDailyReset(now) {
+/** The next daily reset after `now`; resetHour: the server's (regions.js), 10:00 UTC for Europe and America. */
+export function nextDailyReset(now, resetHour = 10) {
   const date = new Date(now);
-  const reset = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 10, 0, 0);
+  const reset = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), resetHour, 0, 0);
   return reset > now ? reset : reset + 24 * 3600 * 1000;
+}
+
+/** The latest daily reset at or before `now`: when the server's game day started. */
+export function lastDailyReset(now, resetHour = 10) {
+  return nextDailyReset(now, resetHour) - 24 * 3600 * 1000;
+}
+
+/**
+ * Servers that have no daily channel on the Discord yet: without their webhook secret the daily
+ * post skips them instead of failing. Remove a server once its channel and webhook exist.
+ */
+const DAILY_NOT_ON_DISCORD_YET = new Set(["asia"]);
+
+/**
+ * Which servers one run of scripts/discord-daily.mjs posts for. only: the --region value; none
+ * (or "both") = the servers whose day starts at 10:00 UTC, Europe and America; "asia" runs on its
+ * own at its 23:00 reset. env: DISCORD_WEBHOOK_<SHORT> and DISCORD_ROLE_<SHORT> (EU, US, ASIA).
+ * Returns { targets: [{ id, ...REGIONS[id], webhook, role }] (all of them, for a dry run),
+ * skipped: ids without a webhook that may lack one (a real run leaves them out), missing: ids
+ * without a webhook that must have one (a real run fails) }.
+ */
+export function dailyTargets(only, env) {
+  if (only && only !== "both" && !Object.hasOwn(REGIONS, only)) throw new Error(`unknown region ${only}, use ${["both", ...Object.keys(REGIONS)].join(", ")}`);
+  const ids = only && only !== "both" ? [only] : REGION_LIST.filter((r) => r.resetHour === 10).map((r) => r.id);
+  const out = { targets: [], skipped: [], missing: [] };
+  for (const id of ids) {
+    const { short } = REGIONS[id];
+    const target = { id, ...REGIONS[id], webhook: env[`DISCORD_WEBHOOK_${short}`] || undefined, role: env[`DISCORD_ROLE_${short}`] || undefined };
+    out.targets.push(target);
+    if (!target.webhook) (DAILY_NOT_ON_DISCORD_YET.has(id) ? out.skipped : out.missing).push(id);
+  }
+  return out;
 }
 
 /** The tool where the player cashes in a bonus (same choice as scripts/discord-daily.mjs). */

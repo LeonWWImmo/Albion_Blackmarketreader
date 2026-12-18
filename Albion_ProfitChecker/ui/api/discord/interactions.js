@@ -1,19 +1,23 @@
 // POST /api/discord/interactions  ->  Discord interactions endpoint of the "Blackmarket Reader" bot.
-// - buttons "region:eu" / "region:us" (#get-your-role) give that role and remove the other one,
-//   clicking your own region again removes it
+// - buttons "region:<id>" (#get-your-role, ids of regions.js) give that role and remove the other
+//   ones, clicking your own region again removes it; a server without a role here is not set up yet
 // - button "alerts:gold" switches the Gold Alerts role on and off
 // - slash commands /gold and /bonus (api/_lib/discordCommands.js), answered in every channel while
 //   COMMANDS_LIVE, else only in the private tester channel
 // Every request must carry a valid Ed25519 signature from Discord. The bot token comes from
 // DISCORD_BOT_TOKEN (Vercel env).
 import { createPublicKey, verify } from "node:crypto";
+import { REGIONS as REGION_LIST, isRegionId } from "../_lib/regions.js";
 
 const PUBLIC_KEY = "66829a8b5c7324ca8acf38263580002695fd2a2c92e963f42def6bd820e884b8";
 const GUILD = "1459317201776677174";
-const REGIONS = {
-  eu: { role: "1566853201263861870", channel: "1566853435104436356", flag: "🇪🇺", name: "Europe" },
-  us: { role: "1566853202404573245", channel: "1566853515840856240", flag: "🇺🇸", name: "America" }
+/** The Discord role and daily channel of each server; null until it exists on the Discord server. */
+const DISCORD = {
+  eu: { role: "1566853201263861870", channel: "1566853435104436356" },
+  us: { role: "1566853202404573245", channel: "1566853515840856240" },
+  asia: { role: null, channel: null }
 };
+const REGIONS = Object.fromEntries(REGION_LIST.map((r) => [r.id, { role: null, channel: null, ...DISCORD[r.id], flag: r.flag, name: r.name }]));
 const GOLD_ALERT_ROLE = "1567454898612600857";
 const GOLD_SIGNALS_CHANNEL = "1567578257170239508";
 const TESTER_CHANNEL = "1567453537372344360";
@@ -54,6 +58,7 @@ const reply = (content) => ({ type: 4, data: { content, flags: EPHEMERAL, allowe
 /** Gives or removes the region role for the clicking member and says what changed. */
 export async function pickRegion(region, member) {
   const pick = REGIONS[region];
+  if (!pick.role) return reply(`${pick.flag} ${pick.name} is not set up on this Discord yet, it's coming soon.`);
   const roles = member.roles ?? [];
   const rolesPath = `/guilds/${GUILD}/members/${member.user.id}/roles`;
   if (roles.includes(pick.role)) {
@@ -61,7 +66,7 @@ export async function pickRegion(region, member) {
     return reply(`Removed ${pick.flag} ${pick.name}. You no longer get its daily update. Click a button any time to pick again.`);
   }
   // both calls at once: Discord wants the answer within 3 seconds
-  const other = Object.values(REGIONS).find((r) => r !== pick && roles.includes(r.role));
+  const other = Object.values(REGIONS).find((r) => r !== pick && r.role && roles.includes(r.role));
   await Promise.all([
     discord("PUT", `${rolesPath}/${pick.role}`),
     other && discord("DELETE", `${rolesPath}/${other.role}`)
@@ -84,7 +89,7 @@ async function runCommand(interaction) {
   if (!COMMANDS_LIVE && interaction.channel_id !== TESTER_CHANNEL) return reply("This command is still being tested, it's coming soon.");
   // loaded only for commands, so nothing in it can ever break the role buttons
   const { bonusAnswer, goldAnswer, regionsFor } = await import("../_lib/discordCommands.js");
-  const regions = regionsFor(interaction, { eu: REGIONS.eu.role, us: REGIONS.us.role });
+  const regions = regionsFor(interaction, Object.fromEntries(Object.entries(REGIONS).map(([id, r]) => [id, r.role])));
   if (interaction.data.name === "gold") return goldAnswer(regions);
   if (interaction.data.name === "bonus") return bonusAnswer(regions);
   return reply("Unknown command.");
@@ -116,7 +121,7 @@ export default async function handler(req, res) {
   }
 
   const customId = interaction.data?.custom_id ?? "";
-  const region = /^region:(eu|us)$/.exec(customId)?.[1];
+  const region = [/^region:([a-z]+)$/.exec(customId)?.[1]].find(isRegionId);
   if (interaction.type !== 3 || (!region && customId !== "alerts:gold")) {
     return res.status(200).json(reply("This button does nothing here."));
   }

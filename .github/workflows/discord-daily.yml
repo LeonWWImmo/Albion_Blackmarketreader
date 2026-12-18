@@ -1,7 +1,8 @@
 name: Discord Daily Update
-# dry runs get their own title, so "already posted today" below only counts real posts
+# dry runs get their own title, so "already posted today" below only counts real posts; Asia's
+# real runs too, so its post and the Europe/America one do not count for each other
 # (format() because the API may send the boolean input as a string)
-run-name: ${{ format('{0}', inputs.dry_run) == 'true' && 'Discord Daily Update (dry run)' || 'Discord Daily Update' }}
+run-name: ${{ format('{0}', inputs.dry_run) == 'true' && 'Discord Daily Update (dry run)' || inputs.region == 'asia' && 'Discord Daily Update Asia' || 'Discord Daily Update' }}
 
 # One run per day for both servers: today's crafting bonus, the gold price and the best Black
 # Market crafts with the bonus, one message per region channel that pings the region role, as
@@ -17,6 +18,11 @@ run-name: ${{ format('{0}', inputs.dry_run) == 'true' && 'Discord Daily Update (
 # reset: a late schedule run after midnight once counted as the new day's post, posted
 # yesterday's bonus and made the 10:15 run skip. A schedule run that starts after the 16:00
 # deadline is too late for its day and does nothing.
+#
+# Asia (region "asia") is its own run: its game day starts at the 23:00 UTC reset, so Vercel Cron
+# starts it at 23:15 UTC (job discord-daily-asia), with the same waiting, deadline (6 h after
+# its reset) and "already posted" check counted from 23:00. Without the DISCORD_WEBHOOK_ASIA
+# secret (no Asia channel yet) the script skips Asia and the run still succeeds.
 on:
   schedule:
     - cron: "20 10 * * *"
@@ -29,7 +35,7 @@ on:
       region:
         description: "Only this server"
         type: choice
-        options: [both, eu, us]
+        options: [both, eu, us, asia]
         default: both
       force:
         description: "Post even if today's update already went out"
@@ -57,19 +63,21 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           FORCE: ${{ inputs.force }}
           EVENT: ${{ github.event_name }}
+          REGION: ${{ inputs.region }}
         run: |
           set -euo pipefail
           posted=false
-          # the game day starts at the 10:00 UTC reset
+          # the game day starts at the reset: 10:00 UTC for Europe and America, 23:00 UTC for Asia
+          if [ "$REGION" = "asia" ]; then reset_hour=23; title="Discord Daily Update Asia"; else reset_hour=10; title="Discord Daily Update"; fi
           now=$(date -u +%s)
-          reset=$(date -u -d "$(date -u +%F) 10:00" +%s)
+          reset=$(date -u -d "$(date -u +%F) ${reset_hour}:00" +%s)
           if [ "$now" -lt "$reset" ]; then reset=$((reset - 86400)); fi
           if [ "$DRY_RUN" != "true" ] && [ "$FORCE" != "true" ]; then
             if [ "$EVENT" = "schedule" ] && [ $((now - reset)) -ge $((6 * 3600)) ]; then
               echo "schedule run $(( (now - reset) / 3600 )) h after the reset: too late for its day"
               posted=true
             else
-              runs=$(gh run list -R "$GITHUB_REPOSITORY" --workflow discord-daily.yml --status success --created ">=$(date -u -d "@$reset" +%FT%TZ)" --json displayTitle -q '[.[] | select(.displayTitle == "Discord Daily Update")] | length')
+              runs=$(gh run list -R "$GITHUB_REPOSITORY" --workflow discord-daily.yml --status success --created ">=$(date -u -d "@$reset" +%FT%TZ)" --json displayTitle -q "[.[] | select(.displayTitle == \"$title\")] | length")
               if [ "$runs" -gt 0 ]; then posted=true; fi
             fi
           fi
@@ -118,8 +126,10 @@ jobs:
         env:
           DISCORD_WEBHOOK_EU: ${{ secrets.DISCORD_WEBHOOK_EU }}
           DISCORD_WEBHOOK_US: ${{ secrets.DISCORD_WEBHOOK_US }}
+          DISCORD_WEBHOOK_ASIA: ${{ secrets.DISCORD_WEBHOOK_ASIA }}
           DISCORD_ROLE_EU: ${{ vars.DISCORD_ROLE_EU }}
           DISCORD_ROLE_US: ${{ vars.DISCORD_ROLE_US }}
+          DISCORD_ROLE_ASIA: ${{ vars.DISCORD_ROLE_ASIA }}
           EVENT: ${{ github.event_name }}
           DRY_RUN: ${{ inputs.dry_run }}
           REGION: ${{ inputs.region }}

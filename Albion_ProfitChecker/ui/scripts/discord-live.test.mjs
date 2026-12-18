@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { goldSummary } from "../api/_lib/discordData.js";
-import { alertKind, alertMessage, alertTag, channelName, isRepeat, lastAlert } from "./discord-live.mjs";
+import { alertKind, alertMessage, alertTag, channelName, isRepeat, lastAlert, liveRegions } from "./discord-live.mjs";
 
 const now = Date.parse("2026-11-04T12:00:00Z");
 const H = 3600;
@@ -10,6 +10,12 @@ const history = Array.from({ length: 30 * 24 - 1 }, (_, i) => [start + i * H, 90
 const flat = history.map(([t, v]) => [t, 9000 + (v % 50)]);
 /** history plus the newest two hourly prices */
 const withLast = (a, b, base = history, age = 0) => [...base, [now / 1000 - H - age, a], [now / 1000 - age, b]];
+
+describe("servers", () => {
+  it("cover Europe and America; Asia only once it has a gold channel", () => {
+    expect(liveRegions()).toEqual(["eu", "us"]);
+  });
+});
 
 describe("channel names", () => {
   it("show the price and the 24 h trend", () => {

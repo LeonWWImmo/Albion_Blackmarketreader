@@ -103,8 +103,15 @@ describe("discord interactions handler", () => {
   });
 
   it("ignores unknown buttons and other servers", async () => {
-    expect((await call(click("region:asia", []))).body.data.content).toContain("does nothing");
+    expect((await call(click("region:sea", []))).body.data.content).toContain("does nothing");
+    expect((await call(click("region:toString", []))).body.data.content).toContain("does nothing");
     expect((await call({ ...click("region:eu", []), guild_id: "1" })).body.data.content).toContain("only works on the Blackmarket Reader server");
+    expect(calls).toEqual([]);
+  });
+
+  it("knows the Asia button but gives no role while Asia has none on this Discord", async () => {
+    const res = await call(click("region:asia", [EU]));
+    expect(res.body.data.content).toContain("Asia is not set up on this Discord yet");
     expect(calls).toEqual([]);
   });
 
@@ -164,6 +171,17 @@ describe("slash commands", () => {
     expect(text).not.toContain("America");
     expect(text).toContain("30-day low");
     expect(calls).toEqual(["GET https://blackmarketreader.com/api/aodp/gold?region=eu"]);
+  });
+
+  it("/gold without a server role answers for every server", async () => {
+    await call({ ...command("gold"), member: { user: { id: "42" }, roles: [] } });
+    expect(calls).toEqual(["eu", "us", "asia"].map((r) => `GET https://blackmarketreader.com/api/aodp/gold?region=${r}`));
+  });
+
+  it("/bonus takes Asia when chosen", async () => {
+    const res = await call(command("bonus", TESTER, [{ name: "server", value: "asia" }]));
+    expect(JSON.stringify(res.body.data.components)).toContain("Asia");
+    expect(calls).toEqual(["GET https://blackmarketreader.com/api/aodp/festivities?region=asia"]);
   });
 
   it("/bonus takes the chosen server and says when nothing is reported yet", async () => {

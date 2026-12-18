@@ -39,6 +39,48 @@ describe("discordData matches the site's TypeScript", () => {
   });
 });
 
+describe("daily reset per server", () => {
+  it("Europe and America at 10:00 UTC, Asia at 23:00 UTC", () => {
+    expect(js.REGIONS.asia).toMatchObject({ name: "Asia", resetHour: 23 });
+    const at = Date.parse("2026-12-18T12:00:00Z");
+    expect(iso(js.nextDailyReset(at, js.REGIONS.eu.resetHour))).toBe("2026-12-19T10:00:00.000Z");
+    expect(iso(js.lastDailyReset(at, js.REGIONS.us.resetHour))).toBe("2026-12-18T10:00:00.000Z");
+    expect(iso(js.nextDailyReset(at, js.REGIONS.asia.resetHour))).toBe("2026-12-18T23:00:00.000Z");
+    expect(iso(js.lastDailyReset(at, js.REGIONS.asia.resetHour))).toBe("2026-12-17T23:00:00.000Z");
+    // exactly at the reset the new day has begun
+    const asiaReset = Date.parse("2026-12-18T23:00:00Z");
+    expect(js.lastDailyReset(asiaReset, 23)).toBe(asiaReset);
+    expect(iso(js.lastDailyReset(Date.parse("2026-12-19T00:30:00Z"), 23))).toBe("2026-12-18T23:00:00.000Z");
+  });
+});
+
+describe("dailyTargets", () => {
+  const env = { DISCORD_WEBHOOK_EU: "https://hook/eu", DISCORD_WEBHOOK_US: "https://hook/us", DISCORD_ROLE_EU: "1", DISCORD_ROLE_US: "2" };
+
+  it("posts for Europe and America by default, never Asia (its day starts at 23:00)", () => {
+    for (const only of [null, "both"]) {
+      const plan = js.dailyTargets(only, env);
+      expect(plan.targets.map((t) => [t.id, t.webhook, t.role, t.resetHour])).toEqual([["eu", "https://hook/eu", "1", 10], ["us", "https://hook/us", "2", 10]]);
+      expect(plan).toMatchObject({ skipped: [], missing: [] });
+    }
+  });
+
+  it("a missing Europe or America webhook stays an error", () => {
+    expect(js.dailyTargets(null, { DISCORD_WEBHOOK_EU: "x" }).missing).toEqual(["us"]);
+    expect(js.dailyTargets("eu", {}).missing).toEqual(["eu"]);
+  });
+
+  it("skips Asia without its webhook instead of failing, and posts it with one", () => {
+    expect(js.dailyTargets("asia", env)).toMatchObject({ targets: [{ id: "asia", short: "ASIA", resetHour: 23, webhook: undefined }], skipped: ["asia"], missing: [] });
+    const withHook = js.dailyTargets("asia", { ...env, DISCORD_WEBHOOK_ASIA: "https://hook/asia", DISCORD_ROLE_ASIA: "3" });
+    expect(withHook).toMatchObject({ targets: [{ id: "asia", webhook: "https://hook/asia", role: "3" }], skipped: [], missing: [] });
+  });
+
+  it("refuses an unknown server", () => {
+    expect(() => js.dailyTargets("sea", env)).toThrow(/unknown region sea/);
+  });
+});
+
 describe("goldSummary", () => {
   it("flags a 30-day low and high", () => {
     const low = js.goldSummary([...POINTS, [POINTS.at(-1)[0] + 3600, 7000]]);

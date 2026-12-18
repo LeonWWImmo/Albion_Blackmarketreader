@@ -7,6 +7,8 @@ import { dispatchWorkflow } from "./_lib/dispatch.js";
 /** job (the URL part) -> [workflow file, inputs] */
 export const JOBS = {
   "discord-daily": ["discord-daily.yml", { dry_run: "false", region: "both" }],
+  // Asia's day starts at 23:00 UTC: its own daily post after its reset
+  "discord-daily-asia": ["discord-daily.yml", { dry_run: "false", region: "asia" }],
   "health-check": ["health-check.yml", { dry_run: "false" }],
   // premium, every 30 minutes
   "market-live": ["market-live.yml", {}],
@@ -17,6 +19,8 @@ export const JOBS = {
   // the daily price data, in the order of vercel.json
   "data-sync-eu-1": ["daily-data-sync-eu-1.yml", {}],
   "data-sync-eu-2": ["daily-data-sync-eu-2.yml", {}],
+  "data-sync-asia-1": ["daily-data-sync-asia-1.yml", {}],
+  "data-sync-asia-2": ["daily-data-sync-asia-2.yml", {}],
   "data-sync-1": ["daily-data-sync-1.yml", {}],
   "data-sync-2": ["daily-data-sync-2.yml", {}],
   "food-potion-prices": ["food-potion-prices.yml", {}],

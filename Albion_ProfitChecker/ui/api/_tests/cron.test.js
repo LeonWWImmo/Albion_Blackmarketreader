@@ -51,6 +51,9 @@ describe("cron jobs", () => {
   it("starts the job's workflow on main with its inputs", async () => {
     const cases = [
       ["discord-daily", "discord-daily.yml", { dry_run: "false", region: "both" }],
+      ["discord-daily-asia", "discord-daily.yml", { dry_run: "false", region: "asia" }],
+      ["data-sync-asia-1", "daily-data-sync-asia-1.yml", {}],
+      ["data-sync-asia-2", "daily-data-sync-asia-2.yml", {}],
       ["health-check", "health-check.yml", { dry_run: "false" }],
       ["market-live", "market-live.yml", {}],
       ["gold-alerts", "discord-live.yml", { alerts: "true", names: "false", dry_run: "false" }]
@@ -70,6 +73,16 @@ describe("cron jobs", () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 403, text: async () => "forbidden" })));
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await call("discord-daily", "Bearer cron-secret")).statusCode).toBe(502);
+  });
+
+  it("starts Asia's jobs at their decided times", () => {
+    const crons = JSON.parse(readFileSync(path.join(UI, "vercel.json"), "utf8")).crons;
+    const at = (job) => crons.find((c) => c.path === `/api/cron/${job}`)?.schedule;
+    expect(at("data-sync-asia-1")).toBe("15 13 * * *");
+    expect(at("data-sync-asia-2")).toBe("15 18 * * *");
+    // after Asia's 23:00 UTC reset, like the Europe/America post after theirs at 10:00
+    expect(at("discord-daily-asia")).toBe("15 23 * * *");
+    expect(at("discord-daily")).toBe("15 10 * * *");
   });
 
   it("matches vercel.json and the workflows", () => {

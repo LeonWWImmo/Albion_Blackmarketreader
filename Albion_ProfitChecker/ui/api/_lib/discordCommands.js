@@ -1,4 +1,4 @@
-// The bot's slash commands: /gold (gold price for both servers) and /bonus (today's crafting bonus).
+// The bot's slash commands: /gold (gold price for every server) and /bonus (today's crafting bonus).
 // Answers are only visible to whoever asked. api/discord/interactions.js routes the commands here;
 // tools/discord/commands.mjs (outside the repo, it needs the bot token) registers COMMANDS.
 // Discord wants the answer within 3 seconds, so the site's (CDN-cached) APIs get 2 seconds and a
@@ -11,12 +11,13 @@ import {
 const EPHEMERAL = 1 << 6;
 const API_TIMEOUT_MS = 2000;
 const V2 = 1 << 15;
+const REGION_IDS = Object.keys(REGIONS);
 const REGION_OPTION = {
   type: 3,
   name: "server",
-  description: "Europe or America (default: your server role)",
+  description: `${REGION_IDS.map((id) => REGIONS[id].name).join(", ")} (default: your server role)`,
   required: false,
-  choices: [{ name: "Europe", value: "eu" }, { name: "America", value: "us" }]
+  choices: REGION_IDS.map((id) => ({ name: REGIONS[id].name, value: id }))
 };
 
 export const COMMANDS = [
@@ -33,12 +34,12 @@ export function card(color, components) {
   return { type: 4, data: { flags: EPHEMERAL | V2, allowed_mentions: { parse: [] }, components: [{ type: 17, accent_color: color, components }] } };
 }
 
-/** The regions to answer for: the chosen one, else the asker's server role, else both. */
+/** The regions to answer for: the chosen one, else the asker's server role, else all of them. */
 export function regionsFor(interaction, roles) {
   const chosen = interaction.data?.options?.find((o) => o.name === "server")?.value;
-  if (REGIONS[chosen]) return [chosen];
-  const own = Object.keys(roles).filter((region) => interaction.member?.roles?.includes(roles[region]));
-  return own.length === 1 ? own : ["eu", "us"];
+  if (Object.hasOwn(REGIONS, chosen)) return [chosen];
+  const own = Object.keys(roles).filter((region) => roles[region] && interaction.member?.roles?.includes(roles[region]));
+  return own.length === 1 ? own : REGION_IDS;
 }
 
 export function goldBlock(region, summary) {
@@ -70,7 +71,7 @@ export function bonusBlock(region, snapshot, now) {
   const bonuses = activeCraftBonuses(snapshot, now);
   if (bonuses.length) {
     for (const b of bonuses) lines.push(`${b.percent >= 20 ? "🔥" : "✨"} **[+${b.percent}% ${b.label}](${bonusLink(region, b)})**`);
-    lines.push(`-# ⏳ Next bonus <t:${unix(nextDailyReset(now))}:R>`);
+    lines.push(`-# ⏳ Next bonus <t:${unix(nextDailyReset(now, cfg.resetHour))}:R>`);
   } else {
     lines.push("Not reported for this server yet.");
   }

@@ -1,45 +1,48 @@
-// Daily Discord post per server (EU, US): today's crafting bonus, the gold price with its buy
+// Daily Discord post per server (EU, US, Asia): today's crafting bonus, the gold price with its buy
 // signal, the best Black Market crafts with the bonus and the weekly event, in one message that
 // pings the region role. Runs once a day from .github/workflows/discord-daily.yml.
 //
-// The game rolls the new bonus at 10:00 UTC, but AODP only publishes it once players have
-// reported it. So the job starts once and waits here: every POLL_MINUTES it checks the regions
-// that are still missing, posts each one as soon as its new bonus is in and stops when both are
-// done. At DEADLINE_UTC_HOUR it posts what it has (gold, "bonus not reported yet").
+// The game rolls the new bonus at the server's daily reset (regions.js resetHour: 10:00 UTC for
+// Europe and America, 23:00 UTC for Asia), but AODP only publishes it once players have reported
+// it. So the job starts once and waits here: every POLL_MINUTES it checks the regions that are
+// still missing, posts each one as soon as its new bonus is in and stops when all are done.
+// DEADLINE_HOURS after the reset it posts what it has (gold, "bonus not reported yet").
 //
 // The site's own maths is reused (festivities, gold stats, BM crafter rows) through Vite's SSR
 // loader, so the numbers match what the tools show. The message shows them as three pictures
 // (scripts/daily-card.mjs, rendered with Playwright) with link buttons; if the pictures cannot be
 // made it posts the text layout (buildMessage) instead. The job needs the Playwright browser.
 //
-//   node scripts/discord-daily.mjs            post (needs DISCORD_WEBHOOK_EU / _US)
+//   node scripts/discord-daily.mjs            post for Europe and America (needs DISCORD_WEBHOOK_EU / _US)
 //   node scripts/discord-daily.mjs --dry-run  print the messages and save the pictures to the temp
 //                                             folder (bmr-daily-preview), post nothing, do not wait
-//   --region eu|us                            only that server
+//   --region eu|us|asia|both                  only that server (both: Europe and America); Asia runs
+//                                             on its own after its 23:00 UTC reset (DISCORD_WEBHOOK_ASIA;
+//                                             without it Asia is skipped, see dailyTargets)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { dailyTargets, lastDailyReset, nextDailyReset } from "../api/_lib/discordData.js";
 import { craftsHtml, goldHtml, renderPictures, silver, todayHtml } from "./daily-card.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://blackmarketreader.com";
 const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
 const POLL_MINUTES = 30;
-const DEADLINE_UTC_HOUR = 16;
+const DEADLINE_HOURS = 6;
 const TOP_CRAFTS = 3;
 // BM Crafter defaults, as a new visitor sees them.
 const BM_SETTINGS = { craftCity: "Lymhurst", returnRatePercent: 15.25, usageFeePer100: 1500, minSold: 1, premium: true };
 
-const REGIONS = {
-  eu: { name: "Europe", short: "EU", flag: "🇪🇺", webhook: process.env.DISCORD_WEBHOOK_EU, role: process.env.DISCORD_ROLE_EU, color: 0x3b82f6 },
-  us: { name: "America", short: "US", flag: "🇺🇸", webhook: process.env.DISCORD_WEBHOOK_US, role: process.env.DISCORD_ROLE_US, color: 0xef4444 }
-};
-
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const onlyRegion = args.includes("--region") ? args[args.indexOf("--region") + 1] : null;
+
+// the servers of this run, with their webhook and role (env); fails on an unknown --region
+const plan = dailyTargets(onlyRegion, process.env);
+const REGIONS = Object.fromEntries(plan.targets.map((t) => [t.id, t]));
 
 // deriveRows imports the shared barrel, which also pulls in the site's UI (router, auth). Point it
 // at the two plain modules it actually uses instead.
@@ -79,20 +82,22 @@ async function getJson(url) {
 
 const readData = (file) => JSON.parse(readFileSync(path.join(ROOT, "public", file), "utf8"));
 
-/** The latest 10:00 UTC reset at or before `now`. */
-function lastReset(now) {
-  const reset = new Date(now);
-  reset.setUTCHours(10, 0, 0, 0);
-  if (reset.getTime() > now) reset.setUTCDate(reset.getUTCDate() - 1);
-  return reset.getTime();
-}
+/** The server's latest daily reset at or before `now` (10:00 UTC for Europe and America, 23:00 for Asia). */
+const lastReset = (region, now) => lastDailyReset(now, REGIONS[region].resetHour);
+/** When the server's post goes out with what it has, bonus or not. */
+const deadlineOf = (region, now) => lastReset(region, now) + DEADLINE_HOURS * 3600 * 1000;
+/**
+ * The day a post is about: the calendar day (UTC) most of the game day falls on. The same as
+ * `now` for Europe and America; for Asia, whose day starts at 23:00 UTC, the day after.
+ */
+const gameDay = (region, now) => lastReset(region, now) + 12 * 3600 * 1000;
 
 /** Today's bonuses, or null while AODP still has yesterday's (or nothing). */
 async function todaysBonuses(region, now) {
   const snapshot = await getJson(`${SITE}/api/aodp/festivities?region=${region}`);
   const bonuses = fest.activeCraftBonuses(snapshot, now).filter((bonus) => {
     const event = snapshot.events.find((e) => e.kind === 2 && e.name === bonus.name);
-    return event && Date.parse(event.start) >= lastReset(now);
+    return event && Date.parse(event.start) >= lastReset(region, now);
   });
   const weekly = fest.weeklyEvents(snapshot, now);
   return {
@@ -199,7 +204,7 @@ function bonusPicture(bonus) {
 
 function buildMessage(region, now, bonusInfo, goldInfo, crafts) {
   const cfg = REGIONS[region];
-  const date = new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const date = new Date(gameDay(region, now)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const card = [];
 
   card.push(text(`-# ${cfg.flag}  DAILY UPDATE · ${cfg.name.toUpperCase()}\n# ${date}`));
@@ -217,7 +222,7 @@ function buildMessage(region, now, bonusInfo, goldInfo, crafts) {
         )
       );
     }
-    card.push(text(`-# ⏳ Next bonus <t:${unix(fest.nextDailyReset(now))}:R>`));
+    card.push(text(`-# ⏳ Next bonus <t:${unix(nextDailyReset(now, cfg.resetHour))}:R>`));
   } else {
     card.push(text(`Not reported for this server yet.\n-# Check the [Dashboard](${SITE}/dashboard) later.`));
   }
@@ -302,7 +307,7 @@ function buildPictureMessage(region, now, bonusInfo, goldInfo, crafts) {
 
   const bonuses = bonusInfo.bonuses ?? [];
   pages[`${region}-today.png`] = todayHtml({
-    now,
+    now: gameDay(region, now),
     region: card,
     bonuses: bonuses.map((b) => ({ percent: b.percent, label: b.label, item: bonusItem(b) })),
     event: bonusInfo.weekly[0] ?? null,
@@ -408,17 +413,18 @@ async function publish(region, now, bonusInfo) {
   console.log(`${region}: ${dryRun ? "printed" : "posted"} (${bonusInfo.bonuses ? "with" : "without"} bonus, ${Object.keys(pictures).length ? `${Object.keys(pictures).length} pictures` : "text layout"})`);
 }
 
-let pending = Object.keys(REGIONS).filter((region) => !onlyRegion || region === onlyRegion);
+let pending = Object.keys(REGIONS);
 if (!dryRun) {
-  const missing = pending.filter((region) => !REGIONS[region].webhook);
-  if (missing.length) throw new Error(`Missing webhook secret for: ${missing.join(", ")}`);
+  if (plan.missing.length) throw new Error(`Missing webhook secret for: ${plan.missing.join(", ")}`);
+  for (const region of plan.skipped) console.log(`${region}: no DISCORD_WEBHOOK_${REGIONS[region].short} (no Discord channel yet), skipped`);
+  pending = pending.filter((region) => !plan.skipped.includes(region));
 }
 
 let failed = false;
 while (pending.length) {
   const now = Date.now();
-  const deadline = new Date(now).getUTCHours() >= DEADLINE_UTC_HOUR;
   for (const region of [...pending]) {
+    const deadline = now >= deadlineOf(region, now);
     try {
       const bonusInfo = await todaysBonuses(region, now);
       if (!bonusInfo.bonuses && !deadline && !dryRun) {
@@ -436,8 +442,8 @@ while (pending.length) {
     }
   }
   if (pending.length) {
-    // never sleep past the deadline, so the fallback post happens at DEADLINE_UTC_HOUR
-    const deadlineAt = new Date(now).setUTCHours(DEADLINE_UTC_HOUR, 0, 0, 0);
+    // never sleep past a deadline, so the fallback post happens DEADLINE_HOURS after the reset
+    const deadlineAt = Math.min(...pending.map((region) => deadlineOf(region, now)));
     const wait = Math.max(60 * 1000, Math.min(POLL_MINUTES * 60 * 1000, deadlineAt - Date.now()));
     console.log(`waiting ${Math.round(wait / 60000)} min for: ${pending.join(", ")}`);
     await new Promise((resolve) => setTimeout(resolve, wait));

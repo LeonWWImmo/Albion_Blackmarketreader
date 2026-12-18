@@ -1,7 +1,8 @@
 // Live gold features of the Discord bot, run from .github/workflows/discord-live.yml:
 //   --alerts  post a gold alert (pinging the Gold Alerts role) when a server's gold price breaks its
 //             30-day low or high; only the big moves, see RULES
-//   --names   rename the two "💰 Gold EU / US" channels to the current price
+//   --names   rename the "💰 Gold EU / US / ASIA" channels to the current price
+// A server takes part once its gold channel is in CHANNELS.gold (alerts too).
 //   --dry-run print instead of posting / renaming
 // DISCORD_LIVE_MODE=test sends alerts to the private tester channel instead of the alert channel.
 // Needs DISCORD_BOT_TOKEN. Plain Node: no npm install needed.
@@ -12,8 +13,11 @@ const CHANNELS = {
   tester: "1567453537372344360",
   // #🚨-gold-signals: only members with the Gold Alerts role see it (turned on in #💰-gold-alerts)
   alerts: "1567578257170239508",
-  gold: { eu: "1567454937636409437", us: "1567454939503005726" }
+  // null: the server has no gold channel on the Discord yet, so no name and no alerts for it
+  gold: { eu: "1567454937636409437", us: "1567454939503005726", asia: null }
 };
+/** The servers the live gold features cover: those with a gold channel. */
+export const liveRegions = () => Object.keys(REGIONS).filter((region) => CHANNELS.gold[region]);
 const GOLD_ALERT_ROLE = "1567454898612600857";
 // a gold point older than this is not "right now" any more
 const STALE_MS = 6 * 3600 * 1000;
@@ -123,16 +127,19 @@ async function main() {
   if (!dryRun && !process.env.DISCORD_BOT_TOKEN) throw new Error("DISCORD_BOT_TOKEN is not set");
   const alertChannel = process.env.DISCORD_LIVE_MODE === "live" ? CHANNELS.alerts : CHANNELS.tester;
 
+  const regions = liveRegions();
+  const skipped = Object.keys(REGIONS).filter((region) => !regions.includes(region));
+  if (skipped.length) console.log(`no gold channel yet, skipped: ${skipped.join(", ")}`);
   const points = {};
   const summaries = {};
-  for (const region of Object.keys(REGIONS)) {
+  for (const region of regions) {
     points[region] = (await fetchJson(`${SITE}/api/aodp/gold?region=${region}`).catch((e) => (console.error(`gold ${region}:`, e.message), null)))?.points;
     summaries[region] = goldSummary(points[region]);
   }
 
   let failed = false;
   if (args.includes("--names")) {
-    for (const region of Object.keys(REGIONS)) {
+    for (const region of regions) {
       if (!summaries[region]) continue;
       const name = channelName(region, summaries[region]);
       if (dryRun) {
@@ -151,7 +158,7 @@ async function main() {
   }
 
   if (args.includes("--alerts")) {
-    const due = Object.keys(REGIONS).map((region) => [region, alertKind(points[region], now)]).filter(([, kind]) => kind);
+    const due = regions.map((region) => [region, alertKind(points[region], now)]).filter(([, kind]) => kind);
     if (!due.length) console.log("alerts: no server broke its 30-day low or high");
     if (due.length && !dryRun) {
       const me = await discord("GET", "/users/@me");
