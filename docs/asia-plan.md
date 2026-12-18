@@ -126,9 +126,14 @@ New: data-sync-asia-1, data-sync-asia-2 (~2 h each). Change: daily-avg-history, 
 journal-prices, food-potion-prices, discord-daily (options, env, secrets), discord-live (channel),
 health-check (script). Automatic: market-live (+50% time), guild-zvz.
 
-Timing: Asia's day starts 23:00 UTC. Proposal: Asia syncs in the free windows 13:15–16:00 and
-18:00–21:00 (or 04:10–08:00 so the existing 08:30/09:00 merges pick them up); the Asia daily post
-~23:15 UTC with its own game-day check. To decide before building.
+Timing (decided 2026-12-18; the owner left it to Claude): Asia sync 1 at 13:15 UTC, Asia sync 2 at
+18:15 UTC. Asia's evening is ~10:00–16:00 UTC; both finish before Asia's day ends at 23:00. They
+use their own runners and the east host, so they do not compete with the EU/US syncs. The 08:30
+daily-avg-history and the 09:00 merge-results-eu also build the Asia files from the day before,
+like EU. The Asia daily post goes out at 23:15 UTC with its own game-day check (reset 23:00).
+
+Gold Tracker (owner, 2026-12-18): Asia is a normal third region. Switching the account/region to
+Asia shows Asia data; no special three-region compare design.
 
 ### Database (M, owner runs it)
 One backward-compatible migration: the 7 checks `region in ('eu','us')` become
@@ -147,9 +152,11 @@ CHANGELOG (Unreleased).
 ## Order
 
 1. AODP safety (shared client, C# fixes, tests) on dev → release to main. Watch one full day.
-2. Migration (owner) — harmless for EU/US.
-3. On `asia`: central region list (one place: id, name, label, AODP host, killboard host, reset
-   hour, colour, flag), then every spot above; tests; data jobs run from `asia` into `data-test`.
+   DONE 2026-12-17/18 (8c39f00a): every job ran with 0 throttles.
+2. Migration (owner) — harmless for EU/US: `supabase/migrations/20261218120000_asia_region.sql`.
+3. On `asia`: central region list — DONE: `ui/api/_lib/regions.js` (+ `regions.d.ts` for src/;
+   id, name, short, flag, colour, AODP host, killboard host, reset hour). Then every spot above;
+   tests; data jobs run from `asia` into `data-test`.
 4. Stubs of the new workflow files on main (dispatch only, no schedule) so `asia` can test them.
 5. Preview check of every tool on Asia, EU and US unchanged (browser script, row counts).
 6. Discord resources (owner + me), tester preview of the Asia daily.
