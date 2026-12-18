@@ -155,6 +155,17 @@ describe("requests", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("asks Asia's Singapore killboard and gives it the long timeout like America", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ guilds: [] }), { status: 200 })));
+    await searchGuilds("asia", "angry");
+    await searchGuilds("us", "angry");
+    await searchGuilds("eu", "angry");
+    expect(String(fetch.mock.calls[0][0])).toBe("https://gameinfo-sgp.albiononline.com/api/gameinfo/search?q=angry");
+    expect(timeout.mock.calls.map(([ms]) => ms)).toEqual([16_000, 16_000, 8000]);
+    timeout.mockRestore();
+  });
+
   it("tries again once after a server error", async () => {
     const fetchMock = vi
       .fn()

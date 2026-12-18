@@ -11,7 +11,8 @@ describe("search", () => {
     const { call } = setup();
     expect(await call("search", { query: { region: "eu", q: "angry" } })).toMatchObject({ status: 200, body: { guilds: [{ id: GID, slug: "angry-fuzzies" }] }, maxAge: 600 });
     expect((await call("search", { query: { region: "eu", q: "a" } })).status).toBe(400);
-    expect((await call("search", { query: { region: "asia", q: "angry" } })).status).toBe(400);
+    expect((await call("search", { query: { region: "sea", q: "angry" } })).status).toBe(400);
+    expect(await call("search", { query: { region: "asia", q: "angry" } })).toMatchObject({ status: 200, body: { guilds: [{ id: GID }] } });
     expect((await call("search", { method: "POST", query: { region: "eu", q: "angry" } })).status).toBe(405);
   });
 
@@ -61,10 +62,12 @@ describe("guild page", () => {
     deps.gameinfo.getMembers.mockRejectedValueOnce(new GameinfoError("down", 502));
     expect(await call("guild", { query: { region: "eu", id: GID } })).toMatchObject({
       status: 502,
-      body: { error: expect.stringMatching(/Albion's API for Europe is down.*Try America/), down: "eu" }
+      body: { error: expect.stringMatching(/Albion's API for Europe is down.*Try America or Asia/), down: "eu" }
     });
     deps.gameinfo.searchGuilds.mockRejectedValueOnce(new GameinfoError("down", 502));
     expect(await call("search", { query: { region: "us", q: "angry" } })).toMatchObject({ status: 502, body: { error: expect.stringContaining("America is down"), down: "us" } });
+    deps.gameinfo.searchGuilds.mockRejectedValueOnce(new GameinfoError("down", 502));
+    expect(await call("search", { query: { region: "asia", q: "angry" } })).toMatchObject({ status: 502, body: { error: expect.stringMatching(/Asia is down.*Try Europe or America/), down: "asia" } });
   });
 
   it("keeps the public page up when the database fails, without tracking, mark button or cache", async () => {
@@ -186,6 +189,13 @@ describe("marking a guild", () => {
     expect((await call("unmark", { method: "POST", token: "tok-ann", body: {} })).status).toBe(400);
     expect(await call("unmark", { method: "POST", token: "tok-ann", body: { region: "eu" } })).toMatchObject({ body: { unmarked: true } });
     expect((await call("mine", { token: "tok-ann" })).body.guilds.map((g) => g.id)).toEqual([OTHER]);
+  });
+
+  it("lists Asia after Europe (the order of regions.js), not first by the alphabet", async () => {
+    const { call } = setup();
+    expect((await call("mark", { method: "POST", token: "tok-bo", body: { region: "asia", id: GID } })).status).toBe(200);
+    expect((await call("mark", { method: "POST", token: "tok-bo", body: { region: "eu", id: OTHER } })).status).toBe(200);
+    expect((await call("mine", { token: "tok-bo" })).body.guilds.map((g) => g.region)).toEqual(["eu", "asia"]);
   });
 
   it("keeps tracking while anyone still has the guild marked, and starts over after nobody had", async () => {

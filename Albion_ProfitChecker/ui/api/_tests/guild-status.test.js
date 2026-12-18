@@ -3,12 +3,13 @@ import { clearGameinfoMemory, probeKillboard } from "../_lib/gameinfo.js";
 import { setup } from "./guild-kit.js";
 
 describe("status for the health check", () => {
-  it("tells whether both killboards answer and how many marked guilds the sync missed", async () => {
+  it("tells whether every region's killboard answers and how many marked guilds the sync missed", async () => {
     const { call, deps } = setup();
     deps.gameinfo.probeKillboard = vi.fn(async (region) => (region === "us" ? { state: "blocked", code: 403, ms: 30 } : { state: "ok", code: 200, ms: 120 }));
     deps.store.dueGuilds = vi.fn(async () => [{ id: "a" }, { id: "b" }]);
     const res = await call("status");
-    expect(res).toMatchObject({ status: 200, maxAge: 60, body: { killboard: { eu: { state: "ok" }, us: { state: "blocked", code: 403 } }, lateSyncs: 2 } });
+    expect(res).toMatchObject({ status: 200, maxAge: 60, body: { killboard: { eu: { state: "ok" }, us: { state: "blocked", code: 403 }, asia: { state: "ok" } }, lateSyncs: 2 } });
+    expect(deps.gameinfo.probeKillboard.mock.calls.map(([region]) => region)).toEqual(["eu", "us", "asia"]);
     // late: not synced for over a day (28 h before now)
     expect(deps.store.dueGuilds.mock.calls[0][0]).toBe("2026-11-13T08:00:00.000Z");
   });

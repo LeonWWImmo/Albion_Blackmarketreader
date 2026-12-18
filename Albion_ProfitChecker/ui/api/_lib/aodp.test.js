@@ -74,7 +74,7 @@ describe("handlers", () => {
 
   it("rejects an unknown region without calling AODP", async () => {
     const fetchMock = stubFetch(200, []);
-    expect((await getGold("asia", now)).status).toBe(400);
+    expect((await getGold("sea", now)).status).toBe(400);
     expect((await getFestivities("", now)).status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -89,6 +89,13 @@ describe("handlers", () => {
     expect(url).toBe("https://west.albion-online-data.com/api/v2/stats/gold?date=07-20-2026&end_date=10-19-2026");
     expect(init.headers["User-Agent"]).toMatch(/BlackmarketReader/);
     expect(init.headers["Accept-Encoding"]).toMatch(/gzip/);
+  });
+
+  it("asks Asia's AODP host (east) for Asia", async () => {
+    const fetchMock = stubFetch(200, [{ price: 15100, timestamp: "2026-10-18T13:00:00" }]);
+    expect((await getGold("asia", now)).status).toBe(200);
+    expect(fetchMock.mock.calls[0][0]).toMatch(/^https:\/\/east\.albion-online-data\.com\/api\/v2\/stats\/gold\?/);
+    expect((await getGold("sea", now)).body.error).toBe("region must be one of eu, us, asia");
   });
 
   it("turns an upstream failure into an uncached 502", async () => {

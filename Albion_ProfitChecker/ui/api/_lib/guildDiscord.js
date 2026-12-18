@@ -2,6 +2,8 @@
 // report of the guild they marked there. The webhook URL is a secret of their Discord server: it
 // stays on the server (api/_lib/guildStore.js), the browser only ever gets its name back.
 
+import { REGIONS } from "./regions.js";
+
 const SITE = "https://blackmarketreader.com";
 const TIMEOUT_MS = 8000;
 const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
@@ -39,7 +41,7 @@ function nameList(names) {
 const ICON = `${SITE}/apple-touch-icon.png`;
 const BAR_CELLS = 12;
 const MEDALS = ["🥇", "🥈", "🥉"];
-const REGION = { eu: "Europe", us: "America" };
+const REGION = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
 const DAY_MS = 86_400_000;
 /** An empty field name (Discord needs one). */
 const SPACER = "\u200b";

@@ -39,6 +39,7 @@
 // The last ones are private per player (api/_lib/guildPrivate.js) and never reach the killboard.
 import { createHash } from "node:crypto";
 import { GameinfoError, PAGES_BUDGET_MS, TOP_RANGES, isBattleId, isGuildId, isRegion } from "./gameinfo.js";
+import { REGIONS, REGION_IDS } from "./regions.js";
 import { dailyReport, helloMessage, isWebhookUrl, zvzHello, zvzReport } from "./guildDiscord.js";
 import { handlePrivate } from "./guildPrivate.js";
 import { unitValue } from "./itemValue.js";
@@ -120,19 +121,19 @@ const ROSTER_DROP_MIN = 10;
 
 const ok = (body, maxAge = 0) => ({ status: 200, body, maxAge });
 const fail = (status, error) => ({ status, body: { error }, maxAge: 0 });
-const SERVER_NAMES = { eu: "Europe", us: "America" };
+const SERVER_NAMES = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
 /**
  * Albion's killboard of one server failed us (it is unofficial and goes down for hours at times):
- * say whose problem it is, and point to the other server. `down` lets the page offer the switch.
+ * say whose problem it is, and point to the other servers. `down` lets the page offer the switch.
  */
 function killboardDown(status, region) {
   const name = SERVER_NAMES[region];
-  const other = SERVER_NAMES[region === "eu" ? "us" : "eu"];
+  const others = REGION_IDS.filter((id) => id !== region).map((id) => SERVER_NAMES[id]);
+  const other = others.length > 1 ? `${others.slice(0, -1).join(", ")} or ${others.at(-1)}` : others[0];
   const error = `Albion's API for ${name} is down right now. That is on Albion's side, not this site: no ${name} data until it is back. Try ${other} in the meantime.`;
   return { status, body: { error, down: region }, maxAge: 0 };
 }
 const NOT_FOUND = "No guild with that name on this server.";
-const SERVER = { eu: "Europe", us: "America" };
 const UNIQUE_VIOLATION = "23505";
 
 const guildRef = (row) => ({ id: row.id, region: row.region, slug: row.slug, name: row.name });
@@ -591,7 +592,7 @@ async function mark(deps, user, body) {
     const marked = (await store.getMarks(user.id)).find((g) => g.id === id);
     if (marked) return ok({ guild: guildRef(marked) });
     pro = Boolean(deps.premium && (await deps.premium(user.id)));
-    if (!pro) return fail(409, `You marked ${current.name} on ${SERVER[region]} already. Unmark it first.`);
+    if (!pro) return fail(409, `You marked ${current.name} on ${SERVER_NAMES[region]} already. Unmark it first.`);
     if ((await store.countMarksOn(user.id, region)) >= PRO_GUILDS_PER_SERVER) {
       return fail(409, `Guild Pro marks up to ${PRO_GUILDS_PER_SERVER} guilds per server. Unmark one first.`);
     }
@@ -604,13 +605,13 @@ async function mark(deps, user, body) {
   if (!(await store.addMark(user.id, region, id))) {
     const other = await store.getMark(user.id, region);
     if (other?.id === id || pro) return ok({ guild: guildRef(other?.id === id ? other : await store.getGuild(id)) }); // a second click that was faster
-    return fail(409, other ? `You marked ${other.name} on ${SERVER[region]} already. Unmark it first.` : "Try again in a moment.");
+    return fail(409, other ? `You marked ${other.name} on ${SERVER_NAMES[region]} already. Unmark it first.` : "Try again in a moment.");
   }
   // two first marks at once on one server, without Guild Pro: the later one goes again
   if (!pro && (await store.countMarksOn(user.id, region)) > 1) {
     await store.removeMark(user.id, region, id);
     const other = await store.getMark(user.id, region);
-    return fail(409, other ? `You marked ${other.name} on ${SERVER[region]} already. Unmark it first.` : "Try again in a moment.");
+    return fail(409, other ? `You marked ${other.name} on ${SERVER_NAMES[region]} already. Unmark it first.` : "Try again in a moment.");
   }
   // nobody had it marked (before, or any more besides this mark): tracking starts anew, gains must
   // not span the time without snapshots
@@ -907,11 +908,11 @@ async function saveHook(deps, user, body) {
 }
 
 /**
- * For the daily health check: can this server reach both killboards (a block of its address shows
- * nowhere else), and how many marked guilds the daily sync has missed.
+ * For the daily health check: can this server reach every region's killboard (a block of its
+ * address shows nowhere else), and how many marked guilds the daily sync has missed.
  */
 async function getStatus({ gameinfo, store, now }) {
-  const [eu, us] = await Promise.all([gameinfo.probeKillboard("eu"), gameinfo.probeKillboard("us")]);
+  const probes = await Promise.all(REGION_IDS.map((id) => gameinfo.probeKillboard(id)));
   let lateSyncs = null;
   if (store) {
     try {
@@ -920,7 +921,7 @@ async function getStatus({ gameinfo, store, now }) {
       // the database is down: null tells the check so
     }
   }
-  return ok({ killboard: { eu, us }, lateSyncs }, STATUS_CACHE_S);
+  return ok({ killboard: Object.fromEntries(REGION_IDS.map((id, i) => [id, probes[i]])), lateSyncs }, STATUS_CACHE_S);
 }
 
 const GET_ACTIONS = new Set(["search", "top", "guild", "killboard", "battle", "fights", "mine", "hook", "sync", "sync-retry", "zvz", "pro-fights", "fights-history", "status", "regear-paid", "regear-fights", "bank", "splits"]);
@@ -993,10 +994,11 @@ export async function handleGuild(action, request, deps) {
     const user = token ? await deps.userFromToken(token) : null;
     if (action === "mine") {
       const rows = user && deps.store ? await deps.store.getMarks(user.id) : [];
-      // oldest mark first: the first of a server is the main one (its Discord report); Europe first
+      // oldest mark first: the first of a server is the main one (its Discord report); servers in
+      // the order of regions.js (Europe first)
       const seen = new Set();
       const guilds = rows.map((g) => ({ ...guildRef(g), main: !seen.has(g.region) && Boolean(seen.add(g.region)) }));
-      return ok({ guilds: guilds.sort((a, b) => a.region.localeCompare(b.region)) });
+      return ok({ guilds: guilds.sort((a, b) => REGION_IDS.indexOf(a.region) - REGION_IDS.indexOf(b.region)) });
     }
     if (!user) return fail(401, SIGN_IN[action] ?? SIGN_IN[action.split("-")[0]] ?? "Sign in to mark a guild.");
     if (!deps.store) return fail(503, "Guild tracking is not set up yet.");

@@ -19,7 +19,8 @@ const BODY = { region: "eu", itemId: "T6_BAG", itemName: "Expert's Bag", path: "
 describe("readAlert", () => {
   it("takes a good alert and refuses broken ones", () => {
     expect(readAlert(BODY).alert).toMatchObject({ itemId: "T6_BAG", price: 20000, market: "ANY" });
-    expect(readAlert({ ...BODY, region: "asia" }).error).toBeTruthy();
+    expect(readAlert({ ...BODY, region: "sea" }).error).toBeTruthy();
+    expect(readAlert({ ...BODY, region: "asia" }).alert).toMatchObject({ region: "asia" });
     expect(readAlert({ ...BODY, itemId: "<script>" }).error).toBeTruthy();
     expect(readAlert({ ...BODY, path: "https://evil.example" }).error).toBeTruthy();
     expect(readAlert({ ...BODY, market: "Black Market" }).error).toMatch(/Black Market/);
@@ -68,6 +69,8 @@ describe("alertMessage", () => {
     expect(embed.url).toBe("https://blackmarketreader.com/prices/expert-s-bag");
     expect(embed.description).toContain("Lymhurst");
     expect(embed.fields[2].value).toBe(`<t:${Date.parse("2026-11-21T19:30:00Z") / 1000}:R>`);
+    const asia = alertMessage({ item_id: "T6_BAG", item_name: "Expert's Bag", path: "/prices/expert-s-bag", quality: 1, region: "asia", side: "below", price: 20000 }, { price: 19000, market: "Lymhurst", at: 0 });
+    expect(asia.embeds[0].fields[0].value).toBe("T6.0 · Normal · Asia");
   });
 });
 

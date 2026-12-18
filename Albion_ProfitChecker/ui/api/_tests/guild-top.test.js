@@ -24,7 +24,8 @@ describe("top guilds", () => {
     expect(res).toMatchObject({ status: 200, maxAge: 1800, body: { range: "month", guilds: [{ id: GID, slug: "angry-fuzzies", killFame: 900 }, { id: OTHER, slug: "romulus" }] } });
     expect(deps.gameinfo.getTopGuilds).toHaveBeenCalledWith("eu", "month");
     expect((await call("top", { query: { region: "eu", range: "year" } })).status).toBe(400);
-    expect((await call("top", { query: { region: "asia", range: "week" } })).status).toBe(400);
+    expect((await call("top", { query: { region: "sea", range: "week" } })).status).toBe(400);
+    expect((await call("top", { query: { region: "asia", range: "week" } })).status).toBe(200);
   });
 
   it("says when Albion's killboard does not answer", async () => {

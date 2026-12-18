@@ -4,6 +4,7 @@
 // the price has gone back before it can fire again. Routed through api/market.js (marketLive.js).
 import { checkWebhook, postWebhook } from "./guildDiscord.js";
 import { LIVE_LOCATIONS, LIVE_REGIONS, fetchRows } from "./marketLive.js";
+import { REGIONS } from "./regions.js";
 
 export const MAX_ALERTS = 25;
 /** A price older than this does not fire or re-arm an alert: it may be gone already. */
@@ -12,7 +13,7 @@ const BM = "Black Market";
 const ITEM_ID = /^[A-Z0-9_]{2,80}(@[1-4])?$/;
 const PATH = /^\/prices\/[a-z0-9-]{1,120}(\?[a-z0-9=&]{0,40})?$/;
 const QUALITY = ["Normal", "Good", "Outstanding", "Excellent", "Masterpiece"];
-const REGION = { eu: "Europe", us: "America" };
+const REGION = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
 const SITE = "https://blackmarketreader.com";
 const ICON = `${SITE}/apple-touch-icon.png`;
 

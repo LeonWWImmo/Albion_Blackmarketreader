@@ -15,12 +15,14 @@
 import { createHash } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createAodpClient, packIds } from "./aodpClient.js";
+import { REGION_IDS, aodpBase, isRegionId } from "./regions.js";
 
 /** The markets of a snapshot, in the order every price array uses. */
 export const LIVE_LOCATIONS = ["Black Market", "Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 
-const HOSTS = { eu: "europe", us: "west" };
-export const LIVE_REGIONS = Object.keys(HOSTS);
+/** Every region of regions.js gets a snapshot. */
+export const LIVE_REGIONS = REGION_IDS;
+const REGION_ERROR = `region must be one of ${LIVE_REGIONS.join(", ")}`;
 /** Orders older than this are left out: they are probably filled or cancelled by now. */
 const PRICE_FRESH_MS = 72 * 3600 * 1000;
 /** The sales volume is the average of this many days. */
@@ -162,15 +164,15 @@ export function parseLiveVolume(rows, now = new Date()) {
  * opts.clientOptions (the price alerts).
  */
 export async function fetchRows(region, ids, part, { client, clientOptions } = {}) {
-  const host = HOSTS[region];
-  if (!host) throw new Error(`unknown region ${region}`);
+  if (!isRegionId(region)) throw new Error(`unknown region ${region}`);
+  const base = aodpBase(region);
   const aodp = client ?? createAodpClient(clientOptions);
   const locations = encodeURIComponent(LIVE_LOCATIONS.join(","));
   const urlFor = (chunk) => {
     const list = chunk.map(encodeURIComponent).join(",");
     return part === "prices"
-      ? `https://${host}.albion-online-data.com/api/v2/stats/prices/${list}.json?locations=${locations}`
-      : `https://${host}.albion-online-data.com/api/v2/stats/history/${list}?locations=${locations}&time-scale=24`;
+      ? `${base}/prices/${list}.json?locations=${locations}`
+      : `${base}/history/${list}?locations=${locations}&time-scale=24`;
   };
   const rows = [];
   for (const chunk of packIds(ids, urlFor)) {
@@ -292,7 +294,7 @@ export async function handleMarket(action, req, deps) {
     if (req.method !== "POST") return { status: 405, body: { error: "POST only" }, maxAge: 0 };
     if (!deps.actionsSecret || req.token !== deps.actionsSecret) return { status: 401, body: { error: "not allowed" }, maxAge: 0 };
     const body = req.body ?? {};
-    if (!LIVE_REGIONS.includes(body.region)) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
+    if (!LIVE_REGIONS.includes(body.region)) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
     const { prices, volume } = body;
     if (prices === undefined && volume === undefined) return { status: 400, body: { error: "nothing to store" }, maxAge: 0 };
     if ((prices !== undefined && !validCells(prices, 4, 4 + QUALITIES)) || (volume !== undefined && !validCells(volume, 2))) {
@@ -317,7 +319,7 @@ export async function handleMarket(action, req, deps) {
   if (action === "live") {
     if (req.method !== "GET") return { status: 405, body: { error: "GET only" }, maxAge: 0 };
     const region = String(req.query?.region ?? "");
-    if (!LIVE_REGIONS.includes(region)) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
+    if (!LIVE_REGIONS.includes(region)) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
     const user = req.token ? await deps.userFromToken(req.token) : null;
     if (!user) return { status: 401, body: { error: "Sign in to see the live market." }, maxAge: 0 };
     if (!deps.premium || !(await deps.premium(user.id))) return { status: 403, body: { error: "The live market is part of premium." }, maxAge: 0 };
@@ -330,7 +332,7 @@ export async function handleMarket(action, req, deps) {
   if (action === "teaser") {
     if (req.method !== "GET") return { status: 405, body: { error: "GET only" }, maxAge: 0 };
     const region = String(req.query?.region ?? "");
-    if (!LIVE_REGIONS.includes(region)) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
+    if (!LIVE_REGIONS.includes(region)) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
     const tool = String(req.query?.tool ?? "city");
     if (!TEASER_TOOLS.includes(tool)) return { status: 400, body: { error: `tool must be ${TEASER_TOOLS.join(" or ")}` }, maxAge: 0 };
     const answer = deps.store ? await teaserAnswer(deps.store, region, deps.now().getTime(), tool) : null;

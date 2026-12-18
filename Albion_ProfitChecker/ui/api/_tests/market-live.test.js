@@ -202,9 +202,17 @@ describe("handleMarket", () => {
     expect(Object.keys((await store.read("eu")).prices)).toEqual(["T4_BAG"]);
   });
 
+  it("stores and serves an Asia snapshot like the others", async () => {
+    const { ingest, live, store } = setup();
+    expect((await ingest({ region: "asia", prices })).status).toBe(200);
+    expect(Object.keys((await store.read("asia")).prices)).toEqual(["T4_BAG"]);
+    expect((await live("paid", "asia")).status).toBe(200);
+    expect((await live("paid", "sea")).body.error).toBe("region must be one of eu, us, asia");
+  });
+
   it("refuses a broken snapshot", async () => {
     const { ingest } = setup();
-    expect((await ingest({ region: "asia", prices })).status).toBe(400);
+    expect((await ingest({ region: "sea", prices })).status).toBe(400);
     expect((await ingest({ region: "eu" })).status).toBe(400);
     expect((await ingest({ region: "eu", prices: { T4_BAG: [1, 2] } })).status).toBe(400);
     expect((await ingest({ region: "eu", prices: { "../x": prices.T4_BAG } })).status).toBe(400);

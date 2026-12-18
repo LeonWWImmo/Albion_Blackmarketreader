@@ -9,11 +9,12 @@
 // The leading underscore keeps this folder from becoming a function of its own on Vercel.
 
 import { gzipSync } from "node:zlib";
+import { REGION_IDS, aodpBase, isRegionId } from "./regions.js";
 
 export const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
 
-/** Our region codes to AODP hosts. Only these two can be requested, nothing user-supplied. */
-const HOSTS = { eu: "europe", us: "west" };
+/** Only the hosts of regions.js can be requested, nothing user-supplied. */
+const REGION_ERROR = `region must be one of ${REGION_IDS.join(", ")}`;
 
 const REQUEST_TIMEOUT_MS = 8000;
 const GOLD_DAYS = 90;
@@ -59,7 +60,7 @@ export function clearMemory() {
 
 export function normalizeRegion(value) {
   const region = String(value || "").toLowerCase();
-  return Object.prototype.hasOwnProperty.call(HOSTS, region) ? region : null;
+  return isRegionId(region) ? region : null;
 }
 
 async function fetchJson(url) {
@@ -146,10 +147,10 @@ export function parseFestivities(raw) {
  */
 export async function getGold(regionInput, now = new Date()) {
   const region = normalizeRegion(regionInput);
-  if (!region) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
+  if (!region) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
   return remembered(`gold:${region}`, async () => {
     const from = new Date(now.getTime() - GOLD_DAYS * 24 * 3600 * 1000);
-    const url = `https://${HOSTS[region]}.albion-online-data.com/api/v2/stats/gold?date=${aodpDate(from)}&end_date=${aodpDate(new Date(now.getTime() + 24 * 3600 * 1000))}`;
+    const url = `${aodpBase(region)}/gold?date=${aodpDate(from)}&end_date=${aodpDate(new Date(now.getTime() + 24 * 3600 * 1000))}`;
     try {
       const { status, body } = await fetchJson(url);
       if (status !== 200) return { status: 502, body: { error: "gold prices unavailable" }, maxAge: 0 };
@@ -164,9 +165,9 @@ export async function getGold(regionInput, now = new Date()) {
 
 export async function getFestivities(regionInput, now = new Date()) {
   const region = normalizeRegion(regionInput);
-  if (!region) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
+  if (!region) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
   return remembered(`festivities:${region}`, async () => {
-    const url = `https://${HOSTS[region]}.albion-online-data.com/api/v2/stats/festivities`;
+    const url = `${aodpBase(region)}/festivities`;
     try {
       const { status, body } = await fetchJson(url);
       // 404 means no snapshot is confirmed yet (it needs reports from several players): a normal
@@ -245,7 +246,7 @@ export function parsePrices(raw, now = new Date()) {
 
 export async function getPrices(regionInput, idsInput, now = new Date()) {
   const region = normalizeRegion(regionInput);
-  if (!region) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
+  if (!region) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
   const ids = parseItemIds(idsInput);
   if (!ids) return { status: 400, body: { error: `ids must be 1-${PRICE_MAX_IDS} item ids` }, maxAge: 0 };
   const locations = encodeURIComponent(PRICE_CITIES.join(","));
@@ -257,7 +258,7 @@ export async function getPrices(regionInput, idsInput, now = new Date()) {
       for (let i = 0; i < ids.length; i += PRICE_CHUNK) chunks.push(ids.slice(i, i + PRICE_CHUNK));
       const answers = await Promise.all(
         chunks.map((chunk) =>
-          fetchJson(`https://${HOSTS[region]}.albion-online-data.com/api/v2/stats/prices/${chunk.map(encodeURIComponent).join(",")}.json?locations=${locations}&qualities=1,2,3,4,5`)
+          fetchJson(`${aodpBase(region)}/prices/${chunk.map(encodeURIComponent).join(",")}.json?locations=${locations}&qualities=1,2,3,4,5`)
         )
       );
       if (answers.some(({ status, body }) => status !== 200 || !Array.isArray(body))) return { status: 502, body: { error: "prices unavailable" }, maxAge: 0 };
@@ -325,13 +326,13 @@ export function parseHistory(raw) {
 
 export async function getQuotes(regionInput, idsInput, now = new Date()) {
   const region = normalizeRegion(regionInput);
-  if (!region) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
+  if (!region) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
   const ids = parseItemIds(idsInput);
   if (!ids || ids.length > QUOTE_MAX_IDS) return { status: 400, body: { error: `ids must be 1-${QUOTE_MAX_IDS} item ids` }, maxAge: 0 };
   const locations = encodeURIComponent(QUOTE_CITIES.join(","));
   return remembered(`quotes:${region}:${ids.join(",")}`, async () => {
     try {
-      const url = `https://${HOSTS[region]}.albion-online-data.com/api/v2/stats/prices/${ids.map(encodeURIComponent).join(",")}.json?locations=${locations}&qualities=1,2,3,4,5`;
+      const url = `${aodpBase(region)}/prices/${ids.map(encodeURIComponent).join(",")}.json?locations=${locations}&qualities=1,2,3,4,5`;
       const { status, body } = await fetchJson(url);
       if (status !== 200 || !Array.isArray(body)) return { status: 502, body: { error: "prices unavailable" }, maxAge: 0 };
       return { status: 200, body: { region, fetchedAt: now.toISOString(), quotes: parseQuotes(body) }, maxAge: 300 };
@@ -343,7 +344,7 @@ export async function getQuotes(regionInput, idsInput, now = new Date()) {
 
 export async function getHistory(regionInput, idInput, scaleInput, now = new Date()) {
   const region = normalizeRegion(regionInput);
-  if (!region) return { status: 400, body: { error: "region must be eu or us" }, maxAge: 0 };
+  if (!region) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
   const ids = parseItemIds(idInput);
   if (!ids || ids.length !== 1) return { status: 400, body: { error: "id must be one item id" }, maxAge: 0 };
   const scale = Number(scaleInput);
@@ -351,7 +352,7 @@ export async function getHistory(regionInput, idInput, scaleInput, now = new Dat
   const locations = encodeURIComponent(QUOTE_CITIES.join(","));
   return remembered(`history:${region}:${ids[0]}:${scale}`, async () => {
     try {
-      const url = `https://${HOSTS[region]}.albion-online-data.com/api/v2/stats/history/${encodeURIComponent(ids[0])}.json?locations=${locations}&qualities=1,2,3,4,5&time-scale=${scale}`;
+      const url = `${aodpBase(region)}/history/${encodeURIComponent(ids[0])}.json?locations=${locations}&qualities=1,2,3,4,5&time-scale=${scale}`;
       const { status, body } = await fetchJson(url);
       if (status !== 200 || !Array.isArray(body)) return { status: 502, body: { error: "history unavailable" }, maxAge: 0 };
       return { status: 200, body: { region, fetchedAt: now.toISOString(), id: ids[0], scale, series: parseHistory(body) }, maxAge: 3600 };

@@ -2,13 +2,17 @@
 // It sends no CORS header for our site, so the browser reaches it through api/guild.js.
 // Answers are remembered per warm function instance, the same way api/_lib/aodp.js does it.
 
-const HOSTS = { eu: "https://gameinfo-ams.albiononline.com/api/gameinfo", us: "https://gameinfo.albiononline.com/api/gameinfo" };
+import { REGIONS } from "./regions.js";
+
+/** Killboard host per region (regions.js). */
+const HOSTS = Object.fromEntries(REGIONS.map((r) => [r.id, r.gameinfo]));
 const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
 /**
  * How long one request may take. The Americas killboard often needs several seconds and now and
- * then over 8 (measured 2026-11-22: about 3 in 10 uncached requests), so it gets longer.
+ * then over 8 (measured 2026-11-22: about 3 in 10 uncached requests), so it gets longer; the
+ * Singapore one (Asia) is far from most servers too and gets the same.
  */
-const REQUEST_TIMEOUT_MS = { eu: 8000, us: 16_000 };
+const REQUEST_TIMEOUT_MS = { eu: 8000, us: 16_000, asia: 16_000 };
 const ATTEMPTS = 2;
 const RETRY_PAUSE_MS = 1500;
 /**
@@ -69,7 +73,7 @@ async function inLane(lane, task) {
 
 const blocked = () => new GameinfoError("Albion's killboard blocks this server (403), not asking for a few minutes", 502);
 
-const timeoutFor = (url) => (url.startsWith(HOSTS.us) ? REQUEST_TIMEOUT_MS.us : REQUEST_TIMEOUT_MS.eu);
+const timeoutFor = (url) => REQUEST_TIMEOUT_MS[Object.keys(HOSTS).find((id) => url.startsWith(`${HOSTS[id]}/`))] ?? REQUEST_TIMEOUT_MS.eu;
 
 /** The same address past Albion's cache: a parameter it does not know, the same for 5 minutes. */
 const pastCache = (url) => `${url}${url.includes("?") ? "&" : "?"}_=${Math.floor(Date.now() / 300_000)}`;
