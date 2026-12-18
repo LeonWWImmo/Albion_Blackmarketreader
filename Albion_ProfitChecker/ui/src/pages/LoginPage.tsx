@@ -3,6 +3,7 @@ import { assetUrl, createAuthService, enterGuest, exitGuest, parseRegion } from 
 import type { AuthService } from "@shared/index";
 import { sendPasswordLink } from "@shared/account/accountMail";
 import { MailHint } from "@shared/account/MailHint";
+import { REGION_IDS } from "@shared/region/regions";
 import "./login.css";
 
 type AuthMode = "login" | "register" | "forgot";
@@ -28,7 +29,10 @@ const ALLOWED_NEXT_PATHS = new Set([
 ]);
 // pages below a tool, allowed as patterns: Price Checker items (/prices/adepts-bag) and guild pages
 // (/guild/eu/angry-fuzzies, /guild/eu/angry-fuzzies/activity)
-const ALLOWED_NEXT_PATTERNS = [/^\/prices\/[a-z0-9-]{1,160}$/, /^\/guild\/(eu|us)\/[a-z0-9-]{1,90}(\/[a-z]{1,20})?$/];
+const ALLOWED_NEXT_PATTERNS = [
+  /^\/prices\/[a-z0-9-]{1,160}$/,
+  new RegExp(`^/guild/(${REGION_IDS.join("|")})/[a-z0-9-]{1,90}(/[a-z]{1,20})?$`)
+];
 
 function getSafeNextPath(value: string | null): string | null {
   if (!value) return null;
