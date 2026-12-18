@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createAodpClient, packIds } from "../api/_lib/aodpClient.js";
+import { REGIONS as REGION_LIST } from "../api/_lib/regions.js";
+import { eachRegion, regionsFromArgs } from "./region-args.mjs";
 
 // Fetches empty/full crafting-journal ("book") prices per city, per region, from the Albion
 // Online Data Project. Output feeds the journal-profit feature in the BM Crafter and Crafting
 // Calculator. Asks AODP through the shared client (api/_lib/aodpClient.js), like refresh-crafting-data.mjs.
 
-const REGIONS = {
-  us: "west",
-  eu: "europe"
-};
+/** AODP host per server (regions.js): https://<host>.albion-online-data.com */
+const REGIONS = Object.fromEntries(REGION_LIST.map((r) => [r.id, r.aodp]));
 
 const CITIES = ["Lymhurst", "Martlock", "Fort Sterling", "Thetford", "Bridgewatch", "Caerleon", "Brecilien"];
 const TIERS = [4, 5, 6, 7, 8];
@@ -120,9 +120,7 @@ async function refreshRegion(region) {
 }
 
 async function main() {
-  const requested = process.argv.slice(2).map((r) => r.toLowerCase()).filter((r) => r in REGIONS);
-  const regions = requested.length ? requested : Object.keys(REGIONS);
-  for (const region of regions) await refreshRegion(region);
+  await eachRegion(regionsFromArgs(process.argv.slice(2)), refreshRegion);
 }
 
 main()

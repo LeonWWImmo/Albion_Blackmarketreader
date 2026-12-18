@@ -15,7 +15,8 @@ import path from "node:path";
 import { connect } from "node:tls";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { JOBS } from "../api/cron.js";
-import { DATA_FILES } from "./data-branch.mjs";
+import { REGIONS, REGION_IDS, isRegionId } from "../api/_lib/regions.js";
+import { DATA_FILES, PENDING_FILES } from "./data-branch.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_ROOT = path.resolve(ROOT, "../..");
@@ -45,7 +46,9 @@ export const AODP_WORKFLOWS = new Set([
   "daily-data-sync-1.yml",
   "daily-data-sync-2.yml",
   "daily-data-sync-eu-1.yml",
-  "daily-data-sync-eu-2.yml"
+  "daily-data-sync-eu-2.yml",
+  "daily-data-sync-asia-1.yml",
+  "daily-data-sync-asia-2.yml"
 ]);
 const AODP_THROTTLED = "AODP throttled";
 // the website check stops retrying after this, so the report is always written in time
@@ -62,6 +65,11 @@ const BLOCKED = /(_vercel|googlesyndication|doubleclick|google-analytics|googlet
 // often near 10%), which no fix on our side changes. A city with no price at all means the build broke.
 const COVERAGE_WARN = 50;
 const COVERAGE_FACTOR = { Brecilien: 0.5 };
+// servers where few players upload prices (Asia: Bridgewatch, Fort Sterling, Thetford barely have
+// any, measured 2026-12-16): one empty city is a warning there; all empty still means a broken build
+const THIN_COVERAGE = new Set(["asia"]);
+/** Servers in the order of regions.js (Europe, America, Asia), not by the alphabet. */
+const byRegion = (a, b) => REGION_IDS.indexOf(a.region) - REGION_IDS.indexOf(b.region);
 const CITY_NAMES = { Lymhurst: "LYM", Martlock: "MAR", "Fort Sterling": "FS", Thetford: "THE", Bridgewatch: "BW", Caerleon: "CAE", Brecilien: "BRE" };
 // Vercel renews its certificates about 30 days before they run out
 const SSL_WARN_DAYS = 14;
@@ -258,7 +266,7 @@ async function checkWebsite(chromium, speed) {
       problems.push(`${label}: ${error.message}`);
     }
   };
-  for (const region of ["eu", "us"]) {
+  for (const region of REGION_IDS) {
     await api(`festivities ${region}`, async () => (Array.isArray((await json(`${SITE}/api/aodp/festivities?region=${region}`)).events) ? null : "no events list"));
     await api(`gold ${region}`, async () => {
       const { points } = await json(`${SITE}/api/aodp/gold?region=${region}`);
@@ -296,15 +304,19 @@ export function cityCoverage(data) {
 export function coverageProblems(region, cities) {
   const problems = [];
   let level = null;
+  const thin = THIN_COVERAGE.has(region) && cities.some((c) => c.percent > 0);
   for (const { city, percent } of cities) {
     const factor = COVERAGE_FACTOR[city] ?? 1;
-    if (percent === 0) level = "fail";
+    if (percent === 0 && !thin) level = "fail";
     else if (percent < COVERAGE_WARN * factor) level ??= "warn";
     else continue;
     problems.push(`${region.toUpperCase()} ${city}: only ${Math.round(percent)}% of the materials have a price`);
   }
   return { level, problems };
 }
+
+/** How bad it is when a daily file cannot be read from the site: only a warning for a pending one (data-branch.mjs). */
+export const missingFileLevel = (file) => (PENDING_FILES.includes(`data/${file}`) ? "warn" : "fail");
 
 async function checkData(now, coverage) {
   // the tracked files plus the daily ones of the data branch, all read from the live site: no pull
@@ -317,8 +329,8 @@ async function checkData(now, coverage) {
   for (const file of files) {
     try {
       const data = await json(`${SITE}/data/${file}`);
-      const coverageRegion = /^materials-cities-(eu|us)\.json$/.exec(file)?.[1];
-      if (coverageRegion) {
+      const coverageRegion = /^materials-cities-([a-z]+)\.json$/.exec(file)?.[1];
+      if (isRegionId(coverageRegion)) {
         const cities = cityCoverage(data);
         coverage.push({ region: coverageRegion, cities, generatedAt: data.generatedAt ?? null });
         const found = coverageProblems(coverageRegion, cities);
@@ -326,8 +338,8 @@ async function checkData(now, coverage) {
         if (found.level === "fail" || (found.level && !level)) level = found.level;
       }
       if (!data?.generatedAt) {
-        // static recipe and ingredient lists have no time; price files (-eu / -us) must
-        if (/-(eu|us)\.json$/.test(file)) {
+        // static recipe and ingredient lists have no time; price files (-eu / -us / -asia) must
+        if (REGION_IDS.some((id) => file.endsWith(`-${id}.json`))) {
           problems.push(`${file}: no generatedAt`);
           level = "fail";
         }
@@ -340,8 +352,11 @@ async function checkData(now, coverage) {
         level = "fail";
       }
     } catch (error) {
-      problems.push(`${file}: ${error.message}`);
-      level = "fail";
+      // a new server's file that is not on the data branch yet: a note, not an alarm
+      const missing = missingFileLevel(file);
+      problems.push(`${file}: ${missing === "warn" ? "not live yet (new server, see PENDING_FILES)" : error.message}`);
+      if (missing === "fail") level = "fail";
+      else level ??= "warn";
     }
   }
   if (!ages.length) {
@@ -465,7 +480,7 @@ export function killboardSection({ killboard, lateSyncs }) {
   const parts = [];
   let blocked = false;
   let down = false;
-  for (const region of ["eu", "us"]) {
+  for (const region of REGION_IDS) {
     const k = killboard?.[region];
     const name = region.toUpperCase();
     if (k?.state === "ok") parts.push(`${name} ${k.ms} ms`);
@@ -581,7 +596,7 @@ export function cardHtml(report) {
   const bars = speed
     .map((s) => `<div class="bar"><span class="ms">${(s.ms / 1000).toFixed(1)}</span><i style="height:${Math.max(6, (s.ms / top) * 100)}%;background:${speedColor(s.ms)}"></i><b>${escapeHtml(PAGE_NAMES[s.page] ?? s.page)}</b></div>`)
     .join("");
-  const coverage = [...(report.coverage ?? [])].sort((a, b) => a.region.localeCompare(b.region));
+  const coverage = [...(report.coverage ?? [])].sort(byRegion);
   const cities = coverage[0]?.cities.map((c) => c.city) ?? [];
   const grid = coverage.length
     ? `<table><tr><th></th>${cities.map((city) => `<th>${CITY_NAMES[city] ?? escapeHtml(city.slice(0, 3))}</th>`).join("")}</tr>${coverage
@@ -653,13 +668,13 @@ export function cardHtml(report) {
 </div></body></html>`;
 }
 
-const SERVERS = { eu: "Europe", us: "America" };
+const SERVERS = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
 const meanPercent = (cities) => (cities.length ? cities.reduce((sum, c) => sum + c.percent, 0) / cities.length : 0);
 
 /** The public price coverage picture: per server, the share of materials with a price in each city. */
 export function coverageCardHtml(report) {
   const date = new Date(report.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  const regions = [...(report.coverage ?? [])].sort((a, b) => a.region.localeCompare(b.region));
+  const regions = [...(report.coverage ?? [])].sort(byRegion);
   const rows = regions
     .map((r) => {
       const avg = meanPercent(r.cities);
@@ -769,7 +784,7 @@ const DATA_CLIENT = "https://www.albion-online-data.com/";
 
 /** The public coverage post: the picture, one line per server, how players make it better. */
 export function buildCoverageMessage(report) {
-  const regions = [...(report.coverage ?? [])].sort((a, b) => a.region.localeCompare(b.region));
+  const regions = [...(report.coverage ?? [])].sort(byRegion);
   const lines = regions.map((r) => {
     const worst = [...r.cities].sort((a, b) => a.percent - b.percent)[0];
     return `**${SERVERS[r.region] ?? r.region.toUpperCase()}** · ${Math.round(meanPercent(r.cities))}% average${worst ? ` · thinnest: ${worst.city} ${Math.round(worst.percent)}%` : ""}`;

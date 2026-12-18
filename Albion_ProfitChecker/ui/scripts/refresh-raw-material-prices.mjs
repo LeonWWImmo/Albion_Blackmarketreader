@@ -1,13 +1,15 @@
 // Raw material prices per city (ore, wood, fiber, hide, rock; T2-T8, .0-.4) for the Refining
 // Calculator: public/data/raw-materials-cities-<region>.json. Run by
 // .github/workflows/materials-prices-by-city.yml (it was inline code in that workflow before).
-// Asks AODP through the shared client (api/_lib/aodpClient.js). A failed request stops the job
-// before anything is written, so the old prices stay instead of zeros.
+// Asks AODP through the shared client (api/_lib/aodpClient.js). A failed region writes nothing, so
+// its old prices stay instead of zeros; AODP throttling us stops the job before anything is written.
 //
-// Usage: node scripts/refresh-raw-material-prices.mjs   (EU and US)
+// Usage: node scripts/refresh-raw-material-prices.mjs [eu|us|asia ...]   (default: every region)
 import fs from "node:fs";
 import path from "node:path";
-import { createAodpClient, packIds } from "../api/_lib/aodpClient.js";
+import { AodpStop, createAodpClient, packIds } from "../api/_lib/aodpClient.js";
+import { aodpBase } from "../api/_lib/regions.js";
+import { eachRegion, regionsFromArgs } from "./region-args.mjs";
 
 const materials = [
   { raw: "ORE", refined: "METALBAR" },
@@ -21,10 +23,6 @@ const enchants = [0, 1, 2, 3, 4];
 const cities = ["Lymhurst", "Caerleon", "Bridgewatch", "Martlock", "Fort Sterling", "Thetford", "Brecilien"];
 
 const outputDir = path.join("public", "data");
-const regions = [
-  { key: "eu", host: "https://europe.albion-online-data.com/api/v2/stats" },
-  { key: "us", host: "https://west.albion-online-data.com/api/v2/stats" }
-];
 
 const aodp = createAodpClient();
 
@@ -113,17 +111,25 @@ async function main() {
   const rawItemIds = buildItemIds("raw");
   const generatedAt = new Date().toISOString();
 
-  // every region first, then the files: a failure leaves all of them as they were
+  // every region first, then the files: AODP throttling us leaves all of them as they were, a
+  // region that failed otherwise keeps its own old file
   const payloads = [];
-  for (const region of regions) {
-    const rawItems = buildItems(rawItemIds, await fetchCurrentByCity(region.host, rawItemIds));
-    payloads.push({ region, payload: { generatedAt, region: region.key, cities, count: rawItems.length, items: rawItems } });
+  let failure = null;
+  try {
+    await eachRegion(regionsFromArgs(process.argv.slice(2)), async (region) => {
+      const rawItems = buildItems(rawItemIds, await fetchCurrentByCity(aodpBase(region), rawItemIds));
+      payloads.push({ region, payload: { generatedAt, region, cities, count: rawItems.length, items: rawItems } });
+    });
+  } catch (error) {
+    if (!payloads.length || error instanceof AodpStop) throw error;
+    failure = error;
   }
   for (const { region, payload } of payloads) {
-    const rawOutPath = path.join(outputDir, `raw-materials-cities-${region.key}.json`);
+    const rawOutPath = path.join(outputDir, `raw-materials-cities-${region}.json`);
     fs.writeFileSync(rawOutPath, JSON.stringify(payload));
     console.log(`Wrote ${rawOutPath}: ${payload.items.length} items x ${cities.length} cities`);
   }
+  if (failure) throw failure;
 }
 
 main()

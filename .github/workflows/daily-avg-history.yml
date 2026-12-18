@@ -1,4 +1,4 @@
-name: Daily Avg History (US+EU)
+name: Daily Avg History (US+EU+ASIA)
 
 on:
   workflow_dispatch:
@@ -15,7 +15,8 @@ jobs:
 
       - name: Load the price data (data branch)
         working-directory: Albion_ProfitChecker/ui
-        run: node scripts/data-branch.mjs pull avg-profit-history.json results-1.js results-2.js results-eu-1.js results-eu-2.js
+        # the Asia results are skipped while they are not on the branch yet (data-branch.mjs PENDING_FILES)
+        run: node scripts/data-branch.mjs pull avg-profit-history.json results-1.js results-2.js results-eu-1.js results-eu-2.js results-asia-1.js results-asia-2.js
 
       - name: Build avg-profit-history.json from results files
         working-directory: Albion_ProfitChecker/ui
@@ -28,7 +29,8 @@ jobs:
           const cities = ["ALL","Lymhurst","Martlock","Fort Sterling","Thetford","Bridgewatch","Caerleon"];
           const regions = {
             us: ["public/results.js","public/results-1.js","public/results-2.js"],
-            eu: ["public/results-eu.js","public/results-eu-1.js","public/results-eu-2.js"]
+            eu: ["public/results-eu.js","public/results-eu-1.js","public/results-eu-2.js"],
+            asia: ["public/results-asia-1.js","public/results-asia-2.js"]
           };
 
           const readResults = (file) => {
@@ -62,6 +64,11 @@ jobs:
           }
 
           for (const [region, files] of Object.entries(regions)) {
+            // a region without any results file yet (Asia before its first sync) gets no zero entry
+            if (!files.some((file) => fs.existsSync(path.join(basePath, file)))) {
+              console.log(`${region}: no results yet, skipped`);
+              continue;
+            }
             const merged = [];
             for (const file of files) {
               if (!fs.existsSync(path.join(basePath, file))) continue;

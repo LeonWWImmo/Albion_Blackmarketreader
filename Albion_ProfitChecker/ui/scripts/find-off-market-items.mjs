@@ -1,15 +1,16 @@
 // Finds the items the game's lists contain but nobody trades: no icon on Albion's own image server
-// and no order on record on the Europe or Americas market (vanity skins, island furniture, retired
+// and no order on record on any server's market (vanity skins, island furniture, retired
 // items). AODP keeps the last order it saw per item, so "no order" means none reported in a long time.
 // Writes scripts/off-market-items.json, which build-item-index.mjs leaves out of the Price Checker,
 // and prints what changed against the old list: check newly left-out items before building.
 // Run after a big game patch, before build-item-index.mjs:  node scripts/find-off-market-items.mjs
 // Takes a few minutes: one small image request per item, then a few AODP calls.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createAodpClient } from "../api/_lib/aodpClient.js";
+import { REGION_IDS, aodpBase } from "../api/_lib/regions.js";
 import { OFF_MARKET, buildIndex, loadSources } from "./build-item-index.mjs";
 
 const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
-const AODP_HOSTS = ["europe", "west"];
 const IMAGE_WORKERS = 6;
 const PRICE_BATCH = 60;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -30,18 +31,20 @@ async function hasIcon(id) {
   throw new Error(`image server gave no clear answer for ${id}`);
 }
 
-/** Ids of `ids` with a sell or buy order on record on either market. */
+/** Ids of `ids` with a sell or buy order on record on any server's market (the shared AODP client keeps its limits). */
 async function tradedIds(ids) {
+  const aodp = createAodpClient();
   const traded = new Set();
-  for (const host of AODP_HOSTS) {
-    for (let i = 0; i < ids.length; i += PRICE_BATCH) {
-      const chunk = ids.slice(i, i + PRICE_BATCH);
-      const url = `https://${host}.albion-online-data.com/api/v2/stats/prices/${chunk.map(encodeURIComponent).join(",")}.json?qualities=1,2,3,4,5`;
-      const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Encoding": "gzip, deflate" } });
-      if (!res.ok) throw new Error(`AODP ${host}: HTTP ${res.status}`);
-      for (const row of await res.json()) if (row.sell_price_min || row.buy_price_max) traded.add(row.item_id);
-      await sleep(1200); // stay well inside AODP's rate limit
+  try {
+    for (const region of REGION_IDS) {
+      for (let i = 0; i < ids.length; i += PRICE_BATCH) {
+        const chunk = ids.slice(i, i + PRICE_BATCH);
+        const rows = await aodp.getJson(`${aodpBase(region)}/prices/${chunk.map(encodeURIComponent).join(",")}.json?qualities=1,2,3,4,5`);
+        for (const row of Array.isArray(rows) ? rows : []) if (row.sell_price_min || row.buy_price_max) traded.add(row.item_id);
+      }
     }
+  } finally {
+    aodp.report();
   }
   return traded;
 }

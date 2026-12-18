@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createAodpClient, packIds } from "../api/_lib/aodpClient.js";
+import { REGIONS as REGION_LIST } from "../api/_lib/regions.js";
+import { eachRegion, regionsFromArgs } from "./region-args.mjs";
 
-const REGIONS = {
-  us: "west",
-  eu: "europe"
-};
+/** AODP host per server (regions.js): https://<host>.albion-online-data.com */
+const REGIONS = Object.fromEntries(REGION_LIST.map((r) => [r.id, r.aodp]));
 
 const CITIES = ["Lymhurst", "Martlock", "Fort Sterling", "Thetford", "Bridgewatch", "Caerleon", "Brecilien"];
 const TIERS = [4, 5, 6, 7, 8];
@@ -289,11 +289,9 @@ async function refreshRegion(region) {
   console.log(`[${region}] refresh complete`);
 }
 
-const requested = process.argv.slice(2);
-const regions = requested.length ? requested : Object.keys(REGIONS);
-
+// all servers, or those named: node scripts/refresh-crafting-data.mjs eu asia
 try {
-  for (const region of regions) await refreshRegion(region);
+  await eachRegion(regionsFromArgs(process.argv.slice(2)), refreshRegion);
 } finally {
   aodp.report();
 }

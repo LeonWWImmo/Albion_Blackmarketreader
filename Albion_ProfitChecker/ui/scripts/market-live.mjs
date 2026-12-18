@@ -1,10 +1,10 @@
 // The live market snapshot job (GitHub Actions, .github/workflows/market-live.yml, every 30 min):
-// asks AODP for the current prices of every dashboard and crafting item in both regions and sends them to
+// asks AODP for the current prices of every dashboard and crafting item in every region and sends them to
 // /api/market/ingest. The sales volume changes slowly, so it is fetched only every VOLUME_EVERY_H
 // hours (or with MARKET_VOLUME=1). See api/_lib/marketLive.js.
 //
 // Env: MARKET_SECRET (= ACTIONS_CRON_SECRET), MARKET_SITE (default https://blackmarketreader.com),
-// MARKET_REGIONS (default "eu,us"), MARKET_VOLUME=1 to force the volume, MARKET_DRY=1 to only print.
+// MARKET_REGIONS (default every region of regions.js: "eu,us,asia"), MARKET_VOLUME=1 to force the volume, MARKET_DRY=1 to only print.
 import { readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import { createAodpClient } from "../api/_lib/aodpClient.js";
@@ -33,7 +33,7 @@ if (!secret && !dry) {
 
 const baseCodes = JSON.parse(await readFile(new URL("../../Data/ItemList.json", import.meta.url), "utf8"));
 const recipes = JSON.parse(await readFile(new URL("../public/items-categorized-crafting.json", import.meta.url), "utf8"));
-// the other calculators' items: the ids of their daily files (the same for both regions)
+// the other calculators' items: the ids of their daily files (the same for every region)
 const extra = [];
 for (const file of EXTRA_FILES) {
   const data = JSON.parse(await readFile(new URL(`../public/data/${file}`, import.meta.url), "utf8").catch(() => "{}"));

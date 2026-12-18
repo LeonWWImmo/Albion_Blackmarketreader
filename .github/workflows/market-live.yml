@@ -1,7 +1,8 @@
 name: Live Market Snapshot
 
 # Premium live market: every 30 minutes, the current AODP prices of every dashboard item in all
-# eight markets (both regions) go to /api/market/ingest (stored in Supabase, not in git, so no
+# eight markets (every region: EU, US, Asia; ~105 AODP requests each with the volume, ~5-6 min for
+# all three at the shared client's pace, well inside the timeout) go to /api/market/ingest (stored in Supabase, not in git, so no
 # commit and no deploy). The sales volume too once the stored one is 6 hours old. See
 # Albion_ProfitChecker/ui/scripts/market-live.mjs. ACTIONS_CRON_SECRET = the Vercel env of that name.
 # Vercel Cron starts it (vercel.json, api/cron.js): GitHub's own schedule ran hours late.

@@ -1,4 +1,4 @@
-name: Build Material Prices by City (EU + US)
+name: Build Material Prices by City (EU + US + ASIA)
 
 on:
   workflow_dispatch:
@@ -19,14 +19,17 @@ jobs:
 
       - name: Build raw material prices by city
         working-directory: Albion_ProfitChecker/ui
-        # through the shared AODP client (api/_lib/aodpClient.js); a failure writes nothing
+        # through the shared AODP client (api/_lib/aodpClient.js); a failed region writes nothing
         run: node scripts/refresh-raw-material-prices.mjs
 
       - name: Save to the data branch
         working-directory: Albion_ProfitChecker/ui
-        # the site reads this data from the "data" branch; the script starts the Vercel build
+        # the site reads this data from the "data" branch; the script starts the Vercel build.
+        # Also when one region failed: the others' fresh files are saved (a failed region wrote
+        # nothing; a missing Europe/America file fails the save, a missing Asia one is skipped)
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          node scripts/data-branch.mjs push "chore: update raw material city prices (eu/us)" data/raw-materials-cities-eu.json data/raw-materials-cities-us.json
+          node scripts/data-branch.mjs push "chore: update raw material city prices (eu/us/asia)" data/raw-materials-cities-eu.json data/raw-materials-cities-us.json data/raw-materials-cities-asia.json

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AODP_WORKFLOWS, aodpThrottles, ago, auditSummary, buildCard, buildCoverageMessage, cardHtml, cityCoverage, coverageCardHtml, coverageProblems, dailyPost, gameDayStart, killboardSection, oldErrorPosts, overall } from "./health-check.mjs";
+import { AODP_WORKFLOWS, aodpThrottles, ago, auditSummary, buildCard, buildCoverageMessage, cardHtml, cityCoverage, coverageCardHtml, coverageProblems, dailyPost, gameDayStart, killboardSection, missingFileLevel, oldErrorPosts, overall } from "./health-check.mjs";
 
 const at = Date.parse("2026-11-04T14:02:00Z");
 const ok = (label) => ({ label, status: "ok", value: "1/1", caption: "fine", summary: "1/1 fine", problems: [] });
@@ -28,18 +28,19 @@ describe("daily post", () => {
 
 describe("killboard", () => {
   const up = (ms) => ({ state: "ok", code: 200, ms });
-  it("is ok when both killboards answer and every marked guild is synced", () => {
-    expect(killboardSection({ killboard: { eu: up(120), us: up(180) }, lateSyncs: 0 })).toMatchObject({ status: "ok", value: "OK", caption: "EU 120 ms · US 180 ms", problems: [] });
+  it("is ok when every killboard answers and every marked guild is synced", () => {
+    expect(killboardSection({ killboard: { eu: up(120), us: up(180), asia: up(300) }, lateSyncs: 0 })).toMatchObject({ status: "ok", value: "OK", caption: "EU 120 ms · US 180 ms · ASIA 300 ms", problems: [] });
   });
   it("fails when Albion blocks our server, and says where", () => {
-    const s = killboardSection({ killboard: { eu: up(120), us: { state: "blocked", code: 403, ms: 30 } }, lateSyncs: 0 });
-    expect(s).toMatchObject({ status: "fail", value: "BLOCKED", caption: "EU 120 ms · US blocked" });
+    const s = killboardSection({ killboard: { eu: up(120), us: { state: "blocked", code: 403, ms: 30 }, asia: up(1) }, lateSyncs: 0 });
+    expect(s).toMatchObject({ status: "fail", value: "BLOCKED", caption: "EU 120 ms · US blocked · ASIA 1 ms" });
     expect(s.problems[0]).toContain("US killboard blocks our server");
   });
   it("warns when a killboard is down, fails when the sync is late", () => {
-    expect(killboardSection({ killboard: { eu: { state: "down", code: 502, ms: 8000 }, us: up(1) }, lateSyncs: 0 })).toMatchObject({ status: "warn", value: "DOWN", problems: [expect.stringContaining("HTTP 502")] });
-    expect(killboardSection({ killboard: { eu: up(1), us: up(1) }, lateSyncs: 2 })).toMatchObject({ status: "fail", value: "LATE", problems: [expect.stringContaining("2 marked guild(s)")] });
-    expect(killboardSection({ killboard: { eu: up(1), us: up(1) }, lateSyncs: null })).toMatchObject({ status: "warn" });
+    expect(killboardSection({ killboard: { eu: { state: "down", code: 502, ms: 8000 }, us: up(1), asia: up(1) }, lateSyncs: 0 })).toMatchObject({ status: "warn", value: "DOWN", problems: [expect.stringContaining("HTTP 502")] });
+    expect(killboardSection({ killboard: { eu: up(1), us: up(1), asia: { state: "down", code: 0, ms: 16000 } }, lateSyncs: 0 })).toMatchObject({ status: "warn", problems: [expect.stringContaining("ASIA killboard did not answer")] });
+    expect(killboardSection({ killboard: { eu: up(1), us: up(1), asia: up(1) }, lateSyncs: 2 })).toMatchObject({ status: "fail", value: "LATE", problems: [expect.stringContaining("2 marked guild(s)")] });
+    expect(killboardSection({ killboard: { eu: up(1), us: up(1), asia: up(1) }, lateSyncs: null })).toMatchObject({ status: "warn" });
   });
 });
 
@@ -139,6 +140,27 @@ describe("price coverage", () => {
     expect(coverageProblems("eu", [{ city: "Lymhurst", percent: 97 }])).toEqual({ level: null, problems: [] });
   });
 
+  it("only warns about an empty city on Asia (few players upload there), unless every city is empty", () => {
+    expect(coverageProblems("asia", [{ city: "Lymhurst", percent: 40 }, { city: "Fort Sterling", percent: 0 }])).toEqual({
+      level: "warn",
+      problems: ["ASIA Lymhurst: only 40% of the materials have a price", "ASIA Fort Sterling: only 0% of the materials have a price"]
+    });
+    expect(coverageProblems("asia", [{ city: "Lymhurst", percent: 0 }, { city: "Fort Sterling", percent: 0 }]).level).toBe("fail");
+    expect(coverageProblems("eu", [{ city: "Lymhurst", percent: 40 }, { city: "Fort Sterling", percent: 0 }]).level).toBe("fail");
+  });
+
+  it("sorts the servers Europe, America, Asia", () => {
+    const coverage = [{ region: "asia", cities: [{ city: "Lymhurst", percent: 40 }] }, { region: "us", cities: cityCoverage(data) }, { region: "eu", cities: [{ city: "Lymhurst", percent: 90 }] }];
+    const html = coverageCardHtml({ at, coverage });
+    expect(html.indexOf("Europe")).toBeLessThan(html.indexOf("America"));
+    expect(html.indexOf("America")).toBeLessThan(html.indexOf("Asia"));
+    const lines = JSON.stringify(buildCoverageMessage({ coverage }));
+    expect(lines.indexOf("**America**")).toBeLessThan(lines.indexOf("**Asia** · 40% average"));
+    const grid = cardHtml({ ...report([ok("Data")]), coverage });
+    expect(grid.indexOf(">EU<")).toBeLessThan(grid.indexOf(">US<"));
+    expect(grid.indexOf(">US<")).toBeLessThan(grid.indexOf(">ASIA<"));
+  });
+
   it("draws the coverage grid", () => {
     const html = cardHtml({ ...report([ok("Data")]), coverage: [{ region: "us", cities: cityCoverage(data) }] });
     expect(html).toContain("PRICE COVERAGE");
@@ -166,6 +188,15 @@ describe("price coverage", () => {
     expect(json).toContain("**America** · 50% average · thinnest: Caerleon 25%");
     expect(json).toContain("albion-online-data.com");
     expect(message.attachments).toEqual([{ id: 0, filename: "coverage-card.png" }]);
+  });
+});
+
+describe("data files", () => {
+  it("only warns while a new server's (Asia) file is not live yet; any other missing file fails", () => {
+    expect(missingFileLevel("journals-asia.json")).toBe("warn");
+    expect(missingFileLevel("bm-crafter-asia.json")).toBe("warn");
+    expect(missingFileLevel("journals-eu.json")).toBe("fail");
+    expect(missingFileLevel("bm-crafter-us.json")).toBe("fail");
   });
 });
 

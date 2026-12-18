@@ -9,6 +9,7 @@
 // Run when Albion adds items or changes the daily events:  node scripts/build-craft-bonus-data.mjs
 import fs from "node:fs/promises";
 import path from "node:path";
+import { REGION_IDS } from "../api/_lib/regions.js";
 
 const DUMPS = "https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master";
 const root = process.cwd();
@@ -60,7 +61,7 @@ async function main() {
     for (const item of category.items || []) craftingItems.push({ id: baseId(item.id), artefact: Boolean(item.artifact || item.artifactId) });
   }
   craftingItems.forEach((item) => wanted.add(item.id));
-  for (const region of ["eu", "us"]) {
+  for (const region of REGION_IDS) {
     const bm = await readLocalJson(`public/data/bm-crafter-${region}.json`).catch(() => ({ items: [] }));
     // rows are [itemId, ...numbers]
     for (const item of bm.items || []) wanted.add(baseId(Array.isArray(item) ? item[0] : item.id));

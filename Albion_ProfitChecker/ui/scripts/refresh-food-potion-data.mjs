@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { AodpStop, createAodpClient, packIds } from "../api/_lib/aodpClient.js";
+import { REGIONS as REGION_LIST } from "../api/_lib/regions.js";
+import { eachRegion, regionsFromArgs } from "./region-args.mjs";
 
 /**
  * Refreshes Food & Potion price data from the Albion Online Data Project.
@@ -8,15 +10,12 @@ import { AodpStop, createAodpClient, packIds } from "../api/_lib/aodpClient.js";
  * consumed by src/features/food-potion-crafter/data (consumable-ingredient-prices-*, {category}-prices-*).
  *
  * Usage:
- *   node scripts/refresh-food-potion-data.mjs          # both regions
- *   node scripts/refresh-food-potion-data.mjs eu       # EU only
- *   node scripts/refresh-food-potion-data.mjs us       # US only
+ *   node scripts/refresh-food-potion-data.mjs          # every region (regions.js)
+ *   node scripts/refresh-food-potion-data.mjs eu       # EU only (or us, asia)
  */
 
-const REGIONS = {
-  us: "west",
-  eu: "europe",
-};
+/** AODP host per server (regions.js): https://<host>.albion-online-data.com */
+const REGIONS = Object.fromEntries(REGION_LIST.map((r) => [r.id, r.aodp]));
 
 const CITIES = ["Lymhurst", "Martlock", "Fort Sterling", "Thetford", "Bridgewatch", "Caerleon", "Brecilien"];
 const MAX_PRICE_AGE_DAYS = 30;
@@ -209,11 +208,10 @@ async function refreshRegion(region, ids) {
 }
 
 async function main() {
-  const arg = String(process.argv[2] || "").toLowerCase();
-  const regions = arg === "us" || arg === "eu" ? [arg] : ["eu", "us"];
+  const regions = regionsFromArgs(process.argv.slice(2));
   const ids = await loadItemIds();
 
-  for (const region of regions) await refreshRegion(region, ids);
+  await eachRegion(regions, (region) => refreshRegion(region, ids));
   console.log("Food & Potion price refresh complete.");
 }
 

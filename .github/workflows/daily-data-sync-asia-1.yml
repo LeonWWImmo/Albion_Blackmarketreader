@@ -1,0 +1,38 @@
+name: Data Sync ASIA - Topf 1 (Lymhurst/Martlock/Fort Sterling)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-topf1-asia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore Albion_ProfitChecker/Albion_ProfitChecker.csproj
+
+      - name: Run backend (Topf 1 - ASIA)
+        working-directory: Albion_ProfitChecker
+        run: dotnet run -- --run-once --bm-days 14 --bulk-batch-size 50 --bulk-delay-ms 1500 --history-parallel 1 --history-retries 1 --history-retry-delay-ms 2500 --history-span-delay-ms 1500 --cities "Lymhurst,Martlock,Fort Sterling" --api-host "https://east.albion-online-data.com/api/v2/stats"
+
+      - name: Move results to results-asia-1.js
+        run: mv Albion_ProfitChecker/ui/public/results.js Albion_ProfitChecker/ui/public/results-asia-1.js
+
+      - name: Save to the data branch
+        working-directory: Albion_ProfitChecker/ui
+        # the site reads this data from the "data" branch; the script starts the Vercel build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          node scripts/data-branch.mjs push "chore: data refresh topf1 ASIA" results-asia-1.js

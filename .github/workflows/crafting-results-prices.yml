@@ -1,4 +1,4 @@
-name: Build Crafting Results Prices (EU + US)
+name: Build Crafting Results Prices (EU + US + ASIA)
 
 on:
   workflow_dispatch:
@@ -28,9 +28,12 @@ jobs:
 
       - name: Save to the data branch
         working-directory: Albion_ProfitChecker/ui
-        # the site reads this data from the "data" branch; the script starts the Vercel build
+        # the site reads this data from the "data" branch; the script starts the Vercel build.
+        # Also when one region failed: the others' fresh files are saved (a failed region wrote
+        # nothing; a missing Europe/America file fails the save, a missing Asia one is skipped)
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          node scripts/data-branch.mjs push "chore: refresh crafting calculator data" data/materials-cities-eu.json data/materials-cities-us.json data/materials-eu.json data/materials-us.json data/artefacts-eu.json data/artefacts-us.json data/crafting-results-eu.json data/crafting-results-us.json
+          node scripts/data-branch.mjs push "chore: refresh crafting calculator data" data/materials-cities-eu.json data/materials-cities-us.json data/materials-eu.json data/materials-us.json data/artefacts-eu.json data/artefacts-us.json data/crafting-results-eu.json data/crafting-results-us.json data/materials-cities-asia.json data/materials-asia.json data/artefacts-asia.json data/crafting-results-asia.json

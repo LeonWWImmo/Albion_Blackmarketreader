@@ -1,4 +1,4 @@
-name: Build Food & Potion Prices (EU + US)
+name: Build Food & Potion Prices (EU + US + ASIA)
 
 on:
   workflow_dispatch:
@@ -22,15 +22,18 @@ jobs:
         with:
           node-version: 22
 
-      - name: Refresh food & potion prices (EU + US)
+      - name: Refresh food & potion prices (EU + US + ASIA)
         working-directory: Albion_ProfitChecker/ui
         run: node scripts/refresh-food-potion-data.mjs
 
       - name: Save to the data branch
         working-directory: Albion_ProfitChecker/ui
-        # the site reads this data from the "data" branch; the script starts the Vercel build
+        # the site reads this data from the "data" branch; the script starts the Vercel build.
+        # Also when one region failed: the others' fresh files are saved (a failed region wrote
+        # nothing; a missing Europe/America file fails the save, a missing Asia one is skipped)
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          node scripts/data-branch.mjs push "chore: update food & potion prices (eu/us)" data/consumable-ingredient-prices-eu.json data/consumable-ingredient-prices-us.json data/food-prices-eu.json data/food-prices-us.json data/potion-prices-eu.json data/potion-prices-us.json
+          node scripts/data-branch.mjs push "chore: update food & potion prices (eu/us/asia)" data/consumable-ingredient-prices-eu.json data/consumable-ingredient-prices-us.json data/food-prices-eu.json data/food-prices-us.json data/potion-prices-eu.json data/potion-prices-us.json data/consumable-ingredient-prices-asia.json data/food-prices-asia.json data/potion-prices-asia.json

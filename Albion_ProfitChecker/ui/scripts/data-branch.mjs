@@ -17,6 +17,10 @@
 // The branch keeps the repository's paths (Albion_ProfitChecker/ui/public/...) and holds a
 // vercel.json that turns Vercel deployments off for it.
 //
+// A new server's files (PENDING_FILES, Asia's now) may be missing on the branch until its first
+// data is there: pull skips such a file with a note instead of failing, push skips it when its job
+// did not write it. Every other missing file stays an error.
+//
 // Test runs never touch the live data: a GitHub run started from any branch but main, and a Vercel
 // preview build, read and write the branch "data-test" instead (made from "data" on first use),
 // and start no site build. Only main's runs, production builds and local use work on "data".
@@ -45,9 +49,24 @@ export const DATA_FILES = [
   "results-2.js",
   "results-eu-1.js",
   "results-eu-2.js",
-  ...["artefacts", "bm-crafter", "consumable-ingredient-prices", "crafting-results", "food-prices", "journals", "materials-cities", "materials", "potion-prices", "raw-materials-cities"].flatMap((name) => [`data/${name}-eu.json`, `data/${name}-us.json`]),
+  "results-asia-1.js",
+  "results-asia-2.js",
+  ...["artefacts", "bm-crafter", "consumable-ingredient-prices", "crafting-results", "food-prices", "journals", "materials-cities", "materials", "potion-prices", "raw-materials-cities"].flatMap((name) => [`data/${name}-eu.json`, `data/${name}-us.json`, `data/${name}-asia.json`]),
   "data/bm-crafter-metadata.json"
 ];
+
+/**
+ * Data files that may still be missing on the branch: Asia's, until its first data reached "data"
+ * (release: copy them over from "data-test"). Then empty this list, so a missing Asia file fails
+ * the build like a Europe or America one.
+ */
+export const PENDING_FILES = DATA_FILES.filter((f) => /-asia(-\d)?\.(js|json)$/.test(f));
+
+/** The wanted files split into those to copy and the pending ones the branch does not have yet. */
+export function presentOnBranch(wanted, exists) {
+  const skipped = wanted.filter((f) => PENDING_FILES.includes(f) && !exists(f));
+  return { files: wanted.filter((f) => !skipped.includes(f)), skipped };
+}
 
 /** What is wrong with a data file's content, or null. results-*.js are `window.results = [...]`. */
 export function contentProblem(file, text) {
@@ -127,7 +146,7 @@ async function pull(args) {
   const files = args.filter((a) => !a.startsWith("--"));
   const wanted = files.length ? files : DATA_FILES;
   checkNames(wanted);
-  if (ifMissing && wanted.every((f) => existsSync(path.join(PUBLIC, f)))) return console.log("data: all files are here already");
+  if (ifMissing && wanted.filter((f) => !PENDING_FILES.includes(f)).every((f) => existsSync(path.join(PUBLIC, f)))) return console.log("data: all files are here already");
   const dir = path.join(tempDir(), "branch");
   let branch = targetBranch();
   try {
@@ -142,19 +161,21 @@ async function pull(args) {
       branch = BRANCH;
       version = await download(dir, branch);
     }
+    const { files: found, skipped } = presentOnBranch(wanted, (f) => existsSync(path.join(dir, PREFIX, f)));
+    if (skipped.length) console.log(`data: not on the ${branch} branch yet, skipped: ${skipped.join(", ")}`);
     // check everything first, then copy: a broken branch leaves public/ as it was
-    const problems = wanted.flatMap((f) => {
+    const problems = found.flatMap((f) => {
       const source = path.join(dir, PREFIX, f);
       if (!existsSync(source)) return [`${f} is missing on the ${branch} branch`];
       const problem = contentProblem(f, readFileSync(source, "utf8"));
       return problem ? [`${f} ${problem}`] : [];
     });
     if (problems.length) throw new Error(`data branch not usable:\n  ${problems.join("\n  ")}`);
-    for (const f of wanted) {
+    for (const f of found) {
       mkdirSync(path.dirname(path.join(PUBLIC, f)), { recursive: true });
       copyFileSync(path.join(dir, PREFIX, f), path.join(PUBLIC, f));
     }
-    console.log(`data: ${wanted.length} files from the ${branch} branch (${version})`);
+    console.log(`data: ${found.length} files from the ${branch} branch (${version})`);
   } finally {
     rmSync(path.dirname(dir), { recursive: true, force: true });
   }
@@ -176,9 +197,13 @@ async function deploy() {
   throw new Error("the Vercel deploy hook did not answer: the data is saved but the site is not rebuilt");
 }
 
-async function push([message, ...files]) {
+async function push([message, ...named]) {
   if (!message || message.startsWith("-")) throw new Error('push "<commit message>" <file> [file ...]');
-  checkNames(files);
+  checkNames(named);
+  // a pending (new server's) file its job did not write, e.g. no data for it yet: the others are saved
+  const { files, skipped } = presentOnBranch(named, (f) => existsSync(path.join(PUBLIC, f)));
+  if (skipped.length) console.log(`data: not written, skipped: ${skipped.join(", ")}`);
+  if (!files.length) return console.log("data: nothing to save");
   const problems = files.flatMap((f) => {
     const local = path.join(PUBLIC, f);
     if (!existsSync(local)) return [`${f} was not written`];
@@ -253,14 +278,16 @@ async function resetTest() {
 async function seed() {
   const base = tempDir();
   const dir = path.join(base, "branch");
+  // pending files only when they are here
+  const files = presentOnBranch(DATA_FILES, (f) => existsSync(path.join(PUBLIC, f))).files;
   try {
     checkNames(DATA_FILES);
-    for (const f of DATA_FILES) {
+    for (const f of files) {
       const problem = contentProblem(f, readFileSync(path.join(PUBLIC, f), "utf8"));
       if (problem) throw new Error(`${f} ${problem}`);
     }
     git(["init", "--quiet", "-b", BRANCH, dir]);
-    for (const f of DATA_FILES) {
+    for (const f of files) {
       mkdirSync(path.dirname(path.join(dir, PREFIX, f)), { recursive: true });
       copyFileSync(path.join(PUBLIC, f), path.join(dir, PREFIX, f));
     }
@@ -269,7 +296,7 @@ async function seed() {
     git(["add", "-A"], dir);
     git([...BOT, "commit", "--quiet", "-m", "chore: daily price data"], dir);
     git(["push", "--quiet", remote(true), `HEAD:refs/heads/${BRANCH}`], dir);
-    console.log(`data: ${BRANCH} branch created with ${DATA_FILES.length} files`);
+    console.log(`data: ${BRANCH} branch created with ${files.length} files`);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

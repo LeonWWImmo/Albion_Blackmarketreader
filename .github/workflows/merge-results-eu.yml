@@ -15,9 +15,10 @@ jobs:
 
       - name: Load the price data (data branch)
         working-directory: Albion_ProfitChecker/ui
-        run: node scripts/data-branch.mjs pull results-1.js results-2.js results-eu-1.js results-eu-2.js
+        # the Asia results are skipped while they are not on the branch yet (data-branch.mjs PENDING_FILES)
+        run: node scripts/data-branch.mjs pull results-1.js results-2.js results-eu-1.js results-eu-2.js results-asia-1.js results-asia-2.js
 
-      - name: Build Blackmarket-Crafter data/bm-crafter-us.json + data/bm-crafter-eu.json
+      - name: Build Blackmarket-Crafter data/bm-crafter-us.json + data/bm-crafter-eu.json + data/bm-crafter-asia.json
         working-directory: Albion_ProfitChecker/ui
         run: |
           node - <<'NODE'
@@ -92,9 +93,13 @@ jobs:
           const eu = merge(['public/results-eu-1.js', 'public/results-eu-2.js']);
           writeCompact('bm-crafter-us.json', 'us', pick(us));
           writeCompact('bm-crafter-eu.json', 'eu', pick(eu));
+          // Asia once its sync has written results; before that no file (the save skips it)
+          const asiaFiles = ['results-asia-1.js', 'results-asia-2.js'].filter((f) => fs.existsSync(`public/${f}`));
+          if (asiaFiles.length) writeCompact('bm-crafter-asia.json', 'asia', pick(merge(asiaFiles.map((f) => `public/${f}`))));
+          else console.log('bm-crafter-asia.json: no Asia results yet, skipped');
           fs.writeFileSync(dir + '/bm-crafter-metadata.json', JSON.stringify({
             generatedAt: new Date().toISOString(),
-            sources: ['results-1.js', 'results-2.js', 'results-eu-1.js', 'results-eu-2.js']
+            sources: ['results-1.js', 'results-2.js', 'results-eu-1.js', 'results-eu-2.js', ...asiaFiles]
           }));
           NODE
 
@@ -105,4 +110,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          node scripts/data-branch.mjs push "chore: refresh bm crafter data" data/bm-crafter-us.json data/bm-crafter-eu.json data/bm-crafter-metadata.json
+          node scripts/data-branch.mjs push "chore: refresh bm crafter data" data/bm-crafter-us.json data/bm-crafter-eu.json data/bm-crafter-asia.json data/bm-crafter-metadata.json

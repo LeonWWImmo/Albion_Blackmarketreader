@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DATA_FILES, checkNames, contentProblem } from "./data-branch.mjs";
+import { DATA_FILES, PENDING_FILES, checkNames, contentProblem, presentOnBranch } from "./data-branch.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WORKFLOWS = path.resolve(ROOT, "../../.github/workflows");
@@ -41,6 +41,25 @@ describe("data branch", () => {
     expect(JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).scripts.prebuild).toBe("node scripts/data-branch.mjs pull");
   });
 
+  it("has an Asia sibling of every Europe file, and only those are pending", () => {
+    const eu = DATA_FILES.filter((f) => /-eu(-\d)?\.(js|json)$/.test(f));
+    expect(eu.length).toBe(12);
+    for (const f of eu) expect(DATA_FILES, f).toContain(f.replace("-eu", "-asia"));
+    expect([...PENDING_FILES].sort()).toEqual(eu.map((f) => f.replace("-eu", "-asia")).sort());
+  });
+
+  it("skips a pending Asia file the branch does not have yet; a missing Europe/America file still fails", () => {
+    const onBranch = new Set(DATA_FILES.filter((f) => !f.includes("-asia")));
+    // main today: no Asia file on "data" yet, every other file is copied
+    expect(presentOnBranch(DATA_FILES, (f) => onBranch.has(f))).toEqual({ files: [...onBranch], skipped: PENDING_FILES });
+    // a missing Europe file is not skipped: pull checks it and fails
+    onBranch.delete("data/journals-eu.json");
+    expect(presentOnBranch(["data/journals-eu.json"], (f) => onBranch.has(f))).toEqual({ files: ["data/journals-eu.json"], skipped: [] });
+    // once an Asia file is there (data-test after a test run, or data after the release) it is copied
+    onBranch.add("data/journals-asia.json");
+    expect(presentOnBranch(["data/journals-asia.json", "data/bm-crafter-asia.json"], (f) => onBranch.has(f))).toEqual({ files: ["data/journals-asia.json"], skipped: ["data/bm-crafter-asia.json"] });
+  });
+
   it("accepts only known data files", () => {
     expect(() => checkNames(["data/journals-eu.json"])).not.toThrow();
     expect(() => checkNames(["data/items-index.json"])).toThrow(/not a data file/);
@@ -72,8 +91,9 @@ describe("data branch", () => {
     }
   });
 
-  it.skipIf(!DATA_FILES.every((f) => existsSync(path.join(ROOT, "public", f))))("accepts today's real files (after npm run data:pull)", () => {
-    for (const f of DATA_FILES) expect(contentProblem(f, readFileSync(path.join(ROOT, "public", f), "utf8")), f).toBeNull();
+  const pulled = DATA_FILES.filter((f) => !PENDING_FILES.includes(f) || existsSync(path.join(ROOT, "public", f)));
+  it.skipIf(!pulled.every((f) => existsSync(path.join(ROOT, "public", f))))("accepts today's real files (after npm run data:pull)", () => {
+    for (const f of pulled) expect(contentProblem(f, readFileSync(path.join(ROOT, "public", f), "utf8")), f).toBeNull();
   });
 });
 
