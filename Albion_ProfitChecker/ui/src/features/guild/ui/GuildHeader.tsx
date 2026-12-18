@@ -5,6 +5,7 @@ import { GuildApiError, guildPath, markGuild, unmarkGuild, type GuildPageData } 
 import { GUILD_TABS, GUILD_TOOLS, type GuildTab } from "../core/tools";
 import { timeAgo } from "../core/view";
 import { premiumVisible } from "@shared/premium/premium";
+import { regionName } from "@shared/region/regions";
 import type { MyGuild } from "../useMyGuild";
 import { GuildCrest } from "./GuildCrest";
 
@@ -22,7 +23,7 @@ export function GuildHeader({ data, tab, mine, onChanged }: Props) {
         {/* the coat of arms as the card's emblem, behind the name, not an icon in front of it */}
         <GuildCrest id={guild.id} name={guild.name} size={150} className="gd-head-crest" />
         <div>
-          <p className="gd-kicker">GUILD · {guild.region === "eu" ? "EUROPE" : "AMERICA"}</p>
+          <p className="gd-kicker">GUILD · {regionName(guild.region).toUpperCase()}</p>
           <h2 className="gd-guild-name">{guild.name}</h2>
           <p className="gd-meta">
             <span>
@@ -117,7 +118,7 @@ function MarkButton({ data, mine, onChanged }: Omit<Props, "tab">) {
             ? premiumVisible()
               ? `You marked ${markedOnServer.name} on this server: Guild Pro marks up to 5 guilds per server, without it unmark that one first`
               : `You marked ${markedOnServer.name} on this server: marking this guild asks you to unmark that one first`
-            : "Marked guilds get a daily snapshot: fame gained per day and week. One guild per server (Europe and America)."
+            : "Marked guilds get a daily snapshot: fame gained per day and week. One guild per server (Europe, America and Asia)."
         }
       >
         {busy ? "Marking…" : "☆ Mark"}

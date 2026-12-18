@@ -162,6 +162,12 @@ describe("daily reset", () => {
     expect(iso(nextDailyReset(Date.parse("2026-12-31T23:00:00Z")))).toBe("2027-01-01T10:00:00.000Z");
   });
 
+  it("is the next 23:00 UTC on Asia", () => {
+    expect(iso(nextDailyReset(Date.parse("2026-10-18T22:59:00Z"), 23))).toBe("2026-10-18T23:00:00.000Z");
+    expect(iso(nextDailyReset(Date.parse("2026-10-18T23:00:00Z"), 23))).toBe("2026-10-19T23:00:00.000Z");
+    expect(iso(nextDailyReset(Date.parse("2026-10-18T10:30:00Z"), 23))).toBe("2026-10-18T23:00:00.000Z");
+  });
+
   it("formats the time left", () => {
     expect(formatCountdown(NOW + 42 * 60000, NOW)).toBe("42m");
     expect(formatCountdown(NOW + (5 * 60 + 12) * 60000, NOW)).toBe("5h 12m");

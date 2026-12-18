@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Region } from "@shared/types";
+import { REGIONS, regionName } from "@shared/region/regions";
 import { useSeo } from "../../shared/seo/useSeo";
 import { shortPrice } from "../price-checker/ui/format";
 import { fetchTopGuilds, guildPath, normalizeQuery, searchGuilds, type GuildHit, type TopGuild, type TopRange } from "./api";
@@ -33,7 +34,7 @@ const TOP_RANGES: { key: TopRange; label: string; note: string }[] = [
 ];
 /** The top list changes slowly: a copy younger than this is not asked again. */
 const TOP_FRESH_MS = 10 * 60_000;
-const serverName = (region: Region) => (region === "eu" ? "Europe" : "America");
+const serverName = (region: Region) => regionName(region);
 
 /** Loads a guild ahead when a pointer rests on its link (passing over does not). */
 function useHoverPrefetch(region: Region) {
@@ -118,15 +119,21 @@ function StartBody({ region, setRegion }: { region: Region; setRegion: (next: Re
               <div>
                 <b className="gd-guild-name">{g.name}</b>
                 <p className="gd-muted">
-                  Marked · {g.region === "eu" ? "Europe" : "America"}
+                  Marked · {serverName(g.region)}
                   {g.main === false ? " · Guild Pro" : ""}
                 </p>
               </div>
               <span className="gd-btn is-primary">Open</span>
             </Link>
           ))}
-          {new Set(mine.map((g) => g.region)).size < 2 ? (
-            <p className="gd-muted gd-mine-more">You can mark one more guild on {mine[0].region === "eu" ? "America" : "Europe"}: switch the server and press “Mark” on its page.</p>
+          {REGIONS.some((r) => !mine.some((g) => g.region === r.id)) ? (
+            <p className="gd-muted gd-mine-more">
+              You can mark one more guild on{" "}
+              {REGIONS.filter((r) => !mine.some((g) => g.region === r.id))
+                .map((r) => r.name)
+                .join(" and on ")}
+              : switch the server and press “Mark” on its page.
+            </p>
           ) : null}
         </>
       ) : (
@@ -271,9 +278,9 @@ function GuildSearch({ region, setRegion }: { region: Region; setRegion: (next: 
           spellCheck={false}
         />
         <div className="gd-chips" role="group" aria-label="Server">
-          {(["eu", "us"] as Region[]).map((r) => (
-            <button key={r} type="button" className={`gd-chip${r === region ? " is-on" : ""}`} aria-pressed={r === region} onClick={() => setRegion(r)}>
-              {r === "eu" ? "Europe" : "America"}
+          {REGIONS.map((r) => (
+            <button key={r.id} type="button" className={`gd-chip${r.id === region ? " is-on" : ""}`} aria-pressed={r.id === region} onClick={() => setRegion(r.id)}>
+              {r.name}
             </button>
           ))}
         </div>

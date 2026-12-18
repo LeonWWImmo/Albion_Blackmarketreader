@@ -13,11 +13,11 @@ type DailyBonusInfoProps = {
 };
 
 /**
- * Today's Daily Production Bonuses with the time until they change (10:00 UTC). Fits into a
+ * Today's Daily Production Bonuses with the time until they change (the server's reset). Fits into a
  * tool's filter bar or settings panel; the tools apply the bonus themselves.
  */
 export function DailyBonusInfo({ festivities, relevant, noneLabel = "None for these items today.", fallback }: DailyBonusInfoProps) {
-  const { status, craftBonuses, now } = festivities;
+  const { status, craftBonuses, now, resetHour } = festivities;
 
   if (status === "loading") {
     return (
@@ -40,7 +40,7 @@ export function DailyBonusInfo({ festivities, relevant, noneLabel = "None for th
 
   const shown = relevant ? craftBonuses.filter((bonus) => relevant.has(bonus.category)) : craftBonuses;
   const others = relevant ? craftBonuses.filter((bonus) => !relevant.has(bonus.category)) : [];
-  const reset = formatCountdown(nextDailyReset(now), now);
+  const reset = formatCountdown(nextDailyReset(now, resetHour), now);
 
   return (
     <div className="dbonus">
@@ -55,7 +55,7 @@ export function DailyBonusInfo({ festivities, relevant, noneLabel = "None for th
       ) : (
         <span className="dbonus-none">{noneLabel}</span>
       )}
-      <span className="dbonus-note" title="Daily bonuses change every day at 10:00 UTC">
+      <span className="dbonus-note" title={`Daily bonuses change every day at ${String(resetHour).padStart(2, "0")}:00 UTC`}>
         {others.length
           ? `${shown.length ? "Also" : "Today"}: ${others.map((bonus) => `+${bonus.percent}% ${bonus.label}`).join(", ")} · new in ${reset}`
           : `New bonus in ${reset}`}

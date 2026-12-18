@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { assetUrl, createAuthService, enterGuest, exitGuest } from "@shared/index";
+import { assetUrl, createAuthService, enterGuest, exitGuest, parseRegion } from "@shared/index";
 import type { AuthService } from "@shared/index";
 import { sendPasswordLink } from "@shared/account/accountMail";
 import { MailHint } from "@shared/account/MailHint";
@@ -113,8 +113,7 @@ export function LoginPage() {
         const user = session.user;
         if (!user) return null;
         const meta = (user.user_metadata || {}) as Record<string, unknown>;
-        const regionRaw = String(meta.region || "").toLowerCase();
-        const region = regionRaw === "eu" || regionRaw === "us" ? regionRaw : null;
+        const region = parseRegion(meta.region);
         return {
           id: user.id,
           email: user.email || null,

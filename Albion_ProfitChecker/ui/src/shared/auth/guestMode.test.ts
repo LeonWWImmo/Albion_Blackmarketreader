@@ -47,8 +47,13 @@ describe("guestMode", () => {
     expect(p.avatar).toBe("http://x/y.png");
   });
 
-  it("buildGuestProfile rejects an invalid stored region", () => {
+  it("buildGuestProfile picks up a stored Asia", () => {
     localStorage.setItem("region", "asia");
+    expect(buildGuestProfile().region).toBe("asia");
+  });
+
+  it("buildGuestProfile rejects an invalid stored region", () => {
+    localStorage.setItem("region", "mars");
     expect(buildGuestProfile().region).toBeNull();
   });
 });

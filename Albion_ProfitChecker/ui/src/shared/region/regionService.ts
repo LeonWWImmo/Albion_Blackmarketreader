@@ -1,4 +1,5 @@
 import type { Region } from "../types";
+import { isRegionId, parseRegion } from "./regions";
 
 type RegionSubscriber = (region: Region) => void;
 
@@ -30,7 +31,9 @@ export class RegionService {
   }
 
   setRegion(next: Region, options?: { broadcast?: boolean }): void {
-    const normalized: Region = next === "us" ? "us" : "eu";
+    // anything that is not a server is ignored rather than turned into one
+    if (!isRegionId(next)) return;
+    const normalized: Region = next;
     if (normalized === this.region) return;
 
     this.region = normalized;
@@ -55,8 +58,7 @@ export class RegionService {
   }
 
   private readRegion(defaultRegion: Region): Region {
-    const stored = (localStorage.getItem(REGION_KEY) || "").toLowerCase();
-    return stored === "us" || stored === "eu" ? stored : defaultRegion;
+    return parseRegion(localStorage.getItem(REGION_KEY)) ?? defaultRegion;
   }
 
   private notify() {
@@ -65,17 +67,17 @@ export class RegionService {
 
   private onStorage = (event: StorageEvent) => {
     if (event.key !== REGION_KEY) return;
-    const next = (event.newValue || "").toLowerCase();
-    if (next !== "eu" && next !== "us") return;
+    const next = parseRegion(event.newValue);
+    if (!next) return;
     if (next === this.region) return;
     this.region = next;
     this.notify();
   };
 
   private onChannelMessage = (event: MessageEvent) => {
-    const next = (event.data?.value || "").toLowerCase();
+    const next = parseRegion(event.data?.value);
     if (event.data?.type !== "region") return;
-    if (next !== "eu" && next !== "us") return;
+    if (!next) return;
     if (next === this.region) return;
     this.region = next;
     localStorage.setItem(REGION_KEY, next);

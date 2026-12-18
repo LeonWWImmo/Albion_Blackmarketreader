@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Region } from "@shared/types";
+import { otherRegions, parseRegion } from "@shared/region/regions";
 import { useSeo } from "../../shared/seo/useSeo";
 import { GuildApiError, guildPath, type GuildPageData } from "./api";
 import { cachedGuild, loadGuild } from "./core/guildData";
@@ -28,7 +29,7 @@ function GuildBody({ setRegion }: { setRegion: (next: Region) => void }) {
   const params = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const region: Region | null = params.region === "eu" || params.region === "us" ? params.region : null;
+  const region: Region | null = parseRegion(params.region);
   const slug = params.slug ?? "";
   const tab: GuildTab = isGuildTab(params.tab) ? params.tab : "overview";
   const idFromSearch = (location.state as { id?: string } | null)?.id ?? null;
@@ -79,18 +80,17 @@ function GuildBody({ setRegion }: { setRegion: (next: Region) => void }) {
     };
   }, [region, slug, idFromSearch, version]);
 
-  if (!region) return <Problem text="Guild pages are on the Europe (eu) or America (us) server." />;
+  if (!region) return <Problem text="Guild pages are on the Europe (eu), America (us) or Asia (asia) server." />;
   if (error && !data) {
-    // Albion's killboard of this server is down: the guild search on the other server still works
-    const other: Region = error.down === "eu" ? "us" : "eu";
+    // Albion's killboard of this server is down: the guild search on the other servers still works
     const toOther = error.down
-      ? {
-          name: other === "eu" ? "Europe" : "America",
+      ? otherRegions(error.down).map((other) => ({
+          name: other.name,
           go: () => {
-            setRegion(other);
+            setRegion(other.id);
             navigate("/guild");
           }
-        }
+        }))
       : undefined;
     return <Problem text={error.message} retry={error.status === 404 ? undefined : () => setVersion((v) => v + 1)} toOther={toOther} />;
   }
@@ -136,7 +136,7 @@ function GuildBody({ setRegion }: { setRegion: (next: Region) => void }) {
   );
 }
 
-function Problem({ text, retry, toOther }: { text: string; retry?: () => void; toOther?: { name: string; go: () => void } }) {
+function Problem({ text, retry, toOther }: { text: string; retry?: () => void; toOther?: { name: string; go: () => void }[] }) {
   return (
     <main className="gd">
       <p className="gd-error" role="alert">
@@ -148,11 +148,11 @@ function Problem({ text, retry, toOther }: { text: string; retry?: () => void; t
             Try again
           </button>
         ) : null}
-        {toOther ? (
-          <button type="button" className="gd-btn" onClick={toOther.go}>
-            Search on {toOther.name}
+        {toOther?.map((other) => (
+          <button key={other.name} type="button" className="gd-btn" onClick={other.go}>
+            Search on {other.name}
           </button>
-        ) : null}
+        ))}
         <Link className="gd-btn" to="/guild">
           Search a guild
         </Link>

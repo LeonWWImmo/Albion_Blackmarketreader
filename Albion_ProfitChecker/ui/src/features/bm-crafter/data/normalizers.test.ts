@@ -19,6 +19,11 @@ describe("bm crafter data normalizers", () => {
     expect(normalized.items[1]).toEqual({ id: "T5_MAIN_AXE", bm: 1000, sold: 10.5 });
   });
 
+  it("keeps an Asia payload's region and falls back for an unknown one", () => {
+    expect(normalizeMarketPayload({ region: "asia", items: [] }, "eu").region).toBe("asia");
+    expect(normalizeMarketPayload({ region: "mars", items: [] }, "us").region).toBe("us");
+  });
+
   it("normalizes compact market tuple payload", () => {
     const payload = {
       region: "eu",

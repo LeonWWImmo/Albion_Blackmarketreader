@@ -1,4 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { blackMarketResultsFiles, parseRegion, type RegionId } from "@shared/region/regions";
+import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { useSearchParams } from "react-router-dom";
 import { assetUrl, onItemIconError } from "@shared/assets/assets";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
@@ -55,7 +57,7 @@ import { PremiumSection } from "@shared/premium/PremiumSection";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
 
-type MarketRegion = "eu" | "us";
+type MarketRegion = RegionId;
 
 // The Crafting Calculator shows one item, whose single journal always applies — no per-profession
 // opt-out (unlike nothing; matches the BM Crafter which also counts all). Ownership is always on.
@@ -230,8 +232,7 @@ const TABLE_SECTIONS: TableSection[] = [
 ];
 
 function readStoredRegion(): MarketRegion | null {
-  const stored = (localStorage.getItem("region") || "").toLowerCase();
-  return stored === "eu" || stored === "us" ? stored : null;
+  return parseRegion(localStorage.getItem("region"));
 }
 
 function formatNumber(value: number): string {
@@ -372,7 +373,7 @@ async function loadResultsByRegion(region: MarketRegion): Promise<ResultItem[]> 
 
   // The shards the Dashboard uses. (results-crafting-<region>.js was the same prices as the JSON
   // above, row by row, and is no longer made; results.js / results-eu.js do not exist.)
-  const files = region === "eu" ? ["results-eu-1.js", "results-eu-2.js"] : ["results-1.js", "results-2.js"];
+  const files = blackMarketResultsFiles(region);
 
   for (const file of files) {
     try {
@@ -442,8 +443,7 @@ export function CraftingCalculatorPage() {
   // A shared link shows the prices of the server it was made on, without changing the region the
   // visitor has saved for every tool. Their own region switch ends that and saves as usual.
   const [linkRegionView, setLinkRegionView] = useState<MarketRegion | null>(() => {
-    const fromLink = new URLSearchParams(window.location.search).get("region");
-    return fromLink === "eu" || fromLink === "us" ? fromLink : null;
+    return parseRegion(new URLSearchParams(window.location.search).get("region"));
   });
   const region = linkRegionView ?? savedRegion;
   const setRegion = useCallback(
@@ -482,7 +482,6 @@ export function CraftingCalculatorPage() {
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
-  const [pendingRegion, setPendingRegion] = useState<MarketRegion | null>(null);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
   const profileChannelRef = useRef<BroadcastChannel | null>(null);
@@ -618,8 +617,8 @@ export function CraftingCalculatorPage() {
   const autoDailyBonus = selectedItem ? craftBonusPercentFor(selectedItem.id, festivities.craftBonuses) : 0;
   // A hand-picked bonus holds for the item it was picked on. While no bonus is reported for the
   // server it holds for every item, as the plain toggle did before the bonus was known.
-  // Daily bonuses change at 10:00 UTC, so a value picked by hand ends with the day it was picked on.
-  const currentReset = nextDailyReset(festivities.now);
+  // Daily bonuses change at the server's reset, so a value picked by hand ends with the day it was picked on.
+  const currentReset = nextDailyReset(festivities.now, festivities.resetHour);
   const dailyBonusIsManual = Boolean(
     dailyBonusOverride &&
       dailyBonusOverride.reset === currentReset &&
@@ -751,8 +750,7 @@ export function CraftingCalculatorPage() {
         const currentUser = session.user;
         if (!currentUser) return null;
         const meta = (currentUser.user_metadata || {}) as Record<string, unknown>;
-        const regionRaw = String(meta.region || "").toLowerCase();
-        const normalizedRegion = regionRaw === "eu" || regionRaw === "us" ? (regionRaw as MarketRegion) : null;
+        const normalizedRegion = parseRegion(meta.region);
         return {
           id: currentUser.id,
           email: currentUser.email || null,
@@ -1431,10 +1429,8 @@ export function CraftingCalculatorPage() {
     window.location.href = "/login?next=%2Fcrafting-calculator";
   }
 
-  async function confirmRegionSwitch() {
+  async function confirmRegionSwitch(next: MarketRegion) {
     setShowRegionConfirm(false);
-    const next = pendingRegion ?? (region === "eu" ? "us" : "eu");
-    setPendingRegion(null);
     await onRegionSave(next);
   }
 
@@ -1575,16 +1571,7 @@ export function CraftingCalculatorPage() {
       <SeoHeading title="Albion Online Crafting Calculator">
         Plan profitable crafts in Albion Online. Enter material and artefact prices per city, set return rate and focus, and get exact craft cost, profit, ROI, and silver-per-focus for every tier and enchantment.
       </SeoHeading>
-      <div className={`modal-overlay ${showRegionConfirm ? "open" : ""}`} aria-hidden={showRegionConfirm ? "false" : "true"}>
-        <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="regionConfirmTitle">
-          <h3 id="regionConfirmTitle">Switch region?</h3>
-          <p>Do you really want to switch the region?</p>
-          <div className="modal-actions">
-            <button type="button" className="modal-btn ghost" onClick={() => { setShowRegionConfirm(false); setPendingRegion(null); }}>Cancel</button>
-            <button type="button" className="modal-btn primary" onClick={confirmRegionSwitch}>Switch</button>
-          </div>
-        </div>
-      </div>
+      <RegionSwitchDialog open={showRegionConfirm} region={region} onCancel={() => setShowRegionConfirm(false)} onPick={(next) => void confirmRegionSwitch(next)} />
 
       <header className="bm-header">
         <MobileNavBurger accent="var(--fx-accent)" />
@@ -1599,7 +1586,7 @@ export function CraftingCalculatorPage() {
             <ToolNav />
           </div>
           <div className="bm-meta">
-            <button className="bm-pill" type="button" onClick={() => { setPendingRegion(region === "eu" ? "us" : "eu"); setShowRegionConfirm(true); }}>
+            <button className="bm-pill" type="button" onClick={() => setShowRegionConfirm(true)}>
               <span className="material-symbols-outlined">language</span>
               Region: <span>{region.toUpperCase()}</span>
             </button>

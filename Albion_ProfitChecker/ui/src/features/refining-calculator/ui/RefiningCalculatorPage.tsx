@@ -3,6 +3,8 @@ import { assetUrl } from "@shared/assets/assets";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
+import { parseRegion } from "@shared/region/regions";
+import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { useSeo } from "../../../shared/seo/useSeo";
@@ -265,8 +267,7 @@ function onRefiningIconError(event: React.SyntheticEvent<HTMLImageElement>): voi
 }
 
 function readStoredRegion(): MarketRegion | null {
-  const stored = (localStorage.getItem("region") || "").toLowerCase();
-  return stored === "us" || stored === "eu" ? stored : null;
+  return parseRegion(localStorage.getItem("region"));
 }
 
 function normalizeCityName(raw: string | null): SelectedCity {
@@ -324,7 +325,6 @@ export function RefiningCalculatorPage() {
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
-  const [pendingRegion, setPendingRegion] = useState<MarketRegion | null>(null);
   const [selectedRowKey, setSelectedRowKey] = useState(`${REFINE_VARIANTS[0].id}:standard`);
   const [logicFilter, setLogicFilter] = useSessionState<"all" | "standard" | "stacking">("rc:logicFilter", "all");
   const [stackModalKey, setStackModalKey] = useState<string | null>(null);
@@ -942,16 +942,7 @@ export function RefiningCalculatorPage() {
       <SeoHeading title="Albion Online Refining Calculator">
         Calculate refining profit in Albion Online for ore, wood, fiber, hide, and stone across every tier and enchantment — with city prices, return rate presets, focus specs, bonus cities, and market taxes.
       </SeoHeading>
-      <div className={`modal-overlay ${showRegionConfirm ? "open" : ""}`} aria-hidden={showRegionConfirm ? "false" : "true"}>
-        <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="regionConfirmTitle">
-          <h3 id="regionConfirmTitle">Switch region?</h3>
-          <p>Do you really want to switch the region?</p>
-          <div className="modal-actions">
-            <button type="button" className="modal-btn ghost" onClick={() => { setShowRegionConfirm(false); setPendingRegion(null); }}>Cancel</button>
-            <button type="button" className="modal-btn primary" onClick={() => { const next = pendingRegion ?? (region === "eu" ? "us" : "eu"); setPendingRegion(null); setShowRegionConfirm(false); void onRegionSave(next); }}>Switch</button>
-          </div>
-        </div>
-      </div>
+      <RegionSwitchDialog open={showRegionConfirm} region={region} onCancel={() => setShowRegionConfirm(false)} onPick={(next) => { setShowRegionConfirm(false); void onRegionSave(next); }} />
       {showFocusSpecs ? (
         <div className="modal-overlay open" aria-hidden="false" onClick={() => setShowFocusSpecs(false)}>
           <div className="modal-card rc-focus-modal" role="dialog" aria-modal="true" aria-labelledby="focusSpecsTitle" onClick={(event) => event.stopPropagation()}>
@@ -1042,7 +1033,7 @@ export function RefiningCalculatorPage() {
             <ToolNav />
           </div>
           <div className="bm-meta">
-            <button className="bm-pill" type="button" onClick={() => { setPendingRegion(region === "eu" ? "us" : "eu"); setShowRegionConfirm(true); }}>
+            <button className="bm-pill" type="button" onClick={() => setShowRegionConfirm(true)}>
               <span className="material-symbols-outlined">language</span>Region: <span>{region.toUpperCase()}</span>
             </button>
             <LastUpdatedBadge stamp={refiningUpdated} />

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import "./regionPicker.css";
+import { REGIONS, isRegionId, type RegionId } from "../region/regions";
 
-type PickerRegion = "eu" | "us";
+type PickerRegion = RegionId;
 
 /**
  * True when the visitor has never chosen a server region: nothing stored on this device, none on
@@ -16,7 +17,7 @@ export function needsRegionChoice(
    *  passes one; elsewhere a `?region=` in the address must not skip the question. */
   linkRegion: string | null = null
 ): boolean {
-  const valid = (value: string | null | undefined) => value === "eu" || value === "us";
+  const valid = (value: string | null | undefined) => isRegionId(value);
   if (valid(profileRegion)) return false;
   try {
     if (valid((localStorage.getItem("region") || "").toLowerCase())) return false;
@@ -64,18 +65,14 @@ export function RegionPicker({ onPick }: RegionPickerProps) {
           Prices differ per server. Pick the one you play on &mdash; you can switch it any time from your account panel.
         </p>
         <div className="region-grid">
-          <button ref={firstOption} type="button" className="region-option" onClick={() => pick("eu")}>
-            <Globe />
-            <span className="region-name">Europe</span>
-            <span className="region-sub">EU server data</span>
-            <Arrow />
-          </button>
-          <button type="button" className="region-option" onClick={() => pick("us")}>
-            <Globe />
-            <span className="region-name">America</span>
-            <span className="region-sub">US server data</span>
-            <Arrow />
-          </button>
+          {REGIONS.map((r, i) => (
+            <button key={r.id} ref={i === 0 ? firstOption : undefined} type="button" className="region-option" onClick={() => pick(r.id)}>
+              <Globe />
+              <span className="region-name">{r.name}</span>
+              <span className="region-sub">{r.short} server data</span>
+              <Arrow />
+            </button>
+          ))}
         </div>
         <p className="region-foot">Market data is synced once per day for free users.</p>
       </div>

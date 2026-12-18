@@ -1,5 +1,5 @@
-/* The server switch of the account panel (RegionSwitch.tsx): a pill of two sides, the picked one
-   under a sliding thumb in the faction accent. */
+/* The server switch of the account panel (RegionSwitch.tsx): a pill with a side per server
+   (--rs-count), the picked one (--rs-index) under a sliding thumb in the faction accent. */
 
 .region-switch {
   --rs-accent: var(--fx-accent, #5cf0c8);
@@ -11,7 +11,7 @@
 .region-switch-track {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(var(--rs-count, 3), minmax(0, 1fr));
   padding: 4px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -24,7 +24,8 @@
   top: 4px;
   bottom: 4px;
   left: 4px;
-  width: calc(50% - 4px);
+  width: calc((100% - 8px) / var(--rs-count, 3));
+  transform: translateX(calc(var(--rs-index, 0) * 100%));
   border-radius: 10px;
   background: linear-gradient(135deg, rgba(var(--rs-accent-rgb), 0.32), rgba(var(--rs-accent-rgb), 0.12));
   border: 1px solid rgba(var(--rs-accent-rgb), 0.65);
@@ -34,19 +35,15 @@
   transition: transform 0.28s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
-.region-switch-track.is-us .region-switch-thumb {
-  transform: translateX(100%);
-}
-
 .region-switch-option {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 6px;
   min-width: 0;
-  padding: 9px 10px;
+  padding: 9px 6px;
   border: 0;
   border-radius: 10px;
   background: none;
@@ -71,8 +68,8 @@
 
 .region-switch-option svg {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
   transition: transform 0.4s ease, color 0.2s ease;
 }
 
@@ -88,9 +85,9 @@
 }
 
 .region-switch-text b {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .region-switch-text small {

@@ -2,6 +2,7 @@
 // (search, guild, killboard) are the same for everyone, so the CDN and the cache in core/cache.ts
 // keep them; only mine / mark / unmark carry the player's token.
 import type { Region } from "@shared/types";
+import { parseRegion } from "@shared/region/regions";
 import { freshToken } from "./useAccessToken";
 
 /** killFame and deathFame are null when the guild's info did not load in time. */
@@ -171,7 +172,7 @@ async function call<T>(path: string, { token, method = "GET", body, signal }: { 
   const res = await fetch(`/api/guild/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal });
   const data = (await res.json().catch(() => null)) as (T & { error?: string; down?: string }) | null;
   if (!res.ok || !data) {
-    const down = data?.down === "eu" || data?.down === "us" ? data.down : null;
+    const down = parseRegion(data?.down);
     throw new GuildApiError(data?.error ?? "Something went wrong. Try again in a minute.", res.status, down);
   }
   return data;

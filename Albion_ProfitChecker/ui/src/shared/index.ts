@@ -7,6 +7,7 @@ export * from "./auth/AuthGuard";
 export * from "./auth/guestMode";
 
 export * from "./region/regionService";
+export * from "./region/regions";
 
 export * from "./assets/assets";
 

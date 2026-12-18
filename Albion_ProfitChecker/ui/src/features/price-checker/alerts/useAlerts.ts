@@ -1,11 +1,12 @@
 // Price alerts (premium) on the browser side: the player's alerts and Discord webhook from
 // /api/market/alert* (api/_lib/priceAlerts.js). The server checks premium; this only shows.
 import { useCallback, useEffect, useState } from "react";
+import type { RegionId } from "@shared/region/regions";
 import { accessToken } from "@shared/premium/premium";
 
 export type PriceAlert = {
   id: string;
-  region: "eu" | "us";
+  region: RegionId;
   itemId: string;
   itemName: string;
   path: string;

@@ -1,5 +1,7 @@
+import type { RegionId } from "@shared/region/regions";
+
 export type City = "Bridgewatch" | "Lymhurst" | "Fort Sterling" | "Martlock" | "Thetford" | "Caerleon" | "Brecilien";
-export type MarketRegion = "eu" | "us";
+export type MarketRegion = RegionId;
 export type ConsumableCategory = "food" | "potion";
 export type StationKind = "city" | "hideout" | "island";
 

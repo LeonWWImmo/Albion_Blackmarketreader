@@ -1,5 +1,7 @@
+import type { RegionId } from "@shared/region/regions";
+
 export type City = "Bridgewatch" | "Lymhurst" | "Fort Sterling" | "Martlock" | "Thetford" | "Caerleon" | "Brecilien";
-export type MarketRegion = "eu" | "us";
+export type MarketRegion = RegionId;
 export type Tier = 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type Enchant = 0 | 1 | 2 | 3 | 4;
 export type MaterialKey = "metal" | "wood" | "fiber" | "hide" | "stone";

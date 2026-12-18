@@ -8,6 +8,7 @@ import { ENCHANT_COLOR, QUALITIES } from "../ui/badges";
 import { useAlerts, type NewAlert, type PriceAlert } from "./useAlerts";
 import "./alerts.css";
 import { TRIAL_CTA } from "@shared/premium/premium";
+import { regionName } from "@shared/region/regions";
 
 type Props = {
   /** everything of the new alert but the rule the player picks */
@@ -221,7 +222,7 @@ export function AlertRow({ alert, busy, onDelete, showItem = false }: { alert: P
           <span className="pa-chip" style={{ "--chip": quality.color } as CSSProperties} title="Quality">
             {quality.label}
           </span>
-          <span className="pa-chip is-plain">{alert.region === "eu" ? "Europe" : "America"}</span>
+          <span className="pa-chip is-plain">{regionName(alert.region)}</span>
           <span className={`pa-chip ${buy ? "is-buy" : "is-sell"}`}>{buy ? "Instant buy" : "Instant sell"}</span>
         </span>
         <span className="pa-rule">

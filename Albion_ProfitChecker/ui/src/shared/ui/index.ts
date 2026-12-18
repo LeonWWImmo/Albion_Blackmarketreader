@@ -10,6 +10,7 @@ export * from "./GuestSignInLink";
 export * from "./cn";
 export * from "./BottomSheet";
 export * from "./RegionPicker";
+export * from "./RegionSwitchDialog";
 export * from "./DemoVideo";
 export * from "./ToolNav";
 export * from "./DailyBonusInfo";

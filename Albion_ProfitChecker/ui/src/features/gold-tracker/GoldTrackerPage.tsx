@@ -3,6 +3,7 @@ import { assetUrl } from "@shared/assets/assets";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
+import { REGIONS, otherRegions, parseRegion, regionName as nameOf, type RegionId } from "@shared/region/regions";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { useSeo } from "../../shared/seo/useSeo";
@@ -39,8 +40,9 @@ import {
   rangeStats,
   type GoldRange
 } from "./goldStats";
-import { useGoldHistory, type GoldRegion } from "./useGoldHistory";
+import { useGoldHistory, type GoldHistoryState, type GoldRegion } from "./useGoldHistory";
 import { RegionSwitch } from "@shared/ui/RegionSwitch";
+import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
@@ -76,8 +78,7 @@ const allowedAvatars = [
 ];
 
 function readStoredRegion(): GoldRegion | null {
-  const stored = (localStorage.getItem("region") || "").toLowerCase();
-  return stored === "us" || stored === "eu" ? stored : null;
+  return parseRegion(localStorage.getItem("region"));
 }
 
 function useRegion(): [GoldRegion, (next: GoldRegion) => void] {
@@ -108,8 +109,13 @@ function ChangeBadge({ label, change }: { label: string; change: ReturnType<type
 export function GoldTrackerPage() {
   const [region, setRegion] = useRegion();
   const [refreshKey, setRefreshKey] = useState(0);
-  const history = useGoldHistory(region, refreshKey);
-  const other = useGoldHistory(region === "eu" ? "us" : "eu", refreshKey);
+  // Every server's history: the picked one, and the others for the compare under Market details.
+  const histories: Record<RegionId, GoldHistoryState> = {
+    eu: useGoldHistory("eu", refreshKey),
+    us: useGoldHistory("us", refreshKey),
+    asia: useGoldHistory("asia", refreshKey)
+  };
+  const history = histories[region];
   const [range, setRange] = useSessionState<GoldRange>("gold:range", "7d");
   const isPhone = useMediaQuery(PHONE_QUERY);
 
@@ -125,7 +131,6 @@ export function GoldTrackerPage() {
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
-  const [pendingRegion, setPendingRegion] = useState<GoldRegion | null>(null);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
   const profileChannelRef = useRef<BroadcastChannel | null>(null);
@@ -133,16 +138,16 @@ export function GoldTrackerPage() {
   useSeo({
     title: "Albion Online Gold Price Tracker & Gold Calculator | Blackmarket Reader",
     description:
-      "Live Albion Online gold price for Europe and America: silver per gold, 24h and 7-day change, a 90-day gold chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
+      "Live Albion Online gold price for Europe, America and Asia: silver per gold, 24h and 7-day change, a 90-day gold chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
     keywords:
       "Albion Online gold price, Albion gold, Albion gold tracker, Albion Online gold calculator, Albion gold to silver, Albion silver to gold, Albion gold chart, Albion Premium silver, Albion Online Gold Rechner",
     canonical: "https://blackmarketreader.com/gold-tracker",
     ogTitle: "Albion Online Gold Price Tracker & Gold Calculator | Blackmarket Reader",
-    ogDescription: "Live Albion Online gold price for Europe and America with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
+    ogDescription: "Live Albion Online gold price for Europe, America and Asia with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
     ogUrl: "https://blackmarketreader.com/gold-tracker",
     ogImage: "https://blackmarketreader.com/picture/gold-tracker-preview.png",
     twitterTitle: "Albion Online Gold Price Tracker & Gold Calculator | Blackmarket Reader",
-    twitterDescription: "Live Albion Online gold price for Europe and America with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
+    twitterDescription: "Live Albion Online gold price for Europe, America and Asia with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
     twitterImage: "https://blackmarketreader.com/picture/gold-tracker-preview.png",
     structuredData: {
       "@context": "https://schema.org",
@@ -151,7 +156,7 @@ export function GoldTrackerPage() {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       url: "https://blackmarketreader.com/gold-tracker",
-      description: "Albion Online gold price tracker for Europe and America with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
+      description: "Albion Online gold price tracker for Europe, America and Asia with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
       image: "https://blackmarketreader.com/picture/gold-tracker-preview.png",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }
     }
@@ -196,8 +201,7 @@ export function GoldTrackerPage() {
         const sessionUser = session.user;
         if (!sessionUser) return null;
         const meta = (sessionUser.user_metadata || {}) as Record<string, unknown>;
-        const regionRaw = String(meta.region || "").toLowerCase();
-        const region = regionRaw === "eu" || regionRaw === "us" ? (regionRaw as GoldRegion) : null;
+        const region = parseRegion(meta.region);
         return {
           id: sessionUser.id,
           email: sessionUser.email || null,
@@ -316,19 +320,11 @@ export function GoldTrackerPage() {
     await authService.updateUserMetadata({ region: next }).catch(() => undefined);
   }
 
-  // The header pill asks first, like on the other tools; the Europe / America switch on the
-  // page itself is a view control and switches straight away.
+  // The header pill asks first, like on the other tools; the server switch on the page itself is
+  // a view control and switches straight away.
   function requestRegionToggle() {
     if (showRegionConfirm) return;
-    setPendingRegion(region === "eu" ? "us" : "eu");
     setShowRegionConfirm(true);
-  }
-
-  async function confirmRegionSwitch() {
-    setShowRegionConfirm(false);
-    const next = pendingRegion ?? (region === "eu" ? "us" : "eu");
-    setPendingRegion(null);
-    await onRegionSave(next);
   }
 
   // The price updates hourly; reload now and then so a page left open stays current.
@@ -340,9 +336,15 @@ export function GoldTrackerPage() {
   const points = history.data?.points ?? [];
   const latest = points.length ? points[points.length - 1] : null;
   const price = latest ? latest[1] : null;
-  const otherPoints = other.data?.points ?? [];
-  const otherLatest = otherPoints.length ? otherPoints[otherPoints.length - 1][1] : null;
-  const otherDay = useMemo(() => changeOver(otherPoints, DAY), [otherPoints]);
+  const others = otherRegions(region).map((r) => {
+    const otherPoints = histories[r.id].data?.points ?? [];
+    return {
+      region: r.id,
+      price: otherPoints.length ? otherPoints[otherPoints.length - 1][1] : null,
+      dayChange: changeOver(otherPoints, DAY),
+      failed: histories[r.id].status === "error"
+    };
+  });
 
   const view = useMemo(() => {
     if (!points.length || price === null) return null;
@@ -371,7 +373,7 @@ export function GoldTrackerPage() {
   }, [rangePoints, points, range]);
 
   const stamp = formatUpdated(latest ? new Date(latest[0] * 1000).toISOString() : null);
-  const regionName = region === "eu" ? "Europe" : "America";
+  const regionName = nameOf(region);
   const timeZone = useMemo(() => {
     try {
       return Intl.DateTimeFormat().resolvedOptions().timeZone || "your time";
@@ -383,7 +385,7 @@ export function GoldTrackerPage() {
   return (
     <>
       <SeoHeading title="Albion Online Gold Price Tracker &amp; Gold Calculator">
-        Live Albion Online gold price for the Europe and America servers: silver per gold, 24-hour and 7-day change, a
+        Live Albion Online gold price for the Europe, America and Asia servers: silver per gold, 24-hour and 7-day change, a
         90-day gold chart, the cheapest hours and weekdays to buy gold, and a gold to silver calculator that also shows
         what Premium costs in silver.
       </SeoHeading>
@@ -415,20 +417,15 @@ export function GoldTrackerPage() {
         </div>
       </header>
 
-      <div className={`modal-overlay ${showRegionConfirm ? "open" : ""}`} aria-hidden={showRegionConfirm ? "false" : "true"}>
-        <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="regionConfirmTitle">
-          <h3 id="regionConfirmTitle">Switch region?</h3>
-          <p>Do you really want to switch the region?</p>
-          <div className="modal-actions">
-            <button type="button" className="modal-btn ghost" onClick={() => { setShowRegionConfirm(false); setPendingRegion(null); }}>
-              Cancel
-            </button>
-            <button type="button" className="modal-btn primary" onClick={confirmRegionSwitch}>
-              Switch
-            </button>
-          </div>
-        </div>
-      </div>
+      <RegionSwitchDialog
+        open={showRegionConfirm}
+        region={region}
+        onCancel={() => setShowRegionConfirm(false)}
+        onPick={(next) => {
+          setShowRegionConfirm(false);
+          void onRegionSave(next);
+        }}
+      />
 
       <div
         ref={accountPanelRef}
@@ -535,9 +532,9 @@ export function GoldTrackerPage() {
             </div>
             <div className="gt-controls">
               <div className="gt-segment gt-servers" role="radiogroup" aria-label="Server">
-                {(["eu", "us"] as const).map((r) => (
-                  <button key={r} type="button" role="radio" aria-checked={region === r} className={region === r ? "active" : ""} onClick={() => void onRegionSave(r)}>
-                    {r === "eu" ? "Europe" : "America"}
+                {REGIONS.map((r) => (
+                  <button key={r.id} type="button" role="radio" aria-checked={region === r.id} className={region === r.id ? "active" : ""} onClick={() => void onRegionSave(r.id)}>
+                    {r.name}
                   </button>
                 ))}
               </div>
@@ -598,7 +595,7 @@ export function GoldTrackerPage() {
         <Fold
           className="gt-fold-details"
           title="Market details"
-          hint="Key numbers, the best hour and weekday to buy, Europe vs America"
+          hint="Key numbers, the best hour and weekday to buy, the other servers"
           icon={
             <svg viewBox="0 0 24 24" width="18" height="18">
               <path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -639,10 +636,9 @@ export function GoldTrackerPage() {
             <RegionCompare
               region={region}
               price={price}
-              otherPrice={otherLatest}
               dayChange={view?.day ?? null}
-              otherDayChange={otherDay}
-              onSwitch={() => void onRegionSave(region === "eu" ? "us" : "eu")}
+              others={others}
+              onSwitch={(next) => void onRegionSave(next)}
             />
           ) : null}
         </Fold>
@@ -662,7 +658,7 @@ export function GoldTrackerPage() {
             <p>
               Gold is Albion Online&rsquo;s premium currency. Players buy and sell it for silver on the in-game gold market, so
               its price moves with supply and demand on each server. This tracker records that exchange rate hourly for the
-              Europe and America servers and keeps 90 days of history.
+              Europe, America and Asia servers and keeps 90 days of history.
             </p>
             <dl className="gt-faq">
               <dt>When is the best time to buy gold?</dt>
@@ -671,8 +667,8 @@ export function GoldTrackerPage() {
                 Under Market details, the hour and weekday charts show when gold has been cheapest compared with the prices
                 around it; the differences are small, so they matter most for large amounts.
               </dd>
-              <dt>Why are Europe and America different?</dt>
-              <dd>Each server has its own players and its own economy, so the two gold markets set their own prices.</dd>
+              <dt>Why is the price different on each server?</dt>
+              <dd>Each server has its own players and its own economy, so each gold market sets its own price.</dd>
               <dt>How do I convert silver to gold?</dt>
               <dd>
                 Type an amount into either field of the gold calculator. It uses the latest hourly price of the server you

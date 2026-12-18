@@ -8,6 +8,7 @@ import {
   type JournalProfession,
   type JournalProfitResult,
 } from "./journals";
+import type { RegionId } from "../region/regions";
 
 /** journals-{region}.json shape produced by scripts/refresh-journal-prices.mjs. */
 export interface JournalData {
@@ -53,7 +54,7 @@ function pickJournalPrices(
  * Loads journal price data for the region and holds the session-persistent journal settings
  * (whether journal profit is counted, and which profession journals the user fills).
  */
-export function useJournals(region: "eu" | "us") {
+export function useJournals(region: RegionId) {
   const [enabled, setEnabled] = useSessionState<boolean>("journals:enabled", false);
   const [owned, setOwned] = useSessionState<OwnedJournals>("journals:owned", ALL_OWNED);
   const [data, setData] = useState<JournalData | null>(null);
