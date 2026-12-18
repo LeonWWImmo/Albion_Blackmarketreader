@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REGIONS, REGION_IDS, aodpBase, isRegionId, regionById } from "../_lib/regions.js";
+import { OFFERED_IDS, REGIONS, REGION_IDS, aodpBase, isRegionId, regionById } from "../_lib/regions.js";
 
 describe("regions", () => {
   it("lists Europe, America and Asia in this order", () => {
@@ -21,6 +21,11 @@ describe("regions", () => {
     expect(aodpBase("us")).toBe("https://west.albion-online-data.com/api/v2/stats");
     expect(aodpBase("asia")).toBe("https://east.albion-online-data.com/api/v2/stats");
     expect(regionById("asia").resetHour).toBe(23);
+  });
+
+  it("offers Europe and America to players; Asia only collects data until it is offered", () => {
+    expect(OFFERED_IDS).toEqual(["eu", "us"]);
+    expect(REGIONS.every((r) => typeof r.offered === "boolean")).toBe(true);
   });
 
   it("checks ids", () => {

@@ -39,7 +39,7 @@
 // The last ones are private per player (api/_lib/guildPrivate.js) and never reach the killboard.
 import { createHash } from "node:crypto";
 import { GameinfoError, PAGES_BUDGET_MS, TOP_RANGES, isBattleId, isGuildId, isRegion } from "./gameinfo.js";
-import { REGIONS, REGION_IDS } from "./regions.js";
+import { OFFERED_IDS, REGIONS, REGION_IDS } from "./regions.js";
 import { dailyReport, helloMessage, isWebhookUrl, zvzHello, zvzReport } from "./guildDiscord.js";
 import { handlePrivate } from "./guildPrivate.js";
 import { unitValue } from "./itemValue.js";
@@ -128,7 +128,7 @@ const SERVER_NAMES = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
  */
 function killboardDown(status, region) {
   const name = SERVER_NAMES[region];
-  const others = REGION_IDS.filter((id) => id !== region).map((id) => SERVER_NAMES[id]);
+  const others = OFFERED_IDS.filter((id) => id !== region).map((id) => SERVER_NAMES[id]);
   const other = others.length > 1 ? `${others.slice(0, -1).join(", ")} or ${others.at(-1)}` : others[0];
   const error = `Albion's API for ${name} is down right now. That is on Albion's side, not this site: no ${name} data until it is back. Try ${other} in the meantime.`;
   return { status, body: { error, down: region }, maxAge: 0 };
