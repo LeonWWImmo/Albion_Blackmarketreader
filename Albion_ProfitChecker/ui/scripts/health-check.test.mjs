@@ -149,13 +149,14 @@ describe("price coverage", () => {
     expect(coverageProblems("eu", [{ city: "Lymhurst", percent: 40 }, { city: "Fort Sterling", percent: 0 }]).level).toBe("fail");
   });
 
-  it("sorts the servers Europe, America, Asia", () => {
+  it("sorts the servers Europe, America; the public post leaves out a server not offered yet (Asia)", () => {
     const coverage = [{ region: "asia", cities: [{ city: "Lymhurst", percent: 40 }] }, { region: "us", cities: cityCoverage(data) }, { region: "eu", cities: [{ city: "Lymhurst", percent: 90 }] }];
     const html = coverageCardHtml({ at, coverage });
     expect(html.indexOf("Europe")).toBeLessThan(html.indexOf("America"));
-    expect(html.indexOf("America")).toBeLessThan(html.indexOf("Asia"));
+    expect(html).not.toContain("Asia");
     const lines = JSON.stringify(buildCoverageMessage({ coverage }));
-    expect(lines.indexOf("**America**")).toBeLessThan(lines.indexOf("**Asia** · 40% average"));
+    expect(lines.indexOf("**Europe**")).toBeLessThan(lines.indexOf("**America**"));
+    expect(lines).not.toContain("Asia");
     const grid = cardHtml({ ...report([ok("Data")]), coverage });
     expect(grid.indexOf(">EU<")).toBeLessThan(grid.indexOf(">US<"));
     expect(grid.indexOf(">US<")).toBeLessThan(grid.indexOf(">ASIA<"));

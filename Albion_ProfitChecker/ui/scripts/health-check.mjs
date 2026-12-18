@@ -15,7 +15,7 @@ import path from "node:path";
 import { connect } from "node:tls";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { JOBS } from "../api/cron.js";
-import { REGIONS, REGION_IDS, isRegionId } from "../api/_lib/regions.js";
+import { OFFERED_IDS, REGIONS, REGION_IDS, isRegionId } from "../api/_lib/regions.js";
 import { DATA_FILES, PENDING_FILES } from "./data-branch.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -671,10 +671,13 @@ export function cardHtml(report) {
 const SERVERS = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
 const meanPercent = (cities) => (cities.length ? cities.reduce((sum, c) => sum + c.percent, 0) / cities.length : 0);
 
+/** The servers the public coverage post shows: only those offered to players (regions.js). */
+export const publicCoverage = (report) => (report.coverage ?? []).filter((r) => OFFERED_IDS.includes(r.region)).sort(byRegion);
+
 /** The public price coverage picture: per server, the share of materials with a price in each city. */
 export function coverageCardHtml(report) {
   const date = new Date(report.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  const regions = [...(report.coverage ?? [])].sort(byRegion);
+  const regions = publicCoverage(report);
   const rows = regions
     .map((r) => {
       const avg = meanPercent(r.cities);
@@ -784,7 +787,7 @@ const DATA_CLIENT = "https://www.albion-online-data.com/";
 
 /** The public coverage post: the picture, one line per server, how players make it better. */
 export function buildCoverageMessage(report) {
-  const regions = [...(report.coverage ?? [])].sort(byRegion);
+  const regions = publicCoverage(report);
   const lines = regions.map((r) => {
     const worst = [...r.cities].sort((a, b) => a.percent - b.percent)[0];
     return `**${SERVERS[r.region] ?? r.region.toUpperCase()}** · ${Math.round(meanPercent(r.cities))}% average${worst ? ` · thinnest: ${worst.city} ${Math.round(worst.percent)}%` : ""}`;
