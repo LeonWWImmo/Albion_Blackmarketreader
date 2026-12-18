@@ -3,8 +3,8 @@
 -- keeps working. Run it before any Asia code (preview or main) writes to these tables.
 -- Safe to run twice: each check is dropped if present and added again.
 
-
 begin;
+
 alter table public.guilds drop constraint if exists guilds_region_check;
 alter table public.guilds add constraint guilds_region_check check (region in ('eu', 'us', 'asia'));
 
