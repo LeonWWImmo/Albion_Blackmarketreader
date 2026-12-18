@@ -2,6 +2,7 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler, { isValidSignature } from "../discord/interactions.js";
+import { COMMANDS } from "../_lib/discordCommands.js";
 
 const EU = "1566853201263861870";
 const US = "1566853202404573245";
@@ -173,15 +174,16 @@ describe("slash commands", () => {
     expect(calls).toEqual(["GET https://blackmarketreader.com/api/aodp/gold?region=eu"]);
   });
 
-  it("/gold without a server role answers for every server", async () => {
+  it("/gold without a server role answers for every offered server (Asia is not offered yet)", async () => {
     await call({ ...command("gold"), member: { user: { id: "42" }, roles: [] } });
-    expect(calls).toEqual(["eu", "us", "asia"].map((r) => `GET https://blackmarketreader.com/api/aodp/gold?region=${r}`));
+    expect(calls).toEqual(["eu", "us"].map((r) => `GET https://blackmarketreader.com/api/aodp/gold?region=${r}`));
   });
 
-  it("/bonus takes Asia when chosen", async () => {
+  it("/bonus does not offer Asia before it is offered: no choice, a sent value is ignored", async () => {
+    expect(JSON.stringify(COMMANDS)).not.toContain("Asia");
     const res = await call(command("bonus", TESTER, [{ name: "server", value: "asia" }]));
-    expect(JSON.stringify(res.body.data.components)).toContain("Asia");
-    expect(calls).toEqual(["GET https://blackmarketreader.com/api/aodp/festivities?region=asia"]);
+    expect(JSON.stringify(res.body.data.components)).not.toContain("Asia");
+    expect(calls).not.toContain("GET https://blackmarketreader.com/api/aodp/festivities?region=asia");
   });
 
   it("/bonus takes the chosen server and says when nothing is reported yet", async () => {

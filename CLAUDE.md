@@ -64,10 +64,17 @@ one is older than 6 hours (the ingest answer says its age). From another branch 
 The same job then runs `/api/market/alerts-run`: price alerts (premium, `api/_lib/priceAlerts.js`).
 **AODP rules** (100 requests/min and 300/5 min per IP, gzip, a 429 ignored = 5-min firewall ban): every data
 job asks AODP through `ui/api/_lib/aodpClient.js` (C# sync: `Services/AodpGate.cs`): at most 80/min and
-250/5 min, waits until `RateLimit-Reset` after a 429, stops after 3 in a row (the job fails, nothing is
-written). A throttled run leaves the GitHub warning "AODP throttled", shown by the health check
+250/5 min, waits until `RateLimit-Reset` after a 429, stops after 3 in a row (the job fails; that
+region writes nothing, regions finished before it are saved). A throttled run leaves the GitHub
+warning "AODP throttled", shown by the health check
 (`AODP_WORKFLOWS` in `scripts/health-check.mjs`: a new AODP workflow goes there). Never call AODP with a
 plain `fetch` in a job; the site's own proxy (`api/_lib/aodp.js`) caches and never retries.
+**Servers**: `ui/api/_lib/regions.js` is the only list (eu, us, asia: names, AODP and killboard hosts,
+daily reset hour; Asia resets at 23:00 UTC). Data jobs run for every region; `offered` decides what
+players see (site texts, bot choices). Asia (since 2026-12-18) collects data but is not offered yet:
+its UI is on branch `asia` (plan and release steps: `docs/asia-plan.md`). Asia syncs 13:15 and 18:15 UTC,
+its Discord daily 23:15 UTC (skipped while `DISCORD_WEBHOOK_ASIA` is missing). Asia files are
+`PENDING_FILES` in `scripts/data-branch.mjs` (a missing one is skipped, not an error) until it is offered.
 
 ## Commands (in `Albion_ProfitChecker/ui`)
 

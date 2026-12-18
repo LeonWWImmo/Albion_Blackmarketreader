@@ -20,8 +20,8 @@ Website: https://blackmarketreader.com
 
 ## Data (static JSON, CORS-enabled, GET only)
 
-Every dataset exists per region (game server) — replace `{region}` with `eu` (Europe), `us` (America)
-or `asia` (Asia). A value of 0 or a missing key means "no recent market listing".
+Every dataset exists per region — replace `{region}` with `eu` or `us`. A value of 0 or a missing
+key means "no recent market listing".
 
 ### Black Market
 - https://blackmarketreader.com/data/bm-crafter-{region}.json — `{ generatedAt, region, items: [[itemId, blackMarketSellPrice, soldPerDay], ...] }`. One row per tradable item id (e.g. `T5_2H_BOW@1`).

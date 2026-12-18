@@ -136,12 +136,12 @@ const ROUTES = [
     path: "gold-tracker",
     title: "Albion Online Gold Price Tracker & Gold Calculator | Blackmarket Reader",
     description:
-      "Live Albion Online gold price for Europe, America and Asia: silver per gold, 24h and 7-day change, a 90-day gold chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
+      "Live Albion Online gold price for Europe and America: silver per gold, 24h and 7-day change, a 90-day gold chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
     keywords: "Albion Online gold price, Albion gold, Albion gold tracker, Albion Online gold calculator, Albion gold to silver, Albion silver to gold, Albion gold chart, Albion Premium silver, Albion Online Gold Rechner",
     h1: "Albion Online Gold Price Tracker & Gold Calculator",
     ogImage: `${SITE}/picture/gold-tracker-preview.png`,
     intro:
-      "Track the Albion Online gold price on the Europe, America and Asia servers. See silver per gold right now, the 24-hour and 7-day change, a 90-day gold chart, whether gold is cheap or expensive compared with the last 30 days, the hours and weekdays when gold has been cheapest, and convert gold to silver and back with the gold calculator, including what 30 days of Premium (3,750 gold) cost in silver.",
+      "Track the Albion Online gold price on the Europe and America servers. See silver per gold right now, the 24-hour and 7-day change, a 90-day gold chart, whether gold is cheap or expensive compared with the last 30 days, the hours and weekdays when gold has been cheapest, and convert gold to silver and back with the gold calculator, including what 30 days of Premium (3,750 gold) cost in silver.",
   },
   {
     path: "loot-split",

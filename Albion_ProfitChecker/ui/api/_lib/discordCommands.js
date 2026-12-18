@@ -7,11 +7,13 @@ import {
   REGIONS, SITE, VERDICT, activeCraftBonuses, bonusLink, fetchJson, formatPct, formatSilver,
   goldSummary, nextDailyReset, priceBar, unix, weeklyEvents
 } from "./discordData.js";
+import { OFFERED_IDS } from "./regions.js";
 
 const EPHEMERAL = 1 << 6;
 const API_TIMEOUT_MS = 2000;
 const V2 = 1 << 15;
-const REGION_IDS = Object.keys(REGIONS);
+// only the servers players are offered (regions.js): a server still being tested is not a choice
+const REGION_IDS = Object.keys(REGIONS).filter((id) => OFFERED_IDS.includes(id));
 const REGION_OPTION = {
   type: 3,
   name: "server",
@@ -37,7 +39,7 @@ export function card(color, components) {
 /** The regions to answer for: the chosen one, else the asker's server role, else all of them. */
 export function regionsFor(interaction, roles) {
   const chosen = interaction.data?.options?.find((o) => o.name === "server")?.value;
-  if (Object.hasOwn(REGIONS, chosen)) return [chosen];
+  if (REGION_IDS.includes(chosen)) return [chosen];
   const own = Object.keys(roles).filter((region) => roles[region] && interaction.member?.roles?.includes(roles[region]));
   return own.length === 1 ? own : REGION_IDS;
 }
