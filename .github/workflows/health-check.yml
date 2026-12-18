@@ -17,6 +17,8 @@ permissions:
   contents: read
   actions: read
   deployments: read
+  # the "AODP throttled" warnings of the data jobs (check-run annotations)
+  checks: read
 
 concurrency:
   group: health-check

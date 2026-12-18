@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { createAodpClient, packIds } from "../api/_lib/aodpClient.js";
 
 const REGIONS = {
   us: "west",
@@ -11,20 +12,11 @@ const TIERS = [4, 5, 6, 7, 8];
 const ENCHANTS = [0, 1, 2, 3, 4];
 const MATERIAL_BASES = new Set(["METALBAR", "PLANKS", "CLOTH", "LEATHER", "STONEBLOCK"]);
 const MAX_PRICE_AGE_DAYS = 30;
-const BATCH_SIZE = 40;
-const BATCH_DELAY_MS = 250;
-const MAX_RETRIES = 5;
-const SINGLE_ITEM_RETRIES = 4;
-const SINGLE_ITEM_DELAY_MS = 15000;
-const REGION_DELAY_MS = 20000;
+const aodp = createAodpClient();
 
 const rootDir = process.cwd();
 const publicDataDir = path.join(rootDir, "public", "data");
 const recipesPath = path.join(rootDir, "public", "items-categorized-crafting.json");
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 function normalizeMaterialBase(raw) {
   return String(raw || "")
@@ -54,28 +46,8 @@ function parseApiDate(raw) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-async function fetchPriceBatch(host, itemIds, cities) {
-  const url = `https://${host}.albion-online-data.com/api/v2/stats/prices/${itemIds.map(encodeURIComponent).join(",")}.json?locations=${encodeURIComponent(cities.join(","))}`;
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
-    const response = await fetch(url, {
-      headers: {
-        "accept-encoding": "gzip"
-      }
-    });
-
-    if (response.ok) return response.json();
-
-    if (response.status === 429 && attempt < MAX_RETRIES) {
-      const retryAfter = Number(response.headers.get("retry-after") || 0);
-      const delayMs = retryAfter > 0 ? retryAfter * 1000 : Math.min(8000, 1000 * (attempt + 1));
-      await sleep(delayMs);
-      continue;
-    }
-
-    throw new Error(`price request failed: ${response.status} ${response.statusText}`);
-  }
-  throw new Error("price request failed after retries");
-}
+const priceUrl = (host, itemIds, cities) =>
+  `https://${host}.albion-online-data.com/api/v2/stats/prices/${itemIds.map(encodeURIComponent).join(",")}.json?locations=${encodeURIComponent(cities.join(","))}`;
 
 function pickBestPrices(rows) {
   const best = new Map();
@@ -112,43 +84,13 @@ function pickBestPrices(rows) {
   return best;
 }
 
-async function fetchBatchWithFallback(host, itemIds, cities, singleItemAttempt = 0) {
-  try {
-    return await fetchPriceBatch(host, itemIds, cities);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    const isRateLimited = message.includes("429");
-    if (!isRateLimited) throw error;
-
-    if (itemIds.length <= 1) {
-      if (singleItemAttempt >= SINGLE_ITEM_RETRIES) throw error;
-      await sleep(SINGLE_ITEM_DELAY_MS * (singleItemAttempt + 1));
-      return fetchBatchWithFallback(host, itemIds, cities, singleItemAttempt + 1);
-    }
-
-    const midpoint = Math.ceil(itemIds.length / 2);
-    const firstHalf = itemIds.slice(0, midpoint);
-    const secondHalf = itemIds.slice(midpoint);
-    const firstRows = await fetchBatchWithFallback(host, firstHalf, cities);
-    await sleep(BATCH_DELAY_MS);
-    const secondRows = await fetchBatchWithFallback(host, secondHalf, cities);
-    return [...firstRows, ...secondRows];
-  }
-}
-
+// as many ids per request as the URL takes; the client keeps AODP's limits and waits out a 429
 async function fetchAllPrices(host, itemIds, cities) {
   const best = new Map();
-
-  for (let i = 0; i < itemIds.length; i += BATCH_SIZE) {
-    const batch = itemIds.slice(i, i + BATCH_SIZE);
-    const rows = await fetchBatchWithFallback(host, batch, cities);
-    const batchBest = pickBestPrices(rows);
-    for (const [key, value] of batchBest) best.set(key, value);
-
-    const hasMore = i + BATCH_SIZE < itemIds.length;
-    if (hasMore) await sleep(BATCH_DELAY_MS);
+  for (const batch of packIds(itemIds, (ids) => priceUrl(host, ids, cities))) {
+    const rows = await aodp.getJson(priceUrl(host, batch, cities));
+    for (const [key, value] of pickBestPrices(rows)) best.set(key, value);
   }
-
   return best;
 }
 
@@ -350,8 +292,8 @@ async function refreshRegion(region) {
 const requested = process.argv.slice(2);
 const regions = requested.length ? requested : Object.keys(REGIONS);
 
-for (const region of regions) {
-  await refreshRegion(region);
-  const hasMore = region !== regions[regions.length - 1];
-  if (hasMore) await sleep(REGION_DELAY_MS);
+try {
+  for (const region of regions) await refreshRegion(region);
+} finally {
+  aodp.report();
 }

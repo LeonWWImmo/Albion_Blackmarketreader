@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ago, auditSummary, buildCard, buildCoverageMessage, cardHtml, cityCoverage, coverageCardHtml, coverageProblems, dailyPost, gameDayStart, killboardSection, oldErrorPosts, overall } from "./health-check.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { AODP_WORKFLOWS, aodpThrottles, ago, auditSummary, buildCard, buildCoverageMessage, cardHtml, cityCoverage, coverageCardHtml, coverageProblems, dailyPost, gameDayStart, killboardSection, oldErrorPosts, overall } from "./health-check.mjs";
 
 const at = Date.parse("2026-11-04T14:02:00Z");
 const ok = (label) => ({ label, status: "ok", value: "1/1", caption: "fine", summary: "1/1 fine", problems: [] });
@@ -189,5 +192,28 @@ describe("oldErrorPosts", () => {
   it("picks only the bot's own posts older than 30 days, never pinned ones", () => {
     const messages = [post("new", 2), post("old", 31), post("edge", 30), post("pinned", 40, { pinned: true }), post("human", 40, { author: { id: "king" } })];
     expect(oldErrorPosts(messages, "bot", now).map((m) => m.id)).toEqual(["old"]);
+  });
+});
+
+describe("AODP throttle warnings", () => {
+  const workflows = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../.github/workflows");
+
+  it("picks the AODP warnings out of a run's annotations", () => {
+    const notes = [
+      { title: "AODP throttled", message: "AODP: 120 requests, 1 throttled (429), waited 9 s" },
+      { title: "Node.js 20 actions are deprecated", message: "..." },
+      { title: null, message: "x" }
+    ];
+    expect(aodpThrottles(notes)).toEqual(["AODP: 120 requests, 1 throttled (429), waited 9 s"]);
+    expect(aodpThrottles([])).toEqual([]);
+    expect(aodpThrottles(undefined)).toEqual([]);
+  });
+
+  it("watches every workflow that asks AODP, and only existing ones", () => {
+    const files = readdirSync(workflows).filter((f) => f.endsWith(".yml"));
+    for (const file of AODP_WORKFLOWS) expect(files).toContain(file);
+    // a workflow running the C# sync or one of the AODP scripts must be in the list (an Asia job too)
+    const asks = files.filter((f) => /dotnet run -- --run-once|refresh[-:](crafting-data|food-potion-data|journal-prices|raw-material-prices)|market-live\.mjs/.test(readFileSync(path.join(workflows, f), "utf8")));
+    expect(asks.filter((f) => f !== "test-two-items.yml").sort()).toEqual([...AODP_WORKFLOWS].sort());
   });
 });

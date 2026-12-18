@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -15,6 +16,14 @@ namespace AlbionProfitChecker.Services
     {
         private readonly HttpClient _http;
         private readonly string _apiBase;
+        private readonly AodpGate _gate;
+        public const string UserAgent = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
+        /// <summary>
+        /// Each item's history per location, asked once per run: the sync needs the Black Market history
+        /// of an item for every city it checks, and it is the same answer each time. Failed calls and empty
+        /// answers are not kept: those are asked again, as before (the --history-retries retry).
+        /// </summary>
+        private readonly ConcurrentDictionary<string, Lazy<Task<List<HistoryPoint>?>>> _history = new(StringComparer.OrdinalIgnoreCase);
         private const int MAX_PRICE_AGE_DAYS = 90; 
         private static readonly JsonSerializerOptions _jsonOptions = new()
         {
@@ -22,8 +31,9 @@ namespace AlbionProfitChecker.Services
             NumberHandling = JsonNumberHandling.AllowReadingFromString
         };
 
-        public AlbionApiService(HttpClient? http = null, string? apiBase = null)
+        public AlbionApiService(HttpClient? http = null, string? apiBase = null, AodpGate? gate = null)
         {
+            _gate = gate ?? AodpGate.Shared;
             if (http != null)
             {
                 _http = http;
@@ -35,6 +45,7 @@ namespace AlbionProfitChecker.Services
                     AutomaticDecompression = DecompressionMethods.All
                 };
                 _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(20) };
+                _http.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
             }
 
             _apiBase = (apiBase ?? "https://west.albion-online-data.com/api/v2/stats").TrimEnd('/');
@@ -47,7 +58,7 @@ namespace AlbionProfitChecker.Services
         public async Task<(int price, DateTime? dateUtc)> GetSellPriceMinAsync(string itemId, string location)
         {
             var url = $"{_apiBase}/prices/{Uri.EscapeDataString(itemId)}.json?locations={Uri.EscapeDataString(location)}";
-            using var resp = await _http.GetAsync(url);
+            using var resp = await _gate.GetAsync(_http, url);
             if (!resp.IsSuccessStatusCode)
             {
                 Console.WriteLine($"WARN: Price {url} -> {(int)resp.StatusCode}");
@@ -99,15 +110,41 @@ namespace AlbionProfitChecker.Services
 
         /// <summary>
         /// Holt Tages-Historie (avg_price, item_count) der letzten 'days' Tage (alle Qualities).
+        /// AODP wird pro Item und Location nur einmal pro Lauf gefragt (_history).
         /// </summary>
         public async Task<List<HistoryPoint>> GetHistoryAsync(string itemId, string location, int days = 14)
+        {
+            var key = $"{itemId}|{location}";
+            var entry = _history.GetOrAdd(key, _ => new Lazy<Task<List<HistoryPoint>?>>(() => FetchHistoryAsync(itemId, location)));
+            List<HistoryPoint>? all;
+            try
+            {
+                all = await entry.Value;
+            }
+            catch
+            {
+                _history.TryRemove(new KeyValuePair<string, Lazy<Task<List<HistoryPoint>?>>>(key, entry));
+                throw;
+            }
+            if (all == null || all.Count == 0)
+            {
+                // failed or empty: not kept, a later call asks again
+                _history.TryRemove(new KeyValuePair<string, Lazy<Task<List<HistoryPoint>?>>>(key, entry));
+                return new();
+            }
+            var cutoff = DateTime.UtcNow.AddDays(-days);
+            return all.Where(p => p.Timestamp.ToUniversalTime() >= cutoff).ToList();
+        }
+
+        /// <summary>Every history point AODP has for the item at the location, or null when the call failed.</summary>
+        private async Task<List<HistoryPoint>?> FetchHistoryAsync(string itemId, string location)
         {
             var url = $"{_apiBase}/history/{Uri.EscapeDataString(itemId)}.json?locations={Uri.EscapeDataString(location)}&time-scale=24";
             for (int attempt = 1; attempt <= 3; attempt++)
             {
                 try
                 {
-                    using var resp = await _http.GetAsync(url);
+                    using var resp = await _gate.GetAsync(_http, url);
                     if (resp.IsSuccessStatusCode)
                     {
                         var json = await resp.Content.ReadAsStringAsync();
@@ -129,7 +166,6 @@ namespace AlbionProfitChecker.Services
                                 var avgP = row.TryGetProperty("avg_price", out var apEl) && apEl.TryGetInt32(out var apVal) ? apVal : 0;
 
                                 if (!DateTime.TryParse(tsStr, out var ts)) continue;
-                                if (ts.ToUniversalTime() < DateTime.UtcNow.AddDays(-days)) continue;
 
                                 points.Add(new HistoryPoint
                                 {
@@ -143,15 +179,9 @@ namespace AlbionProfitChecker.Services
                         return points;
                     }
 
-                    if ((int)resp.StatusCode == 429)
-                    {
-                        if (attempt < 3)
-                            await Task.Delay(800);
-                        continue; // leise weiterprobieren
-                    }
-
+                    // a 429 never gets here: the gate waits it out (or stops the job)
                     Console.WriteLine($"WARN: History {url} -> {(int)resp.StatusCode}");
-                    return new();
+                    return null;
                 }
                 catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException or IOException or JsonException)
                 {
@@ -163,11 +193,11 @@ namespace AlbionProfitChecker.Services
                         continue;
                     }
                     Console.WriteLine($"WARN: History {url} -> {ex.GetType().Name}: {ex.Message}");
-                    return new();
+                    return null;
                 }
             }
 
-            return new();
+            return null;
         }
 
         /// <summary>
@@ -204,14 +234,10 @@ namespace AlbionProfitChecker.Services
             {
                 try
                 {
-                    using var resp = await _http.GetAsync(url);
+                    using var resp = await _gate.GetAsync(_http, url);
                     if (!resp.IsSuccessStatusCode)
                     {
-                        if ((int)resp.StatusCode == 429 && attempt < 3)
-                        {
-                            await Task.Delay(800);
-                            continue;
-                        }
+                        // a 429 never gets here: the gate waits it out (or stops the job)
                         Console.WriteLine($"WARN: Prices {url} -> {(int)resp.StatusCode}");
                         return result;
                     }

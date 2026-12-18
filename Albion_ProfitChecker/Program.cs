@@ -89,7 +89,20 @@ internal static class Program
             return;
         }
 
-        await RunPipelineAsync(options);
+        try
+        {
+            await RunPipelineAsync(options);
+        }
+        catch (AodpStopException ex)
+        {
+            // nothing was written: the job fails and the old data stays
+            Console.WriteLine($"STOP: {ex.Message}");
+            Environment.ExitCode = 1;
+        }
+        finally
+        {
+            AodpGate.Shared.Report();
+        }
     }
 
     private static async Task RunServerAsync(Options options)
@@ -325,10 +338,11 @@ internal static class Program
                         ));
                     }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not AodpStopException)
                 {
                     // One item's API timeout / network blip / parse error must never kill the
-                    // whole run. Log and skip; the remaining items keep processing.
+                    // whole run. Log and skip; the remaining items keep processing. AODP throttling
+                    // us again and again (AodpStopException) does stop it: nothing is written.
                     Console.WriteLine($"WARN {city} {v.ItemId} skipped: {ex.GetType().Name}: {ex.Message}");
                 }
                 finally

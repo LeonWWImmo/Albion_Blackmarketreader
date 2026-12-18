@@ -33,6 +33,21 @@ const STALE_HOURS = 48;
 const WEEKLY = new Set(["db-backup.yml"]);
 const staleHours = (file) => (WEEKLY.has(file) ? 8 * 24 : STALE_HOURS);
 const SITE_PATH = "Albion_ProfitChecker/ui";
+// the jobs that ask AODP: a run AODP throttled leaves the warning "AODP throttled" (api/_lib/aodpClient.js,
+// Albion_ProfitChecker/Services/AodpGate.cs). We wait as AODP asks, so one is no harm, but it means a
+// job came close to the limits; a job AODP kept throttling stops and its run fails.
+export const AODP_WORKFLOWS = new Set([
+  "market-live.yml",
+  "crafting-results-prices.yml",
+  "food-potion-prices.yml",
+  "journal-prices.yml",
+  "materials-prices-by-city.yml",
+  "daily-data-sync-1.yml",
+  "daily-data-sync-2.yml",
+  "daily-data-sync-eu-1.yml",
+  "daily-data-sync-eu-2.yml"
+]);
+const AODP_THROTTLED = "AODP throttled";
 // the website check stops retrying after this, so the report is always written in time
 const WEBSITE_BUDGET_MS = 10 * 60000;
 
@@ -95,13 +110,28 @@ const workflowFiles = () =>
       return { file, name: /^name:\s*(.+)$/m.exec(text)?.[1].trim() ?? file, scheduled: cronWorkflows.has(file) || /^\s*schedule:/m.test(text) };
     });
 
+/** The messages of a run's "AODP throttled" warnings (GitHub check-run annotations). */
+export const aodpThrottles = (annotations) => (Array.isArray(annotations) ? annotations.filter((a) => a?.title === AODP_THROTTLED).map((a) => a.message) : []);
+
+/** The "AODP throttled" warnings of the runs that ended in the last 24 hours. */
+async function throttledToday(runs, now) {
+  const found = [];
+  for (const run of runs.filter((r) => now - Date.parse(r.updated_at) < 24 * HOUR)) {
+    const { jobs } = await github(`/actions/runs/${run.id}/jobs`);
+    for (const job of jobs) found.push(...aodpThrottles(await github(`/check-runs/${job.id}/annotations`)));
+  }
+  return found;
+}
+
 async function checkGithub(now) {
   // not itself: a failed check would fail every next one ("last run failed"), and its card is the report
   const watched = workflowFiles().filter((w) => (w.scheduled || w.file === "discord-changelog.yml") && w.file !== "discord-daily.yml" && w.file !== "health-check.yml");
   const problems = [];
+  const warnings = [];
   let healthy = 0;
   for (const w of watched) {
-    const { workflow_runs: runs } = await github(`/actions/workflows/${w.file}/runs?branch=main&per_page=15&exclude_pull_requests=true`);
+    // the AODP jobs: enough runs for the throttle check to see 24 hours (market-live runs every 30 min)
+    const { workflow_runs: runs } = await github(`/actions/workflows/${w.file}/runs?branch=main&per_page=${AODP_WORKFLOWS.has(w.file) ? 60 : 15}&exclude_pull_requests=true`);
     const done = runs.filter((r) => r.status === "completed");
     const found = [];
     if (done[0] && ["failure", "timed_out", "startup_failure"].includes(done[0].conclusion)) found.push(`${w.name}: last run failed`);
@@ -112,8 +142,17 @@ async function checkGithub(now) {
     }
     problems.push(...found);
     if (!found.length) healthy++;
+    if (AODP_WORKFLOWS.has(w.file)) {
+      try {
+        const throttles = await throttledToday(done, now);
+        if (throttles.length) warnings.push(`${w.name}: AODP throttled it in the last 24 h (${throttles.length}x; ${throttles[0]})`);
+      } catch (error) {
+        warnings.push(`${w.name}: AODP throttle check failed (${error.message})`);
+      }
+    }
   }
-  return section("GitHub", problems.length ? "fail" : "ok", { value: `${healthy}/${watched.length}`, caption: "workflows healthy", problems });
+  const status = problems.length ? "fail" : warnings.length ? "warn" : "ok";
+  return section("GitHub", status, { value: `${healthy}/${watched.length}`, caption: "workflows healthy", problems: [...problems, ...warnings] });
 }
 
 async function checkVercel(now) {

@@ -94,4 +94,10 @@ describe("test runs stay off the live data", () => {
     const text = readFileSync(path.join(ROOT, "../../.github/workflows/merge-results.yml"), "utf8");
     expect(text).toMatch(/if: github\.ref == 'refs\/heads\/main'/);
   });
+
+  it("the live market job writes the snapshot and checks the alerts only on main", () => {
+    const text = readFileSync(path.join(ROOT, "../../.github/workflows/market-live.yml"), "utf8");
+    expect(text).toContain("MARKET_DRY: ${{ github.ref != 'refs/heads/main' && '1' || '' }}");
+    expect(text).toContain("if: always() && github.ref == 'refs/heads/main'");
+  });
 });

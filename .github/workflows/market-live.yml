@@ -46,10 +46,12 @@ jobs:
         env:
           MARKET_SECRET: ${{ secrets.ACTIONS_CRON_SECRET }}
           MARKET_VOLUME: ${{ inputs.volume && '1' || '' }}
+          # a test run from another branch only fetches and prints: the live snapshot stays as it is
+          MARKET_DRY: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
         run: node scripts/market-live.mjs
       # price alerts (premium): checked against fresh AODP prices, also when the snapshot failed
       - name: Check the price alerts
-        if: always()
+        if: always() && github.ref == 'refs/heads/main'
         env:
           SECRET: ${{ secrets.ACTIONS_CRON_SECRET }}
         run: |

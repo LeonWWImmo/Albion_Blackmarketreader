@@ -7,6 +7,7 @@
 // MARKET_REGIONS (default "eu,us"), MARKET_VOLUME=1 to force the volume, MARKET_DRY=1 to only print.
 import { readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
+import { createAodpClient } from "../api/_lib/aodpClient.js";
 import { allLiveIds, fetchLive, LIVE_REGIONS } from "../api/_lib/marketLive.js";
 
 const VOLUME_EVERY_H = 6;
@@ -22,6 +23,8 @@ const regions = (process.env.MARKET_REGIONS || LIVE_REGIONS.join(",")).split(","
 const forceVolume = process.env.MARKET_VOLUME === "1";
 const SLACK_MS = 15 * 60_000;
 const volumeStale = (volumeAt) => !volumeAt || Date.now() - Date.parse(volumeAt) > VOLUME_EVERY_H * 3600_000 - SLACK_MS;
+// one client for the whole job: every region's requests count against the same limits
+const aodp = createAodpClient();
 
 if (!secret && !dry) {
   console.error("MARKET_SECRET is missing");
@@ -41,7 +44,7 @@ console.log(`${ids.length} items, regions ${regions.join(", ")}, volume ${forceV
 
 async function send(region, part) {
   const started = Date.now();
-  const body = { region, [part]: await fetchLive(region, ids, part) };
+  const body = { region, [part]: await fetchLive(region, ids, part, { client: aodp }) };
   const json = JSON.stringify(body);
   console.log(`${region}: ${Object.keys(body[part]).length} items with ${part}, ${Math.round(json.length / 1024)} KB, ${Math.round((Date.now() - started) / 1000)} s`);
   if (dry) return null;
@@ -63,9 +66,10 @@ for (const region of regions) {
     const stored = await send(region, "prices");
     if (forceVolume || (stored && volumeStale(stored.volumeAt))) await send(region, "volume");
   } catch (err) {
-    // one region failing must not stop the other
+    // one region failing must not stop the other (after an AodpStop the client asks nothing more)
     failed = true;
     console.error(`${region}: ${err instanceof Error ? err.message : err}`);
   }
 }
+aodp.report();
 process.exit(failed ? 1 : 0);
