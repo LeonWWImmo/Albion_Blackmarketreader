@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { fetchGoldHistory, type GoldRegion } from "../features/gold-tracker/useGoldHistory";
+import { REGION_IDS } from "@shared/region/regions";
 import "./community.css";
 
 const INVITE = "https://discord.gg/HF2Ctg73m5";
@@ -104,6 +105,7 @@ const TABS: ReadonlyArray<Tab> = [
             <p className="cm-kicker">ONLY YOU CAN SEE THIS</p>
             <p className="cm-line">🇪🇺 Europe · <b>{silver(prices.eu)}</b> silver</p>
             <p className="cm-line">🇺🇸 America · <b>{silver(prices.us)}</b> silver</p>
+            <p className="cm-line">🌏 Asia · <b>{prices.asia ? silver(prices.asia) : "live"}</b> silver</p>
             <p className="cm-muted">Also: /bonus for today's crafting bonus</p>
           </div>
         </Message>
@@ -145,7 +147,7 @@ export function CommunityPage() {
   // the real gold price for the preview; on an error the preview keeps its example number
   useEffect(() => {
     let alive = true;
-    for (const region of ["eu", "us"] as const) {
+    for (const region of REGION_IDS) {
       fetchGoldHistory(region)
         .then((history) => alive && setPrices((p) => ({ ...p, [region]: history.points[history.points.length - 1][1] })))
         .catch(() => undefined);
@@ -205,6 +207,7 @@ export function CommunityPage() {
             <p className="cm-cat">📊 LIVE</p>
             <p className="cm-voice">💰 Gold EU · {prices.eu ? silver(prices.eu) : "live"}</p>
             <p className="cm-voice">💰 Gold US · {prices.us ? silver(prices.us) : "live"}</p>
+            <p className="cm-voice">💰 Gold ASIA · {prices.asia ? silver(prices.asia) : "live"}</p>
             <p className="cm-cat">CHANNELS</p>
             {TABS.map((t, i) => (
               <button

@@ -334,7 +334,7 @@ export function LandingPage() {
               <span className="section-eyebrow">Gold Tracker</span>
               <h2>Gold, live</h2>
               <p>
-                The gold price for Europe and America, every hour. A 90-day chart, whether now is a good moment to buy,
+                The gold price for Europe, America and Asia, every hour. A 90-day chart, whether now is a good moment to buy,
                 and a calculator that turns gold into silver and back.
               </p>
               <ul className="demo-points">
@@ -409,7 +409,7 @@ export function LandingPage() {
               <span className="section-eyebrow">Guild Tools</span>
               <h2>Run your guild. Not spreadsheets.</h2>
               <p>
-                Search any guild on Europe or America and see who plays, who went quiet and who left, its fights and
+                Search any guild on Europe, America or Asia and see who plays, who went quiet and who left, its fights and
                 its killboard. Mark your guild for daily snapshots, regear after a ZvZ and split the loot from the chest
                 log.
               </p>
@@ -672,7 +672,7 @@ export function LandingPage() {
               <details>
                 <summary>Where can I check the Albion Online gold price?</summary>
                 <p>
-                  In the <a href="/gold-tracker">Gold Tracker</a>: the live gold price for Europe and America, updated
+                  In the <a href="/gold-tracker">Gold Tracker</a>: the live gold price for Europe, America and Asia, updated
                   hourly, with a 90-day chart, a buy-or-wait signal and a gold to silver calculator. It also shows what
                   30 days of Premium (3,750 gold) cost in silver.
                 </p>
@@ -695,7 +695,7 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Which regions are available?</summary>
-                <p>America and Europe. You choose the region after login.</p>
+                <p>Europe, America and Asia. You choose the region after login.</p>
               </details>
               <details>
                 <summary>Is this official from Sandbox Interactive?</summary>
