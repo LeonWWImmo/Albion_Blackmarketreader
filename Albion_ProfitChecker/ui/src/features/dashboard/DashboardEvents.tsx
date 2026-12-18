@@ -50,7 +50,7 @@ export function DashboardEvents({ festivities }: { festivities: FestivitiesState
               </Link>
             ))}
           </div>
-          <span className="dash-event-meta">New bonus in {formatCountdown(nextDailyReset(now), now)}</span>
+          <span className="dash-event-meta">New bonus in {formatCountdown(nextDailyReset(now, festivities.resetHour), now)}</span>
         </div>
       ) : null}
       {headline ? (

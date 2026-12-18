@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import type { Region } from "@shared/types";
+import { parseRegion, regionName } from "@shared/region/regions";
 import { useSeo } from "../../shared/seo/useSeo";
 import { shortPrice } from "../price-checker/ui/format";
 import { GuildApiError, guildPath, itemIcon, slugOf, type BattleGuild, type BattlePlayer, type BattleReport, type BattleSide } from "./api";
@@ -29,7 +30,7 @@ const PLAYERS_SHOWN = 50;
 const SIDES_SHOWN = 8;
 const KILLS_SHOWN = 30;
 
-const serverName = (region: Region) => (region === "eu" ? "EUROPE" : "AMERICA");
+const serverName = (region: Region) => regionName(region).toUpperCase();
 
 function duration(start: string, end: string): string {
   const minutes = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 60_000));
@@ -44,7 +45,7 @@ export function BattlePage() {
 function BattleRoute() {
   const params = useParams();
   const [search] = useSearchParams();
-  const region: Region | null = params.region === "eu" || params.region === "us" ? params.region : null;
+  const region: Region | null = parseRegion(params.region);
   const id = /^[1-9]\d{0,14}$/.test(params.id ?? "") ? Number(params.id) : null;
   // keyed: another fight under this route never shows the last one's report
   return <BattleBody key={`${region}/${id}`} region={region} id={id} focus={search.get("guild")} />;

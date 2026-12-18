@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { COVERAGE_DISCORD, ageText, coverageLevel, loadCoverage, type RegionCoverage } from "./coverageData";
 import "./PriceCoverage.css";
+import { regionName, type RegionId } from "../region/regions";
 
 /**
  * Account panel section: how many materials have a price in each city of the chosen server, the
  * same numbers the daily check posts to the public Discord channel. Loads when the panel opens.
  */
-export function PriceCoverage({ region, open }: { region: "eu" | "us"; open: boolean }) {
+export function PriceCoverage({ region, open }: { region: RegionId; open: boolean }) {
   const [state, setState] = useState<{ region: string; data: RegionCoverage | null; failed: boolean } | null>(null);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function PriceCoverage({ region, open }: { region: "eu" | "us"; open: boo
     <div className="panel-section pcov">
       <h4>Price coverage</h4>
       <p className="pcov-note">
-        Materials with a price, per city on {region === "eu" ? "Europe" : "America"}
+        Materials with a price, per city on {regionName(region)}
         {age ? ` · prices from ${age} ago` : ""}
       </p>
       {current?.data ? (

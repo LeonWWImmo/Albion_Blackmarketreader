@@ -1,5 +1,6 @@
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import type { Region, UserProfile } from "../types";
+import { parseRegion } from "../region/regions";
 
 export interface AuthServiceConfig {
   supabaseUrl: string;
@@ -104,8 +105,7 @@ export class AuthService {
   }
 
   private normalizeRegion(value: unknown): Region | null {
-    const region = String(value || "").toLowerCase();
-    return region === "eu" || region === "us" ? region : null;
+    return parseRegion(value);
   }
 
   private async getProfilePreferences(userId: string): Promise<{ avatar: string | null; region: Region | null } | null> {

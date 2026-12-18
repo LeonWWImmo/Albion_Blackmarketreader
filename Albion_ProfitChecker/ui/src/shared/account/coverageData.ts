@@ -1,3 +1,5 @@
+import type { RegionId } from "../region/regions";
+
 /** Opens the public #📊-price-coverage channel, where the daily check posts the same numbers. */
 export const COVERAGE_DISCORD = "https://discord.gg/HtD2wJaMSj";
 
@@ -33,7 +35,7 @@ export type RegionCoverage = { cities: CityCoverage[]; generatedAt: string | nul
 const cache = new Map<string, Promise<RegionCoverage>>();
 
 /** The coverage of one server, loaded once per page view. */
-export function loadCoverage(region: "eu" | "us"): Promise<RegionCoverage> {
+export function loadCoverage(region: RegionId): Promise<RegionCoverage> {
   let pending = cache.get(region);
   if (!pending) {
     pending = fetch(`/data/materials-cities-${region}.json`)

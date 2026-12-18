@@ -6,6 +6,7 @@ import {
   type FestivitiesSnapshot,
   type WeeklyEvent
 } from "../albion/festivities";
+import { REGIONS, type RegionId } from "../region/regions";
 
 export type FestivitiesState = {
   /** "loading" until the first answer, "error" when the snapshot could not be loaded. */
@@ -16,6 +17,8 @@ export type FestivitiesState = {
   readonly weekly: ReadonlyArray<WeeklyEvent>;
   /** Clock the lists were computed for (ms); ticks every minute so countdowns stay current. */
   readonly now: number;
+  /** The hour (UTC) the game day starts on this server: the daily bonuses change then. */
+  readonly resetHour: number;
 };
 
 /** The server caches for 10 minutes; asking more often only returns the same snapshot. */
@@ -72,7 +75,7 @@ function fetchSnapshot(region: string): Promise<FestivitiesSnapshot> {
  * has no confirmed snapshot (it needs several players reporting the same events), the lists stay
  * empty and `confirmed` is false, so the tools fall back to the manual setting.
  */
-export function useFestivities(region: "eu" | "us"): FestivitiesState {
+export function useFestivities(region: RegionId): FestivitiesState {
   const [now, setNow] = useState(() => Date.now());
   const [loaded, setLoaded] = useState<{ region: string; snapshot: FestivitiesSnapshot | null; failed: boolean; at: number }>(() => {
     const cached = readCache(region, Date.now());
@@ -131,7 +134,8 @@ export function useFestivities(region: "eu" | "us"): FestivitiesState {
       confirmed: Boolean(snapshot?.confirmed),
       craftBonuses: lastLists.current.craftBonuses,
       weekly: lastLists.current.weekly,
-      now
+      now,
+      resetHour: REGIONS.find((r) => r.id === region)?.resetHour ?? 10
     };
   }, [loaded, region, now]);
 }

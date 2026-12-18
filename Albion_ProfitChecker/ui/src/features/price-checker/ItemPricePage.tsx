@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useSessionState } from "../../shared";
 import { useSeo } from "../../shared/seo/useSeo";
 import type { Region } from "@shared/types";
+import { REGIONS } from "@shared/region/regions";
 import { lastDays, seriesFor, soldPerDay } from "./core/history";
 import { categoryLabel, craftingCalculatorPath, familyKey, iconUrl, type ItemEntry, type ItemIndex } from "./core/items";
 import { MARKETS, bestFlip, bestInstantSell, cheapestBuy, marketQuotes, type QuoteRow } from "./core/quotes";
@@ -143,9 +144,9 @@ function ItemView({ index, item, region, setRegion }: { index: ItemIndex; item: 
           </div>
           <div className="pc-head-actions">
             <div className="pc-seg" role="group" aria-label="Server">
-              {(["eu", "us"] as const).map((r) => (
-                <button key={r} type="button" className={region === r ? "is-on" : ""} aria-pressed={region === r} onClick={() => setRegion(r)}>
-                  {r.toUpperCase()}
+              {REGIONS.map((r) => (
+                <button key={r.id} type="button" className={region === r.id ? "is-on" : ""} aria-pressed={region === r.id} onClick={() => setRegion(r.id)}>
+                  {r.short}
                 </button>
               ))}
             </div>

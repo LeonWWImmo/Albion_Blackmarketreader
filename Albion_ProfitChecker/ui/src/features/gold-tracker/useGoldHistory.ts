@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import type { RegionId } from "@shared/region/regions";
 import type { GoldPoint } from "./goldStats";
 
-export type GoldRegion = "eu" | "us";
+export type GoldRegion = RegionId;
 
 export type GoldHistory = {
   readonly region: GoldRegion;

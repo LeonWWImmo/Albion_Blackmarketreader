@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { regionName, type RegionId } from "@shared/region/regions";
 import { formatGold, formatSignedPct, formatSilver, parseAmount } from "./format";
 import { goldToSilver, silverToGold, type PriceChange, type PricePosition, type Profile } from "./goldStats";
 import { InfoTip } from "@shared/ui/InfoTip";
@@ -213,15 +214,17 @@ export function ProfileChart({ title, profile, labels, showLabel, cheapestText, 
   );
 }
 
-/* ------------------------------------------------------------------ EU vs US */
+/* ------------------------------------------------------------------ servers */
+
+type OtherServer = { region: RegionId; price: number | null; dayChange: PriceChange | null; failed: boolean };
 
 type CompareProps = {
-  region: "eu" | "us";
+  region: RegionId;
   price: number;
-  otherPrice: number | null;
   dayChange: PriceChange | null;
-  otherDayChange: PriceChange | null;
-  onSwitch: () => void;
+  /** The other servers, in list order. */
+  others: ReadonlyArray<OtherServer>;
+  onSwitch: (next: RegionId) => void;
 };
 
 function DayChange({ change }: { change: PriceChange | null }) {
@@ -233,36 +236,43 @@ function DayChange({ change }: { change: PriceChange | null }) {
   );
 }
 
-/** The other server's price next to this one. */
-export function RegionCompare({ region, price, otherPrice, dayChange, otherDayChange, onSwitch }: CompareProps) {
-  const other = region === "eu" ? "us" : "eu";
-  const name = (r: "eu" | "us") => (r === "eu" ? "Europe" : "America");
-  const diff = otherPrice ? ((otherPrice - price) / price) * 100 : null;
+/** The other servers' prices next to this one. */
+export function RegionCompare({ region, price, dayChange, others, onSwitch }: CompareProps) {
   return (
     <section className="gt-sub gt-compare">
-      <h3 className="gt-sub-title">Europe vs America</h3>
+      <h3 className="gt-sub-title">All servers</h3>
       <div className="gt-compare-row">
         <div className="gt-compare-cell is-current">
-          <span>{name(region)}</span>
+          <span>{regionName(region)}</span>
           <strong>{formatSilver(price)}</strong>
           <DayChange change={dayChange} />
         </div>
-        <div className="gt-compare-cell">
-          <span>{name(other)}</span>
-          <strong>{otherPrice ? formatSilver(otherPrice) : "--"}</strong>
-          <DayChange change={otherDayChange} />
-        </div>
+        {others.map((other) => (
+          <div key={other.region} className="gt-compare-cell">
+            <span>{regionName(other.region)}</span>
+            <strong>{other.price ? formatSilver(other.price) : "--"}</strong>
+            <DayChange change={other.dayChange} />
+          </div>
+        ))}
       </div>
-      <p className="gt-muted gt-small">
-        {diff === null
-          ? `Loading the ${name(other)} price…`
-          : Math.abs(diff) < 0.05
-            ? `Gold costs the same on both servers right now.`
-            : `Gold is ${Math.abs(diff).toFixed(1)}% ${diff > 0 ? "more expensive" : "cheaper"} on ${name(other)}.`}{" "}
-        <button type="button" className="gt-link-btn" onClick={onSwitch}>
-          Show {name(other)}
-        </button>
-      </p>
+      {others.map((other) => {
+        const name = regionName(other.region);
+        const diff = other.price ? ((other.price - price) / price) * 100 : null;
+        return (
+          <p key={other.region} className="gt-muted gt-small">
+            {diff === null
+              ? other.failed
+                ? `The ${name} price could not be loaded right now.`
+                : `Loading the ${name} price…`
+              : Math.abs(diff) < 0.05
+                ? `Gold costs the same on ${name} right now.`
+                : `Gold is ${Math.abs(diff).toFixed(1)}% ${diff > 0 ? "more expensive" : "cheaper"} on ${name}.`}{" "}
+            <button type="button" className="gt-link-btn" onClick={() => onSwitch(other.region)}>
+              Show {name}
+            </button>
+          </p>
+        );
+      })}
     </section>
   );
 }

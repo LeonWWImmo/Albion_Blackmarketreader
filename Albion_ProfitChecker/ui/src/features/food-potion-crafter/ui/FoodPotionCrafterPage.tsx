@@ -3,6 +3,8 @@ import { assetUrl, onItemIconError } from "@shared/assets/assets";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
+import { parseRegion } from "@shared/region/regions";
+import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { useSeo } from "../../../shared/seo/useSeo";
@@ -237,6 +239,7 @@ export function FoodPotionCrafterPage() {
     if (user && !hasChosenFaction()) setShowStylePicker(true);
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
+  const [showRegionConfirm, setShowRegionConfirm] = useState(false);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
   const profileChannelRef = useRef<BroadcastChannel | null>(null);
@@ -283,7 +286,7 @@ export function FoodPotionCrafterPage() {
         enterGuest();
         const guest = buildGuestProfile();
         if (needsRegionChoice(null)) setShowRegionPicker(true);
-        const guestRegion = guest.region === "eu" || guest.region === "us" ? (guest.region as MarketRegion) : null;
+        const guestRegion = parseRegion(guest.region);
         setUser({
           id: guest.id,
           email: guest.email,
@@ -307,7 +310,7 @@ export function FoodPotionCrafterPage() {
         window.location.href = `/login?next=${next}`;
         return;
       }
-      const normalizedRegion = profile.region === "eu" || profile.region === "us" ? (profile.region as MarketRegion) : null;
+      const normalizedRegion = parseRegion(profile.region);
       if (needsRegionChoice(normalizedRegion)) setShowRegionPicker(true);
       setUser({
         id: profile.id,
@@ -558,6 +561,7 @@ export function FoodPotionCrafterPage() {
       <SeoHeading title="Albion Online Food & Potion Crafter">
         Calculate cooking and alchemy profit in Albion Online. Scan profitable food and potion recipes or enter your own ingredient prices — with return rate, station fees, focus, and all tiers shown per product.
       </SeoHeading>
+      <RegionSwitchDialog open={showRegionConfirm} region={region} onCancel={() => setShowRegionConfirm(false)} onPick={(next) => { setShowRegionConfirm(false); setRegion(next); }} />
       <header className="bm-header">
         <MobileNavBurger accent="var(--fx-accent)" />
         <div className="bm-header-row">
@@ -569,7 +573,7 @@ export function FoodPotionCrafterPage() {
             <ToolNav />
           </div>
           <div className="bm-meta">
-            <button className="bm-pill" type="button" onClick={() => setRegion(region === "eu" ? "us" : "eu")}>
+            <button className="bm-pill" type="button" onClick={() => setShowRegionConfirm(true)}>
               <span className="material-symbols-outlined">language</span>Region: <span>{region.toUpperCase()}</span>
             </button>
             <LastUpdatedBadge stamp={liveUpdated} emptyLabel="Manual pricing" />

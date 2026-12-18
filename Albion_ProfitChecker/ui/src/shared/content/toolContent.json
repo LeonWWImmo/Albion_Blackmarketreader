@@ -646,7 +646,7 @@
   "gold-tracker": {
     "title": "How the Albion Online gold price works",
     "quick": {
-      "tagline": "The live gold price for Europe and America, and when it is a good moment to buy.",
+      "tagline": "The live gold price for Europe, America and Asia, and when it is a good moment to buy.",
       "video": "video/gold-tracker-demo.mp4",
       "poster": "video/gold-tracker-demo.jpg",
       "steps": [
@@ -679,18 +679,18 @@
         "heading": "Why the price moves",
         "paragraphs": [
           "The Gold Market is made of player orders. Someone who wants silver sells gold, someone who wants Premium buys it, and the price is wherever those orders meet. Nothing sets it from above, so it drifts with demand for Premium, with how much silver is around and with how many people are playing.",
-          "Each server runs its own economy. Europe and America have different players and different prices, which is why the Gold Tracker shows both and compares them. The difference is often a few percent and can flip from one week to the next."
+          "Each server runs its own economy. Europe, America and Asia have different players and different prices, which is why the Gold Tracker shows each of them and compares them. Between Europe and America the difference is often a few percent and can flip from one week to the next."
         ]
       },
       {
         "heading": "How the Gold Tracker measures it",
         "paragraphs": [
-          "The tracker records the gold price once an hour for Europe and America and keeps 90 days of history. The big number is the latest hourly price; the chart shows the last 24 hours, 7, 30 or 90 days, with the low, high and average of the range you pick. An open page reloads every ten minutes, so it keeps up with the hourly updates on its own."
+          "The tracker records the gold price once an hour for Europe, America and Asia and keeps 90 days of history. The big number is the latest hourly price; the chart shows the last 24 hours, 7, 30 or 90 days, with the low, high and average of the range you pick. An open page reloads every ten minutes, so it keeps up with the hourly updates on its own."
         ],
         "list": [
           "24h and 7-day change: the price now against the price one day or one week ago.",
           "Buy or wait: where today's price sits in the last 30 days, from cheapest to most expensive.",
-          "Market details: 24-hour and 30-day lows and highs, averages, the cheapest hour of the day and day of the week, and Europe against America.",
+          "Market details: 24-hour and 30-day lows and highs, averages, the cheapest hour of the day and day of the week, and the price on the other servers.",
           "Gold calculator: gold to silver and silver to gold at the current price."
         ]
       },
@@ -711,7 +711,7 @@
     "faq": [
       {
         "q": "How much silver is 1 gold in Albion Online?",
-        "a": "It changes every hour and differs between Europe and America. The Gold Tracker shows the latest price for both servers, with the change over the last day and week."
+        "a": "It changes every hour and differs between Europe, America and Asia. The Gold Tracker shows the latest price for each server, with the change over the last day and week."
       },
       {
         "q": "How much silver does Premium cost?",
@@ -723,7 +723,7 @@
       },
       {
         "q": "Why is gold cheaper on one server than the other?",
-        "a": "Europe and America are separate economies with their own players, so their gold markets set their own prices. The Gold Tracker compares both under Market details."
+        "a": "Europe, America and Asia are separate economies with their own players, so their gold markets set their own prices. The Gold Tracker compares them under Market details."
       },
       {
         "q": "How often is the gold price updated?",
@@ -739,7 +739,7 @@
       "toolLabel": "Gold Tracker"
     },
     "summary": {
-      "intro": "Gold is bought and sold for silver on each server's Gold Market, so its price is the exchange rate between the game's two currencies. It moves every hour, and it is not the same in Europe and America.",
+      "intro": "Gold is bought and sold for silver on each server's Gold Market, so its price is the exchange rate between the game's two currencies. It moves every hour, and it is not the same in Europe, America and Asia.",
       "cards": [
         {
           "label": "Gold to silver",
@@ -760,7 +760,7 @@
       "tipsHeading": "Quick tips",
       "tips": [
         "Compare against the 30-day range before buying a large amount.",
-        "Check both servers: the gap between Europe and America changes over time.",
+        "Check the other servers: the gap between them changes over time.",
         "Buying Premium directly avoids the Purchase Fee that direct gold purchases pay."
       ]
     }
@@ -963,8 +963,8 @@
         "a": "It is the highest Black Market buy order. Selling into it costs the sales tax, 4% with Premium and 8% without, so you keep 96% or 92% of it."
       },
       {
-        "q": "Can I check prices on the America server?",
-        "a": "Yes. Switch between EU and US on the item page; the region also applies to every other tool on the site."
+        "q": "Can I check prices on the America or Asia server?",
+        "a": "Yes. Switch between EU, US and ASIA on the item page; the region also applies to every other tool on the site."
       },
       {
         "q": "Can I share a price in Discord?",
@@ -1015,7 +1015,7 @@
       "steps": [
         {
           "title": "Find your guild",
-          "text": "Search it by name on the Guild page, pick EU or US. Any guild works without an account.",
+          "text": "Search it by name on the Guild page, pick Europe, America or Asia. Any guild works without an account.",
           "image": "picture/guides/guild-1.jpg"
         },
         {
@@ -1034,8 +1034,8 @@
       {
         "heading": "Finding a guild and marking it",
         "paragraphs": [
-          "Open the Guild page, pick your server (Europe or America) and type a few letters of the guild name. The best match comes first, with its kill fame; the top guilds of the week are listed below the search.",
-          "Everything on a guild page comes live from Albion's killboard, so anyone can look at any guild. Signing in adds what the killboard alone cannot give: press Mark on your guild and it gets a snapshot every day. From then on the Activity tab shows the fame each member gained per week and month, who went quiet and who joined or left. You can mark one guild on each server: one on Europe and one on America, each with its own Discord report."
+          "Open the Guild page, pick your server (Europe, America or Asia) and type a few letters of the guild name. The best match comes first, with its kill fame; the top guilds of the week are listed below the search.",
+          "Everything on a guild page comes live from Albion's killboard, so anyone can look at any guild. Signing in adds what the killboard alone cannot give: press Mark on your guild and it gets a snapshot every day. From then on the Activity tab shows the fame each member gained per week and month, who went quiet and who joined or left. You can mark one guild on each server (Europe, America and Asia), each with its own Discord report."
         ]
       },
       {
@@ -1299,7 +1299,7 @@
       {
         "heading": "Where it comes from",
         "paragraphs": [
-          "Everything is read live from Albion's own killboard for the server you picked (Europe or America). The page shows the guild's latest events; older ones are on the Battles tab inside their fights."
+          "Everything is read live from Albion's own killboard for the server you picked (Europe, America or Asia). The page shows the guild's latest events; older ones are on the Battles tab inside their fights."
         ]
       },
       {

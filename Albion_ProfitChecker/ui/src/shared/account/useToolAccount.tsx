@@ -17,12 +17,14 @@ import {
 } from "../index";
 import type { Faction } from "../theme/factions";
 import { RegionSwitch } from "@shared/ui/RegionSwitch";
+import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
+import { parseRegion, type RegionId } from "@shared/region/regions";
 import { sanitizeAvatarUrl } from "./avatarUrl";
 import { PriceCoverage } from "./PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
 import { AccountSecurity } from "./AccountSecurity";
 
-type Region = "eu" | "us";
+type Region = RegionId;
 type UserState = { id: string; email: string | null; avatar: string; region: Region | null };
 
 
@@ -36,8 +38,7 @@ const allowedAvatars = [
 ];
 
 function readStoredRegion(): Region | null {
-  const stored = (localStorage.getItem("region") || "").toLowerCase();
-  return stored === "us" || stored === "eu" ? stored : null;
+  return parseRegion(localStorage.getItem("region"));
 }
 
 /**
@@ -98,13 +99,12 @@ export function useToolAccount(
         const sessionUser = session.user;
         if (!sessionUser) return null;
         const meta = (sessionUser.user_metadata || {}) as Record<string, unknown>;
-        const regionRaw = String(meta.region || "").toLowerCase();
         return {
           id: sessionUser.id,
           email: sessionUser.email || null,
           emailConfirmed: Boolean(sessionUser.email_confirmed_at),
           avatar: typeof meta.avatar === "string" ? meta.avatar : null,
-          region: regionRaw === "eu" || regionRaw === "us" ? (regionRaw as Region) : null
+          region: parseRegion(meta.region)
         };
       });
       if (cancelled) return;
@@ -219,27 +219,15 @@ export function useToolAccount(
 
   const layers = (
     <>
-      <div className={`modal-overlay ${showRegionConfirm ? "open" : ""}`} aria-hidden={showRegionConfirm ? "false" : "true"}>
-        <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="regionConfirmTitle">
-          <h3 id="regionConfirmTitle">Switch region?</h3>
-          <p>Do you really want to switch the region?</p>
-          <div className="modal-actions">
-            <button type="button" className="modal-btn ghost" onClick={() => setShowRegionConfirm(false)}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="modal-btn primary"
-              onClick={() => {
-                setShowRegionConfirm(false);
-                void onRegionSave(region === "eu" ? "us" : "eu");
-              }}
-            >
-              Switch
-            </button>
-          </div>
-        </div>
-      </div>
+      <RegionSwitchDialog
+        open={showRegionConfirm}
+        region={region}
+        onCancel={() => setShowRegionConfirm(false)}
+        onPick={(next) => {
+          setShowRegionConfirm(false);
+          void onRegionSave(next);
+        }}
+      />
 
       <div ref={accountPanelRef} id="accountPanel" className={`account-panel ${showAccount ? "open" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div className="account-header">

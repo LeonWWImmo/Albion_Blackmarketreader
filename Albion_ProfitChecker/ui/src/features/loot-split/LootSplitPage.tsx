@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { REGIONS, type RegionId } from "@shared/region/regions";
 import { assetUrl } from "@shared/assets/assets";
 import { useSeo } from "../../shared/seo/useSeo";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
@@ -29,7 +30,7 @@ import { useToolAccount } from "@shared/account/useToolAccount";
 import { useRegion } from "@shared/region/useRegion";
 import { InfoTip } from "@shared/ui/InfoTip";
 
-type Region = "eu" | "us";
+type Region = RegionId;
 type Player = { name: string; share: number; repair: number; added?: boolean };
 
 const QUALITY = ["", "Normal", "Good", "Outstanding", "Excellent", "Masterpiece"];
@@ -460,9 +461,9 @@ export function LootSplitPage() {
               )}
               <div className="ls-controls">
                 <div className="ls-seg" role="group" aria-label="Server">
-                  {(["eu", "us"] as const).map((r) => (
-                    <button key={r} type="button" className={region === r ? "is-on" : ""} onClick={() => setRegion(r)}>
-                      {r.toUpperCase()}
+                  {REGIONS.map((r) => (
+                    <button key={r.id} type="button" className={region === r.id ? "is-on" : ""} onClick={() => setRegion(r.id)}>
+                      {r.short}
                     </button>
                   ))}
                 </div>

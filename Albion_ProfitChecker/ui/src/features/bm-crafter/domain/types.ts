@@ -1,4 +1,6 @@
-export type MarketRegion = "eu" | "us";
+import type { RegionId } from "@shared/region/regions";
+
+export type MarketRegion = RegionId;
 
 export interface BmMarketItem {
   id: string;

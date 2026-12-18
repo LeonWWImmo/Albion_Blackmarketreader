@@ -2,7 +2,7 @@
  * Albion's daily crafting bonus and weekly activity events, as reported by the Albion Online
  * Data Project's festivities snapshot (served through /api/aodp/festivities).
  *
- * Every day at 10:00 UTC the game rolls two "Daily Production Bonuses", e.g. COMMON_BAG (+10%
+ * Every day at the server's reset (10:00 UTC on Europe and America, 23:00 UTC on Asia) the game rolls two "Daily Production Bonuses", e.g. COMMON_BAG (+10%
  * production bonus for everything crafted as a bag) or RARE_ORE (+20% for refining metal bars).
  * The bonus adds to the production bonus percent, the same pool as the royal city base, city
  * specialisation and focus, so it raises the resource return rate.
@@ -209,10 +209,10 @@ export function addBonusToReturnRate(returnRate: number, bonusPercent: number): 
   return Math.min(0.99, 1 - 1 / (1 / (1 - rate) + bonusPercent / 100));
 }
 
-/** The next daily reset (10:00 UTC), when the crafting bonuses change. */
-export function nextDailyReset(now: number): number {
+/** The next daily reset (resetHour UTC: 10 on Europe and America, 23 on Asia), when the crafting bonuses change. */
+export function nextDailyReset(now: number, resetHour = 10): number {
   const date = new Date(now);
-  const reset = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 10, 0, 0);
+  const reset = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), resetHour, 0, 0);
   return reset > now ? reset : reset + 24 * 3600 * 1000;
 }
 

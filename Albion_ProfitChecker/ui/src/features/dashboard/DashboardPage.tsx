@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { blackMarketResultsFiles, parseRegion, regionName, type RegionId } from "@shared/region/regions";
 import { createAuthService, RegionService, assetUrl, MobileNavBurger, ResponsiveFilters, useSessionState, isGuest, buildGuestProfile, enterGuest, exitGuest, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, BottomSheet, useMediaQuery, PHONE_QUERY, RegionPicker, needsRegionChoice, useFestivities } from "@shared/index";
 import type { AuthService } from "@shared/index";
 import { formatUpdated } from "@shared/time/lastUpdated";
@@ -17,7 +18,7 @@ import { baseName, nameMap } from "@shared/albion/itemNames";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
 
-type Region = "us" | "eu";
+type Region = RegionId;
 type City = "ALL" | "Lymhurst" | "Martlock" | "Fort Sterling" | "Thetford" | "Bridgewatch" | "Caerleon";
 type Range = "1W" | "1M" | "6M" | "1Y";
 
@@ -72,8 +73,7 @@ const crestMap: Record<City, string> = {
 };
 
 function readStoredRegion(): Region | null {
-  const stored = (localStorage.getItem("region") || "").toLowerCase();
-  return stored === "eu" || stored === "us" ? stored : null;
+  return parseRegion(localStorage.getItem("region"));
 }
 
 function displayName(id: string): string {
@@ -196,7 +196,7 @@ function normalizeResultItem(entry: RawResultItem): ResultItem | null {
 }
 
 async function loadResultsByRegion(region: Region): Promise<ResultItem[]> {
-  const files = region === "eu" ? ["results-eu-1.js", "results-eu-2.js", "results-eu.js"] : ["results-1.js", "results-2.js", "results.js"];
+  const files = blackMarketResultsFiles(region);
   const all: ResultItem[] = [];
 
   for (const file of files) {
@@ -518,8 +518,7 @@ export function DashboardPage() {
         const user = session.user;
         if (!user) return null;
         const meta = (user.user_metadata || {}) as Record<string, unknown>;
-        const regionRaw = String(meta.region || "").toLowerCase();
-        const region = regionRaw === "eu" || regionRaw === "us" ? (regionRaw as Region) : null;
+        const region = parseRegion(meta.region);
         return {
           id: user.id,
           email: user.email || null,
@@ -864,7 +863,7 @@ export function DashboardPage() {
             </div>
             <div className="pill-row">
               <span className="pill">Deals: {kpis.deals}</span>
-              <span className="pill">Region: {region === "eu" ? "Europe" : "America"}</span>
+              <span className="pill">Region: {regionName(region)}</span>
             </div>
           </div>
           <div className="account-wrap">
@@ -971,7 +970,7 @@ export function DashboardPage() {
         {isPhone ? <DashboardEvents festivities={festivities} /> : null}
         {isPhone ? (
           <PhoneOverview
-            regionLabel={region === "eu" ? "Europe" : "America"}
+            regionLabel={regionName(region)}
             updated={stamp.relative || ""}
             deals={kpis.deals}
             best={kpis.best}

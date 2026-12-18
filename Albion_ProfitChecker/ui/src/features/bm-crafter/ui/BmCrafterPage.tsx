@@ -10,6 +10,8 @@ import { withLivePrices } from "../data/liveBundle";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
+import { parseRegion } from "@shared/region/regions";
+import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { useSeo } from "../../../shared/seo/useSeo";
 import { SeoHeading } from "../../../shared/seo/SeoHeading";
 import { JournalControls, MobileNavBurger, ToolNav, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
@@ -84,8 +86,7 @@ const BM_BONUS_CATEGORIES: ReadonlySet<string> = new Set([
 ]);
 
 function readStoredRegion(): MarketRegion | null {
-  const stored = (localStorage.getItem("region") || "").toLowerCase();
-  return stored === "us" || stored === "eu" ? stored : null;
+  return parseRegion(localStorage.getItem("region"));
 }
 
 export function BmCrafterPage() {
@@ -150,7 +151,6 @@ export function BmCrafterPage() {
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
-  const [pendingRegion, setPendingRegion] = useState<MarketRegion | null>(null);
   const [visibleRows, setVisibleRows] = useState(INITIAL_ROWS);
   // On a phone a tapped row opens its breakdown in a bottom sheet instead of jumping to the
   // Crafting Calculator: the side panel sits below the whole table there, and touch has no
@@ -237,8 +237,7 @@ export function BmCrafterPage() {
         const user = session.user;
         if (!user) return null;
         const meta = (user.user_metadata || {}) as Record<string, unknown>;
-        const regionRaw = String(meta.region || "").toLowerCase();
-        const region = regionRaw === "eu" || regionRaw === "us" ? (regionRaw as MarketRegion) : null;
+        const region = parseRegion(meta.region);
         return {
           id: user.id,
           email: user.email || null,
@@ -413,8 +412,6 @@ export function BmCrafterPage() {
 
   function requestRegionToggle() {
     if (showRegionConfirm) return;
-    const next = region === "eu" ? "us" : "eu";
-    setPendingRegion(next);
     setShowRegionConfirm(true);
   }
 
@@ -447,10 +444,8 @@ export function BmCrafterPage() {
     setVisibleRows((current) => Math.min(rows.length, current + ROWS_STEP));
   }
 
-  async function confirmRegionSwitch() {
+  async function confirmRegionSwitch(next: MarketRegion) {
     setShowRegionConfirm(false);
-    const next = pendingRegion ?? (region === "eu" ? "us" : "eu");
-    setPendingRegion(null);
     await onRegionSave(next);
   }
 
@@ -459,20 +454,7 @@ export function BmCrafterPage() {
       <SeoHeading title="Albion Online Black Market Crafter">
         Find the most profitable items to craft and sell to the Albion Online Black Market — with material and artefact costs, return rate, station fees, focus, and daily profit potential.
       </SeoHeading>
-      <div className={`modal-overlay ${showRegionConfirm ? "open" : ""}`} aria-hidden={showRegionConfirm ? "false" : "true"}>
-        <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="regionConfirmTitle">
-          <h3 id="regionConfirmTitle">Switch region?</h3>
-          <p>Do you really want to switch the region?</p>
-          <div className="modal-actions">
-            <button type="button" className="modal-btn ghost" onClick={() => { setShowRegionConfirm(false); setPendingRegion(null); }}>
-              Cancel
-            </button>
-            <button type="button" className="modal-btn primary" onClick={confirmRegionSwitch}>
-              Switch
-            </button>
-          </div>
-        </div>
-      </div>
+      <RegionSwitchDialog open={showRegionConfirm} region={region} onCancel={() => setShowRegionConfirm(false)} onPick={(next) => void confirmRegionSwitch(next)} />
 
       <header className="bm-header">
         <MobileNavBurger accent="var(--fx-accent)" />

@@ -1,3 +1,4 @@
+import { parseRegion } from "@shared/region/regions";
 import type { BmMarketItem, BmRecipe, MarketRegion } from "../domain";
 import type { BmCrafterMarketData, BmCrafterPriceData, BmCrafterRecipesData, PriceEntry } from "./types";
 
@@ -15,8 +16,7 @@ function toFiniteNumber(value: unknown): number | null {
 }
 
 function normalizeRegion(raw: unknown, fallback: MarketRegion): MarketRegion {
-  const text = String(raw || "").toLowerCase();
-  return text === "us" ? "us" : text === "eu" ? "eu" : fallback;
+  return parseRegion(raw) ?? fallback;
 }
 
 function normalizeMarketItem(entry: unknown): BmMarketItem | null {
