@@ -201,12 +201,21 @@ async function push([message, ...named]) {
   if (!message || message.startsWith("-")) throw new Error('push "<commit message>" <file> [file ...]');
   checkNames(named);
   // a pending (new server's) file its job did not write, e.g. no data for it yet: the others are saved
-  const { files, skipped } = presentOnBranch(named, (f) => existsSync(path.join(PUBLIC, f)));
-  if (skipped.length) console.log(`data: not written, skipped: ${skipped.join(", ")}`);
-  if (!files.length) return console.log("data: nothing to save");
+  const written = presentOnBranch(named, (f) => existsSync(path.join(PUBLIC, f)));
+  if (written.skipped.length) console.log(`data: not written, skipped: ${written.skipped.join(", ")}`);
+  // any other file its job did not write (that region failed): the other regions' fresh files are
+  // still saved, then the save fails so the run shows red
+  const missing = written.files.filter((f) => !existsSync(path.join(PUBLIC, f)));
+  const files = written.files.filter((f) => !missing.includes(f));
+  const notWritten = () => {
+    if (missing.length) throw new Error(`not written (its region failed), the rest is saved: ${missing.join(", ")}`);
+  };
+  if (!files.length) {
+    notWritten();
+    return console.log("data: nothing to save");
+  }
   const problems = files.flatMap((f) => {
     const local = path.join(PUBLIC, f);
-    if (!existsSync(local)) return [`${f} was not written`];
     const problem = contentProblem(f, readFileSync(local, "utf8"));
     return problem ? [`${f} ${problem}`] : [];
   });
@@ -253,13 +262,17 @@ async function push([message, ...named]) {
       rmSync(base, { recursive: true, force: true });
     }
     // unchanged after a failed attempt: that push may have gone through after all, so still deploy
-    if (!changed && attempt === 1) return console.log(`data: ${files.join(", ")} unchanged, nothing to save`);
+    if (!changed && attempt === 1) {
+      console.log(`data: ${files.join(", ")} unchanged, nothing to save`);
+      return notWritten();
+    }
     console.log(`data: ${changed ? "saved" : "already on the branch:"} ${files.join(", ")} (attempt ${attempt})`);
     break;
   }
   // the site is built from "data" only
   if (branch === BRANCH) await deploy();
   else console.log("test run: no site build");
+  notWritten();
 }
 
 /** "data-test" becomes a copy of "data" (one commit, as "data"). */

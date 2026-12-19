@@ -128,10 +128,12 @@ function StartBody({ region, setRegion }: { region: Region; setRegion: (next: Re
           ))}
           {REGIONS.some((r) => !mine.some((g) => g.region === r.id)) ? (
             <p className="gd-muted gd-mine-more">
-              You can mark one more guild on{" "}
-              {REGIONS.filter((r) => !mine.some((g) => g.region === r.id))
-                .map((r) => r.name)
-                .join(" and on ")}
+              {(() => {
+                const free = REGIONS.filter((r) => !mine.some((g) => g.region === r.id)).map((r) => r.name);
+                return free.length === 1
+                  ? `You can mark one more guild on ${free[0]}`
+                  : `You can mark one guild on each of ${free.slice(0, -1).join(", ")} and ${free[free.length - 1]}`;
+              })()}
               : switch the server and press “Mark” on its page.
             </p>
           ) : null}

@@ -30,7 +30,7 @@ jobs:
         working-directory: Albion_ProfitChecker/ui
         # the site reads this data from the "data" branch; the script starts the Vercel build.
         # Also when one region failed: the others' fresh files are saved (a failed region wrote
-        # nothing; a missing Europe/America file fails the save, a missing Asia one is skipped)
+        # nothing: the save leaves its files out, saves the rest and then fails so the run shows red)
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
