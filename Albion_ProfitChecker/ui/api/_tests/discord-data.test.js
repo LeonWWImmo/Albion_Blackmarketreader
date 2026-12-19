@@ -71,7 +71,7 @@ describe("dailyTargets", () => {
   });
 
   it("skips Asia without its webhook instead of failing, and posts it with one", () => {
-    expect(js.dailyTargets("asia", env)).toMatchObject({ targets: [{ id: "asia", short: "ASIA", resetHour: 23, webhook: undefined }], skipped: ["asia"], missing: [] });
+    expect(js.dailyTargets("asia", env)).toMatchObject({ targets: [{ id: "asia", short: "ASIA", resetHour: 23, webhook: undefined }], skipped: [], missing: ["asia"] });
     const withHook = js.dailyTargets("asia", { ...env, DISCORD_WEBHOOK_ASIA: "https://hook/asia", DISCORD_ROLE_ASIA: "3" });
     expect(withHook).toMatchObject({ targets: [{ id: "asia", webhook: "https://hook/asia", role: "3" }], skipped: [], missing: [] });
   });

@@ -62,7 +62,7 @@ describe("guild page", () => {
     deps.gameinfo.getMembers.mockRejectedValueOnce(new GameinfoError("down", 502));
     expect(await call("guild", { query: { region: "eu", id: GID } })).toMatchObject({
       status: 502,
-      body: { error: expect.stringMatching(/Albion's API for Europe is down.*Try America in the meantime/), down: "eu" }
+      body: { error: expect.stringMatching(/Albion's API for Europe is down.*Try America or Asia in the meantime/), down: "eu" }
     });
     deps.gameinfo.searchGuilds.mockRejectedValueOnce(new GameinfoError("down", 502));
     expect(await call("search", { query: { region: "us", q: "angry" } })).toMatchObject({ status: 502, body: { error: expect.stringContaining("America is down"), down: "us" } });

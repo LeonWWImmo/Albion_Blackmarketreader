@@ -54,11 +54,11 @@ npm run test:watch   # vitest in watch mode
 Market data is fetched into `public/data/` JSON files:
 
 ```bash
-npm run refresh:crafting-data      # both regions
+npm run refresh:crafting-data      # every region
 npm run refresh:crafting-data:eu   # EU only
 npm run refresh:crafting-data:us   # US only
 
-npm run refresh:food-potion-data     # food + potion ingredient & output prices, both regions
+npm run refresh:food-potion-data     # food + potion ingredient & output prices, every region
 npm run refresh:food-potion-data:eu  # EU only
 npm run refresh:food-potion-data:us  # US only
 ```

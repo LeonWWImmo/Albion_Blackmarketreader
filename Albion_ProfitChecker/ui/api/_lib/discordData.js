@@ -107,9 +107,10 @@ export function lastDailyReset(now, resetHour = 10) {
 
 /**
  * Servers that have no daily channel on the Discord yet: without their webhook secret the daily
- * post skips them instead of failing. Remove a server once its channel and webhook exist.
+ * post skips them instead of failing. Add a new server here until its channel and webhook exist
+ * (Asia's exist since 2026-12-18).
  */
-const DAILY_NOT_ON_DISCORD_YET = new Set(["asia"]);
+const DAILY_NOT_ON_DISCORD_YET = new Set();
 
 /**
  * Which servers one run of scripts/discord-daily.mjs posts for. only: the --region value; none

@@ -23,8 +23,8 @@ describe("regions", () => {
     expect(regionById("asia").resetHour).toBe(23);
   });
 
-  it("offers Europe and America to players; Asia only collects data until it is offered", () => {
-    expect(OFFERED_IDS).toEqual(["eu", "us"]);
+  it("offers every server to players", () => {
+    expect(OFFERED_IDS).toEqual(["eu", "us", "asia"]);
     expect(REGIONS.every((r) => typeof r.offered === "boolean")).toBe(true);
   });
 

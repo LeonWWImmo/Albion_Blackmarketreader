@@ -71,10 +71,11 @@ warning "AODP throttled", shown by the health check
 plain `fetch` in a job; the site's own proxy (`api/_lib/aodp.js`) caches and never retries.
 **Servers**: `ui/api/_lib/regions.js` is the only list (eu, us, asia: names, AODP and killboard hosts,
 daily reset hour; Asia resets at 23:00 UTC). Data jobs run for every region; `offered` decides what
-players see (site texts, bot choices). Asia (since 2026-12-18) collects data but is not offered yet:
-its UI is on branch `asia` (plan and release steps: `docs/asia-plan.md`). Asia syncs 13:15 and 18:15 UTC,
-its Discord daily 23:15 UTC (skipped while `DISCORD_WEBHOOK_ASIA` is missing). Asia files are
-`PENDING_FILES` in `scripts/data-branch.mjs` (a missing one is skipped, not an error) until it is offered.
+players see (site texts, bot choices). Asia: data since 2026-12-18, offered since its release
+(`docs/asia-plan.md`). Asia syncs 13:15 and 18:15 UTC, its Discord daily 23:15 UTC in #🌏-asia-daily.
+A new server's files go in `PENDING_FILES` (`scripts/data-branch.mjs`: a missing one is skipped, not an
+error) until its first data is on the branch; the list is empty now. Discord ids of a server:
+`DISCORD` in `api/discord/interactions.js` (role, daily channel), `CHANNELS.gold` in `scripts/discord-live.mjs`.
 
 ## Commands (in `Albion_ProfitChecker/ui`)
 

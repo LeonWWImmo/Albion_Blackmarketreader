@@ -15,7 +15,7 @@ const GUILD = "1459317201776677174";
 const DISCORD = {
   eu: { role: "1566853201263861870", channel: "1566853435104436356" },
   us: { role: "1566853202404573245", channel: "1566853515840856240" },
-  asia: { role: null, channel: null }
+  asia: { role: "1583555654159700078", channel: "1583555735961477120" }
 };
 const REGIONS = Object.fromEntries(REGION_LIST.map((r) => [r.id, { role: null, channel: null, ...DISCORD[r.id], flag: r.flag, name: r.name }]));
 const GOLD_ALERT_ROLE = "1567454898612600857";

@@ -10,6 +10,7 @@ Keep them short and player-friendly (not technical), and without emoji.
 
 ## Unreleased
 
+- New server: Asia. Pick Asia on your first visit or switch at the top of any tool: every tool, the Gold Tracker and the guild tools now work with Asia prices. Asia gets its own daily update channel and role on our Discord.
 - Premium: try it 3 days for free. New accounts start with a free trial, cancel before it ends and you pay nothing. You get an email a day before it ends.
 - New: Blackmarket Reader Premium, 4.99 a month, cancel any time. Every free tool stays free - Premium adds live prices and new tools on top. All of it on the new Premium page.
 - Premium, City Flipper: every item in every city and the Black Market on live prices, fresh every 30 minutes. City to city flips and Black Market deals with price age and sales per day.

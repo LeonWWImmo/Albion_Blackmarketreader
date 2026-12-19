@@ -41,23 +41,19 @@ describe("data branch", () => {
     expect(JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).scripts.prebuild).toBe("node scripts/data-branch.mjs pull");
   });
 
-  it("has an Asia sibling of every Europe file, and only those are pending", () => {
+  it("has an Asia sibling of every Europe file, and nothing is pending any more", () => {
     const eu = DATA_FILES.filter((f) => /-eu(-\d)?\.(js|json)$/.test(f));
     expect(eu.length).toBe(12);
     for (const f of eu) expect(DATA_FILES, f).toContain(f.replace("-eu", "-asia"));
-    expect([...PENDING_FILES].sort()).toEqual(eu.map((f) => f.replace("-eu", "-asia")).sort());
+    expect(PENDING_FILES).toEqual([]);
   });
 
-  it("skips a pending Asia file the branch does not have yet; a missing Europe/America file still fails", () => {
-    const onBranch = new Set(DATA_FILES.filter((f) => !f.includes("-asia")));
-    // main today: no Asia file on "data" yet, every other file is copied
-    expect(presentOnBranch(DATA_FILES, (f) => onBranch.has(f))).toEqual({ files: [...onBranch], skipped: PENDING_FILES });
-    // a missing Europe file is not skipped: pull checks it and fails
+  it("never skips a missing file: pull checks every one and fails", () => {
+    const onBranch = new Set(DATA_FILES);
+    expect(presentOnBranch(DATA_FILES, (f) => onBranch.has(f))).toEqual({ files: DATA_FILES, skipped: [] });
     onBranch.delete("data/journals-eu.json");
-    expect(presentOnBranch(["data/journals-eu.json"], (f) => onBranch.has(f))).toEqual({ files: ["data/journals-eu.json"], skipped: [] });
-    // once an Asia file is there (data-test after a test run, or data after the release) it is copied
-    onBranch.add("data/journals-asia.json");
-    expect(presentOnBranch(["data/journals-asia.json", "data/bm-crafter-asia.json"], (f) => onBranch.has(f))).toEqual({ files: ["data/journals-asia.json"], skipped: ["data/bm-crafter-asia.json"] });
+    onBranch.delete("data/journals-asia.json");
+    expect(presentOnBranch(["data/journals-eu.json", "data/journals-asia.json"], (f) => onBranch.has(f))).toEqual({ files: ["data/journals-eu.json", "data/journals-asia.json"], skipped: [] });
   });
 
   it("accepts only known data files", () => {

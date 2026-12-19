@@ -14,7 +14,7 @@ const CHANNELS = {
   // #🚨-gold-signals: only members with the Gold Alerts role see it (turned on in #💰-gold-alerts)
   alerts: "1567578257170239508",
   // null: the server has no gold channel on the Discord yet, so no name and no alerts for it
-  gold: { eu: "1567454937636409437", us: "1567454939503005726", asia: null }
+  gold: { eu: "1567454937636409437", us: "1567454939503005726", asia: "1583555739757056123" }
 };
 /** The servers the live gold features cover: those with a gold channel. */
 export const liveRegions = () => Object.keys(REGIONS).filter((region) => CHANNELS.gold[region]);

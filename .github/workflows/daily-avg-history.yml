@@ -15,7 +15,6 @@ jobs:
 
       - name: Load the price data (data branch)
         working-directory: Albion_ProfitChecker/ui
-        # the Asia results are skipped while they are not on the branch yet (data-branch.mjs PENDING_FILES)
         run: node scripts/data-branch.mjs pull avg-profit-history.json results-1.js results-2.js results-eu-1.js results-eu-2.js results-asia-1.js results-asia-2.js
 
       - name: Build avg-profit-history.json from results files

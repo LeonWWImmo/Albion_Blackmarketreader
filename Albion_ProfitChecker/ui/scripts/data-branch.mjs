@@ -17,7 +17,7 @@
 // The branch keeps the repository's paths (Albion_ProfitChecker/ui/public/...) and holds a
 // vercel.json that turns Vercel deployments off for it.
 //
-// A new server's files (PENDING_FILES, Asia's now) may be missing on the branch until its first
+// A new server's files (PENDING_FILES; none now) may be missing on the branch until its first
 // data is there: pull skips such a file with a note instead of failing, push skips it when its job
 // did not write it. Every other missing file stays an error.
 //
@@ -56,11 +56,11 @@ export const DATA_FILES = [
 ];
 
 /**
- * Data files that may still be missing on the branch: Asia's, until its first data reached "data"
- * (release: copy them over from "data-test"). Then empty this list, so a missing Asia file fails
- * the build like a Europe or America one.
+ * Data files that may still be missing on the branch: a new server's, until its first data reached
+ * "data" (Asia's were, 2026-12-18 to 2026-12-20). Empty again afterwards, so a missing file fails
+ * the build for every server.
  */
-export const PENDING_FILES = DATA_FILES.filter((f) => /-asia(-\d)?\.(js|json)$/.test(f));
+export const PENDING_FILES = Object.freeze([]);
 
 /** The wanted files split into those to copy and the pending ones the branch does not have yet. */
 export function presentOnBranch(wanted, exists) {

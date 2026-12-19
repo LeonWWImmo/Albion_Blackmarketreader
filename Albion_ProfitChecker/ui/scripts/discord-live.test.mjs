@@ -12,8 +12,8 @@ const flat = history.map(([t, v]) => [t, 9000 + (v % 50)]);
 const withLast = (a, b, base = history, age = 0) => [...base, [now / 1000 - H - age, a], [now / 1000 - age, b]];
 
 describe("servers", () => {
-  it("cover Europe and America; Asia only once it has a gold channel", () => {
-    expect(liveRegions()).toEqual(["eu", "us"]);
+  it("cover every server with a gold channel: Europe, America, Asia", () => {
+    expect(liveRegions()).toEqual(["eu", "us", "asia"]);
   });
 });
 

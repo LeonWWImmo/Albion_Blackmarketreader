@@ -110,10 +110,11 @@ describe("discord interactions handler", () => {
     expect(calls).toEqual([]);
   });
 
-  it("knows the Asia button but gives no role while Asia has none on this Discord", async () => {
+  it("switches to Asia like any other server", async () => {
+    const ASIA = "1583555654159700078";
     const res = await call(click("region:asia", [EU]));
-    expect(res.body.data.content).toContain("Asia is not set up on this Discord yet");
-    expect(calls).toEqual([]);
+    expect(calls.sort()).toEqual([`DELETE /guilds/${GUILD}/members/42/roles/${EU}`, `PUT /guilds/${GUILD}/members/42/roles/${ASIA}`]);
+    expect(res.body.data.content).toContain("Switched to Asia");
   });
 
   it("switches gold alerts on and off", async () => {
@@ -174,16 +175,21 @@ describe("slash commands", () => {
     expect(calls).toEqual(["GET https://blackmarketreader.com/api/aodp/gold?region=eu"]);
   });
 
-  it("/gold without a server role answers for every offered server (Asia is not offered yet)", async () => {
+  it("/gold without a server role answers for every offered server", async () => {
     await call({ ...command("gold"), member: { user: { id: "42" }, roles: [] } });
-    expect(calls).toEqual(["eu", "us"].map((r) => `GET https://blackmarketreader.com/api/aodp/gold?region=${r}`));
+    expect(calls).toEqual(["eu", "us", "asia"].map((r) => `GET https://blackmarketreader.com/api/aodp/gold?region=${r}`));
   });
 
-  it("/bonus does not offer Asia before it is offered: no choice, a sent value is ignored", async () => {
-    expect(JSON.stringify(COMMANDS)).not.toContain("Asia");
+  it("/gold with the Asia role answers for Asia only", async () => {
+    await call({ ...command("gold"), member: { user: { id: "42" }, roles: ["1583555654159700078"] } });
+    expect(calls).toEqual(["GET https://blackmarketreader.com/api/aodp/gold?region=asia"]);
+  });
+
+  it("/bonus offers Asia as a server choice and takes it", async () => {
+    expect(JSON.stringify(COMMANDS)).toContain("Asia");
     const res = await call(command("bonus", TESTER, [{ name: "server", value: "asia" }]));
-    expect(JSON.stringify(res.body.data.components)).not.toContain("Asia");
-    expect(calls).not.toContain("GET https://blackmarketreader.com/api/aodp/festivities?region=asia");
+    expect(JSON.stringify(res.body.data.components)).toContain("Asia");
+    expect(calls).toContain("GET https://blackmarketreader.com/api/aodp/festivities?region=asia");
   });
 
   it("/bonus takes the chosen server and says when nothing is reported yet", async () => {
