@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-12-19T10:45:27.046Z",
+  "region": "asia",
+  "cities": [
+    "Lymhurst",
+    "Martlock",
+    "Fort Sterling",
+    "Thetford",
+    "Bridgewatch",
+    "Caerleon",
+    "Brecilien"
+  ],
+  "tiers": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "professions": [
+    "warrior",
+    "hunter",
+    "mage",
+    "toolmaker"
+  ],
+  "journals": {
+    "warrior": {
+      "4": {
+        "empty": {
+          "Martlock": 2746,
+          "Bridgewatch": 2456
+        },
+        "full": {}
+      },
+      "5": {
+        "empty": {
+          "Martlock": 4996,
+          "Bridgewatch": 5263
+        },
+        "full": {}
+      },
+      "6": {
+        "empty": {
+          "Martlock": 6297,
+          "Bridgewatch": 5299
+        },
+        "full": {}
+      },
+      "7": {
+        "empty": {
+          "Martlock": 13074,
+          "Thetford": 12994
+        },
+        "full": {
+          "Thetford": 51161
+        }
+      },
+      "8": {
+        "empty": {
+          "Martlock": 25000
+        },
+        "full": {
+          "Martlock": 154990
+        }
+      }
+    },
+    "hunter": {
+      "4": {
+        "empty": {
+          "Martlock": 2693,
+          "Fort Sterling": 2500
+        },
+        "full": {}
+      },
+      "5": {
+        "empty": {
+          "Martlock": 4196,
+          "Fort Sterling": 3700
+        },
+        "full": {}
+      },
+      "6": {
+        "empty": {},
+        "full": {}
+      },
+      "7": {
+        "empty": {},
+        "full": {
+          "Martlock": 78679
+        }
+      },
+      "8": {
+        "empty": {},
+        "full": {
+          "Martlock": 185000
+        }
+      }
+    },
+    "mage": {
+      "4": {
+        "empty": {},
+        "full": {
+          "Bridgewatch": 3949
+        }
+      },
+      "5": {
+        "empty": {},
+        "full": {}
+      },
+      "6": {
+        "empty": {},
+        "full": {}
+      },
+      "7": {
+        "empty": {},
+        "full": {
+          "Martlock": 55385
+        }
+      },
+      "8": {
+        "empty": {},
+        "full": {
+          "Martlock": 164462
+        }
+      }
+    },
+    "toolmaker": {
+      "4": {
+        "empty": {},
+        "full": {}
+      },
+      "5": {
+        "empty": {},
+        "full": {}
+      },
+      "6": {
+        "empty": {},
+        "full": {}
+      },
+      "7": {
+        "empty": {},
+        "full": {
+          "Martlock": 63499
+        }
+      },
+      "8": {
+        "empty": {
+          "Martlock": 37738
+        },
+        "full": {
+          "Martlock": 167983
+        }
+      }
+    }
+  }
+}

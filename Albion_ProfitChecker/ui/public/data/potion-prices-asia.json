@@ -1,0 +1,1208 @@
+{
+  "generatedAt": "2026-12-19T04:01:54.668Z",
+  "region": "asia",
+  "cities": [
+    "Lymhurst",
+    "Martlock",
+    "Fort Sterling",
+    "Thetford",
+    "Bridgewatch",
+    "Caerleon",
+    "Brecilien"
+  ],
+  "count": 163,
+  "items": [
+    {
+      "itemId": "T2_POTION_ENERGY",
+      "tier": 2,
+      "prices": {
+        "Lymhurst": 361,
+        "Brecilien": 547
+      },
+      "sold": 2259
+    },
+    {
+      "itemId": "T2_POTION_HEAL",
+      "tier": 2,
+      "prices": {
+        "Lymhurst": 344,
+        "Martlock": 459,
+        "Thetford": 99,
+        "Brecilien": 400
+      },
+      "sold": 3428
+    },
+    {
+      "itemId": "T3_POTION_ACID",
+      "tier": 3,
+      "prices": {},
+      "sold": 320
+    },
+    {
+      "itemId": "T3_POTION_MOB_RESET",
+      "tier": 3,
+      "prices": {
+        "Lymhurst": 3163,
+        "Martlock": 3600,
+        "Bridgewatch": 3170,
+        "Brecilien": 2200
+      },
+      "sold": 3628
+    },
+    {
+      "itemId": "T3_POTION_CLEANSE2",
+      "tier": 3,
+      "prices": {
+        "Bridgewatch": 3672
+      },
+      "sold": 258
+    },
+    {
+      "itemId": "T3_POTION_REVIVE",
+      "tier": 3,
+      "prices": {
+        "Lymhurst": 911,
+        "Thetford": 1044,
+        "Brecilien": 709
+      },
+      "sold": 9091
+    },
+    {
+      "itemId": "T3_POTION_STONESKIN",
+      "tier": 3,
+      "prices": {
+        "Martlock": 546,
+        "Brecilien": 800
+      },
+      "sold": 2824
+    },
+    {
+      "itemId": "T3_POTION_SLOWFIELD",
+      "tier": 3,
+      "prices": {
+        "Fort Sterling": 688,
+        "Bridgewatch": 359
+      },
+      "sold": 3121
+    },
+    {
+      "itemId": "T4_POTION_ENERGY",
+      "tier": 4,
+      "prices": {
+        "Lymhurst": 3220,
+        "Fort Sterling": 6997
+      },
+      "sold": 3917
+    },
+    {
+      "itemId": "T4_POTION_HEAL",
+      "tier": 4,
+      "prices": {
+        "Lymhurst": 2997,
+        "Martlock": 3500,
+        "Thetford": 3392,
+        "Brecilien": 2900
+      },
+      "sold": 7504
+    },
+    {
+      "itemId": "T4_POTION_BERSERK",
+      "tier": 4,
+      "prices": {},
+      "sold": 116
+    },
+    {
+      "itemId": "T4_POTION_GATHER",
+      "tier": 4,
+      "prices": {
+        "Thetford": 4399
+      },
+      "sold": 1655
+    },
+    {
+      "itemId": "T4_POTION_LAVA",
+      "tier": 4,
+      "prices": {
+        "Lymhurst": 3150,
+        "Martlock": 2999,
+        "Fort Sterling": 3398,
+        "Brecilien": 3389
+      },
+      "sold": 2824
+    },
+    {
+      "itemId": "T4_POTION_COOLDOWN",
+      "tier": 4,
+      "prices": {
+        "Martlock": 899,
+        "Fort Sterling": 3100,
+        "Brecilien": 550
+      },
+      "sold": 20984
+    },
+    {
+      "itemId": "T4_POTION_TORNADO",
+      "tier": 4,
+      "prices": {
+        "Lymhurst": 2295,
+        "Martlock": 2199,
+        "Fort Sterling": 2152
+      },
+      "sold": 2698
+    },
+    {
+      "itemId": "T5_POTION_ACID",
+      "tier": 5,
+      "prices": {},
+      "sold": 743
+    },
+    {
+      "itemId": "T5_POTION_MOB_RESET",
+      "tier": 5,
+      "prices": {
+        "Martlock": 8816
+      },
+      "sold": 1109
+    },
+    {
+      "itemId": "T5_POTION_CLEANSE2",
+      "tier": 5,
+      "prices": {
+        "Martlock": 6819,
+        "Brecilien": 7521
+      },
+      "sold": 1190
+    },
+    {
+      "itemId": "T5_POTION_REVIVE",
+      "tier": 5,
+      "prices": {
+        "Lymhurst": 4496,
+        "Martlock": 4458,
+        "Fort Sterling": 4696,
+        "Thetford": 4678,
+        "Brecilien": 4551
+      },
+      "sold": 17699
+    },
+    {
+      "itemId": "T5_POTION_STONESKIN",
+      "tier": 5,
+      "prices": {
+        "Martlock": 6833,
+        "Fort Sterling": 8477,
+        "Bridgewatch": 4196,
+        "Brecilien": 4953
+      },
+      "sold": 4236
+    },
+    {
+      "itemId": "T5_POTION_SLOWFIELD",
+      "tier": 5,
+      "prices": {},
+      "sold": 1708
+    },
+    {
+      "itemId": "T6_POTION_BERSERK",
+      "tier": 6,
+      "prices": {
+        "Martlock": 4000
+      },
+      "sold": 407
+    },
+    {
+      "itemId": "T6_POTION_GATHER",
+      "tier": 6,
+      "prices": {
+        "Lymhurst": 8444,
+        "Martlock": 7181,
+        "Thetford": 8092
+      },
+      "sold": 11107
+    },
+    {
+      "itemId": "T6_POTION_LAVA",
+      "tier": 6,
+      "prices": {
+        "Lymhurst": 7886,
+        "Fort Sterling": 7486,
+        "Brecilien": 6393
+      },
+      "sold": 3399
+    },
+    {
+      "itemId": "T6_POTION_ENERGY",
+      "tier": 6,
+      "prices": {
+        "Lymhurst": 10948,
+        "Martlock": 7950,
+        "Fort Sterling": 14000
+      },
+      "sold": 4150
+    },
+    {
+      "itemId": "T6_POTION_HEAL",
+      "tier": 6,
+      "prices": {
+        "Lymhurst": 9499,
+        "Martlock": 10885,
+        "Fort Sterling": 10494,
+        "Thetford": 10789,
+        "Caerleon": 10326,
+        "Brecilien": 8881
+      },
+      "sold": 18188
+    },
+    {
+      "itemId": "T6_POTION_COOLDOWN",
+      "tier": 6,
+      "prices": {
+        "Martlock": 6298,
+        "Brecilien": 6155
+      },
+      "sold": 7698
+    },
+    {
+      "itemId": "T6_ALCOHOL",
+      "tier": 6,
+      "prices": {
+        "Fort Sterling": 594,
+        "Brecilien": 465
+      },
+      "sold": 14716
+    },
+    {
+      "itemId": "T6_POTION_TORNADO",
+      "tier": 6,
+      "prices": {
+        "Lymhurst": 15982,
+        "Martlock": 5395,
+        "Fort Sterling": 22996
+      },
+      "sold": 3347
+    },
+    {
+      "itemId": "T7_ALCOHOL",
+      "tier": 7,
+      "prices": {
+        "Lymhurst": 495,
+        "Martlock": 540
+      },
+      "sold": 17498
+    },
+    {
+      "itemId": "T7_POTION_ACID",
+      "tier": 7,
+      "prices": {
+        "Martlock": 39991,
+        "Fort Sterling": 44988
+      },
+      "sold": 480
+    },
+    {
+      "itemId": "T7_POTION_MOB_RESET",
+      "tier": 7,
+      "prices": {
+        "Martlock": 29995
+      },
+      "sold": 242
+    },
+    {
+      "itemId": "T7_POTION_CLEANSE2",
+      "tier": 7,
+      "prices": {
+        "Lymhurst": 28985,
+        "Martlock": 22881,
+        "Fort Sterling": 25956
+      },
+      "sold": 702
+    },
+    {
+      "itemId": "T7_POTION_REVIVE",
+      "tier": 7,
+      "prices": {
+        "Lymhurst": 12019,
+        "Martlock": 13094,
+        "Fort Sterling": 13000,
+        "Thetford": 12975,
+        "Caerleon": 13395000
+      },
+      "sold": 46252
+    },
+    {
+      "itemId": "T7_POTION_STONESKIN",
+      "tier": 7,
+      "prices": {
+        "Lymhurst": 17999999,
+        "Martlock": 15900,
+        "Fort Sterling": 17397,
+        "Caerleon": 15900000,
+        "Brecilien": 14617
+      },
+      "sold": 8897
+    },
+    {
+      "itemId": "T7_POTION_SLOWFIELD",
+      "tier": 7,
+      "prices": {
+        "Martlock": 16977
+      },
+      "sold": 1112
+    },
+    {
+      "itemId": "T8_POTION_CLEANSE",
+      "tier": 8,
+      "prices": {
+        "Lymhurst": 20000000,
+        "Martlock": 15321,
+        "Fort Sterling": 14937,
+        "Brecilien": 13887
+      },
+      "sold": 12434
+    },
+    {
+      "itemId": "T8_POTION_BERSERK",
+      "tier": 8,
+      "prices": {
+        "Lymhurst": 9957,
+        "Martlock": 15042
+      },
+      "sold": 386
+    },
+    {
+      "itemId": "T8_POTION_GATHER",
+      "tier": 8,
+      "prices": {
+        "Martlock": 22979,
+        "Fort Sterling": 26948,
+        "Thetford": 23319
+      },
+      "sold": 3481
+    },
+    {
+      "itemId": "T8_POTION_LAVA",
+      "tier": 8,
+      "prices": {
+        "Lymhurst": 23950,
+        "Martlock": 20993,
+        "Fort Sterling": 22566,
+        "Brecilien": 23372
+      },
+      "sold": 3903
+    },
+    {
+      "itemId": "T8_POTION_COOLDOWN",
+      "tier": 8,
+      "prices": {
+        "Lymhurst": 14883,
+        "Martlock": 16057,
+        "Fort Sterling": 15000,
+        "Brecilien": 12697
+      },
+      "sold": 13094
+    },
+    {
+      "itemId": "T8_POTION_TORNADO",
+      "tier": 8,
+      "prices": {
+        "Lymhurst": 17946,
+        "Fort Sterling": 23383
+      },
+      "sold": 740
+    },
+    {
+      "itemId": "T8_ALCOHOL",
+      "tier": 8,
+      "prices": {
+        "Martlock": 477,
+        "Fort Sterling": 695
+      },
+      "sold": 12105
+    },
+    {
+      "itemId": "T2_POTION_ENERGY@1",
+      "tier": 2,
+      "prices": {}
+    },
+    {
+      "itemId": "T2_POTION_ENERGY@2",
+      "tier": 2,
+      "prices": {}
+    },
+    {
+      "itemId": "T2_POTION_ENERGY@3",
+      "tier": 2,
+      "prices": {}
+    },
+    {
+      "itemId": "T2_POTION_HEAL@1",
+      "tier": 2,
+      "prices": {},
+      "sold": 1
+    },
+    {
+      "itemId": "T2_POTION_HEAL@2",
+      "tier": 2,
+      "prices": {}
+    },
+    {
+      "itemId": "T2_POTION_HEAL@3",
+      "tier": 2,
+      "prices": {},
+      "sold": 11
+    },
+    {
+      "itemId": "T3_POTION_ACID@1",
+      "tier": 3,
+      "prices": {},
+      "sold": 11
+    },
+    {
+      "itemId": "T3_POTION_ACID@2",
+      "tier": 3,
+      "prices": {},
+      "sold": 7
+    },
+    {
+      "itemId": "T3_POTION_ACID@3",
+      "tier": 3,
+      "prices": {}
+    },
+    {
+      "itemId": "T3_POTION_MOB_RESET@1",
+      "tier": 3,
+      "prices": {
+        "Lymhurst": 4737,
+        "Martlock": 5900,
+        "Bridgewatch": 4617
+      },
+      "sold": 14326
+    },
+    {
+      "itemId": "T3_POTION_MOB_RESET@2",
+      "tier": 3,
+      "prices": {
+        "Lymhurst": 7323,
+        "Martlock": 7487,
+        "Bridgewatch": 7491,
+        "Caerleon": 8787000
+      },
+      "sold": 16564
+    },
+    {
+      "itemId": "T3_POTION_MOB_RESET@3",
+      "tier": 3,
+      "prices": {
+        "Lymhurst": 17582
+      },
+      "sold": 32
+    },
+    {
+      "itemId": "T3_POTION_CLEANSE2@1",
+      "tier": 3,
+      "prices": {},
+      "sold": 5
+    },
+    {
+      "itemId": "T3_POTION_CLEANSE2@2",
+      "tier": 3,
+      "prices": {}
+    },
+    {
+      "itemId": "T3_POTION_CLEANSE2@3",
+      "tier": 3,
+      "prices": {}
+    },
+    {
+      "itemId": "T3_POTION_REVIVE@1",
+      "tier": 3,
+      "prices": {
+        "Lymhurst": 4991
+      },
+      "sold": 16
+    },
+    {
+      "itemId": "T3_POTION_REVIVE@2",
+      "tier": 3,
+      "prices": {},
+      "sold": 75
+    },
+    {
+      "itemId": "T3_POTION_REVIVE@3",
+      "tier": 3,
+      "prices": {}
+    },
+    {
+      "itemId": "T3_POTION_STONESKIN@1",
+      "tier": 3,
+      "prices": {
+        "Martlock": 3168,
+        "Brecilien": 3916
+      },
+      "sold": 3
+    },
+    {
+      "itemId": "T3_POTION_STONESKIN@2",
+      "tier": 3,
+      "prices": {},
+      "sold": 6
+    },
+    {
+      "itemId": "T3_POTION_STONESKIN@3",
+      "tier": 3,
+      "prices": {}
+    },
+    {
+      "itemId": "T3_POTION_SLOWFIELD@1",
+      "tier": 3,
+      "prices": {},
+      "sold": 10
+    },
+    {
+      "itemId": "T3_POTION_SLOWFIELD@2",
+      "tier": 3,
+      "prices": {}
+    },
+    {
+      "itemId": "T3_POTION_SLOWFIELD@3",
+      "tier": 3,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_ENERGY@1",
+      "tier": 4,
+      "prices": {},
+      "sold": 1
+    },
+    {
+      "itemId": "T4_POTION_ENERGY@2",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_ENERGY@3",
+      "tier": 4,
+      "prices": {
+        "Lymhurst": 109989
+      }
+    },
+    {
+      "itemId": "T4_POTION_HEAL@1",
+      "tier": 4,
+      "prices": {
+        "Thetford": 15660
+      },
+      "sold": 2
+    },
+    {
+      "itemId": "T4_POTION_HEAL@2",
+      "tier": 4,
+      "prices": {},
+      "sold": 1
+    },
+    {
+      "itemId": "T4_POTION_HEAL@3",
+      "tier": 4,
+      "prices": {
+        "Thetford": 99999
+      }
+    },
+    {
+      "itemId": "T4_POTION_BERSERK@1",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_BERSERK@2",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_BERSERK@3",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_GATHER@1",
+      "tier": 4,
+      "prices": {},
+      "sold": 33
+    },
+    {
+      "itemId": "T4_POTION_GATHER@2",
+      "tier": 4,
+      "prices": {},
+      "sold": 5
+    },
+    {
+      "itemId": "T4_POTION_GATHER@3",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_LAVA@1",
+      "tier": 4,
+      "prices": {
+        "Brecilien": 9090
+      },
+      "sold": 2
+    },
+    {
+      "itemId": "T4_POTION_LAVA@2",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_LAVA@3",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_COOLDOWN@1",
+      "tier": 4,
+      "prices": {
+        "Martlock": 13999
+      },
+      "sold": 20
+    },
+    {
+      "itemId": "T4_POTION_COOLDOWN@2",
+      "tier": 4,
+      "prices": {},
+      "sold": 3
+    },
+    {
+      "itemId": "T4_POTION_COOLDOWN@3",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T4_POTION_TORNADO@1",
+      "tier": 4,
+      "prices": {
+        "Lymhurst": 5300
+      },
+      "sold": 9
+    },
+    {
+      "itemId": "T4_POTION_TORNADO@2",
+      "tier": 4,
+      "prices": {},
+      "sold": 3
+    },
+    {
+      "itemId": "T4_POTION_TORNADO@3",
+      "tier": 4,
+      "prices": {}
+    },
+    {
+      "itemId": "T5_POTION_ACID@1",
+      "tier": 5,
+      "prices": {},
+      "sold": 5
+    },
+    {
+      "itemId": "T5_POTION_ACID@2",
+      "tier": 5,
+      "prices": {},
+      "sold": 2
+    },
+    {
+      "itemId": "T5_POTION_ACID@3",
+      "tier": 5,
+      "prices": {}
+    },
+    {
+      "itemId": "T5_POTION_MOB_RESET@1",
+      "tier": 5,
+      "prices": {
+        "Bridgewatch": 205721
+      },
+      "sold": 39
+    },
+    {
+      "itemId": "T5_POTION_MOB_RESET@2",
+      "tier": 5,
+      "prices": {
+        "Martlock": 35555,
+        "Fort Sterling": 29999
+      },
+      "sold": 11
+    },
+    {
+      "itemId": "T5_POTION_MOB_RESET@3",
+      "tier": 5,
+      "prices": {}
+    },
+    {
+      "itemId": "T5_POTION_CLEANSE2@1",
+      "tier": 5,
+      "prices": {},
+      "sold": 16
+    },
+    {
+      "itemId": "T5_POTION_CLEANSE2@2",
+      "tier": 5,
+      "prices": {},
+      "sold": 2
+    },
+    {
+      "itemId": "T5_POTION_CLEANSE2@3",
+      "tier": 5,
+      "prices": {}
+    },
+    {
+      "itemId": "T5_POTION_REVIVE@1",
+      "tier": 5,
+      "prices": {},
+      "sold": 20
+    },
+    {
+      "itemId": "T5_POTION_REVIVE@2",
+      "tier": 5,
+      "prices": {},
+      "sold": 2
+    },
+    {
+      "itemId": "T5_POTION_REVIVE@3",
+      "tier": 5,
+      "prices": {}
+    },
+    {
+      "itemId": "T5_POTION_STONESKIN@1",
+      "tier": 5,
+      "prices": {},
+      "sold": 5
+    },
+    {
+      "itemId": "T5_POTION_STONESKIN@2",
+      "tier": 5,
+      "prices": {},
+      "sold": 1
+    },
+    {
+      "itemId": "T5_POTION_STONESKIN@3",
+      "tier": 5,
+      "prices": {}
+    },
+    {
+      "itemId": "T5_POTION_SLOWFIELD@1",
+      "tier": 5,
+      "prices": {}
+    },
+    {
+      "itemId": "T5_POTION_SLOWFIELD@2",
+      "tier": 5,
+      "prices": {}
+    },
+    {
+      "itemId": "T5_POTION_SLOWFIELD@3",
+      "tier": 5,
+      "prices": {}
+    },
+    {
+      "itemId": "T6_POTION_BERSERK@1",
+      "tier": 6,
+      "prices": {},
+      "sold": 3
+    },
+    {
+      "itemId": "T6_POTION_BERSERK@2",
+      "tier": 6,
+      "prices": {}
+    },
+    {
+      "itemId": "T6_POTION_BERSERK@3",
+      "tier": 6,
+      "prices": {},
+      "sold": 2
+    },
+    {
+      "itemId": "T6_POTION_GATHER@1",
+      "tier": 6,
+      "prices": {},
+      "sold": 27
+    },
+    {
+      "itemId": "T6_POTION_GATHER@2",
+      "tier": 6,
+      "prices": {},
+      "sold": 5
+    },
+    {
+      "itemId": "T6_POTION_GATHER@3",
+      "tier": 6,
+      "prices": {}
+    },
+    {
+      "itemId": "T6_POTION_LAVA@1",
+      "tier": 6,
+      "prices": {
+        "Fort Sterling": 19997
+      },
+      "sold": 25
+    },
+    {
+      "itemId": "T6_POTION_LAVA@2",
+      "tier": 6,
+      "prices": {},
+      "sold": 3
+    },
+    {
+      "itemId": "T6_POTION_LAVA@3",
+      "tier": 6,
+      "prices": {}
+    },
+    {
+      "itemId": "T6_POTION_ENERGY@1",
+      "tier": 6,
+      "prices": {
+        "Lymhurst": 53333,
+        "Martlock": 59996
+      },
+      "sold": 26
+    },
+    {
+      "itemId": "T6_POTION_ENERGY@2",
+      "tier": 6,
+      "prices": {
+        "Lymhurst": 99995,
+        "Martlock": 119904,
+        "Fort Sterling": 104959
+      },
+      "sold": 21
+    },
+    {
+      "itemId": "T6_POTION_ENERGY@3",
+      "tier": 6,
+      "prices": {
+        "Lymhurst": 399999
+      },
+      "sold": 6
+    },
+    {
+      "itemId": "T6_POTION_HEAL@1",
+      "tier": 6,
+      "prices": {
+        "Martlock": 28976,
+        "Fort Sterling": 30401,
+        "Brecilien": 26965
+      },
+      "sold": 2963
+    },
+    {
+      "itemId": "T6_POTION_HEAL@2",
+      "tier": 6,
+      "prices": {
+        "Martlock": 74979,
+        "Fort Sterling": 60000,
+        "Brecilien": 57912
+      },
+      "sold": 1421
+    },
+    {
+      "itemId": "T6_POTION_HEAL@3",
+      "tier": 6,
+      "prices": {
+        "Martlock": 158062,
+        "Fort Sterling": 161616
+      },
+      "sold": 308
+    },
+    {
+      "itemId": "T6_POTION_COOLDOWN@1",
+      "tier": 6,
+      "prices": {},
+      "sold": 7
+    },
+    {
+      "itemId": "T6_POTION_COOLDOWN@2",
+      "tier": 6,
+      "prices": {}
+    },
+    {
+      "itemId": "T6_POTION_COOLDOWN@3",
+      "tier": 6,
+      "prices": {}
+    },
+    {
+      "itemId": "T6_POTION_TORNADO@1",
+      "tier": 6,
+      "prices": {},
+      "sold": 10
+    },
+    {
+      "itemId": "T6_POTION_TORNADO@2",
+      "tier": 6,
+      "prices": {}
+    },
+    {
+      "itemId": "T6_POTION_TORNADO@3",
+      "tier": 6,
+      "prices": {}
+    },
+    {
+      "itemId": "T7_POTION_ACID@1",
+      "tier": 7,
+      "prices": {
+        "Martlock": 74977
+      },
+      "sold": 29
+    },
+    {
+      "itemId": "T7_POTION_ACID@2",
+      "tier": 7,
+      "prices": {
+        "Martlock": 138983,
+        "Fort Sterling": 141070
+      },
+      "sold": 56
+    },
+    {
+      "itemId": "T7_POTION_ACID@3",
+      "tier": 7,
+      "prices": {},
+      "sold": 38
+    },
+    {
+      "itemId": "T7_POTION_MOB_RESET@1",
+      "tier": 7,
+      "prices": {}
+    },
+    {
+      "itemId": "T7_POTION_MOB_RESET@2",
+      "tier": 7,
+      "prices": {}
+    },
+    {
+      "itemId": "T7_POTION_MOB_RESET@3",
+      "tier": 7,
+      "prices": {}
+    },
+    {
+      "itemId": "T7_POTION_CLEANSE2@1",
+      "tier": 7,
+      "prices": {
+        "Fort Sterling": 59993
+      },
+      "sold": 46
+    },
+    {
+      "itemId": "T7_POTION_CLEANSE2@2",
+      "tier": 7,
+      "prices": {
+        "Martlock": 121110,
+        "Fort Sterling": 131976
+      },
+      "sold": 9
+    },
+    {
+      "itemId": "T7_POTION_CLEANSE2@3",
+      "tier": 7,
+      "prices": {},
+      "sold": 5
+    },
+    {
+      "itemId": "T7_POTION_REVIVE@1",
+      "tier": 7,
+      "prices": {
+        "Martlock": 27975,
+        "Fort Sterling": 30861,
+        "Thetford": 27947
+      },
+      "sold": 1903
+    },
+    {
+      "itemId": "T7_POTION_REVIVE@2",
+      "tier": 7,
+      "prices": {
+        "Martlock": 78856,
+        "Fort Sterling": 79999,
+        "Bridgewatch": 111749
+      },
+      "sold": 369
+    },
+    {
+      "itemId": "T7_POTION_REVIVE@3",
+      "tier": 7,
+      "prices": {},
+      "sold": 38
+    },
+    {
+      "itemId": "T7_POTION_STONESKIN@1",
+      "tier": 7,
+      "prices": {
+        "Lymhurst": 39999999,
+        "Martlock": 45923,
+        "Fort Sterling": 38985
+      },
+      "sold": 376
+    },
+    {
+      "itemId": "T7_POTION_STONESKIN@2",
+      "tier": 7,
+      "prices": {
+        "Martlock": 70000,
+        "Fort Sterling": 110994
+      },
+      "sold": 85
+    },
+    {
+      "itemId": "T7_POTION_STONESKIN@3",
+      "tier": 7,
+      "prices": {},
+      "sold": 9
+    },
+    {
+      "itemId": "T7_POTION_SLOWFIELD@1",
+      "tier": 7,
+      "prices": {}
+    },
+    {
+      "itemId": "T7_POTION_SLOWFIELD@2",
+      "tier": 7,
+      "prices": {}
+    },
+    {
+      "itemId": "T7_POTION_SLOWFIELD@3",
+      "tier": 7,
+      "prices": {}
+    },
+    {
+      "itemId": "T8_POTION_CLEANSE@1",
+      "tier": 8,
+      "prices": {
+        "Martlock": 41000,
+        "Fort Sterling": 47998
+      },
+      "sold": 27
+    },
+    {
+      "itemId": "T8_POTION_CLEANSE@2",
+      "tier": 8,
+      "prices": {},
+      "sold": 5
+    },
+    {
+      "itemId": "T8_POTION_CLEANSE@3",
+      "tier": 8,
+      "prices": {},
+      "sold": 3
+    },
+    {
+      "itemId": "T8_POTION_BERSERK@1",
+      "tier": 8,
+      "prices": {
+        "Martlock": 69976,
+        "Fort Sterling": 64443
+      },
+      "sold": 9
+    },
+    {
+      "itemId": "T8_POTION_BERSERK@2",
+      "tier": 8,
+      "prices": {
+        "Martlock": 149992
+      },
+      "sold": 12
+    },
+    {
+      "itemId": "T8_POTION_BERSERK@3",
+      "tier": 8,
+      "prices": {},
+      "sold": 10
+    },
+    {
+      "itemId": "T8_POTION_GATHER@1",
+      "tier": 8,
+      "prices": {
+        "Martlock": 58499,
+        "Thetford": 48964
+      },
+      "sold": 67
+    },
+    {
+      "itemId": "T8_POTION_GATHER@2",
+      "tier": 8,
+      "prices": {
+        "Thetford": 87887
+      },
+      "sold": 67
+    },
+    {
+      "itemId": "T8_POTION_GATHER@3",
+      "tier": 8,
+      "prices": {
+        "Thetford": 164988
+      },
+      "sold": 163
+    },
+    {
+      "itemId": "T8_POTION_LAVA@1",
+      "tier": 8,
+      "prices": {
+        "Lymhurst": 77441,
+        "Martlock": 58909,
+        "Fort Sterling": 74000,
+        "Brecilien": 75000
+      },
+      "sold": 79
+    },
+    {
+      "itemId": "T8_POTION_LAVA@2",
+      "tier": 8,
+      "prices": {
+        "Martlock": 139988,
+        "Brecilien": 101891
+      },
+      "sold": 27
+    },
+    {
+      "itemId": "T8_POTION_LAVA@3",
+      "tier": 8,
+      "prices": {},
+      "sold": 14
+    },
+    {
+      "itemId": "T8_POTION_COOLDOWN@1",
+      "tier": 8,
+      "prices": {
+        "Martlock": 42129,
+        "Fort Sterling": 43403,
+        "Brecilien": 49997
+      },
+      "sold": 576
+    },
+    {
+      "itemId": "T8_POTION_COOLDOWN@2",
+      "tier": 8,
+      "prices": {},
+      "sold": 95
+    },
+    {
+      "itemId": "T8_POTION_COOLDOWN@3",
+      "tier": 8,
+      "prices": {},
+      "sold": 22
+    },
+    {
+      "itemId": "T8_POTION_TORNADO@1",
+      "tier": 8,
+      "prices": {
+        "Lymhurst": 20000,
+        "Fort Sterling": 77969
+      },
+      "sold": 4
+    },
+    {
+      "itemId": "T8_POTION_TORNADO@2",
+      "tier": 8,
+      "prices": {}
+    },
+    {
+      "itemId": "T8_POTION_TORNADO@3",
+      "tier": 8,
+      "prices": {}
+    }
+  ]
+}
