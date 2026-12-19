@@ -1,0 +1,209 @@
+{
+  "generatedAt": "2026-12-18T17:00:05.979Z",
+  "region": "asia",
+  "cities": [
+    "Lymhurst",
+    "Martlock",
+    "Fort Sterling",
+    "Thetford",
+    "Bridgewatch",
+    "Caerleon",
+    "Brecilien"
+  ],
+  "tiers": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "professions": [
+    "warrior",
+    "hunter",
+    "mage",
+    "toolmaker"
+  ],
+  "journals": {
+    "warrior": {
+      "4": {
+        "empty": {
+          "Martlock": 2746,
+          "Fort Sterling": 3291
+        },
+        "full": {
+          "Fort Sterling": 3499
+        }
+      },
+      "5": {
+        "empty": {
+          "Lymhurst": 4417,
+          "Martlock": 4996,
+          "Fort Sterling": 4883
+        },
+        "full": {}
+      },
+      "6": {
+        "empty": {
+          "Martlock": 6297
+        },
+        "full": {}
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 11928,
+          "Martlock": 13074,
+          "Fort Sterling": 11957
+        },
+        "full": {
+          "Lymhurst": 51562
+        }
+      },
+      "8": {
+        "empty": {
+          "Martlock": 25000,
+          "Fort Sterling": 28995
+        },
+        "full": {
+          "Martlock": 154990,
+          "Fort Sterling": 149998
+        }
+      }
+    },
+    "hunter": {
+      "4": {
+        "empty": {
+          "Martlock": 2693
+        },
+        "full": {
+          "Fort Sterling": 5089
+        }
+      },
+      "5": {
+        "empty": {
+          "Martlock": 4196,
+          "Fort Sterling": 4290
+        },
+        "full": {
+          "Lymhurst": 11698
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 6982,
+          "Fort Sterling": 5481
+        },
+        "full": {
+          "Lymhurst": 29488
+        }
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 17999
+        },
+        "full": {
+          "Lymhurst": 72984,
+          "Martlock": 78679
+        }
+      },
+      "8": {
+        "empty": {
+          "Fort Sterling": 26777
+        },
+        "full": {
+          "Martlock": 185000
+        }
+      }
+    },
+    "mage": {
+      "4": {
+        "empty": {
+          "Fort Sterling": 2941
+        },
+        "full": {
+          "Fort Sterling": 4986
+        }
+      },
+      "5": {
+        "empty": {
+          "Fort Sterling": 4489
+        },
+        "full": {
+          "Fort Sterling": 9783
+        }
+      },
+      "6": {
+        "empty": {
+          "Fort Sterling": 5400
+        },
+        "full": {
+          "Lymhurst": 18300,
+          "Fort Sterling": 17999
+        }
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 18960,
+          "Martlock": 13999,
+          "Fort Sterling": 12900,
+          "Thetford": 16000,
+          "Brecilien": 22219
+        },
+        "full": {
+          "Martlock": 55385,
+          "Fort Sterling": 57000,
+          "Thetford": 59996,
+          "Brecilien": 52999
+        }
+      },
+      "8": {
+        "empty": {
+          "Fort Sterling": 28000
+        },
+        "full": {
+          "Martlock": 164462,
+          "Fort Sterling": 160000
+        }
+      }
+    },
+    "toolmaker": {
+      "4": {
+        "empty": {},
+        "full": {}
+      },
+      "5": {
+        "empty": {
+          "Lymhurst": 3493
+        },
+        "full": {
+          "Lymhurst": 12903
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 9708,
+          "Fort Sterling": 8945
+        },
+        "full": {}
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 16855
+        },
+        "full": {
+          "Martlock": 63499,
+          "Fort Sterling": 61997
+        }
+      },
+      "8": {
+        "empty": {
+          "Martlock": 37738,
+          "Fort Sterling": 32922
+        },
+        "full": {
+          "Martlock": 167983,
+          "Fort Sterling": 169973
+        }
+      }
+    }
+  }
+}

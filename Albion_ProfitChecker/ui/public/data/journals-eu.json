@@ -1,0 +1,223 @@
+{
+  "generatedAt": "2026-12-18T17:00:04.855Z",
+  "region": "eu",
+  "cities": [
+    "Lymhurst",
+    "Martlock",
+    "Fort Sterling",
+    "Thetford",
+    "Bridgewatch",
+    "Caerleon",
+    "Brecilien"
+  ],
+  "tiers": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "professions": [
+    "warrior",
+    "hunter",
+    "mage",
+    "toolmaker"
+  ],
+  "journals": {
+    "warrior": {
+      "4": {
+        "empty": {
+          "Lymhurst": 2109
+        },
+        "full": {
+          "Lymhurst": 3295,
+          "Martlock": 3883,
+          "Fort Sterling": 2990,
+          "Bridgewatch": 3270
+        }
+      },
+      "5": {
+        "empty": {
+          "Lymhurst": 4920,
+          "Martlock": 5499,
+          "Bridgewatch": 4900
+        },
+        "full": {
+          "Lymhurst": 8461,
+          "Martlock": 7348,
+          "Bridgewatch": 7891,
+          "Brecilien": 8500
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 3200,
+          "Martlock": 5253,
+          "Bridgewatch": 4143
+        },
+        "full": {
+          "Martlock": 23954,
+          "Thetford": 24140,
+          "Bridgewatch": 23928
+        }
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 11757,
+          "Fort Sterling": 9449,
+          "Bridgewatch": 14839
+        },
+        "full": {
+          "Lymhurst": 69997
+        }
+      },
+      "8": {
+        "empty": {
+          "Martlock": 31969,
+          "Bridgewatch": 22218
+        },
+        "full": {
+          "Martlock": 174974,
+          "Bridgewatch": 165994
+        }
+      }
+    },
+    "hunter": {
+      "4": {
+        "empty": {
+          "Martlock": 2799
+        },
+        "full": {
+          "Lymhurst": 4993,
+          "Martlock": 3688
+        }
+      },
+      "5": {
+        "empty": {},
+        "full": {
+          "Brecilien": 9998
+        }
+      },
+      "6": {
+        "empty": {
+          "Bridgewatch": 4976
+        },
+        "full": {
+          "Lymhurst": 32982
+        }
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 13974,
+          "Bridgewatch": 12991
+        },
+        "full": {}
+      },
+      "8": {
+        "empty": {},
+        "full": {
+          "Lymhurst": 199000
+        }
+      }
+    },
+    "mage": {
+      "4": {
+        "empty": {
+          "Bridgewatch": 2793
+        },
+        "full": {
+          "Lymhurst": 3800,
+          "Fort Sterling": 2810,
+          "Thetford": 2689
+        }
+      },
+      "5": {
+        "empty": {},
+        "full": {
+          "Thetford": 6474
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 6079,
+          "Fort Sterling": 6500,
+          "Thetford": 7356,
+          "Brecilien": 6314
+        },
+        "full": {
+          "Lymhurst": 24889,
+          "Fort Sterling": 22466,
+          "Thetford": 23956,
+          "Bridgewatch": 22426,
+          "Brecilien": 24999
+        }
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 12616,
+          "Fort Sterling": 9492
+        },
+        "full": {
+          "Lymhurst": 72981,
+          "Martlock": 58000
+        }
+      },
+      "8": {
+        "empty": {},
+        "full": {}
+      }
+    },
+    "toolmaker": {
+      "4": {
+        "empty": {
+          "Lymhurst": 3429,
+          "Bridgewatch": 2784
+        },
+        "full": {
+          "Fort Sterling": 4740,
+          "Thetford": 3299,
+          "Bridgewatch": 3077
+        }
+      },
+      "5": {
+        "empty": {
+          "Brecilien": 5500
+        },
+        "full": {
+          "Fort Sterling": 8974,
+          "Brecilien": 8285
+        }
+      },
+      "6": {
+        "empty": {
+          "Thetford": 10980,
+          "Brecilien": 10497
+        },
+        "full": {
+          "Lymhurst": 28769,
+          "Fort Sterling": 31587,
+          "Brecilien": 27967
+        }
+      },
+      "7": {
+        "empty": {
+          "Bridgewatch": 16000
+        },
+        "full": {
+          "Lymhurst": 78996,
+          "Fort Sterling": 73479,
+          "Brecilien": 73475
+        }
+      },
+      "8": {
+        "empty": {
+          "Lymhurst": 39995
+        },
+        "full": {
+          "Lymhurst": 193199,
+          "Brecilien": 192000
+        }
+      }
+    }
+  }
+}
