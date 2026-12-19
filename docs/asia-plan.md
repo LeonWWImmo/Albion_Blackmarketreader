@@ -161,3 +161,22 @@ CHANGELOG (Unreleased).
 5. Preview check of every tool on Asia, EU and US unchanged (browser script, row counts).
 6. Discord resources (owner + me), tester preview of the Asia daily.
 7. Release: copy the Asia files from `data-test` to `data`, then main; watch the first Asia day.
+
+## Launch day (branch `asia`, ready since 2026-12-19)
+
+Done before: UI on `asia` (`ae58dfe0` offers Asia), all 12 Asia files on `data`, Discord role ASIA,
+hidden #🌏-asia-daily (webhook secret + role variable set, posts since 2026-12-18) and hidden
+"💰 Gold ASIA" (`tools/discord/asiasetup.mjs`, ids in `asia-ids.json`), #get-your-role preview with
+the Asia button in #moderator-only.
+
+1. Owner's OK. Merge `asia` into `dev`, `npm test`, `npm run build`, push dev; check the dev preview.
+2. Release dev to main (/bmr-release), wait for the production deploy.
+3. Live check: picker shows three servers, every tool on Asia/EU/US (rows, no errors), Gold Tracker
+   three servers, guild on Asia, `/api/guild/status`, llms.txt and /gold-tracker mention Asia.
+4. Discord, in this order, from `tools/discord`: `node asialaunch.mjs go` (opens the two channels),
+   `node getyourrole-post.mjs live` (Asia button), `node commands.mjs live` (Asia in /bonus).
+   Click the Asia button once with the owner's account to see the role work.
+5. Changelog: tester preview, public after the owner's OK (/bmr-discord).
+6. Watch: 23:15 UTC Asia daily (public now), next discord-live run renames "💰 Gold ASIA",
+   14:00 health check (coverage post with Asia, a missing Asia file now fails).
+Open: Asia AODP prices are thin and come and go; pick better sync times after a few days of counts.
