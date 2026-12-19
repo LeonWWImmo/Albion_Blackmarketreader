@@ -1,0 +1,238 @@
+{
+  "generatedAt": "2026-12-19T10:45:26.398Z",
+  "region": "us",
+  "cities": [
+    "Lymhurst",
+    "Martlock",
+    "Fort Sterling",
+    "Thetford",
+    "Bridgewatch",
+    "Caerleon",
+    "Brecilien"
+  ],
+  "tiers": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "professions": [
+    "warrior",
+    "hunter",
+    "mage",
+    "toolmaker"
+  ],
+  "journals": {
+    "warrior": {
+      "4": {
+        "empty": {
+          "Lymhurst": 2047,
+          "Fort Sterling": 2943,
+          "Bridgewatch": 2276
+        },
+        "full": {
+          "Lymhurst": 2987,
+          "Fort Sterling": 2800
+        }
+      },
+      "5": {
+        "empty": {
+          "Lymhurst": 3228,
+          "Fort Sterling": 4099
+        },
+        "full": {
+          "Lymhurst": 8464,
+          "Fort Sterling": 8090
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 4990,
+          "Fort Sterling": 6096,
+          "Bridgewatch": 8852,
+          "Caerleon": 5999
+        },
+        "full": {
+          "Fort Sterling": 20996,
+          "Bridgewatch": 19275,
+          "Caerleon": 23690
+        }
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 10811,
+          "Fort Sterling": 15455,
+          "Caerleon": 14000
+        },
+        "full": {
+          "Fort Sterling": 55950
+        }
+      },
+      "8": {
+        "empty": {
+          "Fort Sterling": 15004
+        },
+        "full": {
+          "Fort Sterling": 172958
+        }
+      }
+    },
+    "hunter": {
+      "4": {
+        "empty": {
+          "Lymhurst": 1975,
+          "Fort Sterling": 1998
+        },
+        "full": {
+          "Fort Sterling": 3199
+        }
+      },
+      "5": {
+        "empty": {
+          "Fort Sterling": 2995
+        },
+        "full": {
+          "Lymhurst": 12350,
+          "Fort Sterling": 12481
+        }
+      },
+      "6": {
+        "empty": {
+          "Fort Sterling": 6289,
+          "Caerleon": 6899
+        },
+        "full": {
+          "Fort Sterling": 26899
+        }
+      },
+      "7": {
+        "empty": {
+          "Fort Sterling": 17000
+        },
+        "full": {}
+      },
+      "8": {
+        "empty": {
+          "Lymhurst": 21594,
+          "Fort Sterling": 21899,
+          "Thetford": 26996
+        },
+        "full": {
+          "Lymhurst": 189486,
+          "Fort Sterling": 181176
+        }
+      }
+    },
+    "mage": {
+      "4": {
+        "empty": {
+          "Lymhurst": 2651,
+          "Fort Sterling": 2682,
+          "Thetford": 1997,
+          "Bridgewatch": 1859
+        },
+        "full": {
+          "Lymhurst": 2754,
+          "Fort Sterling": 2643,
+          "Thetford": 2990
+        }
+      },
+      "5": {
+        "empty": {
+          "Fort Sterling": 5399,
+          "Thetford": 4496
+        },
+        "full": {
+          "Lymhurst": 9558,
+          "Fort Sterling": 8999,
+          "Thetford": 9472
+        }
+      },
+      "6": {
+        "empty": {
+          "Fort Sterling": 6485,
+          "Thetford": 6666,
+          "Bridgewatch": 5500
+        },
+        "full": {
+          "Lymhurst": 22283,
+          "Fort Sterling": 22480,
+          "Thetford": 21280
+        }
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 14999,
+          "Fort Sterling": 16068,
+          "Thetford": 14997
+        },
+        "full": {
+          "Lymhurst": 64197,
+          "Fort Sterling": 60889,
+          "Thetford": 64999
+        }
+      },
+      "8": {
+        "empty": {
+          "Fort Sterling": 18598,
+          "Thetford": 21998
+        },
+        "full": {
+          "Lymhurst": 164971,
+          "Fort Sterling": 168200,
+          "Thetford": 164883
+        }
+      }
+    },
+    "toolmaker": {
+      "4": {
+        "empty": {
+          "Lymhurst": 2575,
+          "Fort Sterling": 2596,
+          "Brecilien": 2665
+        },
+        "full": {
+          "Lymhurst": 4042,
+          "Fort Sterling": 4199,
+          "Brecilien": 2999
+        }
+      },
+      "5": {
+        "empty": {
+          "Fort Sterling": 2999,
+          "Brecilien": 5444
+        },
+        "full": {
+          "Fort Sterling": 9898
+        }
+      },
+      "6": {
+        "empty": {
+          "Fort Sterling": 6541
+        },
+        "full": {
+          "Fort Sterling": 28971
+        }
+      },
+      "7": {
+        "empty": {
+          "Fort Sterling": 14970,
+          "Caerleon": 15499
+        },
+        "full": {
+          "Fort Sterling": 71982
+        }
+      },
+      "8": {
+        "empty": {
+          "Fort Sterling": 30316
+        },
+        "full": {
+          "Fort Sterling": 189979,
+          "Thetford": 166900
+        }
+      }
+    }
+  }
+}
