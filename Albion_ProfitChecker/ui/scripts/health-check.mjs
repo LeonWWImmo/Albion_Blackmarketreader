@@ -427,9 +427,9 @@ async function checkSecurity() {
   return section("Security", level ?? "ok", { value: days === null ? "?" : `${Math.floor(days)}d`, caption: `SSL left · ${vulns}`, problems });
 }
 
-/** The game day starts at the 10:00 UTC reset; before it, it is the day that started yesterday. */
-export function gameDayStart(now) {
-  const reset = new Date(now).setUTCHours(10, 0, 0, 0);
+/** The game day starts at the server's reset (10:00 UTC, Asia 23:00); before it, it is the day that started yesterday. */
+export function gameDayStart(now, resetHour = 10) {
+  const reset = new Date(now).setUTCHours(resetHour, 0, 0, 0);
   return now < reset ? reset - 24 * HOUR : reset;
 }
 
@@ -437,24 +437,37 @@ export function gameDayStart(now) {
  * The daily post of this game day from its real runs. `posted` marks a run whose post job ran: a run
  * that skipped (already posted, or a late schedule run) also ends as success.
  */
-export function dailyPost(runs, now) {
+export function dailyPost(runs, now, resetHour = 10) {
   const posted = runs.filter((r) => r.posted).sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at))[0];
   if (posted) return { status: "ok", value: utcTime(Date.parse(posted.updated_at)), caption: "daily post (UTC)", problems: [] };
   if (runs.some((r) => r.status !== "completed")) return { status: "warn", value: "WAITING", caption: "for today's bonus", problems: [] };
-  // Vercel Cron starts the daily post at 10:15 UTC
-  if (now - gameDayStart(now) < HOUR && !runs.length) return { status: "ok", value: "LATER", caption: "daily post not due yet", problems: [] };
+  // Vercel Cron starts the daily post 15 minutes after the reset
+  if (now - gameDayStart(now, resetHour) < HOUR && !runs.length) return { status: "ok", value: "LATER", caption: "daily post not due yet", problems: [] };
   return { status: "fail", value: "MISSING", caption: "no daily post today", problems: runs.some((r) => r.conclusion === "failure") ? ["today's run failed"] : [] };
 }
 
+/** Europe and America post after the 10:00 UTC reset, Asia ("... Asia" runs) after its 23:00 one. */
+export function dailyPosts(runs, now) {
+  const asiaStart = gameDayStart(now, 23);
+  const main = dailyPost(runs.filter((r) => r.display_title === "Discord Daily Update" && Date.parse(r.created_at) >= gameDayStart(now)), now);
+  const asia = dailyPost(runs.filter((r) => r.display_title === "Discord Daily Update Asia" && Date.parse(r.created_at) >= asiaStart), now, 23);
+  const rank = { ok: 0, warn: 1, fail: 2 };
+  return {
+    status: rank[asia.status] > rank[main.status] ? asia.status : main.status,
+    value: main.value,
+    caption: `${main.caption} · Asia ${asia.value}`,
+    problems: [...main.problems, ...asia.problems.map((p) => `Asia: ${p}`), ...(asia.status === "fail" && !asia.problems.length ? ["Asia: no daily post today"] : [])]
+  };
+}
+
 async function checkDiscord(now) {
-  const since = new Date(gameDayStart(now)).toISOString().slice(0, 19) + "Z";
+  const since = new Date(Math.min(gameDayStart(now), gameDayStart(now, 23))).toISOString().slice(0, 19) + "Z";
   const { workflow_runs: runs } = await github(`/actions/workflows/discord-daily.yml/runs?per_page=20&created=%3E%3D${since}`);
-  const real = runs.filter((r) => r.display_title === "Discord Daily Update");
-  for (const r of real.filter((r) => r.conclusion === "success")) {
+  for (const r of runs.filter((r) => r.conclusion === "success" && r.display_title.startsWith("Discord Daily Update"))) {
     const { jobs } = await github(`/actions/runs/${r.id}/jobs`);
     r.posted = jobs.some((j) => j.name === "post" && j.conclusion === "success");
   }
-  let { status, value, caption, problems } = dailyPost(real, now);
+  let { status, value, caption, problems } = dailyPosts(runs, now);
 
   // the role buttons: Discord's endpoint must refuse unsigned requests
   try {

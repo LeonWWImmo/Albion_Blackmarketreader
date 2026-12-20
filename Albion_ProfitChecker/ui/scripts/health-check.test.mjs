@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AODP_WORKFLOWS, aodpThrottles, ago, auditSummary, buildCard, buildCoverageMessage, cardHtml, cityCoverage, coverageCardHtml, coverageProblems, dailyPost, gameDayStart, killboardSection, missingFileLevel, oldErrorPosts, overall } from "./health-check.mjs";
+import { AODP_WORKFLOWS, aodpThrottles, ago, auditSummary, buildCard, buildCoverageMessage, cardHtml, cityCoverage, coverageCardHtml, coverageProblems, dailyPost, dailyPosts, gameDayStart, killboardSection, missingFileLevel, oldErrorPosts, overall } from "./health-check.mjs";
 
 const at = Date.parse("2026-11-04T14:02:00Z");
 const ok = (label) => ({ label, status: "ok", value: "1/1", caption: "fine", summary: "1/1 fine", problems: [] });
@@ -23,6 +23,18 @@ describe("daily post", () => {
     expect(dailyPost([run("2026-12-15T10:16:00Z", { status: "in_progress", conclusion: null })], Date.parse("2026-12-15T12:00:00Z"))).toMatchObject({ status: "warn", value: "WAITING" });
     expect(dailyPost([], Date.parse("2026-12-15T10:30:00Z"))).toMatchObject({ status: "ok", value: "LATER" });
     expect(dailyPost([run("2026-12-15T11:00:00Z", { conclusion: "failure" })], Date.parse("2026-12-15T14:00:00Z"))).toMatchObject({ status: "fail", problems: ["today's run failed"] });
+  });
+  it("checks Asia's post too, from its 23:00 UTC reset", () => {
+    expect(new Date(gameDayStart(Date.parse("2026-12-15T14:00:00Z"), 23)).toISOString()).toBe("2026-12-14T23:00:00.000Z");
+    const now = Date.parse("2026-12-15T14:00:00Z");
+    const eu = run("2026-12-15T10:47:00Z", { created_at: "2026-12-15T10:15:00Z", posted: true });
+    const asia = run("2026-12-14T23:16:00Z", { display_title: "Discord Daily Update Asia", created_at: "2026-12-14T23:15:00Z", posted: true });
+    expect(dailyPosts([eu, asia], now)).toMatchObject({ status: "ok", value: "10:47", caption: "daily post (UTC) · Asia 23:16", problems: [] });
+    // the Asia post of the day before does not count
+    const old = { ...asia, created_at: "2026-12-13T23:15:00Z", updated_at: "2026-12-13T23:16:00Z" };
+    expect(dailyPosts([eu, old], now)).toMatchObject({ status: "fail", problems: ["Asia: no daily post today"] });
+    // between 23:00 and 00:00 UTC the new Asia post is not due yet
+    expect(dailyPosts([eu], Date.parse("2026-12-15T23:20:00Z")).status).toBe("ok");
   });
 });
 
