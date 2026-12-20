@@ -135,7 +135,7 @@ export const GUILD_SCENES = {
         const hit = p.locator(".gd-hit", { hasText: TRACKED.name }).first();
         await hit.waitFor({ timeout: 30000 });
         await p.waitForTimeout(900);
-        await caption(p, "Open it", "Every guild of Europe and America, with its kill fame");
+        await caption(p, "Open it", "Every guild of Europe, America and Asia, with its kill fame");
         await glide(p, hit, { click: false });
         await p.waitForTimeout(900);
         await glide(p, hit);

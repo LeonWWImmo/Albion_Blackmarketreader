@@ -490,7 +490,7 @@ export const TOOL_SCENES = {
         await wait(p, 1000);
         await ring(p, p.locator(".gt-stage").first(), 2000);
         await wait(p, 1600);
-        await caption(p, "Europe or America", "Each server has its own price");
+        await caption(p, "Europe, America or Asia", "Each server has its own price");
         await glide(p, p.locator(".gt-stage button", { hasText: "America" }).first());
         await wait(p, 1500);
         await glide(p, p.locator(".gt-stage button", { hasText: "Europe" }).first());
