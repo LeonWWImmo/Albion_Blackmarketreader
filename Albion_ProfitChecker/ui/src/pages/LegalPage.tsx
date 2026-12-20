@@ -165,6 +165,10 @@ export function LegalPage() {
               Visitor statistics: Vercel Web Analytics and Speed Insights count page views and measure loading
               speed without cookies and without identifying you.
             </li>
+            <li>
+              Server statistics: each page load adds one to a daily count of the server region chosen in your
+              browser (Europe, America or Asia). Only the number per day and region is kept, nothing about you.
+            </li>
             <li>Fonts are loaded from Google Fonts, which sees your IP address when your browser loads them.</li>
             <li>Item pictures are loaded from Albion Online's render service (render.albiononline.com).</li>
           </ul>

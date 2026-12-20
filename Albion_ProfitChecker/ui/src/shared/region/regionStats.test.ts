@@ -1,0 +1,69 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { countRegionPick, countsHere, countVisit, resetRegionCount } from "./regionStats";
+
+const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36";
+const live = (stored: string | null = "eu", more: Partial<{ host: string; agent: string; webdriver: boolean }> = {}) => ({
+  host: "blackmarketreader.com",
+  agent: CHROME,
+  webdriver: false,
+  storedRegion: () => stored,
+  ...more
+});
+
+let beacons: { url: string; body: unknown }[];
+beforeEach(() => {
+  resetRegionCount();
+  beacons = [];
+  vi.stubGlobal("navigator", {
+    ...navigator,
+    sendBeacon: (url: string, blob: Blob) => {
+      beacons.push({ url, body: blob });
+      return true;
+    }
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const sent = async () => Promise.all(beacons.map(async (b) => ({ url: b.url, body: JSON.parse(await (b.body as Blob).text()) })));
+
+describe("region stats", () => {
+  it("counts only real visitors on the live site", () => {
+    expect(countsHere(live())).toBe(true);
+    expect(countsHere(live("eu", { host: "localhost" }))).toBe(false);
+    expect(countsHere(live("eu", { host: "albion-blackmarketreader-git-dev.vercel.app" }))).toBe(false);
+    expect(countsHere(live("eu", { webdriver: true }))).toBe(false);
+    expect(countsHere(live("eu", { agent: "Mozilla/5.0 HeadlessChrome/141.0" }))).toBe(false);
+  });
+
+  it("counts a page load once, with the stored region", async () => {
+    countVisit(live("asia"));
+    countVisit(live("asia"));
+    expect(await sent()).toEqual([{ url: "/api/stats", body: { region: "asia", pick: false } }]);
+  });
+
+  it("does not count a first visit before the choice, then counts the choice as a pick", async () => {
+    countVisit(live(null));
+    countVisit(live("mars"));
+    expect(beacons).toHaveLength(0);
+    countRegionPick("us", live(null));
+    expect(await sent()).toEqual([{ url: "/api/stats", body: { region: "us", pick: true } }]);
+  });
+
+  it("never throws when storage is blocked", () => {
+    expect(() =>
+      countVisit({
+        ...live(),
+        storedRegion: () => {
+          throw new Error("blocked");
+        }
+      })
+    ).not.toThrow();
+    expect(beacons).toHaveLength(0);
+  });
+
+  it("counts nothing off the live site", () => {
+    countVisit(live("eu", { host: "localhost" }));
+    countRegionPick("eu", live(null, { host: "localhost" }));
+    expect(beacons).toHaveLength(0);
+  });
+});

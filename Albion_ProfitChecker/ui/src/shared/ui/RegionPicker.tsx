@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import "./regionPicker.css";
 import { REGIONS, isRegionId, type RegionId } from "../region/regions";
+import { countRegionPick } from "../region/regionStats";
 
 type PickerRegion = RegionId;
 
@@ -53,6 +54,7 @@ export function RegionPicker({ onPick }: RegionPickerProps) {
     } catch {
       // storage blocked: the page still switches, it just cannot remember it
     }
+    countRegionPick(region);
     onPick(region);
   }
 
