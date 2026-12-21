@@ -114,16 +114,16 @@ export function LandingPage() {
   useSeo({
     title: "Albion Online Tool | Blackmarket Reader & Blackmarket Crafter",
     description:
-      "Free Albion Online tools: a Price Checker for every item in every city and the Black Market, Black Market Crafter, crafting and refining calculators, Loot Split and a live Gold Tracker.",
+      "Free Albion Online tools for the Europe, America and Asia servers: Price Checker for every item and city, Black Market Crafter, crafting and refining calculators, Loot Split and Gold Tracker.",
     keywords:
-      "Albion Online Tool, Albion Online price checker, Albion loot split, Blackmarket Reader, Blackmarket Crafter, Albion Black Market, Albion Blackmarket",
+      "Albion Online Tool, Albion Online price checker, Albion loot split, Blackmarket Reader, Blackmarket Crafter, Albion Black Market, Albion Blackmarket, Albion Online Asia, Albion Online East server",
     canonical: "https://blackmarketreader.com/",
     ogTitle: "Albion Online Tool | Blackmarket Flipper & Blackmarket Crafter",
-    ogDescription: "Free Albion Online tools: a Price Checker for every item in every city and the Black Market, Black Market Crafter, crafting and refining calculators, Loot Split and a live Gold Tracker.",
+    ogDescription: "Free Albion Online tools for the Europe, America and Asia servers: Price Checker for every item and city, Black Market Crafter, crafting and refining calculators, Loot Split and Gold Tracker.",
     ogUrl: "https://blackmarketreader.com/",
     ogImage: "https://blackmarketreader.com/picture/bm-crafter-table.png",
     twitterTitle: "Albion Online Tool | Blackmarket Flipper & Blackmarket Crafter",
-    twitterDescription: "Free Albion Online tools: a Price Checker for every item in every city and the Black Market, Black Market Crafter, crafting and refining calculators, Loot Split and a live Gold Tracker.",
+    twitterDescription: "Free Albion Online tools for the Europe, America and Asia servers: Price Checker for every item and city, Black Market Crafter, crafting and refining calculators, Loot Split and Gold Tracker.",
     twitterImage: "https://blackmarketreader.com/picture/bm-crafter-table.png",
     structuredData: {
       "@context": "https://schema.org",
@@ -695,7 +695,10 @@ export function LandingPage() {
               </details>
               <details>
                 <summary>Which regions are available?</summary>
-                <p>Europe, America and Asia. You choose the region after login.</p>
+                <p>
+                  Europe, America and Asia (the East server): every tool, the Gold Tracker and the guild tools. You pick your
+                  server on your first visit and can switch it any time at the top of each tool.
+                </p>
               </details>
               <details>
                 <summary>Is this official from Sandbox Interactive?</summary>

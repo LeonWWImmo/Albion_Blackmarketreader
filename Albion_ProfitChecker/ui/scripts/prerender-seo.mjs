@@ -90,7 +90,7 @@ const ROUTES = [
     keywords: "Albion Online Black Market, Albion Black Market dashboard, Albion market flipper, Albion price comparison",
     h1: "Albion Online Black Market Dashboard",
     intro:
-      "Discover the most profitable Albion Online Black Market deals. Compare royal city sell prices against Black Market buy orders, filter by profit and sold-per-day, and spot flips at a glance. Market data is synced once per day for free users.",
+      "Discover the most profitable Albion Online Black Market deals. Compare royal city sell prices against Black Market buy orders, filter by profit and sold-per-day, and spot flips at a glance. Market data is synced once per day for free users. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "bm-crafter",
@@ -100,7 +100,7 @@ const ROUTES = [
     keywords: "Albion Black Market Crafter, Albion Online crafting profit, Albion black market crafting, Albion craft to black market",
     h1: "Albion Online Black Market Crafter",
     intro:
-      "Find out which items are profitable to craft and sell to the Black Market in Albion Online. The Black Market Crafter compares material and artefact costs against Black Market prices with return rate, station fee, focus, and daily-potential analysis.",
+      "Find out which items are profitable to craft and sell to the Black Market in Albion Online. The Black Market Crafter compares material and artefact costs against Black Market prices with return rate, station fee, focus, and daily-potential analysis. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "crafting-calculator",
@@ -110,7 +110,7 @@ const ROUTES = [
     keywords: "Albion Online crafting calculator, Albion craft calculator, Albion crafting profit calculator, Albion crafting cost",
     h1: "Albion Online Crafting Calculator",
     intro:
-      "Plan profitable crafts in Albion Online. Enter material and artefact prices per city, set your return rate and focus, and get exact craft cost, profit, ROI, and silver-per-focus for every tier and enchantment.",
+      "Plan profitable crafts in Albion Online. Enter material and artefact prices per city, set your return rate and focus, and get exact craft cost, profit, ROI, and silver-per-focus for every tier and enchantment. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "refining-calculator",
@@ -120,7 +120,7 @@ const ROUTES = [
     keywords: "Albion Online refining calculator, Albion refining profit, Albion resource refining, Albion refine calculator",
     h1: "Albion Online Refining Calculator",
     intro:
-      "Calculate refining profit in Albion Online for ore, wood, fiber, hide, and stone across every tier and enchantment. Includes Albion-correct recipes, return rate presets, per-material focus specs, bonus cities, and market taxes.",
+      "Calculate refining profit in Albion Online for ore, wood, fiber, hide, and stone across every tier and enchantment. Includes Albion-correct recipes, return rate presets, per-material focus specs, bonus cities, and market taxes. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "food-potion-crafter",
@@ -130,7 +130,7 @@ const ROUTES = [
     keywords: "Albion Online food crafter, Albion potion crafter, Albion cooking calculator, Albion alchemy calculator, Albion consumable profit",
     h1: "Albion Online Food & Potion Crafter",
     intro:
-      "Calculate cooking and alchemy profit in Albion Online. Scan profitable food and potion recipes or punch in your own ingredient prices — with return rate, station fees, focus, and all tiers shown at once for each product.",
+      "Calculate cooking and alchemy profit in Albion Online. Scan profitable food and potion recipes or punch in your own ingredient prices — with return rate, station fees, focus, and all tiers shown at once for each product. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "gold-tracker",
@@ -152,7 +152,7 @@ const ROUTES = [
     h1: "Albion Online Loot Split Calculator",
     ogImage: `${SITE}/picture/loot-split-preview.png`,
     intro:
-      "Split guild loot in Albion Online from the chest log. Paste the log, pick the run that counts, and every item is valued at live Black Market, city buy order or sell order prices after tax. Repairs are paid back to the players who paid them, the guild takes its cut, the rest is shared by share, and the result is ready to paste into Discord with a link to the same split.",
+      "Split guild loot in Albion Online from the chest log. Paste the log, pick the run that counts, and every item is valued at live Black Market, city buy order or sell order prices after tax. Repairs are paid back to the players who paid them, the guild takes its cut, the rest is shared by share, and the result is ready to paste into Discord with a link to the same split. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "prices",
@@ -163,7 +163,7 @@ const ROUTES = [
     h1: "Albion Online Price Checker",
     ogImage: `${SITE}/picture/price-checker-preview.png`,
     intro:
-      "Search any of the 3,700+ items traded in Albion Online and see its price in every royal city, Caerleon, Brecilien and the Black Market: the cheapest sell order to buy from, the best buy order to sell into straight away, whether a flip pays after tax, the price history, items sold per day and how long ago each price was seen.",
+      "Search any of the 3,700+ items traded in Albion Online and see its price in every royal city, Caerleon, Brecilien and the Black Market: the cheapest sell order to buy from, the best buy order to sell into straight away, whether a flip pays after tax, the price history, items sold per day and how long ago each price was seen. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "guild",
