@@ -138,7 +138,7 @@ const MOUNT_ROWS = [
   ["T5_MOUNT_SPIDER_HELL", "T5_FARM_SPIDER_HELL_GROWN", [["T5_LEATHER", 20], ["T1_FACTION_CAERLEON_TOKEN_1", 5]], 1876],
   ["T8_MOUNT_SPIDER_HELL", "T8_FARM_SPIDER_HELL_GROWN", [["T8_LEATHER", 20], ["T1_FACTION_CAERLEON_TOKEN_1", 20]], 10053],
   ["T8_MOUNT_DRAKE_FIRE", "T8_FARM_DRAKE_GROWN", [["T8_LEATHER", 20]], 10053],
-  ["T5_MOUNT_COUGAR_KEEPER", "T5_FARM_COUGAR_GROWN", [["T5_LEATHER", 20]], 1876]
+  ["T5_MOUNT_COUGAR_KEEPER@1", "T5_FARM_COUGAR_GROWN", [["T5_LEATHER", 20]], 1876]
 ];
 export const MOUNTS = MOUNT_ROWS.map(([id, a, mats, f]) => ({ id, a, mats, f }));
 
@@ -311,7 +311,7 @@ const PRODUCTS = ["T3_EGG", "T4_MILK", "T5_EGG", "T6_MILK", "T8_MILK"];
 const MATERIALS = ["WOOD", "ROCK", "ORE", "FIBER", "HIDE", "PLANKS", "STONEBLOCK", "METALBAR", "CLOTH", "LEATHER"];
 const ENCHANTED = new Set(["WOOD", "ORE", "FIBER", "HIDE", "PLANKS", "METALBAR", "CLOTH", "LEATHER"]);
 /** An item id with its enchantment as the market writes it: T4_BAG@1, but T4_WOOD_LEVEL1@1. */
-export const marketId = (id, enchant = 0) => (!enchant ? id : ENCHANTED.has(id.slice(3)) ? `${id}_LEVEL${enchant}@${enchant}` : `${id}@${enchant}`);
+export const marketId = (id, enchant = 0) => (!enchant || id.includes("@") ? id : ENCHANTED.has(id.slice(3)) ? `${id}_LEVEL${enchant}@${enchant}` : `${id}@${enchant}`);
 
 /** Every item the tool needs a price of (about 530). */
 export function islandPriceIds() {
@@ -352,7 +352,10 @@ export function furniture(t, buy) {
   return { bed: buy(`T${t}_FURNITUREITEM_BED`) ?? mats(10, 20), table: buy(`T${t}_FURNITUREITEM_TABLE`) ?? mats(30, 30) };
 }
 
-/** Silver to put this on a spot: the building with its seeds, babies or laborers. `buy(id)` is a price or null. */
+/** Animals a building holds: four in a kennel, nine on a pasture. */
+export const placesFor = (animal) => (animal.b === "kennel" ? 4 : 9);
+
+/** Silver to put this on a spot: the building with its seeds, babies or laborers and their first journals. `buy(id)` is a price or null. */
 export function spotCost(p, buy) {
   const cost = (list) => list.reduce((sum, [id, n]) => sum + (buy(id) ?? 0) * n, 0);
   if (!p) return 0;
@@ -362,10 +365,13 @@ export function spotCost(p, buy) {
     if (!p.lab) return house;
     const n = HOUSE_LAB[p.t - 2];
     const f = furniture(p.t, buy);
-    return house + n * f.bed + Math.ceil(n / (p.t <= 4 ? 4 : 6)) * f.table + n * 1000;
+    return house + n * f.bed + Math.ceil(n / (p.t <= 4 ? 4 : 6)) * f.table + n * 1000 + n * (buy(`T${Math.max(2, p.t - 1)}_JOURNAL_${p.lab}_EMPTY`) ?? 0);
   }
+  // horses, oxen and stags are planned as mounts too, but stand on a pasture with nine places
+  const mount = p.type === "kennel" ? ANIMALS.find((a) => a.id === p.id) : null;
+  if (mount) return cost([...BUILD[mount.b], [p.id, placesFor(mount)]]);
   if (!BUILD[p.type]) return 0;
-  const young = p.type === "kennel" ? [p.id, 4] : [(p.type === "pasture" ? ANIMALS.find((a) => a.id.endsWith(`_FARM_${p.k}_BABY`))?.id : SEEDS.find((s) => s.k === p.k)?.seed) ?? "", 9];
+  const young = [(p.type === "pasture" ? ANIMALS.find((a) => a.id.endsWith(`_FARM_${p.k}_BABY`))?.id : SEEDS.find((s) => s.k === p.k)?.seed) ?? "", 9];
   return cost([...BUILD[p.type], young]);
 }
 

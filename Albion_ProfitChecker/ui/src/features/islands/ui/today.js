@@ -1,6 +1,6 @@
 // The day's work: the shopping list, tasks to tick, reminders and price alerts.
 import { LAB, LIVE, PETS, SEEDS } from "../core/data.js";
-import { backLo, crop, cyc, focusGain, houseCalc, islandTotals, livestock, pet, timerOf } from "../core/calc.js";
+import { backLo, crop, focusGain, houseCalc, islandTotals, livestock, pet, timerOf } from "../core/calc.js";
 import { fmt, fmtInt, icon, nm } from "../core/format.js";
 import { buyP, sellP } from "../core/market.js";
 import { P, S, fx, openSpots, save, ui } from "../core/state.js";
@@ -93,7 +93,7 @@ function shopNeeds() {
   for (const { p } of planted()) {
     if (p.type === "house") {
       const h = houseCalc(p);
-      if (p.lab) add(`T${h.J}_JOURNAL_${p.lab}_EMPTY`, "journal", h.n * (week ? 7 * cyc : 1));
+      if (p.lab) add(`T${h.J}_JOURNAL_${p.lab}_EMPTY`, "journal", h.n); // they come back empty
     } else if (p.type === "pasture") {
       const a = LIVE.find((x) => x.k === p.k);
       const r = livestock(a, p.mode, fx(p));
@@ -103,8 +103,8 @@ function shopNeeds() {
     } else if (p.type === "kennel") {
       const a = PETS.find((x) => x.id === p.id);
       const r = pet(a, fx(p));
-      const rounds = again(a.id, "baby", 4, r.growH, r.off);
-      if (r.foodItem) add(r.foodItem.id, "food", ((4 * r.nut) / r.foodItem.nut) * rounds);
+      const rounds = again(a.id, "baby", r.slots, r.growH, r.off);
+      if (r.foodItem) add(r.foodItem.id, "food", ((r.slots * r.nut) / r.foodItem.nut) * rounds);
     } else {
       const s = SEEDS.find((x) => x.k === p.k);
       const c = crop(s, fx(p));

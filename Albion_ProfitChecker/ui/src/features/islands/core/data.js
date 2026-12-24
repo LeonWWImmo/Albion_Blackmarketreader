@@ -22,6 +22,7 @@ export {
   islandCost,
   marketId,
   npcPrice,
+  placesFor,
   spotCost,
   stationMats
 } from "../../../../api/_lib/islandData.js";
@@ -44,7 +45,7 @@ const kindOf = (a) => a.id.split("_")[2];
 export const LIVE = ANIMALS.filter((a) => PRODUCTS[kindOf(a)])
   .map((a) => {
     const [short, prod, prodName, prodCity] = PRODUCTS[kindOf(a)];
-    return { ...a, k: kindOf(a), short, prod, prodName, prodCity, meat: `T${a.t}_MEAT` };
+    return { ...a, k: kindOf(a), short, prod, prodName, prodCity, meat: `T${a.t}_MEAT`, meatCity: prodCity ?? "Thetford" };
   })
   .sort((a, b) => a.t - b.t);
 

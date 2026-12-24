@@ -1,5 +1,5 @@
 // The panel beside the island: the island itself, one spot, the merchant.
-import { CITIES, EMPTY_HOUSE, HOUSE_LAB, LIVE, PETS, PLOTS, SEEDS, STATIONS, spotCost, stationImg, stationMake, stationMats, stationOf } from "../core/data.js";
+import { CITIES, EMPTY_HOUSE, HOUSE_LAB, LIVE, PETS, PLOTS, SEEDS, STATIONS, TYPE_NAME, spotCost, stationImg, stationMake, stationMats, stationOf } from "../core/data.js";
 import { OPT, bestOf, crop, focusGain, houseCalc, islandTotals, livestock, pet, planName, prodWord, storeVal, timerOf } from "../core/calc.js";
 import { big, dur, esc, fmt, fmtInt, icon, mny, nm, signed } from "../core/format.js";
 import { buyPrice, matCost } from "../core/market.js";
@@ -187,7 +187,7 @@ function kennelHTML(i, p) {
   const a = PETS.find((x) => x.id === p.id);
   const r = pet(a, fx(p));
   const out = r.way === "mount" ? r.mount.id : a.g;
-  return `${spotHead(nm(a.id).replace(/^Baby /, ""), "Kennel", out)}<div>${big(r.day ?? 0, `4 animals, grown after ${growText(r.growH)}`)}</div>${timerRow(i)}
+  return `${spotHead(nm(a.id).replace(/^Baby /, ""), TYPE_NAME[a.b], out)}<div>${big(r.day ?? 0, `${r.slots} animals, grown after ${growText(r.growH)}`)}</div>${timerRow(i)}
     <div>${kinds(i, p.type)}${opts8(OPT.kennel(), p.id, `setPet(${i},`)}</div>${focusRow(i, p)}${costs(
       [
         ["Baby", buyCell(a.id)],
@@ -216,7 +216,7 @@ function houseHTML(i, p) {
             `${facts([
               ["Empty journal", buyCell(journal(p.lab, "EMPTY"))],
               ["Full journal", buyCell(journal(p.lab, "FULL"))],
-              [`${plural(h.n, "bed")}, ${plural(tables, "table")} and the house`, cost]
+              [`${plural(h.n, "bed")}, ${plural(tables, "table")}, journals and the house`, cost]
             ])}<button class="tl8" data-click="openLab('${p.lab}',${h.J})">What the journals give back</button>`
           )
         : more("Costs", facts([["The house", cost]]))

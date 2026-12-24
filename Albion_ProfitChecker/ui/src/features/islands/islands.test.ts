@@ -168,3 +168,87 @@ describe("chest log", () => {
     expect(places.parseChestLog("hello\n\n\"a\"\t\"b\"")).toEqual([]);
   });
 });
+
+describe("mounts", () => {
+  // one city, sell orders only: what is sold brings 93.5 % of it (4 % tax with premium, 2.5 % order fee)
+  const AFTER = 0.935;
+  const FEE = (value: number) => value * 0.1125 * 10;
+  const pets = async () => (await load("./core/data.js")).PETS;
+  const prices = (list: Record<string, number>) => market.setPrices(Object.fromEntries(Object.entries(list).map(([id, p]) => [id, [[p], [0]]])), ["Lymhurst"]);
+  const find = async (id: string) => (await pets()).find((a: any) => a.id === id);
+  const FOOD = { T1_CARROT: 100 };
+
+  it("count the baby, food, saddle, station and tax", async () => {
+    prices({ ...FOOD, T5_FARM_HORSE_BABY: 200000, T5_FARM_HORSE_GROWN: 50000, T5_MOUNT_HORSE: 120000, T5_LEATHER: 1000 });
+    const r = calc.pet(await find("T5_FARM_HORSE_BABY"), false);
+    const saddle = 20000 / 1.18 + FEE(20 * 32);
+    const food = ((504000 / 116.67) * 100) / 48;
+    expect(r.way).toBe("mount");
+    expect(r.mount.cost).toBeCloseTo(saddle, 4);
+    expect(r.each).toBeCloseTo(120000 * AFTER - saddle - food - 200000 * (1 - 0.7867), 4);
+    expect(r.day).toBeCloseTo((r.each * 9 * 24) / 70, 4); // nine on a pasture, 140 hours, half with premium
+  });
+
+  it("sell a second baby, they do not count it at the price of a new one", async () => {
+    prices({ ...FOOD, T5_FARM_HORSE_BABY: 200000, T5_FARM_HORSE_GROWN: 50000 });
+    const a = await find("T5_FARM_HORSE_BABY");
+    const spare = 0.7867 + 3 * 0.0889 - 1;
+    const wet = calc.pet(a, true);
+    expect(wet.each).toBeCloseTo(50000 * AFTER - wet.food + spare * 200000 * AFTER, 4);
+  });
+
+  it("never get faction tokens back", async () => {
+    prices({ T5_LEATHER: 1000, T1_FACTION_FOREST_TOKEN_1: 5000 });
+    const { MOUNTS } = await load("./core/data.js");
+    const boar = MOUNTS.find((m: any) => m.id === "T5_MOUNT_DIREBOAR_FW_LYMHURST");
+    expect(calc.saddleCost(boar).cost).toBeCloseTo(20000 / 1.18 + 25000 + FEE(640), 4);
+    expect(calc.saddleCost(boar, true).cost).toBeCloseTo(20000 / 1.77 + 25000 + FEE(640), 4);
+  });
+
+  it("are not saddled with a material nobody sells", async () => {
+    prices({ T6_MEAT: 100, T5_FARM_DIREBOAR_FW_LYMHURST_BABY: 1000, T5_FARM_DIREBOAR_FW_LYMHURST_GROWN: 60000, T5_MOUNT_DIREBOAR_FW_LYMHURST: 300000, T5_LEATHER: 1000 });
+    expect(calc.pet(await find("T5_FARM_DIREBOAR_FW_LYMHURST_BABY"), false).way).toBe("grown");
+  });
+
+  it("have the Swiftclaw's market id, also from a chest", () => {
+    prices({ "T5_MOUNT_COUGAR_KEEPER@1": 90000 });
+    expect(market.itemOf("Swiftclaw|1").id).toBe("T5_MOUNT_COUGAR_KEEPER@1");
+    expect(market.itemPrice("Swiftclaw|1")).toBe(90000);
+  });
+
+  it("use the focus and the building of their kind on the island", async () => {
+    const { BUILD, spotCost } = await load("./core/data.js");
+    prices({ ...FOOD, T5_FARM_HORSE_BABY: 1000, T1_WOOD: 1, T6_METALBAR: 9999 });
+    state.P.Lymhurst.farm[0] = { type: "kennel", id: "T5_FARM_HORSE_BABY" };
+    const r = calc.pet(await find("T5_FARM_HORSE_BABY"), true);
+    expect(calc.islandTotals("Lymhurst").focus).toBeCloseTo((r.focus * 9 * 24) / 70, 4);
+    expect(spotCost({ type: "kennel", id: "T5_FARM_HORSE_BABY" }, (id: string) => (id === "T5_FARM_HORSE_BABY" ? 1000 : id === "T1_WOOD" ? 1 : 0))).toBe(9000 + BUILD.pasture[0][1]);
+  });
+});
+
+describe("laborers and butchers", () => {
+  const prices = (list: Record<string, number>) => market.setPrices(Object.fromEntries(Object.entries(list).map(([id, p]) => [id, [[p], [0]]])), ["Lymhurst"]);
+
+  it("give the journal back empty", async () => {
+    const { LAB } = await load("./core/data.js");
+    prices({ T5_ROCK: 1000, T5_JOURNAL_STONE_EMPTY: 3000, T5_JOURNAL_STONE_FULL: 20000 });
+    const r = calc.labor(LAB.find((l: any) => l.k === "STONE"), 5, 1.5);
+    expect(r.profitFill).toBeCloseTo(32 * 1.5 * 935, 4);
+    expect(r.profitFull).toBeCloseTo(32 * 1.5 * 935 - 20000 + 3000 * 0.935, 4);
+  });
+
+  it("get more meat in the animal's city", async () => {
+    const { LIVE } = await load("./core/data.js");
+    prices({ T5_MEAT: 100, T5_CABBAGE: 100 });
+    const goose = LIVE.find((a: any) => a.k === "GOOSE");
+    expect(calc.livestock(goose, "butcher", false, "Lymhurst").meatEach).toBeCloseTo(18 * (2 - 1 / 1.28), 6);
+    expect(calc.livestock(goose, "butcher", false, "Martlock").meatEach).toBeCloseTo(18 * (2 - 1 / 1.18), 6);
+  });
+
+  it("sell the babies that come back on top", async () => {
+    const { LIVE } = await load("./core/data.js");
+    prices({ T5_FARM_GOOSE_BABY: 9000, T5_FARM_GOOSE_GROWN: 20000, T5_CABBAGE: 100 });
+    const r = calc.livestock(LIVE.find((a: any) => a.k === "GOOSE"), "sell", true, "Martlock");
+    expect(r.babyCost).toBeCloseTo(-0.2 * 9000 * 0.935, 4);
+  });
+});

@@ -91,15 +91,14 @@ function renderMounts() {
 }
 
 const JOURNALS = {
-  ret: ["val", "What the laborer gives back for one full journal, at today's prices."],
-  fill: ["profitFill", "Gives back minus the empty journal (you fill it yourself)."],
-  full: ["profitFull", "Gives back minus a full journal bought on the market."]
+  fill: ["profitFill", "What one journal brings when you fill it yourself. It comes back empty, so you buy it only once."],
+  full: ["profitFull", "What it brings minus a full journal from the market, with the empty one sold again."]
 };
 const WORK = { gather: "Gatherer, raw resources", craft: "Crafter, refined materials", merc: "Gives silver" };
 function renderLab() {
+  if (!JOURNALS[S.labMode]) S.labMode = "fill";
   mark("labMode", S.labMode);
   const [field, text] = JOURNALS[S.labMode];
-  const back = S.labMode === "ret";
   $("#labSub").textContent = `${text} What comes back is random, these are averages.`;
   const tiers = [2, 3, 4, 5, 6, 7, 8];
   const labs = LAB.filter((l) => l.kind !== "fish").map((l) => ({ l, cells: tiers.map((J) => labor(l, J)) }));
@@ -109,7 +108,7 @@ function renderLab() {
     if (v == null) return '<td class="c"><div class="dim">–</div></td>';
     const k = Math.min(1, Math.abs(v) / top);
     const bg = v >= 0 ? `rgba(99,196,133,${(k * 0.28).toFixed(3)})` : `rgba(248,113,113,${(0.06 + k * 0.25).toFixed(3)})`;
-    return `<td class="c"><div class="${back ? "" : v >= 0 ? "pos" : "neg"}" style="background:${bg}" title="Average back: ${fmtInt(r.val)}, click for the range">${fmt(v, !back)}</div></td>`;
+    return `<td class="c"><div class="${v >= 0 ? "pos" : "neg"}" style="background:${bg}" title="Average back: ${fmtInt(r.val)}, click for the range">${fmt(v, true)}</div></td>`;
   };
   $("#labTbl").innerHTML = `<thead><tr><th>Laborer</th>${tiers.map((t) => `<th class="c">T${t}</th>`).join("")}</tr></thead><tbody>${labs
     .map(({ l, cells }) => {

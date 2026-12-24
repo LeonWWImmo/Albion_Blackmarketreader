@@ -1,6 +1,6 @@
 // What an island earns: crops, herbs, animals, mounts and laborers per spot and day, focus, growth
 // times and what it cost to build. All prices are today's (core/market.js).
-import { CRAFT_BASE, EMPTY_HOUSE, GATHER_BASE, HOUSE_LAB, ISLAND_FIRST, ISLAND_STD, LAB, LIVE, MERC, MOUNTS, PETS, PLOTS, SEEDS, TYPE_NAME, islandCost, spotCost, stationOf } from "./data.js";
+import { CRAFT_BASE, EMPTY_HOUSE, GATHER_BASE, HOUSE_LAB, ISLAND_FIRST, ISLAND_STD, LAB, LIVE, MERC, MOUNTS, PETS, PLOTS, SEEDS, TYPE_NAME, islandCost, placesFor, spotCost, stationOf } from "./data.js";
 import { conv, fmt, fmtInt, nm } from "./format.js";
 import { buyP, buyPrice, encPrice, feedFor, itemPrice, mk, priceVersion, sellP, thin } from "./market.js";
 import { LV, P, S, ST, TIMERS, fx, openSpots, simNow } from "./state.js";
@@ -49,7 +49,7 @@ export const OPT = {
   herb: () => SEEDS.filter((x) => x.kind === "herb").map((x) => ({ k: x.k, img: x.id, label: x.name.split(" ").pop(), v: crop(x).plotDay })),
   pasture: () => LIVE.map((x) => ({ k: x.k, img: x.id, label: x.short, v: livestock(x, "best").value })),
   kennel: () =>
-    PETS.filter((a) => a.b === "kennel").map((x) => {
+    PETS.map((x) => {
       const r = pet(x);
       return { k: x.id, img: x.id, label: nm(x.id).replace(/^Baby /, ""), v: r.day ?? -1e15, thin: thinPet(x, r) };
     }),
@@ -106,7 +106,6 @@ export function islandTotals(city) {
       profit += h.day;
       if (!p.lab) return add({ img: EMPTY_HOUSE, name: "Empty house", sub: `T${p.t} house`, v: 0, empty: true });
       add({ img: `T${h.J}_JOURNAL_${p.lab}_FULL`, name: laborersOf(h.l), sub: `T${p.t} house · ${h.n} laborer${h.n > 1 ? "s" : ""}`, v: h.day });
-      use(`T${h.J}_JOURNAL_${p.lab}_EMPTY`, h.n * 7 * cyc);
     } else if (p.type === "pasture") {
       const a = liveOf(p.k);
       const r = livestock(a, p.mode, fx(p), city);
@@ -120,9 +119,9 @@ export function islandTotals(city) {
       const a = petOf(p.id);
       const r = pet(a, fx(p));
       profit += r.day || 0;
-      focus += (r.focus * 4 * 24) / r.growH;
-      add({ img: a.id, name: nm(a.id), sub: `Kennel · ${r.way === "mount" ? "saddle & sell" : "sell grown"}`, v: r.day || 0 });
-      if (r.foodItem) use(r.foodItem.id, (((4 * r.nut) / r.foodItem.nut) * 7 * 24) / r.growH);
+      focus += (r.focus * r.slots * 24) / r.growH;
+      add({ img: a.id, name: nm(a.id), sub: `${TYPE_NAME[a.b]} · ${r.way === "mount" ? "saddle & sell" : "sell grown"}`, v: r.day || 0 });
+      if (r.foodItem) use(r.foodItem.id, (((r.slots * r.nut) / r.foodItem.nut) * 7 * 24) / r.growH);
     } else {
       const s = seedOf(p.k);
       const c = crop(s, fx(p), city);
@@ -197,7 +196,7 @@ export function spotRes(p, water, city = S.city) {
       petOf(p.id),
       water,
     );
-    return { v: r.day ?? 0, f: water && r.focus ? (r.focus * 4 * 24) / r.growH : 0 };
+    return { v: r.day ?? 0, f: water && r.focus ? (r.focus * r.slots * 24) / r.growH : 0 };
   }
   if (p.type === "house") return { v: houseCalc(p).day, f: 0 };
   return { v: 0, f: 0 };
@@ -307,16 +306,18 @@ export function livestock(a, mode, water = S.water, city = S.city) {
     feedCycle = 864 * (f?.cpn ?? 0),
     off = a.off + (water ? a.bo : 0),
     babyP = buyP(a.id).p,
-    babyCost = babyP * Math.max(0, 1 - off);
+    // a baby that comes back on top of the own one is sold
+    babyCost = babyP * Math.max(0, 1 - off) - Math.max(0, off - 1) * (sellP(a.id).p ?? 0);
   const growH = (a.gt / 3600) * (S.premium ? 0.5 : 1),
     grown = sellP(a.g).p,
     meat = sellP(a.meat).p,
     prod = a.prod ? sellP(a.prod).p : null,
     pBonus = a.prodCity === city ? 0.1 : 0,
+    meatEach = 18 * (1 + returnRate(false, a.meatCity === city ? 0.1 : 0)),
     fe = focusFor("breed", a.k);
   const r = {};
   r.sell = grown != null ? ((grown - babyCost - feedCycle) * 9 * 24) / growH : null;
-  r.butcher = meat != null ? ((18 * meat - babyCost - feedCycle) * 9 * 24) / growH : null;
+  r.butcher = meat != null ? ((meatEach * meat - craftFee(18 * MEAT_VALUE) - babyCost - feedCycle) * 9 * 24) / growH : null;
   r.prod = prod != null ? (9 * (S.premium ? 2 : 1) * (1 + pBonus) * prod - feedCycle) * 9 * cyc : null;
   const best = Object.entries(r)
       .filter(([, v]) => v != null)
@@ -331,6 +332,7 @@ export function livestock(a, mode, water = S.water, city = S.city) {
     focusDay: m !== "prod" && water ? (9 * fe * 24) / growH : 0,
     feed: f,
     feedCycle,
+    meatEach,
     off,
     babyP,
     babyCost,
@@ -340,15 +342,38 @@ export function livestock(a, mode, water = S.water, city = S.city) {
   };
 }
 
-export function saddleRRR(f) {
-  return f ? 1 - 1 / (1 + 0.18 + 0.59) : 1 - 1 / 1.18;
+/** What comes back when crafting in a city: 18 % production bonus, 59 % more with focus, `extra` of the city. */
+export function returnRate(focus, extra = 0) {
+  return 1 - 1 / (1.18 + extra + (focus ? 0.59 : 0));
+}
+
+/** Silver per 100 nutrition at a city station: the same default as in the City Crafter. */
+export const STATION_FEE = 1000;
+const MEAT_VALUE = 40;
+const craftFee = (itemValue) => (itemValue * 0.1125 * STATION_FEE) / 100;
+
+/** What a saddle costs: materials minus what comes back, plus the station. Faction tokens never come back. */
+export function saddleCost(m, focus = false) {
+  const sum = { raw: 0, back: 0, value: 0, miss: false };
+  for (const [id, n] of m.mats) {
+    const p = buyP(id).p;
+    const refined = /^T(\d)_(LEATHER|CLOTH|PLANKS|METALBAR)$/.exec(id);
+    if (p == null) sum.miss = true;
+    sum.raw += (p ?? 0) * n;
+    if (refined) {
+      sum.back += (p ?? 0) * n * returnRate(focus);
+      sum.value += 2 ** refined[1] * n;
+    }
+  }
+  const fee = craftFee(sum.value);
+  return { raw: sum.raw, miss: sum.miss, fee, cost: sum.raw - sum.back + fee };
 }
 
 export function pet(a, water = S.water) {
   const growHBase = a.gt / 3600,
     growH = growHBase * (S.premium ? 0.5 : 1),
     nut = a.gt / a.spn,
-    slots = a.b === "kennel" ? 4 : 9;
+    slots = placesFor(a);
   let food = null,
     foodItem = null;
   if (a.fc === "plants" || a.fc === "meat") {
@@ -362,24 +387,18 @@ export function pet(a, water = S.water) {
     grown = sellP(a.g).p;
   let mount = null;
   for (const m of MOUNTS.filter((m) => m.a === a.g)) {
-    let raw = 0,
-      miss = false;
-    for (const [id, c] of m.mats) {
-      const p = buyP(id).p;
-      if (p == null) miss = true;
-      else raw += p * c;
-    }
-    const sp = sellP(m.id).p;
-    if (sp == null) continue;
-    const cost = raw * (1 - saddleRRR(false)),
-      net = sp - cost;
-    if (!mount || net > mount.net) mount = { ...m, net, cost, raw, miss, sell: sp };
+    const saddle = saddleCost(m),
+      sp = sellP(m.id).p;
+    if (sp == null || saddle.miss) continue;
+    const net = sp - saddle.cost;
+    if (!mount || net > mount.net) mount = { ...m, ...saddle, net, sell: sp };
   }
   const outGrown = grown ?? null,
     outMount = mount ? mount.net : null,
     way = outMount != null && (outGrown == null || outMount > outGrown) ? "mount" : "grown",
     out = way === "mount" ? outMount : outGrown;
-  const each = out != null && babyP != null && food != null ? out + off * babyP - babyP - food : null;
+  // the baby that comes back is the next one; one on top of it is sold
+  const each = out != null && babyP != null && food != null ? out - babyP * Math.max(0, 1 - off) + Math.max(0, off - 1) * (sellP(a.id).p ?? 0) - food : null;
   return {
     growH,
     growHBase,
@@ -403,11 +422,10 @@ export function pet(a, water = S.water) {
 export function bestSaddle(a) {
   let best = null;
   for (const m of MOUNTS.filter((m) => m.a === a.g)) {
-    let raw = 0;
-    for (const [id, c] of m.mats) raw += (buyP(id).p || 0) * c;
-    const sp = sellP(m.id).p;
-    const v = (sp ?? 0) - raw;
-    if (!best || v > best.v) best = { ...m, raw, sell: sp, v };
+    const saddle = saddleCost(m),
+      sp = sellP(m.id).p,
+      v = (sp ?? 0) - saddle.cost;
+    if (!best || v > best.v) best = { ...m, ...saddle, sell: sp, v };
   }
   return best;
 }
@@ -444,7 +462,9 @@ export function labor(l, J, y) {
   if (val == null) return null;
   const empty = buyP(`T${J}_JOURNAL_${l.k}_EMPTY`).p,
     full = buyP(`T${J}_JOURNAL_${l.k}_FULL`).p;
-  return { val, empty, full, profitFill: empty != null ? val - empty : null, profitFull: full != null ? val - full : null, y };
+  // the laborer hands the journal back empty: filled again it costs nothing more, bought full the empty one is sold
+  const resale = sellP(`T${J}_JOURNAL_${l.k}_EMPTY`).p ?? 0;
+  return { val, empty, full, resale, profitFill: val, profitFull: full != null ? val - full + resale : null, y };
 }
 
 export function jDist(l, J, y) {

@@ -25,7 +25,7 @@ export const SHELL = `
   ${page("crops", "Plants", "What one farm with 9 plants earns today.", search("crops", "plants") + seg("cropFilter", [["all", "All"], ["crop", "Crops"], ["herb", "Herbs"]], "setCropFilter"), table("cropTbl"))}
   ${page("animals", "Animals", "What one pasture with 9 animals earns today.", search("animals", "animals"), `${table("aniTbl")}<div class="card"><div class="feed" id="feed"></div></div>`)}
   ${page("mounts", "Mounts", "Raise them and sell them grown or saddled.", search("mounts", "mounts") + seg("moFilter", [["all", "All"], ["npc", "Horses &amp; oxen"], ["rare", "Rare"], ["faction", "Faction"]], "setMountFilter"), table("moTbl"))}
-  ${page("laborers", "Journals", '<span id="labSub"></span>', search("laborers", "journals") + seg("labMode", [["ret", "Gives back"], ["fill", "Profit, fill yourself"], ["full", "Profit, buy full"]], "setLabMode"), table("labTbl", "heat"), false)}
+  ${page("laborers", "Journals", '<span id="labSub"></span>', search("laborers", "journals") + seg("labMode", [["fill", "Profit, fill yourself"], ["full", "Profit, buy full"]], "setLabMode"), table("labTbl", "heat"), false)}
   ${page("costs", "Island", "What it takes to buy and build an island.", seg("costMode", [["first", "First island"], ["std", "Other islands"], ["guild", "Guild island"]], "setCostMode"), '<div id="costBody"></div>', false)}
   ${page("prices", "Market", "Everything an island uses. Click for every city.", `<input class="search" type="search" placeholder="Search" aria-label="Search the market" data-input="findPrice(this.value)">${seg("pCat", [["all", "All"], ["seed", "Seeds"], ["crop", "Crops"], ["animal", "Animals"], ["mount", "Mounts"]], "setPriceCat")}`, table("pTbl"), false)}
 </div>

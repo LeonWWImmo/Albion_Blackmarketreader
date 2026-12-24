@@ -1,6 +1,6 @@
 // The drawer: everything about one item, plant, animal, mount or laborer, and the farming specs.
 import { LAB, LIVE, MOUNTS, PETS, SEEDS, marketId, npcPrice } from "../core/data.js";
-import { bestSaddle, binom, crop, cropSPF, cyc, focusFor, jDist, labYield, labor, livestock, nfold, pet, petKey, planName, quant, saddleRRR, specNodes, specs, thinPet } from "../core/calc.js";
+import { STATION_FEE, bestSaddle, binom, crop, cropSPF, cyc, focusFor, jDist, labYield, labor, livestock, nfold, pet, petKey, planName, quant, saddleCost, specNodes, specs, thinPet } from "../core/calc.js";
 import { fmt, fmtInt, icon, nm, pct } from "../core/format.js";
 import { SETUP_FEE, buyP, encPrice, mk, priceCat, sellP, taxRate, thin } from "../core/market.js";
 import { S } from "../core/state.js";
@@ -75,7 +75,7 @@ function openAnimal(k) {
   const r = livestock(a, "best");
   const sure = Math.floor(r.off + 1e-9);
   const extra = r.off - sure;
-  const uses = [["sell", "Sell grown", a.g], ["butcher", "Butcher, 18 meat", a.meat], ...(a.prod ? [["prod", `${a.prodName} daily`, a.prod]] : [])];
+  const uses = [["sell", "Sell grown", a.g], ["butcher", `Butcher, ${fmt(r.meatEach)} meat`, a.meat], ...(a.prod ? [["prod", `${a.prodName} daily`, a.prod]] : [])];
   const one = uniform(7, 11);
   const nine = nfold(one, 9);
   const amount = (v) => fmtInt(v * (S.premium ? 2 : 1));
@@ -214,20 +214,23 @@ function openPet(id) {
 }
 
 function saddleBlk(m, way) {
-  const plain = m.raw * (1 - saddleRRR(false));
-  const focused = m.raw * (1 - saddleRRR(true));
+  const plain = m.cost;
+  const focused = saddleCost(m, true).cost;
   const mats = m.mats.map(([id, n]) => {
     const { p } = buyP(id);
     return `<div class="click" data-click="openItem('${id}')"><img src="${icon(id, 64)}" alt=""><b>${n}×</b><span>${nm(id)}</span><em>${p != null ? `${fmt(p)} each` : "no offers"}</em></div>`;
   });
   return blk(
     `Saddle, ${nm(m.id)}`,
-    `<div class="matg">${mats.join("")}<div><img src="${icon(m.id, 64)}" alt=""><b>${fmt(plain)}</b><span>Saddle cost</span><em>15 % back in a city</em></div></div>${facts([
+    `<div class="matg">${mats.join("")}<div><img src="${icon(m.id, 64)}" alt=""><b>${fmt(plain)}</b><span>Saddle cost</span><em>in a city</em></div></div>${facts([
+      ["Materials", fmt(m.raw)],
+      ["Come back in a city", `15 %, ${fmt(m.raw + m.fee - plain)}`],
+      ["Station fee", `${fmt(m.fee)} at ${fmtInt(STATION_FEE)} per 100 nutrition`],
       ["Crafting focus", fmtInt(m.f)],
       ["With focus the saddle costs", fmt(focused)],
       ["Focus saves", `${fmt(plain - focused)}, ${fmtInt((plain - focused) / m.f)} silver per focus`],
       ["Sells saddled", m.sell != null ? fmt(m.sell) : "–"]
-    ])}${note("No spec lowers the saddling focus. The grown animal is not returned, only the other materials.")}`,
+    ])}${note("No spec lowers the saddling focus. The animal and faction tokens never come back, only leather, cloth, planks and bars.")}`,
     way === "mount" ? "best: saddle" : "best: sell grown"
   );
 }
@@ -253,6 +256,7 @@ function openLab(k, tier) {
       drHead(journal(J, "FULL"), l.name, `${WORK[l.kind]}, one journal a day per laborer, ${Math.round(yld * 100)} % yield`),
       `<div class="tiers">${rows.map((x) => `<button class="${x.J === J ? "on" : ""}" data-click="openLab('${k}',${x.J})">T${x.J}</button>`).join("")}</div>`,
       kpis([profit("Profit, fill yourself", r.profitFill), profit("Profit, buy full", r.profitFull), ["Empty journal", r.empty != null ? fmt(r.empty) : "–"]]),
+      note("The laborer gives the journal back empty, so you buy it only once. Bought full, the empty one is sold."),
       blk(
         `What one T${J} journal gives back ${inf("Random every time: the number of items is fixed, but each item is rolled, which material and whether it is enchanted. The bars show 2,000 journals at today's prices.")}`,
         returnsHTML(l, J, yld),

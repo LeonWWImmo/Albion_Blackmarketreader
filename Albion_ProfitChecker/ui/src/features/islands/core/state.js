@@ -41,7 +41,7 @@ const FRESH = {
   feedStage: "baby",
   feedN: 9,
   moFilter: "all",
-  labMode: "ret",
+  labMode: "fill",
   costMode: "first",
   costT: 6,
   pCat: "all",
