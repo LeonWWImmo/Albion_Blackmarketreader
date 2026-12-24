@@ -142,7 +142,7 @@ function cvInit() {
   CVBEAM.alphaMap ??= beamTex();
   const sc = new T.Scene(),
     sl = new T.DirectionalLight("#ffffff", 2.4);
-  sc.background = new T.Color("#0e0e10");
+  sc.background = new T.Color("#080b10");
   sl.position.set(60, 120, 90);
   sc.add(new T.HemisphereLight("#ffffff", "#4a4a55", 1.5), sl);
   CV.sc = sc;
@@ -205,7 +205,7 @@ function cvLand() {
   geo.setAttribute("position", new T.BufferAttribute(P3, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  g.add(new T.Mesh(geo, new T.MeshLambertMaterial({ color: "#26262b", side: T.DoubleSide, clippingPlanes: [new T.Plane(new T.Vector3(0, 1, 0), -L)] })));
+  g.add(new T.Mesh(geo, new T.MeshLambertMaterial({ color: "#1d232c", side: T.DoubleSide, clippingPlanes: [new T.Plane(new T.Vector3(0, 1, 0), -L)] })));
   const cm = cvMat(0.36);
   cm.depthTest = false;
   g.add(cvSegs(coast, cm));

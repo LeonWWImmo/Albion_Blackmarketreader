@@ -6,6 +6,7 @@ import { getEvent } from "./_lib/gameinfo.js";
 import { userFromToken } from "./_lib/guildStore.js";
 import { handleIslands } from "./_lib/islandsApi.js";
 import { liveIslandsStore } from "./_lib/islandsStore.js";
+import { loadItemList } from "./_lib/itemList.js";
 import { loadValues } from "./_lib/itemValue.js";
 import { clientAddress, createRateLimiter } from "./_lib/rateLimit.js";
 
@@ -38,6 +39,7 @@ export default async function handler(req, res) {
       prices: async (region) => (await getIslandPrices(region)).body.prices ?? null,
       killOf: getEvent,
       values: loadValues,
+      itemList: loadItemList,
       limiter,
       writeLimiter
     }

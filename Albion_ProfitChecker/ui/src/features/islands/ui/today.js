@@ -39,7 +39,7 @@ function tickTask(k) {
 }
 
 /** The planted spots of the island shown. */
-const planted = () => P[S.city].farm.slice(0, openSpots(S.city)).flatMap((p, i) => (p ? [{ p, i }] : []));
+const planted = () => P[S.city].farm.slice(0, openSpots(S.city)).flatMap((p, i) => (p && p.type !== "station" ? [{ p, i }] : []));
 const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 export function todayTasks() {

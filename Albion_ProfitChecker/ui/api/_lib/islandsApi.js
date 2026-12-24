@@ -1,10 +1,10 @@
 // /api/islands/<action>: what the Islands tool keeps on the server. A player's plan (with their
 // account), the ranking by building value, islands open to visitors, and the guild islands.
-// handleIslands(action, request, deps) returns { status, body, maxAge: 0 } and never throws.
+// handleIslands(action, request, deps) returns { status, body, maxAge } and never throws.
 //   request  { method, query, body, token, client }
 //   deps     { store (islandsStore.js | islandsMemoryStore.js), userFromToken, now, secret,
 //              prices(region) -> { [id]: [sells, buys] } | null, killOf(region, id), values(region, ids),
-//              limiter?, writeLimiter? }
+//              itemList(), limiter?, writeLimiter? }
 import { randomBytes } from "node:crypto";
 import { CITY_NAMES } from "./islandData.js";
 import { cleanGuildDoc, killSignature, planValue, publicPlan } from "./islandPlan.js";
@@ -13,6 +13,9 @@ import { isRegionId } from "./regions.js";
 
 const LOOKS = new Set(["private", "guild", "public"]);
 const RANKING_MAX = 100;
+const NEAR_MAX = 5;
+/** Answers that are the same for everybody and how long the CDN keeps them, in seconds. */
+const CACHE_S = { near: 900, items: 43200 };
 const NAME_MAX = 24;
 const MEMBERS_MAX = 300;
 const PLAN_MAX_BYTES = 1_000_000;
@@ -86,6 +89,17 @@ const GET = {
         me: row.user_id === user?.id
       }))
     };
+  },
+
+  /** The most valuable islands everybody may visit: the isles around a player's own. The same for all, so the CDN keeps it. */
+  async near({ region, deps: { store } }) {
+    const rows = await store.ranking(region, RANKING_MAX);
+    return { rows: rows.filter((r) => r.look === "public" && r.name).slice(0, NEAR_MAX).map((r) => ({ id: r.id, n: r.name, v: r.value })) };
+  },
+
+  /** The game's items by number, for what the Island Reader finds in a chest. */
+  async items({ deps: { itemList } }) {
+    return { list: await itemList() };
   },
 
   async island({ user, query, deps: { store, secret } }) {
@@ -242,11 +256,11 @@ const GUILD = {
 };
 
 /** These work without an account; signed in, the answer knows who asks. */
-const OPEN = new Set(["ranking", "island", "kill"]);
-const NO_REGION = new Set(["island"]);
+const OPEN = new Set(["ranking", "near", "items", "island", "kill"]);
+const NO_REGION = new Set(["island", "items"]);
 
 export async function handleIslands(action, request, deps) {
-  const answer = (status, body) => ({ status, body, maxAge: 0 });
+  const answer = (status, body) => ({ status, body, maxAge: status === 200 ? CACHE_S[action] ?? 0 : 0 });
   const post = Object.hasOwn(POST, action);
   if (!post && !Object.hasOwn(GET, action)) return answer(404, { error: "Unknown islands action." });
   if (request.method !== (post ? "POST" : "GET")) return answer(405, { error: "Method not allowed" });

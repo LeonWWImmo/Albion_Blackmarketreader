@@ -14,12 +14,13 @@ export const SIGN = {
   BOARD: ["checklist", "Today", "Shopping list and what to do"],
   HALL: ["swords", "Battle trophies", "Kills and loot on display"],
   RANK: ["leaderboard", "Ranking", "The most valuable islands"],
-  GUILD: ["flag", "Guild", "The guild's island and its chests"]
+  GUILD: ["flag", "Guild", "The guild's island and its chests"],
+  MATE: ["flag", "Island", "Another player's island"]
 };
 
 export const poiLive = (n) => !ui.visit || n === "HALL";
 
-const SIGN_Y = { BANK_ISLAND: 10, FARMING_MERCHANT: 12, BOARD: 12, HALL: 18, RANK: 9, GUILD: 24 };
+const SIGN_Y = { BANK_ISLAND: 10, FARMING_MERCHANT: 12, BOARD: 12, HALL: 18, RANK: 9, GUILD: 24, MATE: 14 };
 
 export const SIGNS = new Map();
 
@@ -46,18 +47,18 @@ export function signsFrame(W, Hh, tick) {
       SIGNS.delete(ch);
     }
   for (const ch of E.world.children) {
-    const n = ch.userData.poi;
+    const { poi: n, name: own, k } = ch.userData;
     if (!SIGN[n]) continue;
     const show = !off && poiLive(n);
     let e = SIGNS.get(ch);
     if (!e) {
       if (!show) continue;
-      const [ic, name] = SIGN[n];
+      const [ic, name] = [SIGN[n][0], own ?? SIGN[n][1]];
       e = document.createElement("button");
       e.className = "l3 sg8";
-      e.title = name;
+      e.title = ch.userData.tip ?? name;
       e.innerHTML = `<span class="ms">${ic}</span><b>${name}</b>`;
-      e.onclick = () => POI_CLICK[n]();
+      e.onclick = () => POI_CLICK[n](k);
       E.labels.appendChild(e);
       SIGNS.set(ch, e);
     }
@@ -65,7 +66,7 @@ export function signsFrame(W, Hh, tick) {
     e.style.display = p ? "" : "none";
     if (!p) continue;
     place(e, p);
-    e.classList.toggle("hl", E.hotPoi?.poi === n);
+    e.classList.toggle("hl", E.hotPoi?.poi === n && E.hotPoi.k === k);
     L.push({ e, x: p[0], y: p[1], z: p[2] });
   }
   if (!tick) return;

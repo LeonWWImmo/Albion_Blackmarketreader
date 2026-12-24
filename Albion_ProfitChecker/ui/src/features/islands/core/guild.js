@@ -106,6 +106,11 @@ export async function sendGuild() {
 
 /** A member (or officer) marks a regear as picked up, or not after all. */
 export async function takeRegear(id, on) {
+  if (guild.info.example) {
+    const { by, ...regear } = guild.doc.rg.find((r) => r.id === id);
+    guild.doc.rg = guild.doc.rg.map((r) => (r.id === id ? { ...regear, st: on ? "taken" : "open", tk: Date.now() } : r));
+    return onReplace();
+  }
   setGuild(await api.guildDo({ region: ui.region, action: "take", id, on }));
   onReplace();
 }

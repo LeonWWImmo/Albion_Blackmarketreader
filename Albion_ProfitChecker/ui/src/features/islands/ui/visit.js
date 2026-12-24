@@ -3,6 +3,7 @@
 import { islandTotals, plotValue, spotName } from "../core/calc.js";
 import { api } from "../core/api.js";
 import { big, esc, signed } from "../core/format.js";
+import { guild, resetGuild } from "../core/guild.js";
 import { LV, P, S, ST, TIMERS, flushSave, inGuild, spots, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { clearSel, redraw, renderAll } from "./app.js";
@@ -63,6 +64,7 @@ export function exitVisit() {
   clearSel();
   ui.view?.setHeat(S.heat);
   renderHeat();
+  if (guild.info?.example) resetGuild();
   ui.root.classList.remove("visiting", "nochest");
   $("#visitBar")?.remove();
   if (location.search) history.replaceState(history.state, "", location.pathname);

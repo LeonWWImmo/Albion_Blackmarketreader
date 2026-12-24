@@ -5,7 +5,7 @@ import { guild } from "../core/guild.js";
 import { S, save, ui } from "../core/state.js";
 import { pushNow } from "../core/sync.js";
 import { register } from "./actions.js";
-import { $, openDr, secI } from "./kit.js";
+import { $, copyTxt, openDr, secI } from "./kit.js";
 
 const LOOK = {
   private: ["Nobody", "Nobody can open your island."],
@@ -47,7 +47,7 @@ function draw() {
   const top = again ? $("#drawer").scrollTop : 0;
   const own = signedIn()
     ? `<div>${secI("Your name in the ranking")}<input class="inp" maxlength="24" placeholder="Your name" aria-label="Your name" value="${esc(S.shareName || "")}" data-change="setShareName(this.value)" data-enter=""></div>
-  <div>${secI("Who can open your island")}<div class="seg fill">${Object.entries(LOOK).map(([k, [label]]) => `<button class="${look() === k ? "on" : ""}" data-click="setLook('${k}')">${label}</button>`).join("")}</div><div class="sub8">${LOOK[look()][1]} Your name and value stay in the ranking. Chests are never shown.</div></div>`
+  <div>${secI("Who can open your island")}<div class="seg fill">${Object.entries(LOOK).map(([k, [label]]) => `<button class="${look() === k ? "on" : ""}" data-click="setLook('${k}')">${label}</button>`).join("")}</div><div class="sub8">${LOOK[look()][1]} Your name and value stay in the ranking. Chests are never shown.</div>${state.me && look() !== "private" ? '<button class="btn wide" data-click="copyMine(this)">Copy link to my island</button>' : ""}</div>`
     : '<div><div class="sub8">Sign in to be in the ranking. Your plan is then also kept with your account.</div><a class="btn wide" href="/login?next=/islands">Sign in</a></div>';
   const scopes = guild.info ? `<div class="seg fill"><button class="${state.scope === "all" ? "on" : ""}" data-click="rankScope('all')">Everyone</button><button class="${state.scope === "guild" ? "on" : ""}" data-click="rankScope('guild')">${esc(guild.info.name)}</button></div>` : "";
   openDr(`<div class="dr-h rkd"><div><div class="t">Ranking</div><div class="s">What the planned islands cost to build, all of a player's together.</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>${scopes}<div>${listHTML()}</div>${own}`);
@@ -92,5 +92,6 @@ register({
     draw();
   },
   setShareName: (name) => change("shareName", name.trim().slice(0, 24)),
-  setLook: (k) => change("look", k)
+  setLook: (k) => change("look", k),
+  copyMine: (btn) => void copyTxt(`${location.origin}/islands?visit=${state.me.id}`, btn)
 });

@@ -85,7 +85,7 @@ const blocks = (city) =>
     const [x, z] = pos(city, "farm", i);
     const field = p.type === "farm" || p.type === "herb";
     const color = field ? SEEDS.find((s) => s.k === p.k).color : p.type === "pasture" ? "#8fb765" : "#b3a98f";
-    return [{ x, z, s: PSIZE.farm, t: p.type === "house" ? "house" : field ? "field" : "animals", l: p.t, c: color }];
+    return [{ x, z, s: PSIZE.farm, t: p.type === "house" || p.type === "station" ? "house" : field ? "field" : "animals", l: p.t, c: color }];
   });
 
 /** What the 3D view shows on the sea: signs, blocks and the round's route. */

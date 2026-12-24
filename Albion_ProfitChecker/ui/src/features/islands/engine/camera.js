@@ -28,13 +28,18 @@ export function viewOffset() {
   E.camera.updateProjectionMatrix();
 }
 
-export function resetCam(now) {
+/** Where the camera looks at the whole island from. */
+export function homeView() {
   const t = islandFocus(),
     [x0, z0, x1, z1] = MAPS[S.city].box,
     W = E.canvas.clientWidth - panelWidth(),
     Hh = E.canvas.clientHeight * (phone() ? 0.55 : 1);
   const dist = (E.fitDist = ((Math.max(x1 - x0, z1 - z0) * 0.5) / Math.tan((E.camera.fov * Math.PI) / 360) / clamp(W / Math.max(1, Hh), 0.5, 1.25)) * 0.74);
-  const p = orbitAt(t, AZIMUTH, 0.92, dist);
+  return { t, p: orbitAt(t, AZIMUTH, 0.92, dist) };
+}
+
+export function resetCam(now) {
+  const { t, p } = homeView();
   if (now) {
     E.fly = null;
     E.controls.target.copy(t);

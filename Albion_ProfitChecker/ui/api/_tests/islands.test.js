@@ -3,6 +3,7 @@ import { parseIslandPrices } from "../_lib/aodp.js";
 import { ISLAND_FIRST, islandCost, npcPrice } from "../_lib/islandData.js";
 import { cleanGuildDoc, cleanSpot, planValue } from "../_lib/islandPlan.js";
 import { handleIslands } from "../_lib/islandsApi.js";
+import { parseItemList } from "../_lib/itemList.js";
 import { createMemoryIslandsStore } from "../_lib/islandsMemoryStore.js";
 
 const NOW = new Date("2026-12-24T12:00:00Z");
@@ -224,4 +225,36 @@ describe("island prices", () => {
     expect(parse(row("Caerleon", 100, 0, 300))?.[0][0]).toBe(100);
     expect(parse(row("Caerleon", 100, 0, 400))).toBeUndefined();
   });
+});
+
+describe("around one's own island", () => {
+  it("are the most valuable public islands with a name, for everybody the same", async () => {
+    await save("ann", "Ann", "public", plan([farm("CARROT"), farm("BEAN")]));
+    await save("bo", "Bo", "private");
+    await save("cy", "", "public");
+    await save("di", "Di", "public");
+    const found = await call("near");
+    expect(found.body.rows.map((r) => r.n)).toEqual(["Ann", "Di"]);
+    expect(Object.keys(found.body.rows[0])).toEqual(["id", "n", "v"]);
+    expect(found.maxAge).toBeGreaterThan(0);
+    expect(await call("near", { user: "ann" })).toEqual(found);
+  });
+});
+
+describe("the game's items by number", () => {
+  const TEXT = "   1: UNIQUE_HIDEOUT      : Hideout Construction Kit\r\n   2: T4_BAG@1      : Adept's Bag\r\n   4: T4_ODD\r\n";
+  it("are read from the dump, line by line", () => {
+    expect(parseItemList(TEXT)).toBe("UNIQUE_HIDEOUT\tHideout Construction Kit\nT4_BAG@1\n\nT4_ODD");
+  });
+  it("come without an account and are cached", async () => {
+    deps.itemList = async () => "T4_BAG\tBag";
+    expect(await call("items")).toEqual({ status: 200, body: { list: "T4_BAG\tBag" }, maxAge: 43200 });
+    deps.itemList = async () => Promise.reject(new Error("down"));
+    expect((await call("items")).status).toBe(500);
+  });
+});
+
+it("a station may stand on a big spot too", () => {
+  expect(cleanSpot("farm", { type: "station", k: "MILL", t: 3, x: 1 })).toEqual({ type: "station", k: "MILL", t: 3 });
+  expect(cleanSpot("small", { type: "house", t: 4 })).toBeNull();
 });

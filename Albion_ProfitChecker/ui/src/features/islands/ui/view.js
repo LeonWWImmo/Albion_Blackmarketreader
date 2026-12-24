@@ -91,7 +91,7 @@ function heatValues(mode) {
     const value = (p, i) => {
       if (!p) return undefined;
       if (mode !== "focus") return plotValue(S.city, "farm", i);
-      const g = p.type === "house" ? null : focusGain(p);
+      const g = p.type === "house" || p.type === "station" ? null : focusGain(p);
       return g?.on.f > 0 ? g.per : null;
     };
     heat = { key, values: P[S.city].farm.slice(0, openSpots(S.city)).map(value) };
@@ -129,13 +129,12 @@ export function renderHeat() {
 
 // ---- weather in the 3D view
 
-/** What falls from the sky: a new one every four hours unless the player picked one, snow only in winter. */
+/** What falls from the sky: a new one every four hours unless the player picked one. Snow by itself only in Fort Sterling: it takes the green from the others. */
 export function weatherState() {
   if (S.wx) return S.wx;
   const now = simNow();
   const r = (((Math.floor(now / (4 * 3600e3)) * 2654435761) >>> 0) % 1000) / 1000;
-  const winter = [11, 0, 1].includes(new Date(now).getMonth());
-  return r < 0.55 ? "clear" : r < 0.78 ? "cloudy" : winter ? "snow" : "rain";
+  return r < 0.55 ? "clear" : r < 0.78 ? "cloudy" : S.city === "Fort Sterling" ? "snow" : "rain";
 }
 
 // ---- the View menu

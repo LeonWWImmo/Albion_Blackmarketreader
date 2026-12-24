@@ -6,12 +6,13 @@ import { dur, fmt } from "../core/format.js";
 import { P, S, ui, unlocked } from "../core/state.js";
 import { deselect, openMerchant, selectSpot } from "../ui/app.js";
 import { openBank, roomChest } from "../ui/chests.js";
-import { houseName, openGuild } from "../ui/guild.js";
+import { goGuild, houseName } from "../ui/guild.js";
 import { openHall } from "../ui/hall.js";
 import { openRank } from "../ui/ranking.js";
 import { goIsland, openSea } from "../ui/sea.js";
 import { startTimer } from "../ui/spots.js";
 import { openBoard } from "../ui/today.js";
+import { visitIsland } from "../ui/visit.js";
 import { CV, E, INN, PICK, POIPICK, PV, SEA, SP } from "./base.js";
 import { DS } from "./camera.js";
 import { wake } from "./index.js";
@@ -21,7 +22,8 @@ import { seaPick } from "./sea.js";
 export const POI_CLICK = {
   HALL: openHall,
   RANK: () => openRank(),
-  GUILD: () => void openGuild(),
+  GUILD: goGuild,
+  MATE: (id) => void visitIsland(id),
   FARMING_MERCHANT: openMerchant,
   BANK_ISLAND: openBank,
   BOARD: openBoard
@@ -40,7 +42,7 @@ const NDC = new T.Vector2();
 
 function cardHTML(u) {
   const card = (a, b) => `<b>${a}</b>${b ? `<span>${b}</span>` : ""}`;
-  if (u.poi) return card(...SIGN[u.poi].slice(1));
+  if (u.poi) return card(u.name ?? SIGN[u.poi][1], u.tip ?? SIGN[u.poi][2]);
   const { kind, i } = u,
     p = P[S.city][kind][i];
   if (!unlocked(kind, i)) return card("Locked", `Opens at level ${unlockLevel(kind, i, PLOTS)}`);

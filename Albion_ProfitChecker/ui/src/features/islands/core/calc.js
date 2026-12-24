@@ -23,6 +23,9 @@ export function labYield(kind, J) {
   return J < 8 ? 1.5 : kind === "craft" ? 1.2 : 1.425;
 }
 
+/** "Fletchers", "Mercenaries" */
+const laborersOf = (l) => (l.k === "MERCENARY" ? "Mercenaries" : `${l.name}s`);
+
 /** A house whose laborers get the journal one tier below it, with a bed and table of its tier. */
 export function houseCalc(p) {
   const J = Math.max(2, p.t - 1);
@@ -97,11 +100,12 @@ export function islandTotals(city) {
   P[city].farm.slice(0, openSpots(city)).forEach((p, i) => {
     if (!p) return;
     const add = (row) => rows.push({ kind: "farm", i, ...row });
+    if (p.type === "station") return;
     if (p.type === "house") {
       const h = houseCalc(p);
       profit += h.day;
       if (!p.lab) return add({ img: EMPTY_HOUSE, name: "Empty house", sub: `T${p.t} house`, v: 0, empty: true });
-      add({ img: `T${h.J}_JOURNAL_${p.lab}_FULL`, name: `${h.l.name}s`, sub: `T${p.t} house · ${h.n} laborer${h.n > 1 ? "s" : ""}`, v: h.day });
+      add({ img: `T${h.J}_JOURNAL_${p.lab}_FULL`, name: laborersOf(h.l), sub: `T${p.t} house · ${h.n} laborer${h.n > 1 ? "s" : ""}`, v: h.day });
       use(`T${h.J}_JOURNAL_${p.lab}_EMPTY`, h.n * 7 * cyc);
     } else if (p.type === "pasture") {
       const a = liveOf(p.k);
@@ -138,7 +142,7 @@ export const buildCost = (city) => islandCost(P[city], LV[city], buyPrice, S.fir
 /** Silver a day of one spot, null when it is empty or locked. */
 export function plotValue(city, kind, i) {
   const p = kind === "farm" && i < openSpots(city) ? P[city].farm[i] : null;
-  return !p || (p.type === "house" && !p.lab) ? null : spotRes(p, fx(p), city).v;
+  return !p || p.type === "station" || (p.type === "house" && !p.lab) ? null : spotRes(p, fx(p), city).v;
 }
 
 /** Hours until a spot can be harvested again. */
@@ -166,7 +170,7 @@ export function spotName(p) {
   if (p.type === "pasture") return liveOf(p.k).short + " pasture";
   if (p.type === "kennel") return nm(p.id);
   if (!p.lab) return `T${p.t} house`;
-  return `T${p.t} house · ${labOf(p.lab).name}s`;
+  return `T${p.t} house · ${laborersOf(labOf(p.lab))}`;
 }
 
 /** Silver and focus a day of what stands on a spot. */

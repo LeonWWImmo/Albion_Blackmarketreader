@@ -510,6 +510,36 @@ export function hop(r, dt) {
   r.position.y = hW(r.position.x, r.position.z) + Math.abs(Math.sin(u.ph)) * 0.9;
 }
 
+/** Whether a point of the map lies on the stone quay. */
+function onQuay({ quay: Q }, x, z) {
+  let c = false;
+  for (let i = 0, j = Q.length - 1; i < Q.length; j = i++)
+    if (Q[i][1] > z !== Q[j][1] > z && x < ((Q[j][0] - Q[i][0]) * (z - Q[i][1])) / (Q[j][1] - Q[i][1]) + Q[i][0]) c = !c;
+  return c;
+}
+
+/** Hull of the galleon in map units, from its middle: stern, bow, half its width with the sails. */
+const HULL = { stern: -11, bow: 15, side: 4.6 };
+/** Where the galleon lies: along the quay as in the blueprint, moved out until all of it floats beside the stone. */
+function berth(m) {
+  const [x, z] = m.ship,
+    len = Math.hypot(m.shipDir[0] - x, m.shipDir[1] - z),
+    [ux, uz] = [(m.shipDir[0] - x) / len, (m.shipDir[1] - z) / len],
+    docks = parse(m.dock),
+    mid = [0, 1].map((k) => m.quay.reduce((a, p) => a + p[k], 0) / m.quay.length),
+    out = (x - mid[0]) * -uz + (z - mid[1]) * ux > 0 ? 1 : -1,
+    [nx, nz] = [-uz * out, ux * out],
+    wet = (px, pz) => !onQuay(m, px, pz) && hAt(px, pz) < -1.4 && !docks.some(([a, b, w, h]) => px > a && px < a + w && pz > b && pz < b + h),
+    floats = (d) => {
+      for (let l = HULL.stern; l <= HULL.bow; l += 2)
+        for (const s of [-HULL.side, 0, HULL.side]) if (!wet(x + nx * (d + s) + ux * l, z + nz * (d + s) + uz * l)) return false;
+      return true;
+    };
+  let d = 0;
+  while (d < 60 && !floats(d)) d += 0.5;
+  return { x: x + nx * d, z: z + nz * d, angle: Math.atan2(uz, ux) };
+}
+
 function harbour(m) {
   const yQ = m.quayY,
     pts = m.quay.map(([x, z]) => new T.Vector2(wx(x), z - E.field.cz)),
@@ -541,12 +571,6 @@ function harbour(m) {
       Q = m.quay,
       qx = Q.reduce((a, p) => a + p[0], 0) / Q.length,
       qz = Q.reduce((a, p) => a + p[1], 0) / Q.length;
-    const onQuay = (x, z) => {
-      let c = false;
-      for (let i = 0, j = Q.length - 1; i < Q.length; j = i++)
-        if (Q[i][1] > z !== Q[j][1] > z && x < ((Q[j][0] - Q[i][0]) * (z - Q[i][1])) / (Q[j][1] - Q[i][1]) + Q[i][0]) c = !c;
-      return c;
-    };
     /* the tower always stands on the quay or on land, with its whole foot */
     const firm = (x, z) =>
       [
@@ -555,8 +579,8 @@ function harbour(m) {
         [-4, 0],
         [0, 4],
         [0, -4]
-      ].every(([a, b]) => onQuay(x + a, z + b) || hAt(x + a, z + b) > 0.5);
-    if (!onQuay(tx, tz) && hAt(tx, tz) < 0.5)
+      ].every(([a, b]) => onQuay(m, x + a, z + b) || hAt(x + a, z + b) > 0.5);
+    if (!onQuay(m, tx, tz) && hAt(tx, tz) < 0.5)
       for (let k = 0; k <= 40 && !firm(tx, tz); k++) {
         tx = lerp(m.tower[0], qx, k / 40);
         tz = lerp(m.tower[1], qz, k / 40);
@@ -574,18 +598,13 @@ function harbour(m) {
     t.add(lg);
     LANT.push(lg);
     E.world.add(t);
-    const hit = hitBox(9, 22, 9, 11, { poi: "GUILD" });
-    t.add(hit);
-    POIPICK.push(hit);
-    t.userData.poi = "GUILD";
   }
   /* galleon along the quay, rowboats */
   if (m.ship) {
-    const [sx, sz] = m.ship,
-      [dx, dz] = m.shipDir,
+    const { x: sx, z: sz, angle } = berth(m),
       gl = galleon();
     gl.position.set(wx(sx), 0, wz(sz));
-    gl.rotation.y = Math.atan2(-(wz(dz) - wz(sz)), wx(dx) - wx(sx));
+    gl.rotation.y = angle;
     gl.scale.setScalar(0.82);
     E.world.add(gl);
     BOATS.push(gl);

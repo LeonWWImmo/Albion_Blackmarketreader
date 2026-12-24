@@ -14,6 +14,7 @@ Keep them short and player-friendly (not technical), and without emoji.
 - Islands, chests: paste a chest log from the game and see what lies in which house and what it is worth. Search every chest at once.
 - Islands, guild island: one shared island for your guild with chests and regears. Reserve a set, send the player a link, and it shows them the way to the chest.
 - Islands, ranking: see whose islands are worth the most and visit the ones that are open. You decide who can look at yours.
+- Islands, read from the game: start the small Island Reader on your Windows PC and your island fills itself while you walk around: level, buildings, plants, laborers, harvest timers and the chests you open. It only listens and never touches the game.
 - New server: Asia. Pick Asia on your first visit or switch at the top of any tool: every tool, the Gold Tracker and the guild tools now work with Asia prices. Asia gets its own daily update channel and role on our Discord.
 - Premium: try it 3 days for free. New accounts start with a free trial, cancel before it ends and you pay nothing. You get an email a day before it ends.
 - New: Blackmarket Reader Premium, 4.99 a month, cancel any time. Every free tool stays free - Premium adds live prices and new tools on top. All of it on the new Premium page.

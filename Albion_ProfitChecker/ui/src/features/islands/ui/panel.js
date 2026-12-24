@@ -8,6 +8,7 @@ import { register } from "./actions.js";
 import { clearSel, update } from "./app.js";
 import { chests8 } from "./chests.js";
 import { buyCell, closePop, facts, inf, line8, link8, more, opts8, pop8, row, secI, sellCell, spotHead } from "./kit.js";
+import { liveStrip } from "./live.js";
 import { myRank } from "./ranking.js";
 import { FOCUS_A_DAY, laborers } from "./spots.js";
 import { remindOn } from "./today.js";
@@ -20,9 +21,9 @@ const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export function islandHTML() {
   const t = islandTotals(S.city);
   const spots = openSpots(S.city);
-  const head = `<div class="top8"><button class="city8" data-click="pickCity(this)" data-pop>${S.city}<span class="ms">expand_more</span></button><button class="lv8" data-click="pickLevel(this)" data-pop>Level ${LV[S.city]}<span class="ms">expand_more</span></button></div>${roundStrip()}`;
+  const head = `<div class="top8"><button class="city8" data-click="pickCity(this)" data-pop>${S.city}<span class="ms">expand_more</span></button><button class="lv8" data-click="pickLevel(this)" data-pop>Level ${LV[S.city]}<span class="ms">expand_more</span></button></div>${liveStrip()}${roundStrip()}`;
   if (!t.rows.length)
-    return `${head}<div class="emp"><b>Nothing here yet</b><p>Click a free spot on the island, or let us fill all ${spots} with what earns most today.</p><button class="btn primary wide" data-click="autoFill()">Fill my island</button></div>${placesHTML()}`;
+    return `${head}<div class="emp"><b>Nothing here yet</b><p>Click a free spot on the island, or let us fill all ${spots} with what earns most today.</p><button class="btn primary wide" data-click="autoFill()">Fill my island</button><button class="btn wide pc9" data-click="openReader()">Read it from the game</button></div>${placesHTML()}`;
   const paid = t.profit > 0 ? `, paid back in ${Math.ceil(t.setup / t.profit)} days` : "";
   return `${head}<div>${big(t.profit, `${mny(t.profit * 30)} a month${paid}`)}</div>${nextHTML(t)}${spotList(t.rows, spots)}${focusBar(t.focus)}${placesHTML()}`;
 }
@@ -134,7 +135,7 @@ const costs = (rows, open) => more("Costs and sales", `${facts(rows)}<button cla
 export function spotHTML() {
   const [kind, i] = S.sel;
   const p = P[S.city][kind][i];
-  if (kind === "small") return stationHTML(i, p);
+  if (kind === "small" || p?.type === "station") return stationHTML(kind, i, p);
   if (!p) return freeHTML(i);
   return { farm: plantHTML, herb: plantHTML, pasture: pastureHTML, kennel: kennelHTML, house: houseHTML }[p.type](i, p) + removeRow("farm", i);
 }
@@ -222,7 +223,7 @@ function houseHTML(i, p) {
     }`;
 }
 
-function stationHTML(i, p) {
+function stationHTML(kind, i, p) {
   if (!p)
     return `${spotHead("Small spot", "For a crafting station")}<div class="list">${STATIONS.map((d) =>
       row(stationImg({ k: d.k, t: 6 }), d.n, d.what, `<span class="dim">≈ ${fmt(matCost(stationMats({ k: d.k, t: 6 })))}</span>`, `setStation(${i},'${d.k}',6)`)
@@ -230,14 +231,14 @@ function stationHTML(i, p) {
   const d = stationOf(p.k);
   const mats = stationMats(p);
   const tiers = [2, 3, 4, 5, 6, 7, 8].filter((t) => t >= (d.min || 2));
-  return `${spotHead(d.n, `${d.fixed ? "" : `T${p.t}, `}small spot ${i + 1}`, stationImg(p))}<div class="sub8">${d.what}</div>${
-    d.fixed ? "" : `<div class="tiers">${tiers.map((t) => `<button class="${p.t === t ? "on" : ""}" data-click="setStation(${i},'${d.k}',${t})">T${t}</button>`).join("")}</div>`
+  return `${spotHead(d.n, kind === "small" ? `${d.fixed ? "" : `T${p.t}, `}small spot ${i + 1}` : d.fixed ? "Station" : `T${p.t}`, stationImg(p))}<div class="sub8">${d.what}</div>${
+    d.fixed || kind !== "small" ? "" : `<div class="tiers">${tiers.map((t) => `<button class="${p.t === t ? "on" : ""}" data-click="setStation(${i},'${d.k}',${t})">T${t}</button>`).join("")}</div>`
   }<div class="ans"><b>${fmt(matCost(mats))}</b><span>to build once</span></div>
     <div>${secI("Materials", "Bought at today's prices.")}<div class="matg">${mats.map(([id, n]) => `<div><img src="${icon(id, 64)}" alt=""><b>${fmtInt(n)}</b><span>${nm(id)}</span></div>`).join("")}</div></div>
     <div>${secI("It crafts", "What you can make here. The tier caps what you can craft.")}<div class="matg">${stationMake(p).map((id) => `<div class="click" data-click="openItem('${id}')"><img src="${icon(id, 64)}" alt=""><span>${nm(id)}</span></div>`).join("")}</div></div>${more(
       "How it works",
       '<div class="note">You pay no usage fee at your own station, you only keep it fed (it stores up to 795,000 nutrition). Island stations have no production bonus; city stations have 18 %. Our Food &amp; Potions and Crafting calculators show what pays off to craft.</div>'
-    )}${removeRow("small", i)}`;
+    )}${removeRow(kind, i)}`;
 }
 
 // ---- the merchant

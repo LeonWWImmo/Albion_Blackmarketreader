@@ -11,7 +11,9 @@ import { bindApp, firstDraw, islandReady, redraw } from "./ui/app.js";
 import { fillChestPrices } from "./ui/chests.js";
 import { toGuild } from "./ui/chestView.js";
 import { openGuild, refreshGuild } from "./ui/guild.js";
+import { loadIsles, resetIsles } from "./ui/isles.js";
 import { closeDr, openDr, stopTimers, toast } from "./ui/kit.js";
+import { startReader, stopReader } from "./ui/live.js";
 import { resetRank } from "./ui/ranking.js";
 import { rgGo } from "./ui/regears.js";
 import { SHELL } from "./ui/shell.js";
@@ -121,15 +123,22 @@ export function openIslands(root, region) {
         resetRank();
         redraw();
       }
-      if (first && !signal.aborted) followLink(params);
+      if (signal.aborted) return;
+      void loadIsles();
+      if (first) {
+        followLink(params);
+        startReader();
+      }
     },
     close() {
       leave();
       end.abort();
+      stopReader();
       stopTimers();
       stopSync();
       resetGuild();
       resetRank();
+      resetIsles();
       ui.view?.dispose();
       Object.assign(ui, { view: null, visit: null, lapse: 0, busy: false, trial: false, root: null });
       setPlan(null);

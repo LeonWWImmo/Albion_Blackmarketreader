@@ -10,6 +10,7 @@ export const SHELL = `
   <nav id="nav8"><button data-g="island" data-click="nav8('island')">Island</button><button data-g="profits" data-click="nav8('profits')">Profits</button><button data-g="prices" data-click="nav8('prices')">Prices</button></nav>
   <div id="sub8" hidden></div>
   <div class="sp"></div>
+  <button class="lb9" id="liveBtn" data-click="openReader()"><i></i><span>Connect game</span></button>
   <button class="ib bell8" id="bellBtn" data-click="openRemind()" title="Reminders"><span class="ms">notifications</span></button>
   <button class="ib" data-click="openSettings(this)" data-pop title="Settings"><span class="ms">tune</span></button>
 </div>

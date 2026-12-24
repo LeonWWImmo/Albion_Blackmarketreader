@@ -11,6 +11,7 @@ import { DS, flyHouse, flyTo } from "./camera.js";
 import { bankPile, popIn, rankStand } from "./effects.js";
 import { hallBuild } from "./hall.js";
 import { wake } from "./index.js";
+import { islesSync } from "./isles.js";
 import { mkLabel } from "./labels.js";
 import { ANI, aniKey, animal, fence, house, laborerFig, plant, station } from "./models.js";
 import { dropRoom, treesBack } from "./rooms.js";
@@ -36,7 +37,7 @@ function spotLabel(kind, i, p) {
     e.onclick = () => selectSpot(kind, i);
     return e;
   }
-  if (kind === "small") return mkLabel("", "");
+  if (p.type === "station") return mkLabel("", "");
   const h = E.heat && heatOf(kind, i, E.heat);
   if (h?.txt) return mkLabel("hv0", `<span class="hv8 ${E.heat !== "day" || h.t === null ? "" : /^[−-]/.test(h.txt) ? "neg" : "pos"}">${h.txt}</span>`);
   return mkLabel("", `<span class="rd"><img src="${icon(spotIcon(p), 64)}" alt=""></span>`);
@@ -134,6 +135,7 @@ export function sync() {
       if (inside) INN.cur = house ? o : null;
       if (old && !old.had && o.had) popIn(o.g);
     });
+  islesSync();
   const sel = S.sel ? S.sel.join(":") : null;
   if (sel === E.lastSel) return;
   E.lastSel = sel;
@@ -248,6 +250,15 @@ export function spotModel(kind, i) {
       u.animals.push(a);
     }
     return g;
+  }
+  if (p.type === "station") {
+    g.add(box(s, 2.4, s, "#9a8c80", 0, -1.1, 0));
+    g.add(box(s - 1.4, 0.3, s - 1.4, "#86594a", 0, 0.2, 0));
+    const st = station(p.k);
+    st.scale.setScalar(s / 13);
+    g.add(st);
+    if (st.userData.mill) u.mill = st.userData.mill;
+    return bake(g, [u.mill]);
   }
   if (p.type === "house") {
     g.add(box(s, 2.4, s, "#9a8c80", 0, -1.1, 0));

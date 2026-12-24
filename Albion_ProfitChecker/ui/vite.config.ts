@@ -82,15 +82,20 @@ function devApi(): Plugin {
         sendResult(res, result, req);
       });
 
-      // islands: plans, ranking and guild islands in memory, gone when the dev server stops
-      const islandsStore = import("./api/_lib/islandsMemoryStore.js").then((m) => m.createMemoryIslandsStore());
+      // islands: plans, ranking and guild islands in memory with a few made-up players, gone when the dev server stops
+      const islandsStore = Promise.all([import("./api/_lib/islandsMemoryStore.js"), import("./api/_lib/islandsExamples.js"), import("./api/_lib/regions.js")]).then(async ([memory, examples, regions]) => {
+        const store = memory.createMemoryIslandsStore();
+        await examples.addExamplePlayers(store, regions.REGION_IDS);
+        return store;
+      });
       server.middlewares.use("/api/islands", async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");
-        const [{ handleIslands }, { getIslandPrices, sendResult }, { getEvent }, { loadValues }, { createClient }, envJs] = await Promise.all([
+        const [{ handleIslands }, { getIslandPrices, sendResult }, { getEvent }, { loadValues }, { loadItemList }, { createClient }, envJs] = await Promise.all([
           import("./api/_lib/islandsApi.js"),
           import("./api/_lib/aodp.js"),
           import("./api/_lib/gameinfo.js"),
           import("./api/_lib/itemValue.js"),
+          import("./api/_lib/itemList.js"),
           import("@supabase/supabase-js"),
           readFile(path.join(rootDir, "public/env.js"), "utf8")
         ]);
@@ -117,7 +122,8 @@ function devApi(): Plugin {
             secret: "dev",
             prices: async (region: string) => (await getIslandPrices(region)).body.prices ?? null,
             killOf: getEvent,
-            values: loadValues
+            values: loadValues,
+            itemList: loadItemList
           }
         );
         sendResult(res, result, req);

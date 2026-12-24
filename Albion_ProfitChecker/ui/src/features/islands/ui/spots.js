@@ -103,7 +103,7 @@ export function focusBest() {
   let left = S.premium ? FOCUS_A_DAY : 0;
   farm()
     .slice(0, openSpots(S.city))
-    .filter((p) => p && p.type !== "house")
+    .filter((p) => p && p.type !== "house" && p.type !== "station")
     .map((p) => ({ p, g: focusGain(p) }))
     .sort((a, b) => b.g.per - a.g.per)
     .forEach(({ p, g }) => {

@@ -212,6 +212,7 @@ export function withCh(id, fn) {
   try {
     return fn();
   } finally {
+    c.d = packCh(); // fn may have changed something (the Island Reader does)
     putCh(keep);
   }
 }

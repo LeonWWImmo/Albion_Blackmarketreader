@@ -17,10 +17,10 @@ export class ApiError extends Error {
 
 const KEEPALIVE_MAX = 20000; // characters, so also well under 64 KB with other alphabets
 
-async function call(action, { query = {}, body } = {}) {
+async function call(action, { query = {}, body, open = false } = {}) {
   const params = new URLSearchParams(query).toString();
   const headers = {};
-  if (token()) headers.Authorization = `Bearer ${token()}`;
+  if (token() && !open) headers.Authorization = `Bearer ${token()}`;
   if (body) headers["Content-Type"] = "application/json";
   const text = body && JSON.stringify(body);
   let res;
@@ -39,6 +39,8 @@ export const api = {
   mine: (region, have) => call("mine", { query: { region, ...(have && { have }) } }),
   save: (body) => call("save", { body }),
   ranking: (region, scope) => call("ranking", { query: { region, scope } }),
+  near: (region) => call("near", { query: { region }, open: true }),
+  items: () => call("items", { open: true }),
   island: (id) => call("island", { query: { id } }),
   kill: (region, id) => call("kill", { query: { region, id } }),
   guild: (region) => call("guild", { query: { region } }),

@@ -24,7 +24,8 @@ const MODES = new Set(["butcher", "prod", "sell"]);
 /** One planned spot with only the fields the tool knows, or null. */
 export function cleanSpot(kind, p) {
   if (!isObject(p)) return null;
-  if (kind === "small") return p.type === "station" && STATIONS.some((s) => s.k === p.k) ? { type: "station", k: p.k, t: whole(p.t, 2, 8) } : null;
+  if (p.type === "station") return STATIONS.some((s) => s.k === p.k) ? { type: "station", k: p.k, t: whole(p.t, 2, 8) } : null;
+  if (kind === "small") return null;
   if (p.type === "house") return { type: "house", t: whole(p.t, 2, 8), lab: LAB_KEYS.has(p.lab) ? p.lab : null };
   if (p.type === "kennel") return ANIMAL_IDS.has(p.id) ? { type: "kennel", id: p.id } : null;
   if (p.type === "pasture") return PASTURE.has(p.k) ? { type: "pasture", k: p.k, ...(MODES.has(p.mode) && { mode: p.mode }) } : null;

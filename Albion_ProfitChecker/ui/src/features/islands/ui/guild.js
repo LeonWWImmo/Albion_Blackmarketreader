@@ -3,7 +3,8 @@
 import { CITY_NAMES } from "../core/data.js";
 import { signedIn } from "../core/api.js";
 import { esc, fmt } from "../core/format.js";
-import { canEdit, editGuild, guild, guildDo, loadGuild, openRegears } from "../core/guild.js";
+import { canEdit, editGuild, guild, guildDo, loadGuild, openRegears, setGuild } from "../core/guild.js";
+import { exampleGuild } from "../core/guildExample.js";
 import { P, S, inGuild, openSpots, save, ui } from "../core/state.js";
 import { q, register } from "./actions.js";
 import { clearSel, redraw, selectSpot, update } from "./app.js";
@@ -32,6 +33,17 @@ export function refreshGuild() {
   ui.visit.d.islands = [asIsland()];
   showVisit(0);
   redraw();
+}
+/** From the guild's isle: over to it, or how to start one. */
+export const goGuild = () => (guild.info ? void visit() : void openGuild());
+/** A made-up guild island, to see what one is good for. */
+function visitExample() {
+  closeDr();
+  const { city } = S;
+  void travel("Example guild", () => {
+    setGuild(exampleGuild(city));
+    enterGuild();
+  }, () => ui.view.ready());
 }
 const visit = (then) => travel(esc(guild.info.name), enterGuild, () => ui.view.ready()).then((went) => went && then?.());
 
@@ -92,10 +104,11 @@ function cutHouse(i) {
 
 const head = (title, sub) => `<div class="dr-h gld8"><div><div class="t">${title}</div><div class="s">${sub}</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>`;
 const ABOUT = "One island for the whole guild: shared chests, and regears everybody finds.";
+const EXAMPLE = '<button class="btn wide" data-click="visitExample()">Look at an example</button>';
 
 /** Opens the guild drawer; `code` comes from an invite link. */
 export async function openGuild(code = "") {
-  if (!signedIn()) return openDr(`${head("Guild island", ABOUT)}<a class="btn primary wide" href="/login?next=${encodeURIComponent(`/islands${code ? `?join=${code}` : ""}`)}">Sign in to start</a>`);
+  if (!signedIn()) return openDr(`${head("Guild island", ABOUT)}<a class="btn primary wide" href="/login?next=${encodeURIComponent(`/islands${code ? `?join=${code}` : ""}`)}">Sign in to start</a>${EXAMPLE}`);
   if (!guild.loaded) {
     openDr(`${head("Guild island", ABOUT)}<div class="sub8">Loading…</div>`);
     try {
@@ -113,12 +126,12 @@ function joinHTML(code) {
   const name = `<div>${secI("Your name in game", "The others see it, and regears are prepared for it.")}<input class="inp" id="gMe" maxlength="24" autocomplete="off" value="${esc(S.shareName || "")}"></div>`;
   const join = `<div>${secI("Join with an invite")}<div class="alr"><input class="inp" id="gCode" maxlength="80" autocomplete="off" placeholder="Invite link or code" value="${esc(code)}"><button class="btn primary" data-click="joinGuild()">Join</button></div></div>`;
   const make = `<div class="stk8"><input class="inp" id="gName" maxlength="32" autocomplete="off" placeholder="Name of the guild"><select class="inp" id="gCity" aria-label="City of the island">${CITY_NAMES.map((c) => `<option>${c}</option>`).join("")}</select><button class="btn ${code ? "" : "primary"} wide" data-click="makeGuild()">Set up the guild island</button></div>`;
-  return `${head("Guild island", ABOUT)}${name}${join}<div>${secI("Or start one", "You are its leader and invite the others with a link.")}${make}</div><div class="sub8 wrn" id="gMsg" role="status"></div>`;
+  return `${head("Guild island", ABOUT)}${name}${join}<div>${secI("Or start one", "You are its leader and invite the others with a link.")}${make}</div>${EXAMPLE}<div class="sub8 wrn" id="gMsg" role="status"></div>`;
 }
 
 const ROLE = { leader: "Leader", officer: "Officer", member: "Member" };
 function membersHTML() {
-  const { name, city, role, members, code } = guild.info;
+  const { name, city, role, members, code, example } = guild.info;
   const line = (m) => {
     const edit =
       role === "leader" && m.role !== "leader"
@@ -130,7 +143,7 @@ function membersHTML() {
   return `${head(esc(name), `Guild island in ${city}, ${plural(members.length, "member")}`)}
     ${inGuild() ? "" : '<button class="btn primary wide" data-click="visitGuild()">Visit the island</button>'}${code ? invite : ""}
     <div>${secI("Members", "Leaders and officers change chests and regears. Members look, and mark their regear as picked up.")}<div class="lst">${members.map(line).join("")}</div></div>
-    <button class="tl8 rm" data-click="leaveGuild()">${role === "leader" ? "Delete this guild island" : "Leave this guild island"}</button>`;
+    ${example ? "" : `<button class="tl8 rm" data-click="leaveGuild()">${role === "leader" ? "Delete this guild island" : "Leave this guild island"}</button>`}`;
 }
 
 /** One request about the guild, then the drawer again; an error is shown in it. */
@@ -161,6 +174,7 @@ const codeOf = (text) => /[?&]join=([\w-]+)/.exec(text)?.[1] ?? text;
 
 register({
   openGuild: () => void openGuild(),
+  visitExample,
   buildHouse,
   cutHouse,
   addHouse: () => {
