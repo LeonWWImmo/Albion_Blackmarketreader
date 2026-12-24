@@ -9,6 +9,7 @@
 // The leading underscore keeps this folder from becoming a function of its own on Vercel.
 
 import { gzipSync } from "node:zlib";
+import { islandPriceIds } from "./islandData.js";
 import { REGION_IDS, aodpBase, isRegionId } from "./regions.js";
 
 export const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
@@ -362,6 +363,68 @@ export async function getHistory(regionInput, idInput, scaleInput, now = new Dat
   });
 }
 
+/** The markets of the island prices: MARKET_CITIES first, so both price lists have the same order. */
+const ISLAND_CITIES = [...MARKET_CITIES, "Brecilien"];
+/** Seeds and journals sell slowly: a price counts for this long when nobody saw a newer one. */
+const ISLAND_OLD_MS = 14 * 24 * 3600 * 1000;
+
+const middle = (sorted) => sorted[Math.floor((sorted.length - 1) / 2)];
+
+/**
+ * AODP rows of normal quality -> { [itemId]: [sells, buys] }, one price per city in ISLAND_CITIES
+ * order (0 = none). Fresh prices (72 h) count as they are; older ones only near the middle of the
+ * fresh ones. Sell orders far below the middle (typos) or far above it, and buy orders far above
+ * what the item sells for, are left out.
+ */
+export function parseIslandPrices(raw, now = new Date()) {
+  const cells = new Map();
+  for (const row of Array.isArray(raw) ? raw : []) {
+    const city = ISLAND_CITIES.indexOf(row?.city);
+    const id = String(row?.item_id || "");
+    if (city < 0 || !ITEM_ID.test(id)) continue;
+    if (!cells.has(id)) cells.set(id, [ISLAND_CITIES.map(() => null), ISLAND_CITIES.map(() => null)]);
+    [
+      [row.sell_price_min, row.sell_price_min_date],
+      [row.buy_price_max, row.buy_price_max_date]
+    ].forEach(([price, stamp], side) => {
+      const age = now.getTime() - unixSeconds(stamp) * 1000;
+      if (Number(price) > 0 && age <= ISLAND_OLD_MS) cells.get(id)[side][city] = { p: Math.round(Number(price)), fresh: age <= PRICE_FRESH_MS };
+    });
+  }
+  const out = {};
+  for (const [id, sides] of cells) {
+    const [sells, buys] = sides.map((cities) => {
+      const seen = cities.filter(Boolean);
+      const fresh = seen.filter((c) => c.fresh);
+      const mid = middle((fresh.length ? fresh : seen).map((c) => c.p).sort((a, b) => a - b));
+      return cities.map((c) => (c && (c.fresh || !fresh.length || (c.p > mid / 2 && c.p < mid * 2)) ? c.p : 0));
+    });
+    const mid = middle(sells.filter(Boolean).sort((a, b) => a - b));
+    const row = mid ? [sells.map((p) => (p > mid / 3 && p < mid * 3 ? p : 0)), buys.map((p) => (p < mid * 1.5 ? p : 0))] : [sells, buys];
+    if (row.some((prices) => prices.some(Boolean))) out[id] = row;
+  }
+  return out;
+}
+
+/** Everything the Islands tool needs a price of, one list for everybody: { cities, prices }. */
+export async function getIslandPrices(regionInput, now = new Date()) {
+  const region = normalizeRegion(regionInput);
+  if (!region) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
+  const locations = encodeURIComponent(ISLAND_CITIES.join(","));
+  return remembered(`island:${region}`, async () => {
+    try {
+      const ids = islandPriceIds();
+      const chunks = [];
+      for (let i = 0; i < ids.length; i += PRICE_CHUNK) chunks.push(ids.slice(i, i + PRICE_CHUNK));
+      const answers = await Promise.all(chunks.map((chunk) => fetchJson(`${aodpBase(region)}/prices/${chunk.map(encodeURIComponent).join(",")}.json?locations=${locations}&qualities=1`)));
+      if (answers.some(({ status, body }) => status !== 200 || !Array.isArray(body))) return { status: 502, body: { error: "prices unavailable" }, maxAge: 0 };
+      return { status: 200, body: { cities: ISLAND_CITIES, prices: parseIslandPrices(answers.flatMap(({ body }) => body), now) }, maxAge: 1800 };
+    } catch {
+      return { status: 502, body: { error: "prices unavailable" }, maxAge: 0 };
+    }
+  });
+}
+
 /**
  * GET /api/aodp/<endpoint>?... — one Vercel function (api/aodp.js, reached through a vercel.json rewrite) and the Vite dev
  * server both answer through this table, so every endpoint is wired in exactly one place.
@@ -369,6 +432,7 @@ export async function getHistory(regionInput, idInput, scaleInput, now = new Dat
  *   festivities  ?region                  daily crafting bonuses and weekly events
  *   prices       ?region&ids (<= 300)     Loot Split: best order per city and quality
  *   quotes       ?region&ids (<= 5)       Price Checker: every market's orders with their age
+ *   island       ?region                  Islands: seeds, animals, journals and materials per city
  *   history      ?region&id&scale (6|24)  Price Checker: average price and items sold over time
  */
 export const AODP_ENDPOINTS = {
@@ -376,6 +440,7 @@ export const AODP_ENDPOINTS = {
   festivities: (query) => getFestivities(query.region),
   prices: (query) => getPrices(query.region, query.ids),
   quotes: (query) => getQuotes(query.region, query.ids),
+  island: (query) => getIslandPrices(query.region),
   history: (query) => getHistory(query.region, query.id, query.scale)
 };
 

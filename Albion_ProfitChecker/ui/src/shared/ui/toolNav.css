@@ -10,6 +10,13 @@
   display: inline-flex;
 }
 
+/* Eleven tabs: closer together until the screen has room for them beside the region and account */
+@media (min-width: 1101px) and (max-width: 1720px) {
+  .bm-nav.bm-nav-switch .nav-tab {
+    padding-inline: 9px;
+  }
+}
+
 /* only the family: size and weight come from .bm-nav .nav-tab, including its smaller phone sizes */
 .bm-nav button.nav-tab {
   gap: 6px;

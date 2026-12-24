@@ -1,0 +1,269 @@
+// /api/islands/<action>: what the Islands tool keeps on the server. A player's plan (with their
+// account), the ranking by building value, islands open to visitors, and the guild islands.
+// handleIslands(action, request, deps) returns { status, body, maxAge: 0 } and never throws.
+//   request  { method, query, body, token, client }
+//   deps     { store (islandsStore.js | islandsMemoryStore.js), userFromToken, now, secret,
+//              prices(region) -> { [id]: [sells, buys] } | null, killOf(region, id), values(region, ids),
+//              limiter?, writeLimiter? }
+import { randomBytes } from "node:crypto";
+import { CITY_NAMES } from "./islandData.js";
+import { cleanGuildDoc, killSignature, planValue, publicPlan } from "./islandPlan.js";
+import { unitValue } from "./itemValue.js";
+import { isRegionId } from "./regions.js";
+
+const LOOKS = new Set(["private", "guild", "public"]);
+const RANKING_MAX = 100;
+const NAME_MAX = 24;
+const MEMBERS_MAX = 300;
+const PLAN_MAX_BYTES = 1_000_000;
+const DOC_MAX_BYTES = 2_000_000;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+/** An error the player gets to read. */
+class Refused extends Error {
+  constructor(status, message, body = {}) {
+    super(message);
+    this.status = status;
+    this.body = body;
+  }
+}
+const need = (ok, status, message) => {
+  if (!ok) throw new Refused(status, message);
+};
+// eslint-disable-next-line no-control-regex
+const name = (value, max = NAME_MAX) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
+const newCode = () => randomBytes(9).toString("base64url");
+const isLead = (role) => role === "leader" || role === "officer";
+
+/** The guild island as one member sees it. */
+function guildAnswer(found, userId) {
+  if (!found) return { info: null, doc: null, v: 0 };
+  const { guild, members } = found;
+  const { role } = members.find((m) => m.user_id === userId);
+  const order = { leader: 0, officer: 1, member: 2 };
+  return {
+    info: {
+      id: guild.id,
+      name: guild.name,
+      city: guild.city,
+      role,
+      members: members.map((m) => ({ id: m.user_id, name: m.name, role: m.role })).sort((a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name)),
+      ...(isLead(role) && { code: guild.code })
+    },
+    doc: guild.data,
+    v: guild.v
+  };
+}
+
+const GET = {
+  /** `have`: when the plan the browser holds was saved; that one is not sent again. */
+  async mine({ user, region, query, deps: { store } }) {
+    const [row, found] = await Promise.all([store.getIsland(user.id, region, +query.have || 0), store.guildOf(user.id, region, { plan: true })]);
+    return { saved: row && { at: Date.parse(row.updated_at), ...(row.data && { data: row.data }) }, guild: guildAnswer(found, user.id) };
+  },
+
+  async ranking({ user, region, query, deps: { store } }) {
+    const found = user ? await store.guildOf(user.id, region) : null;
+    const mates = new Set(found?.members.map((m) => m.user_id));
+    const guildOnly = query.scope === "guild";
+    if (guildOnly && !found) return { rows: [] };
+    const rows = await store.ranking(region, RANKING_MAX, guildOnly ? [...mates] : null);
+    const listed = rows.map((row, i) => ({ row, r: i + 1 }));
+    // the player's own place, also behind the last one listed
+    if (user && !guildOnly && !rows.some((row) => row.user_id === user.id)) {
+      const own = await store.ownRank(user.id, region);
+      if (own) listed.push({ row: own.row, r: own.rank });
+    }
+    const guilds = await store.guildNames(listed.map((x) => x.row.user_id), region);
+    return {
+      rows: listed.map(({ row, r }) => ({
+        id: row.id,
+        r,
+        n: row.name || "Unnamed player",
+        g: guilds.get(row.user_id) ?? "",
+        v: row.value,
+        open: row.look === "public" || (row.look === "guild" && mates.has(row.user_id)),
+        me: row.user_id === user?.id
+      }))
+    };
+  },
+
+  async island({ user, query, deps: { store, secret } }) {
+    need(UUID.test(query.id ?? ""), 400, "This link is not complete.");
+    const row = await store.islandById(query.id);
+    need(row, 404, "This island does not exist any more.");
+    const own = row.user_id === user?.id;
+    if (!own && row.look !== "public") {
+      const found = row.look === "guild" && user ? await store.guildOf(user.id, row.region) : null;
+      need(found?.members.some((m) => m.user_id === row.user_id), 403, row.look === "guild" ? "Only members of this player's guild island can visit." : "This island is private.");
+    }
+    const plan = publicPlan(row.data, secret);
+    need(plan.islands.length, 404, "Nothing is planned on this island yet.");
+    return { n: row.name || "Unnamed player", ...plan };
+  },
+
+  /** One kill from the killboard, signed, so a trophy on display is one that happened. */
+  async kill({ region, query, deps: { killOf, values, secret } }) {
+    need(/^[1-9]\d{4,14}$/.test(query.id ?? ""), 400, "That does not look like a kill.");
+    let event;
+    try {
+      event = await killOf(region, query.id);
+    } catch (error) {
+      if (error.status === 404) throw new Refused(404, "Albion's killboard does not know this kill on this server. Old kills are removed after a while.");
+      throw new Refused(502, "Albion's killboard is not answering right now. Try again in a minute.");
+    }
+    need(event, 404, "Albion's killboard does not know this kill on this server.");
+    const pieces = Object.values(event.victim.gear);
+    const { table } = await values(region, pieces.map((g) => g.type)).catch(() => ({ table: new Map() }));
+    const side = (p) => ({ n: p.name, g: p.guildName ?? "", ip: p.itemPower });
+    const kill = {
+      eid: event.id,
+      at: Date.parse(event.time),
+      fame: event.fame,
+      killer: side(event.killer),
+      victim: side(event.victim),
+      gear: pieces.map((g) => g.type),
+      worth: Math.round(pieces.reduce((sum, g) => sum + unitValue(table, g.type, g.quality) * g.count, 0))
+    };
+    return { kill: { ...kill, sig: killSignature(kill, secret) } };
+  },
+
+  async guild({ user, region, deps: { store } }) {
+    return guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id);
+  }
+};
+
+const POST = {
+  async save({ user, region, body, deps: { store, now, prices } }) {
+    const { data } = body;
+    need(data && typeof data === "object" && !Array.isArray(data), 400, "No plan sent.");
+    need(JSON.stringify(data).length <= PLAN_MAX_BYTES, 413, "This plan is too big to keep with your account.");
+    const list = await prices(region).catch(() => null);
+    const at = now().toISOString();
+    await store.saveIsland({
+      user_id: user.id,
+      region,
+      name: name(body.name),
+      look: LOOKS.has(body.look) ? body.look : "private",
+      data,
+      updated_at: at,
+      // without prices right now the value stays as it was
+      ...(list && { value: planValue(data, list) })
+    });
+    return { at: Date.parse(at) };
+  },
+
+  async "guild-save"({ user, region, body, deps: { store } }) {
+    const found = await store.guildOf(user.id, region);
+    need(found, 404, "You are not on a guild island any more.");
+    need(isLead(found.members.find((m) => m.user_id === user.id).role), 403, "Only leaders and officers can change this.");
+    const doc = cleanGuildDoc(body.data);
+    need(doc, 400, "No plan sent.");
+    need(JSON.stringify(doc).length <= DOC_MAX_BYTES, 413, "The guild island is full. Remove old chests first.");
+    const v = await store.saveGuildDoc(found.guild.id, body.v, doc);
+    if (v === null) throw new Refused(409, "Somebody else saved in between.", { now: guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id) });
+    return { v };
+  },
+
+  async "guild-do"(ctx) {
+    const { user, region, body, deps } = ctx;
+    need(Object.hasOwn(GUILD, body.action ?? ""), 400, "Unknown action.");
+    const { store } = deps;
+    const found = await store.guildOf(user.id, region);
+    const starts = body.action === "create" || body.action === "join";
+    need(starts || found, 404, "You are not on a guild island any more.");
+    need(!starts || !found, 409, "You are on a guild island already. Leave it first.");
+    const me = found?.members.find((m) => m.user_id === user.id);
+    await GUILD[body.action]({ ...ctx, store, guild: found?.guild, members: found?.members, me });
+    return guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id);
+  }
+};
+
+const LEADER_ONLY = "Only the leader can do this.";
+const GUILD = {
+  async create({ store, user, region, body }) {
+    const me = name(body.me);
+    const title = name(body.name, 32);
+    need(me, 400, "Enter your name in game first.");
+    need(title, 400, "Give the guild island a name.");
+    need(CITY_NAMES.includes(body.city), 400, "Pick a city.");
+    need(await store.createGuild({ region, name: title, city: body.city, code: newCode() }, { user_id: user.id, name: me }), 409, "You are on a guild island already. Leave it first.");
+  },
+  async join({ store, user, region, body }) {
+    const me = name(body.me);
+    need(me, 400, "Enter your name in game first.");
+    const guild = await store.guildByCode(name(body.code, 40));
+    need(guild, 404, "This invite does not work any more. Ask for a new one.");
+    need(guild.region === region, 409, "This guild island is on another server. Switch the server at the top first.");
+    need((await store.countMembers(guild.id)) < MEMBERS_MAX, 409, "This guild island is full.");
+    need(await store.addMember(guild, { user_id: user.id, name: me }), 409, "You are on a guild island already. Leave it first.");
+  },
+  async leave({ store, user, guild, me }) {
+    need(me.role !== "leader", 409, "The leader cannot leave. Delete the guild island instead.");
+    await store.removeMember(guild.id, user.id);
+  },
+  async delete({ store, guild, me }) {
+    need(me.role === "leader", 403, LEADER_ONLY);
+    await store.deleteGuild(guild.id);
+  },
+  async kick({ store, guild, members, me, body }) {
+    need(me.role === "leader", 403, LEADER_ONLY);
+    const who = members.find((m) => m.user_id === body.user);
+    need(who && who.role !== "leader", 404, "This member is not here any more.");
+    await store.removeMember(guild.id, who.user_id);
+  },
+  async role({ store, guild, members, me, body }) {
+    need(me.role === "leader", 403, LEADER_ONLY);
+    const who = members.find((m) => m.user_id === body.user);
+    need(who && who.role !== "leader", 404, "This member is not here any more.");
+    need(body.role === "officer" || body.role === "member", 400, "Unknown role.");
+    await store.setRole(guild.id, who.user_id, body.role);
+  },
+  async code({ store, guild, me }) {
+    need(isLead(me.role), 403, "Only leaders and officers can change this.");
+    await store.setCode(guild.id, newCode());
+  },
+  /** Marks a regear as picked up, or not after all: officers any, members their own. */
+  async take({ store, user, region, me, body, deps }) {
+    for (let i = 0; i < 4; i++) {
+      const { guild } = await store.guildOf(user.id, region, { plan: true });
+      const doc = guild.data ?? {};
+      const regear = (doc.rg ?? []).find((r) => r.id === body.id);
+      need(regear, 404, "This regear is not on the list any more.");
+      need(isLead(me.role) || regear.w.toLowerCase() === me.name.toLowerCase(), 403, `This regear is for ${regear.w}.`);
+      delete regear.by;
+      delete regear.tk;
+      regear.st = body.on ? "taken" : "open";
+      if (body.on) regear.tk = deps.now().getTime();
+      if ((await store.saveGuildDoc(guild.id, guild.v, doc)) !== null) return;
+    }
+    throw new Refused(409, "Somebody else is changing the list. Try again in a moment.");
+  }
+};
+
+/** These work without an account; signed in, the answer knows who asks. */
+const OPEN = new Set(["ranking", "island", "kill"]);
+const NO_REGION = new Set(["island"]);
+
+export async function handleIslands(action, request, deps) {
+  const answer = (status, body) => ({ status, body, maxAge: 0 });
+  const post = Object.hasOwn(POST, action);
+  if (!post && !Object.hasOwn(GET, action)) return answer(404, { error: "Unknown islands action." });
+  if (request.method !== (post ? "POST" : "GET")) return answer(405, { error: "Method not allowed" });
+  if (deps.limiter && !deps.limiter.take(request.client)) return answer(429, { error: "Too many requests. Wait a minute and try again." });
+  try {
+    need(deps.store, 503, "Accounts are not available right now.");
+    const query = request.query ?? {};
+    const body = request.body && typeof request.body === "object" ? request.body : {};
+    const region = (post ? body : query).region;
+    need(NO_REGION.has(action) || isRegionId(region), 400, "Unknown server.");
+    const user = request.token ? await deps.userFromToken(request.token) : null;
+    need(user || OPEN.has(action), 401, "Sign in to keep your islands with your account.");
+    if (post && deps.writeLimiter) need(deps.writeLimiter.take(user.id), 429, "That was a lot of changes. Wait a minute and try again.");
+    return answer(200, await (post ? POST : GET)[action]({ user, region, query, body, deps }));
+  } catch (error) {
+    if (error instanceof Refused) return answer(error.status, { error: error.message, ...error.body });
+    console.warn("islands api", action, error?.message ?? error);
+    return answer(500, { error: "That did not work. Try again in a moment." });
+  }
+}

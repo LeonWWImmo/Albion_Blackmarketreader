@@ -1,0 +1,47 @@
+// The browser side of /api/islands (api/_lib/islandsApi.js). Reading the ranking and public islands
+// needs no account; everything else sends the player's token, set by the page.
+let token = () => null;
+/** `get` returns the signed-in player's access token or null. */
+export function setToken(get) {
+  token = get;
+}
+export const signedIn = () => !!token();
+
+export class ApiError extends Error {
+  constructor(message, status, body) {
+    super(message);
+    this.status = status;
+    this.body = body;
+  }
+}
+
+const KEEPALIVE_MAX = 20000; // characters, so also well under 64 KB with other alphabets
+
+async function call(action, { query = {}, body } = {}) {
+  const params = new URLSearchParams(query).toString();
+  const headers = {};
+  if (token()) headers.Authorization = `Bearer ${token()}`;
+  if (body) headers["Content-Type"] = "application/json";
+  const text = body && JSON.stringify(body);
+  let res;
+  try {
+    // keepalive: a save still arrives when the page closes right after it (browsers allow it up to 64 KB)
+    res = await fetch(`/api/islands/${action}${params ? `?${params}` : ""}`, { method: body ? "POST" : "GET", headers, body: text, keepalive: !!text && text.length < KEEPALIVE_MAX });
+  } catch {
+    throw new ApiError("No connection. Try again in a moment.", 0);
+  }
+  const answer = await res.json().catch(() => null);
+  if (!res.ok || !answer) throw new ApiError(answer?.error || "That did not work. Try again in a moment.", res.status, answer);
+  return answer;
+}
+
+export const api = {
+  mine: (region, have) => call("mine", { query: { region, ...(have && { have }) } }),
+  save: (body) => call("save", { body }),
+  ranking: (region, scope) => call("ranking", { query: { region, scope } }),
+  island: (id) => call("island", { query: { id } }),
+  kill: (region, id) => call("kill", { query: { region, id } }),
+  guild: (region) => call("guild", { query: { region } }),
+  guildDo: (body) => call("guild-do", { body }),
+  guildSave: (body) => call("guild-save", { body })
+};

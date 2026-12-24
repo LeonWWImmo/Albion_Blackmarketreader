@@ -1,0 +1,140 @@
+// The Islands page without React: fills the root element, loads plan, prices and the 3D view, and
+// takes everything down again. IslandsPage.tsx is the frame around it.
+import { setToken } from "./core/api.js";
+import { ago, esc } from "./core/format.js";
+import { guild, resetGuild, sendGuild, watchGuild } from "./core/guild.js";
+import { loadPrices } from "./core/items.js";
+import { S, ST, loadPlan, setPlan, ui } from "./core/state.js";
+import { pushNow, startSync, stopSync } from "./core/sync.js";
+import { listen, register } from "./ui/actions.js";
+import { bindApp, firstDraw, islandReady, redraw } from "./ui/app.js";
+import { fillChestPrices } from "./ui/chests.js";
+import { toGuild } from "./ui/chestView.js";
+import { openGuild, refreshGuild } from "./ui/guild.js";
+import { closeDr, openDr, stopTimers, toast } from "./ui/kit.js";
+import { resetRank } from "./ui/ranking.js";
+import { rgGo } from "./ui/regears.js";
+import { SHELL } from "./ui/shell.js";
+import { exitVisit, visitIsland } from "./ui/visit.js";
+
+const warn = (error) => console.warn("Islands:", error);
+
+/** The 3D view comes in its own file, after the rest of the page is there. */
+async function start3d(signal) {
+  try {
+    const { mountIsland } = await import("./engine/index.js");
+    if (signal.aborted) return;
+    ui.view = mountIsland(ui.root.querySelector("#view-island"));
+    ui.view?.setHeat(S.heat);
+  } catch (error) {
+    warn(error);
+  }
+  if (signal.aborted || ui.view) return;
+  islandReady();
+  toast("<b>No 3D view here.</b> Your browser does not support it. Everything else works.", 9000);
+}
+
+/** Today's prices; without them the page still opens and says so. */
+async function startPrices(region, signal) {
+  try {
+    await loadPrices(region);
+    if (signal.aborted) return;
+    redraw();
+    if (Object.keys(ST[S.city] ?? {}).length) void fillChestPrices();
+  } catch (error) {
+    warn(error);
+    if (!signal.aborted) toast("Prices could not be loaded. Reload the page to try again.", 9000);
+  }
+}
+
+/** Both the account's plan and this browser's were changed: the player says which one stays. */
+let choice = null;
+function askWhich({ at, pick }) {
+  choice = (side) => {
+    choice = null;
+    pick(side);
+    closeDr();
+    redraw();
+  };
+  openDr(`<div class="dr-h"><div><div class="t">Two island plans</div><div class="s">This browser and your account have different ones. Which one do you want to keep?</div></div></div>
+    <div class="set8"><button class="tg8" data-click="keepPlan('account')"><span><b>The one from my account</b><small>Saved ${esc(ago(at))}</small></span><span class="ms">chevron_right</span></button>
+    <button class="tg8" data-click="keepPlan('browser')"><span><b>The one in this browser</b><small>Replaces the one in your account</small></span><span class="ms">chevron_right</span></button></div>`);
+}
+register({ keepPlan: (side) => choice?.(side) });
+
+/** What the address asks for: an island to visit, a guild invite, a regear to pick up. */
+function followLink(params) {
+  const [visit, join, regear] = ["visit", "join", "regear"].map((k) => params.get(k));
+  if (visit) return void visitIsland(visit);
+  if (join) return void openGuild(join);
+  if (!regear) return;
+  if (guild.info) toGuild(() => rgGo(+regear));
+  else {
+    toast("This regear lies on a guild island. Join it with the invite link of your guild first.", 9000);
+    void openGuild();
+  }
+}
+
+/** Opens the page in `root` for one server. */
+export function openIslands(root, region) {
+  const end = new AbortController();
+  const { signal } = end;
+  const params = new URLSearchParams(location.search);
+  ui.root = root;
+  root.innerHTML = SHELL;
+  loadPlan(region);
+  listen(root, signal);
+  bindApp(signal);
+  watchGuild(refreshGuild, (message) => {
+    toast(`${esc(message)} The last change was not saved.`, 9000);
+    refreshGuild();
+  });
+  firstDraw();
+  void start3d(signal);
+  void startPrices(region, signal);
+  addEventListener("pagehide", leave, { signal });
+
+  function leave() {
+    void sendGuild();
+    pushNow().catch(warn);
+  }
+  let known = false;
+  return {
+    /** Who is signed in: { id, token() } or null; called once it is known, and when it changes. */
+    async setUser(user) {
+      const first = !known;
+      known = true;
+      setToken(() => user?.token() ?? null);
+      stopSync();
+      if (user) {
+        try {
+          const result = await startSync(user.id, exitVisit);
+          if (signal.aborted) return;
+          if (result.pick) askWhich(result);
+          else redraw();
+        } catch (error) {
+          warn(error);
+        }
+      } else if (!first) {
+        exitVisit();
+        resetGuild();
+        resetRank();
+        redraw();
+      }
+      if (first && !signal.aborted) followLink(params);
+    },
+    close() {
+      leave();
+      end.abort();
+      stopTimers();
+      stopSync();
+      resetGuild();
+      resetRank();
+      ui.view?.dispose();
+      Object.assign(ui, { view: null, visit: null, lapse: 0, busy: false, trial: false, root: null });
+      setPlan(null);
+      root.innerHTML = "";
+      root.className = "";
+    }
+  };
+}

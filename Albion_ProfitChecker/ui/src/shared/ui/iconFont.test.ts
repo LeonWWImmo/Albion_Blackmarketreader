@@ -36,6 +36,16 @@ function usedIcons(): Set<string> {
   return used;
 }
 
+/** The islands build their HTML as text: <span class="ms">name</span>, and the signs of the 3D view as lists. */
+function islandIcons(): string[] {
+  const dir = path.join(root, "src", "features", "islands");
+  const text = ["ui", "engine"].flatMap((sub) => readdirSync(path.join(dir, sub)).map((name) => readFileSync(path.join(dir, sub, name), "utf8"))).join("\n");
+  const inHtml = [...text.matchAll(/class="ms[^"]*">([a-z0-9_]+)</g)].map((m) => m[1]);
+  const signs = [...(text.match(/SIGN = \{[\s\S]*?\};/)?.[0] ?? "").matchAll(/: \["([a-z0-9_]+)"/g)].map((m) => m[1]);
+  expect(signs.length).toBeGreaterThan(3);
+  return [...inHtml, ...signs, "lock", "inventory_2", "swords", "trophy"];
+}
+
 describe("Material Symbols subset", () => {
   it("is sorted, as Google Fonts needs", () => {
     expect(listed.length).toBeGreaterThan(0);
@@ -50,7 +60,7 @@ describe("Material Symbols subset", () => {
   });
 
   it("has every icon the code uses", () => {
-    const missing = [...usedIcons()].filter((name) => !listed.includes(name));
+    const missing = [...usedIcons(), ...islandIcons()].filter((name) => !listed.includes(name));
     expect(missing).toEqual([]);
   });
 });

@@ -82,6 +82,47 @@ function devApi(): Plugin {
         sendResult(res, result, req);
       });
 
+      // islands: plans, ranking and guild islands in memory, gone when the dev server stops
+      const islandsStore = import("./api/_lib/islandsMemoryStore.js").then((m) => m.createMemoryIslandsStore());
+      server.middlewares.use("/api/islands", async (req, res) => {
+        const url = new URL(req.url || "/", "http://localhost");
+        const [{ handleIslands }, { getIslandPrices, sendResult }, { getEvent }, { loadValues }, { createClient }, envJs] = await Promise.all([
+          import("./api/_lib/islandsApi.js"),
+          import("./api/_lib/aodp.js"),
+          import("./api/_lib/gameinfo.js"),
+          import("./api/_lib/itemValue.js"),
+          import("@supabase/supabase-js"),
+          readFile(path.join(rootDir, "public/env.js"), "utf8")
+        ]);
+        const env = (name: string) => envJs.match(new RegExp(`${name}:\\s*"([^"]+)"`))?.[1] ?? "";
+        const auth = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), { auth: { persistSession: false } }).auth;
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) chunks.push(chunk as Buffer);
+        let body: unknown = null;
+        try {
+          body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
+        } catch {
+          body = null;
+        }
+        const result = await handleIslands(
+          url.pathname.replace(/^\/+/, ""),
+          { method: req.method, query: Object.fromEntries(url.searchParams), body, token: (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null },
+          {
+            store: await islandsStore,
+            userFromToken: async (token: string) => {
+              const { data } = await auth.getUser(token);
+              return data?.user?.email_confirmed_at ? { id: data.user.id } : null;
+            },
+            now: () => new Date(),
+            secret: "dev",
+            prices: async (region: string) => (await getIslandPrices(region)).body.prices ?? null,
+            killOf: getEvent,
+            values: loadValues
+          }
+        );
+        sendResult(res, result, req);
+      });
+
       // premium: no database or Stripe key locally; with DEV_PREMIUM a signed-in player's status says premium
       server.middlewares.use("/api/billing", async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");

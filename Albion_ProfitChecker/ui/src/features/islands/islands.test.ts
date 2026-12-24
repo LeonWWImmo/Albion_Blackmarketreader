@@ -1,0 +1,170 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const kept = new Map<string, string>();
+vi.stubGlobal("localStorage", {
+  getItem: (k: string) => kept.get(k) ?? null,
+  setItem: (k: string, v: string) => void kept.set(k, String(v)),
+  removeItem: (k: string) => void kept.delete(k)
+});
+
+const load = (path: string): Promise<any> => import(/* @vite-ignore */ path);
+const { parseAction, q, register } = await load("./ui/actions.js");
+const state = await load("./core/state.js");
+const market = await load("./core/market.js");
+const calc = await load("./core/calc.js");
+const places = await load("./core/places.js");
+const sync = await load("./core/sync.js");
+const { setToken } = await load("./core/api.js");
+await load("./index.js"); // registers every action
+
+const PRICES = { T1_CARROT: [[100, 0], [90, 0]], T1_FARM_CARROT_SEED: [[0], [0]] };
+
+beforeEach(() => {
+  kept.clear();
+  state.loadPlan("eu");
+});
+
+describe("actions in the page's HTML", () => {
+  it("only name functions that are registered", () => {
+    const files = readdirSync(new URL("./ui/", import.meta.url)).filter((f) => f.endsWith(".js"));
+    const used = new Map<string, string>();
+    for (const file of files) {
+      const code = readFileSync(new URL(`./ui/${file}`, import.meta.url), "utf8");
+      for (const [, value] of code.matchAll(/data-(?:click|change|input|enter|toggle)="([^"]*)"/g))
+        for (const [, name] of value.replace(/\$\{[^}]*\}/g, "0").matchAll(/(?:^|;)([a-z]\w*)\(/gi)) used.set(name, file);
+    }
+    expect(used.size).toBeGreaterThan(50);
+    const unknown = [...used].filter(([name]) => {
+      try {
+        parseAction(`${name}()`, {});
+        return false;
+      } catch {
+        return true;
+      }
+    });
+    expect(unknown).toEqual([]);
+  });
+
+  it("pass plain values only", () => {
+    register({ testAction: () => {} });
+    const el = { value: "typed" };
+    expect(parseAction("testAction('a',-2.5,true,null,this.value);testAction()", el)).toEqual([
+      ["testAction", ["a", -2.5, true, null, "typed"]],
+      ["testAction", []]
+    ]);
+    for (const bad of ["alert(1)", "testAction(document.cookie)", "testAction('a'+'b')", "testAction('a') alert(1)"]) expect(() => parseAction(bad, el)).toThrow();
+  });
+
+  it("take any player's text as one string", () => {
+    const text = `Bo's \\ "chest" <img src=x onerror=1>');cutChest('a',0`;
+    const quoted = q(text);
+    expect(quoted).not.toMatch(/[<>"]/);
+    const read = quoted.replace(/&#(\d+);/g, (_: string, c: string) => String.fromCharCode(+c)); // as the browser does
+    expect(parseAction(`testAction(${read})`, {})).toEqual([["testAction", [text]]]);
+  });
+});
+
+describe("plan", () => {
+  it("comes back as it was stored", () => {
+    state.P.Lymhurst.farm[0] = { type: "farm", k: "CARROT" };
+    state.save();
+    state.flushSave();
+    const text = state.planText();
+    state.loadPlan("eu");
+    expect(state.P.Lymhurst.farm[0]).toEqual({ type: "farm", k: "CARROT" });
+    expect(state.planText()).toBe(text);
+    state.loadPlan("us");
+    expect(state.P.Lymhurst.farm[0]).toBeFalsy();
+  });
+
+  it("starts fresh when the stored one cannot be read", () => {
+    kept.set(state.saveKey("eu"), "{broken");
+    expect(() => state.loadPlan("eu")).not.toThrow();
+    expect(state.S.city).toBe("Lymhurst");
+  });
+});
+
+describe("sync with the account", () => {
+  const row = { P: { Lymhurst: { farm: [{ type: "farm", k: "BEAN" }], small: [] } }, LV: {}, TIMERS: {}, ST: {}, s: {} };
+  let saved: { at: number; data: unknown } | null;
+  let sent: string[];
+  beforeEach(() => {
+    saved = null;
+    sent = [];
+    setToken(() => "token");
+    vi.stubGlobal("fetch", async (url: string, { body }: { body?: string } = {}) => {
+      sent.push(url);
+      if (body) saved = { at: (saved?.at ?? 0) + 1e13, data: JSON.parse(body).data };
+      const have = Number(new URL(url, "http://x").searchParams.get("have"));
+      const mine = saved && (have === saved.at ? { at: saved.at } : saved);
+      return new Response(JSON.stringify(body ? { at: saved!.at } : { saved: mine, guild: { info: null, doc: null, v: 0 } }));
+    });
+  });
+  const plant = (k: string) => {
+    state.P.Lymhurst.farm[0] = { type: "farm", k };
+    state.save();
+    state.flushSave();
+  };
+  const crop = () => state.P.Lymhurst.farm[0]?.k;
+
+  it("sends a new plan once, and does not load it again afterwards", async () => {
+    plant("CARROT");
+    expect(await sync.startSync("ann", () => {})).toBe("same");
+    await sync.pushNow();
+    await sync.pushNow();
+    expect(sent).toHaveLength(2);
+    expect(await sync.startSync("ann", () => {})).toBe("same");
+    expect(sent[2]).toContain(`have=${saved!.at}`);
+    expect(crop()).toBe("CARROT");
+  });
+  it("takes the account's plan on a new device", async () => {
+    saved = { at: 5, data: row };
+    expect(await sync.startSync("ann", () => {})).toBe("taken");
+    expect(crop()).toBe("BEAN");
+  });
+  it("asks when both sides changed", async () => {
+    plant("CARROT");
+    saved = { at: 5, data: row };
+    const choice = await sync.startSync("ann", () => {});
+    expect(choice.at).toBe(5);
+    expect(crop()).toBe("CARROT");
+    choice.pick("account");
+    expect(crop()).toBe("BEAN");
+  });
+});
+
+describe("market", () => {
+  it("buys in the cheapest city and sells to the best bid", () => {
+    market.setPrices({ X: [[120, 0, 100], [80, 95, 0]] }, ["Lymhurst", "Martlock", "Caerleon"]);
+    const m = market.mk("X");
+    expect(m.low).toEqual({ p: 100, city: "Caerleon" });
+    expect(m.best).toEqual({ p: 95, city: "Martlock" });
+  });
+  it("counts a missing price as missing, not as free", () => {
+    market.setPrices(PRICES, ["Lymhurst", "Martlock"]);
+    expect(market.buyPrice("T8_NOT_THERE")).toBeNull();
+  });
+});
+
+describe("chances", () => {
+  it("of a harvest add up to one", () => {
+    expect(calc.binom(9, 0.33).reduce((sum: number, p: number) => sum + p, 0)).toBeCloseTo(1, 6);
+  });
+});
+
+describe("chest log", () => {
+  const line = (item: string, n: number, at = "2026-12-24 10:00:00") => `"${at}"\t"Ann"\t"${item}"\t"0"\t"1"\t"${n}"`;
+  it("books each line once, also when the log is pasted again with new lines on top", () => {
+    const chest = { n: "Chest 1", items: {}, seen: [] };
+    const first = [line("Elder's Mace", 2), line("Elder's Mace", 2)];
+    expect(places.bookLog(chest, places.parseChestLog(first.join("\n")))).toHaveLength(2);
+    expect(chest.items).toEqual({ "Elder's Mace|0": 4 });
+    const again = [line("Elder's Mace", -4, "2026-12-24 11:00:00"), ...first];
+    expect(places.bookLog(chest, places.parseChestLog(again.join("\n")))).toHaveLength(1);
+    expect(chest.items).toEqual({});
+  });
+  it("skips what is no log line", () => {
+    expect(places.parseChestLog("hello\n\n\"a\"\t\"b\"")).toEqual([]);
+  });
+});

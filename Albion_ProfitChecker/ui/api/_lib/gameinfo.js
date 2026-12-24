@@ -366,6 +366,11 @@ export async function getBattleEvents(region, battleId) {
   return remembered(`battle:${region}:${battleId}`, async () => parseEvents(await fetchJson(`${HOSTS[region]}/events/battle/${battleId}?offset=0&limit=51`)));
 }
 
+/** One kill by its number. */
+export async function getEvent(region, id) {
+  return remembered(`event:${region}:${id}`, async () => parseEvents([await fetchJson(`${HOSTS[region]}/events/${id}`)])[0] ?? null);
+}
+
 export async function searchGuilds(region, query) {
   const q = String(query ?? "").trim();
   return remembered(`search:${region}:${q.toLowerCase()}`, async () => parseSearch(await fetchJson(`${HOSTS[region]}/search?q=${encodeURIComponent(q)}`)));

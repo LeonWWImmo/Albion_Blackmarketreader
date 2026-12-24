@@ -31,6 +31,7 @@ const GoldTrackerPage = lazy(() => import("./features/gold-tracker").then((m) =>
 const LootSplitPage = lazy(() => import("./features/loot-split").then((m) => ({ default: m.LootSplitPage })));
 const PriceCheckerPage = lazy(() => import("./features/price-checker").then((m) => ({ default: m.PriceCheckerPage })));
 const ItemPricePage = lazy(() => import("./features/price-checker").then((m) => ({ default: m.ItemPricePage })));
+const IslandsPage = lazy(() => import("./features/islands/IslandsPage").then((m) => ({ default: m.IslandsPage })));
 const GuildStartPage = lazy(() => import("./features/guild").then((m) => ({ default: m.GuildStartPage })));
 const GuildPage = lazy(() => import("./features/guild").then((m) => ({ default: m.GuildPage })));
 const BattlePage = lazy(() => import("./features/guild").then((m) => ({ default: m.BattlePage })));
@@ -64,6 +65,7 @@ export function App() {
           <Route path="/loot-split" element={<LootSplitPage />} />
           <Route path="/prices" element={<PriceCheckerPage />} />
           <Route path="/prices/:slug" element={<ItemPricePage />} />
+          <Route path="/islands" element={<IslandsPage />} />
           <Route path="/guild" element={<GuildStartPage />} />
           <Route path="/guild/battle/:region/:id" element={<BattlePage />} />
           <Route path="/guild/:region/:slug" element={<GuildPage />} />

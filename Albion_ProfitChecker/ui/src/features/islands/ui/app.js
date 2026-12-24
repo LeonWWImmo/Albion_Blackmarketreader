@@ -1,0 +1,276 @@
+// The Islands page: what is open, what gets drawn again after a change, keys and the clock.
+import { S, TIMERS, cv, flushSave, inGuild, is3dOn, save, ui } from "../core/state.js";
+import { register } from "./actions.js";
+import { bankHTML } from "./chests.js";
+import { closeCv, cvBack, cvBody, cvGo, cvHead, cvMap, openCv } from "./chestView.js";
+import { $, $$, closeDr, closePop, later, pop8, swRow, toast } from "./kit.js";
+import { bindHall } from "./hall.js";
+import { islandHTML, merchantHTML, spotHTML } from "./panel.js";
+import { closeSea, leaveSea, seaData, seaHTML } from "./sea.js";
+import { ghostTry, startDrag } from "./spots.js";
+import { TAB_RENDER } from "./tables.js";
+import { boardHTML, renderBell, scheduleNotes } from "./today.js";
+import { renderHeat, renderNav, viewPop } from "./view.js";
+import { visitHTML } from "./visit.js";
+
+// ---- drawing
+
+const PANELS = ["merchant", "bank", "board"];
+/** Closes whatever the panel shows, without drawing. */
+export function clearSel() {
+  S.sel = null;
+  for (const k of PANELS) S[k] = false;
+}
+
+/** After a change on the island: the 3D view, the panel, the stored plan. */
+export function update() {
+  if (ui.trial) return;
+  ui.view?.sync();
+  renderIns();
+  save();
+}
+
+/** After a change that touches every number (premium, focus, another island). */
+export function renderAll() {
+  save();
+  redraw();
+}
+/** Draws everything on screen again without storing: new prices came, nothing was changed. */
+export function redraw() {
+  ui.view?.sync();
+  renderIns();
+  renderTab();
+  scheduleNotes();
+}
+
+/** The table of the tab that is open; the others are drawn when they open. */
+export function renderTab() {
+  TAB_RENDER[S.tab]?.();
+}
+
+export function setTab(tab) {
+  if (S.tab === tab) return;
+  S.tab = tab;
+  $$(".view").forEach((v) => v.classList.toggle("on", v.id === `view-${tab}`));
+  ui.view?.wake();
+  renderTab();
+}
+
+const panelHTML = () => (ui.visit ? visitHTML() : S.board ? boardHTML() : S.bank ? bankHTML() : S.merchant ? merchantHTML() : S.sel ? spotHTML() : islandHTML());
+const FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
+let shown = "";
+
+/** Draws the panel. A field being typed in is left alone unless `force` is set. */
+export function renderIns(force = false) {
+  const el = $("#ins");
+  if (!el) return;
+  const field = document.activeElement;
+  const typing = !force && field && el.contains(field) && FIELD.test(field.tagName);
+  const chests = S.cv && !S.sea;
+  if (typing && chests && field.id === "cvQ") {
+    $("#cvR").innerHTML = cvBody();
+    cvMap();
+    return;
+  }
+  if (typing && (S.sea || chests)) return;
+  const key = chests ? ["cv", cv.tab, cv.house, cv.open?.j, !!cv.draft, inGuild(), S.city].join() : JSON.stringify([S.sea, S.city, S.sel, PANELS.map((k) => S[k]), !!ui.visit]);
+  const top = key === shown ? el.scrollTop : 0;
+  shown = key;
+  el.innerHTML = chests ? `${cvHead()}<div id="cvR">${cvBody()}</div>` : S.sea ? seaHTML() : panelHTML();
+  el.scrollTop = top;
+  renderNav();
+  if (chests) cvMap();
+  if (S.sea && ui.view?.inSea()) ui.view.seaSet(seaData());
+}
+/** Draws the panel even while a field has the focus. */
+export const redrawIns = () => renderIns(true);
+
+// ---- opening things
+
+export function selectSpot(kind, i) {
+  if (S.cv) return cvGo(kind + i);
+  clearSel();
+  S.sel = [kind, i];
+  update();
+}
+export function deselect() {
+  clearSel();
+  update();
+}
+/** Back from a spot: the panel of the island, and the whole island in view. */
+export function goBack() {
+  const far = is3dOn() && S.sel;
+  deselect();
+  if (far) ui.view.fit();
+}
+export function openMerchant() {
+  if (ui.visit) return;
+  clearSel();
+  S.merchant = true;
+  update();
+}
+
+export function switchCity(city) {
+  cv.open = cv.house = cv.draft = null;
+  leaveSea();
+  S.city = city;
+  clearSel();
+  closePop();
+  renderAll();
+}
+
+// ---- settings
+
+export function setPrem(on) {
+  if (S.premium === on) return;
+  S.premium = on;
+  if (!on) {
+    S.waterPrev = S.water;
+    S.water = false;
+  } else if (S.waterPrev != null) S.water = S.waterPrev;
+  settingChanged();
+}
+export function setWater(on) {
+  S.water = on;
+  settingChanged();
+}
+function setFirst(on) {
+  S.first = on;
+  settingChanged();
+}
+function setSellMode(mode) {
+  S.sellMode = mode;
+  settingChanged();
+}
+function settingChanged() {
+  renderAll();
+  const p = $("#pop8.show .set8");
+  if (p) p.outerHTML = settingsHTML();
+}
+const settingsHTML = () =>
+  `<div class="set8">${swRow(S.premium, "Premium", "Double harvest, 4 % tax", `setPrem(${!S.premium})`)}${swRow(S.first, "First island", "Much cheaper to buy", `setFirst(${!S.first})`)}
+  <div class="srow"><div><b>Sell with</b><small>Orders pay more, instant pays now</small></div><div class="seg">${[["order", "Order"], ["instant", "Instant"]].map(([v, l]) => `<button class="${S.sellMode === v ? "on" : ""}" data-click="setSellMode('${v}')">${l}</button>`).join("")}</div></div>
+  <button class="lk8" data-click="closePop();openSpecs()"><span>Your farming specs</span><em></em><span class="ms">chevron_right</span></button></div>`;
+
+register({
+  update,
+  selectSpot,
+  goBack,
+  setPrem,
+  setWater,
+  setFirst,
+  setSellMode,
+  closePop,
+  closeDr,
+  switchCity,
+  openSettings: (btn) => pop8(btn, settingsHTML(), 300),
+  setDetail(open) {
+    S.detail = open;
+    save();
+  },
+  showAll() {
+    S.all8 = !S.all8;
+    renderIns();
+  },
+  zoom: (k) => ui.view?.zoom(k),
+  fitIsland: () => ui.view?.fit()
+});
+
+// ---- keys, clicks beside things, the clock
+
+function onKey(e) {
+  const typing = FIELD.test(e.target.tagName || "");
+  const drawer = $("#drawer").classList.contains("show");
+  if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+    const field = S.tab !== "island" ? $(`#view-${S.tab} input.search`) : null;
+    if (!field && (S.tab !== "island" || S.sea || drawer)) return;
+    e.preventDefault();
+    if (!field && !S.cv) openCv();
+    (field || $("#cvQ"))?.focus();
+    return;
+  }
+  if (e.key !== "Escape") return;
+  const box = $(".exv.show");
+  if (box) return box.classList.remove("show");
+  if ($("#pop8.show")) return closePop();
+  if (drawer) return closeDr();
+  if (S.cv) return escapeChests(typing, e.target);
+  if (typing) return e.target.blur();
+  if (S.sea) return void closeSea();
+  deselect();
+}
+/** One step back in the chest view: search, new regear, chest or house, the view itself. */
+function escapeChests(typing, field) {
+  if (cv.q) {
+    cv.q = "";
+    if (typing) field.blur();
+    redrawIns();
+  } else if (typing) field.blur();
+  else if (cv.draft) {
+    cv.draft = null;
+    renderIns();
+  } else if (cv.open || cv.house) cvBack();
+  else closeCv();
+}
+
+/** Listens until the signal ends it. */
+export function bindApp(signal) {
+  const opts = { signal };
+  document.addEventListener("keydown", onKey, opts);
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!e.target.closest("#pop8, [data-pop]")) closePop();
+      if (S.tab === "island" && !e.target.closest("#view8, #bView")) viewPop(false);
+    },
+    opts
+  );
+  // hovering a choice in the panel shows it on the island
+  const panel = $("#ins");
+  panel.addEventListener("pointerover", (e) => {
+    const btn = e.pointerType === "mouse" && e.target.closest("button[data-click]");
+    if (!btn || btn.contains(e.relatedTarget)) return;
+    ui.view?.ghostOff();
+    ghostTry(btn);
+  }, opts);
+  for (const type of ["pointerleave", "click"]) panel.addEventListener(type, () => ui.view?.ghostOff(), opts);
+  $("#dock").addEventListener("pointerdown", (e) => {
+    const el = e.target.closest("button[data-k]");
+    if (el) startDrag(e, el);
+  }, opts);
+  bindHall(signal);
+  addEventListener("pagehide", flushSave, opts);
+  // the timers count down once a minute, only while someone looks
+  const clock = setInterval(() => {
+    if (document.hidden || S.tab !== "island" || !Object.values(TIMERS).some((t) => Object.keys(t).length)) return;
+    ui.view?.sync();
+    renderIns();
+  }, 60000);
+  signal.addEventListener("abort", () => clearInterval(clock));
+}
+
+/** The first look at the page: what is stored, on the island tab. */
+export function firstDraw() {
+  shown = "";
+  $("#view-island").classList.add("on");
+  renderBell();
+  renderIns();
+  if (S.heat) renderHeat();
+  scheduleNotes();
+}
+const HINT_KEY = "bmr-islands-hint";
+/** Covers the 3D view while an island is being built. */
+export const islandLoading = () => $("#loader")?.classList.remove("off");
+/** Hides the loading picture once the island stands. */
+export function islandReady() {
+  $("#loader")?.classList.add("off");
+  if (ui.visit || localStorage.getItem(HINT_KEY)) return;
+  later(() => {
+    if (ui.root.classList.contains("building")) return;
+    localStorage.setItem(HINT_KEY, "1");
+    ui.view?.wave();
+    toast(`<b>${innerWidth <= 700 ? "Tap" : "Click"} any field, house or sign.</b> Zoom into a house to look inside.`, 7000);
+    // in the way of whoever has started already
+    ui.root.addEventListener("pointerdown", () => $("#toast8").classList.remove("show"), { once: true });
+  }, 1400);
+}

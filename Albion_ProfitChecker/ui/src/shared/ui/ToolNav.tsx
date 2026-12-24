@@ -21,6 +21,7 @@ export const TOOL_TABS: ReadonlyArray<Tab> = [
   { to: "/prices", label: "Price Checker" },
   { to: "/gold-tracker", label: "Gold Tracker" },
   { to: "/loot-split", label: "Loot Split" },
+  { to: "/islands", label: "Islands" },
   { to: "/guild", label: "Guild" },
   { to: "/premium", label: "Premium", premium: true }
 ];

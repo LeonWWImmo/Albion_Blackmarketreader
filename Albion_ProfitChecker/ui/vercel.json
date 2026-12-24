@@ -113,6 +113,10 @@
       "destination": "/api/guild?action=:action"
     },
     {
+      "source": "/api/islands/:action",
+      "destination": "/api/islands?action=:action"
+    },
+    {
       "source": "/api/market/:action",
       "destination": "/api/market?action=:action"
     },

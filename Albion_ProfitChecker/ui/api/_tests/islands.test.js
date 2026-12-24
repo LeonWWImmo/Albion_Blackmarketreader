@@ -1,0 +1,227 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { parseIslandPrices } from "../_lib/aodp.js";
+import { ISLAND_FIRST, islandCost, npcPrice } from "../_lib/islandData.js";
+import { cleanGuildDoc, cleanSpot, planValue } from "../_lib/islandPlan.js";
+import { handleIslands } from "../_lib/islandsApi.js";
+import { createMemoryIslandsStore } from "../_lib/islandsMemoryStore.js";
+
+const NOW = new Date("2026-12-24T12:00:00Z");
+const PRICES = { T1_WOOD: [[100, 0], [0, 0]], T1_ROCK: [[0, 200], [0, 0]] };
+const farm = (k) => ({ type: "farm", k });
+const plan = (spots = [farm("CARROT")], extra = {}) => ({
+  P: { Lymhurst: { farm: spots, small: [] } },
+  LV: { Lymhurst: 6 },
+  TIMERS: {},
+  ST: { Lymhurst: { bank: { chests: [{ n: "Secret chest", items: { "Bag|0": 3 }, seen: [] }], silver: 5e6 } } },
+  s: { chars: [{ id: 1, n: "Hidden name" }], hall: [], ...extra }
+});
+
+let store;
+let deps;
+const call = (action, { user, query = {}, body, region = "eu" } = {}) =>
+  handleIslands(action, { method: body ? "POST" : "GET", query: { region, ...query }, body: body && { region, ...body }, token: user ?? null, client: "test" }, deps);
+const save = (user, name, look, data = plan()) => call("save", { user, body: { name, look, data } });
+const idOf = async (user) => (await call("ranking", { user })).body.rows.find((r) => r.me).id;
+const guildDo = (user, action, data = {}) => call("guild-do", { user, body: { action, ...data } });
+
+beforeEach(() => {
+  store = createMemoryIslandsStore();
+  deps = {
+    store,
+    userFromToken: async (token) => (token === "bad" ? null : { id: token }),
+    now: () => NOW,
+    secret: "s",
+    prices: async () => PRICES,
+    values: async () => ({ table: new Map([["T8_BAG", new Map([[1, 1000]])]]) }),
+    killOf: async (region, id) => ({ id: +id, time: "2026-12-20T10:00:00Z", fame: 5000, killer: { name: "Ann", guildName: "Reds", itemPower: 1400 }, victim: { name: "Bo", guildName: null, itemPower: 1300, gear: { Bag: { type: "T8_BAG", quality: 1, count: 1 } } } })
+  };
+});
+
+describe("a player's plan", () => {
+  it("comes back as it was sent, in the same order", async () => {
+    const { body } = await save("ann", "Ann", "private");
+    expect(body.at).toBe(NOW.getTime());
+    const mine = (await call("mine", { user: "ann" })).body;
+    expect(JSON.stringify(mine.saved.data)).toBe(JSON.stringify(plan()));
+    expect(mine.guild.info).toBeNull();
+    expect((await call("mine", { user: "ann", region: "us" })).body.saved).toBeNull();
+  });
+  it("is not sent again to a browser that has it", async () => {
+    const { at } = (await save("ann", "Ann", "private")).body;
+    expect((await call("mine", { user: "ann", query: { have: String(at) } })).body.saved).toEqual({ at });
+    expect((await call("mine", { user: "ann", query: { have: String(at - 1) } })).body.saved.data).toEqual(plan());
+  });
+  it("needs an account, a known server and a plan", async () => {
+    expect((await call("mine")).status).toBe(401);
+    expect((await call("mine", { user: "bad" })).status).toBe(401);
+    expect((await call("mine", { user: "ann", region: "mars" })).status).toBe(400);
+    expect((await call("save", { user: "ann", body: { data: [] } })).status).toBe(400);
+    expect((await call("save", { user: "ann", body: { data: { P: "x".repeat(1_000_001) } } })).status).toBe(413);
+    expect((await call("nope")).status).toBe(404);
+  });
+  it("keeps its value while there are no prices", async () => {
+    await save("ann", "Ann", "public");
+    const before = (await call("ranking")).body.rows[0].v;
+    deps.prices = async () => null;
+    await save("ann", "Ann 2", "public");
+    expect((await call("ranking")).body.rows[0]).toMatchObject({ n: "Ann 2", v: before });
+  });
+});
+
+describe("the value of a plan", () => {
+  it("is what the server works out, whatever the browser says", () => {
+    const buy = (id) => ({ T1_WOOD: 100, T1_ROCK: 200 })[id] ?? npcPrice(id);
+    const value = planValue({ ...plan(), value: 1e15 }, PRICES);
+    expect(value).toBe(islandCost({ farm: [farm("CARROT")] }, 6, buy, ISLAND_FIRST));
+    expect(value).toBeGreaterThan(ISLAND_FIRST.reduce((a, b) => a + b) + 15 * 300);
+  });
+  it("counts the islands of every character, and none without anything on it", () => {
+    const one = planValue(plan(), PRICES);
+    const second = { id: 2, n: "Two", d: { P: { Martlock: { farm: [farm("CARROT")] } }, LV: { Martlock: 6 } } };
+    expect(planValue(plan(undefined, { chars: [{ id: 1, n: "One" }, second] }), PRICES)).toBe(2 * one);
+    expect(planValue({ P: { Lymhurst: { farm: [null] } }, LV: { Lymhurst: 6 } }, PRICES)).toBe(0);
+  });
+  it("survives plans made of nonsense", () => {
+    for (const data of [{}, { P: null }, { P: { Lymhurst: 5 } }, { s: { chars: "x" } }, { P: { Lymhurst: { farm: { 0: 1 } } } }]) expect(planValue(data, PRICES)).toBe(0);
+    expect(cleanSpot("farm", { type: "constructor", k: "CARROT" })).toBeNull();
+    expect(cleanSpot("farm", { type: "house", t: 99, lab: "<b>", n: "x" })).toEqual({ type: "house", t: 8, lab: null });
+  });
+});
+
+describe("the ranking", () => {
+  beforeEach(async () => {
+    await save("ann", "Ann", "public", plan([farm("CARROT"), farm("CARROT")]));
+    await save("bo", "", "private");
+  });
+  it("lists everybody, but only opens what is open", async () => {
+    const { rows } = (await call("ranking", { user: "bo" })).body;
+    expect(rows.map(({ r, n, open, me }) => [r, n, open, me])).toEqual([
+      [1, "Ann", true, false],
+      [2, "Unnamed player", false, true]
+    ]);
+    expect(JSON.stringify(rows)).not.toContain('"ann"');
+    expect((await call("ranking")).status).toBe(200);
+  });
+  it("shows an island without chests, silver or names of characters", async () => {
+    const { status, body } = await call("island", { query: { id: await idOf("ann") } });
+    expect(status).toBe(200);
+    expect(body).toMatchObject({ n: "Ann", hall: [] });
+    expect(body.islands[0]).toMatchObject({ c: "Lymhurst", lv: 6 });
+    expect(JSON.stringify(body)).not.toMatch(/Secret|silver|Hidden/);
+  });
+  it("keeps private islands closed", async () => {
+    const id = await idOf("bo");
+    expect((await call("island", { query: { id } })).status).toBe(403);
+    expect((await call("island", { user: "ann", query: { id } })).status).toBe(403);
+    expect((await call("island", { user: "bo", query: { id } })).status).toBe(200);
+    expect((await call("island", { query: { id: "x" } })).status).toBe(400);
+  });
+  it("opens an island for guild mates only", async () => {
+    await save("bo", "Bo", "guild");
+    const id = await idOf("bo");
+    await guildDo("bo", "create", { me: "Bo", name: "Reds", city: "Martlock" });
+    expect((await call("island", { user: "ann", query: { id } })).status).toBe(403);
+    const { code } = (await call("guild", { user: "bo" })).body.info;
+    await guildDo("ann", "join", { me: "Ann", code });
+    expect((await call("island", { user: "ann", query: { id } })).status).toBe(200);
+    const { rows } = (await call("ranking", { user: "ann", query: { scope: "guild" } })).body;
+    expect(rows.map((r) => [r.n, r.g, r.open])).toEqual([["Ann", "Reds", true], ["Bo", "Reds", true]]);
+  });
+});
+
+describe("battle trophies", () => {
+  it("shows visitors only kills the server read itself", async () => {
+    const { kill } = (await call("kill", { query: { id: "123456" } })).body;
+    expect(kill).toMatchObject({ eid: 123456, worth: 1000, killer: { n: "Ann", g: "Reds", ip: 1400 }, gear: ["T8_BAG"] });
+    const mine = { ...kill, id: "k123456", kind: "kill" };
+    const hall = [mine, { ...mine, fame: 9e9 }, { id: "s1", kind: "shot", at: 1, title: "x" }, { id: "l1", kind: "loot", at: 1, trophy: "UNIQUE_KILLTROPHY_MISTS_SMALL", by: "Ann", victim: { n: "Bo" }, evil: 1 }];
+    await save("ann", "Ann", "public", plan(undefined, { hall }));
+    const shown = (await call("island", { query: { id: await idOf("ann") } })).body.hall;
+    expect(shown.map((x) => x.id)).toEqual(["k123456", "l1"]);
+    expect(shown[0].fame).toBe(5000);
+    expect(shown[1].evil).toBeUndefined();
+  });
+  it("says when Albion does not know a kill or does not answer", async () => {
+    deps.killOf = vi.fn().mockRejectedValueOnce(Object.assign(new Error("x"), { status: 404 })).mockRejectedValueOnce(Object.assign(new Error("x"), { status: 502 }));
+    expect((await call("kill", { query: { id: "123456" } })).status).toBe(404);
+    expect((await call("kill", { query: { id: "123456" } })).status).toBe(502);
+    expect((await call("kill", { query: { id: "../x" } })).status).toBe(400);
+  });
+});
+
+describe("a guild island", () => {
+  const doc = { farm: [{ type: "house", t: 8, lab: null, n: "Regears" }], st: { farm0: { chests: [{ n: "A", items: { "Elder's Mace|0": 2 }, seen: [] }] } }, rg: [{ id: 1, w: "Bo", r: "Tank", p: [{ k: "Elder's Mace|0", h: "farm0", j: 0 }], h: "farm0", j: 0, at: 5, st: "open" }], sets: [], craft: {}, id: 2 };
+  let code;
+  beforeEach(async () => {
+    code = (await guildDo("ann", "create", { me: "Ann", name: "Reds", city: "Martlock" })).body.info.code;
+    await guildDo("bo", "join", { me: "Bo", code });
+    await guildDo("cy", "join", { me: "Cy", code });
+  });
+  const guildSave = (user, v, data = doc) => call("guild-save", { user, body: { v, data } });
+
+  it("is changed by leaders and officers only", async () => {
+    expect((await guildSave("ann", 1)).body).toEqual({ v: 2 });
+    expect((await guildSave("bo", 2)).status).toBe(403);
+    expect((await guildDo("bo", "role", { user: "bo", role: "officer" })).status).toBe(403);
+    expect((await guildDo("ann", "role", { user: "bo", role: "officer" })).status).toBe(200);
+    expect((await guildSave("bo", 2)).body).toEqual({ v: 3 });
+    expect((await guildSave("dan", 3)).status).toBe(404);
+    expect((await call("guild", { user: "cy" })).body).toMatchObject({ v: 3, doc: { rg: [{ w: "Bo" }] } });
+  });
+  it("shows the invite to leaders and officers only", async () => {
+    expect((await call("guild", { user: "bo" })).body.info.code).toBeUndefined();
+    expect((await guildDo("bo", "code")).status).toBe(403);
+    const next = (await guildDo("ann", "code")).body.info.code;
+    expect(next).not.toBe(code);
+    expect((await guildDo("dan", "join", { me: "Dan", code })).status).toBe(404);
+  });
+  it("answers a save on an old version with the newest plan", async () => {
+    await guildSave("ann", 1);
+    const late = await guildSave("ann", 1, { ...doc, rg: [] });
+    expect(late.status).toBe(409);
+    expect(late.body.now).toMatchObject({ v: 2, info: { name: "Reds" }, doc: { rg: [{ w: "Bo" }] } });
+  });
+  it("lets members mark their own regear only", async () => {
+    await guildSave("ann", 1);
+    expect((await guildDo("cy", "take", { id: 1, on: true })).status).toBe(403);
+    const taken = await guildDo("bo", "take", { id: 1, on: true });
+    expect(taken.body).toMatchObject({ v: 3, doc: { rg: [{ st: "taken", tk: NOW.getTime() }] } });
+    expect((await guildDo("ann", "take", { id: 1, on: false })).body.doc.rg[0].st).toBe("open");
+    expect((await guildDo("ann", "take", { id: 9, on: true })).status).toBe(404);
+  });
+  it("allows one per player and server, and the leader deletes it", async () => {
+    expect((await guildDo("bo", "create", { me: "Bo", name: "Two", city: "Martlock" })).status).toBe(409);
+    expect((await call("guild-do", { user: "dan", region: "us", body: { action: "join", me: "Dan", code } })).status).toBe(409);
+    expect((await guildDo("ann", "leave")).status).toBe(409);
+    expect((await guildDo("cy", "leave")).body.info).toBeNull();
+    expect((await guildDo("ann", "kick", { user: "bo" })).body.info.members).toHaveLength(1);
+    expect((await guildDo("ann", "delete")).body.info).toBeNull();
+    expect((await guildDo("ann", "constructor")).status).toBe(400);
+  });
+  it("keeps only what the tool writes", () => {
+    const clean = cleanGuildDoc({ ...doc, evil: 1, farm: [{ type: "house", t: 8, n: "x".repeat(99) }, { type: "farm", k: "CARROT" }], st: { ...doc.st, __proto__x: {}, farm1: { chests: "x" } }, craft: { T8_BAG: 2, "<b>": 1 }, id: 1 });
+    expect(clean.evil).toBeUndefined();
+    expect(clean.farm).toEqual([{ type: "house", t: 8, lab: null, n: "x".repeat(24) }, null]);
+    expect(Object.keys(clean.st)).toEqual(["farm0", "farm1"]);
+    expect(clean.craft).toEqual({ T8_BAG: 2 });
+    expect(clean.id).toBe(2);
+    expect(clean.rg).toEqual(doc.rg);
+    expect(cleanGuildDoc("x")).toBeNull();
+  });
+});
+
+describe("island prices", () => {
+  const at = (hours) => new Date(NOW.getTime() - hours * 3600e3).toISOString().slice(0, 19);
+  const row = (city, sell, buy, sellAge = 1, buyAge = 1) => ({ item_id: "T3_WHEAT", city, quality: 1, sell_price_min: sell, sell_price_min_date: at(sellAge), buy_price_max: buy, buy_price_max_date: at(buyAge) });
+  const parse = (...rows) => parseIslandPrices(rows, NOW).T3_WHEAT;
+  it("keeps one price per city and leaves out typos and old outliers", () => {
+    expect(parse(row("Caerleon", 100, 80), row("Bridgewatch", 110, 900), row("Lymhurst", 2, 70), row("Martlock", 40, 0, 200), row("Brecilien", 90, 0, 200))).toEqual([
+      [100, 110, 0, 0, 0, 0, 90],
+      [80, 0, 0, 70, 0, 0, 0]
+    ]);
+  });
+  it("uses old prices when there are no others, up to two weeks", () => {
+    expect(parse(row("Caerleon", 100, 0, 300))?.[0][0]).toBe(100);
+    expect(parse(row("Caerleon", 100, 0, 400))).toBeUndefined();
+  });
+});
