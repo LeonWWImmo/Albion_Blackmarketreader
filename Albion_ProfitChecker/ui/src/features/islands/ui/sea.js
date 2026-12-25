@@ -8,7 +8,7 @@ import { register } from "./actions.js";
 import { clearSel, renderAll, renderIns, switchCity } from "./app.js";
 import { leaveCv } from "./chestView.js";
 import { $, closeDr, closePop, layer, nap, secI } from "./kit.js";
-import { buildMode, viewPop } from "./view.js";
+import { viewPop } from "./view.js";
 
 // ---- characters
 
@@ -217,7 +217,6 @@ export async function openSea() {
   leaveCv();
   closePop();
   closeDr();
-  buildMode(false);
   viewPop(false);
   await travel("All islands", async () => {
     clearSel();

@@ -1,12 +1,11 @@
-// How the island is shown: tabs, light, weather, colours by profit, looking ahead, build mode.
+// How the island is shown: tabs, light, weather, colours by profit, looking ahead.
 import { focusGain, plotValue, timerOf } from "../core/calc.js";
-import { fmt, icon } from "../core/format.js";
+import { fmt } from "../core/format.js";
 import { priceVersion } from "../core/market.js";
 import { LV, P, S, openSpots, save, simNow, ui } from "../core/state.js";
 import { register } from "./actions.js";
-import { deselect, renderIns, setTab } from "./app.js";
+import { renderIns, setTab } from "./app.js";
 import { $, $$, later, layer, secI, swRow } from "./kit.js";
-import { DOCK } from "./spots.js";
 
 // ---- tabs
 
@@ -139,25 +138,11 @@ function renderView() {
   lapseRead();
 }
 
-// ---- build mode
-
-export function buildMode(on = !S.build8) {
-  S.build8 = on;
-  ui.root.classList.toggle("building", on);
-  $("#bBuild").classList.toggle("on", on);
-  if (!on) return;
-  const things = DOCK.map(([k, label, img]) => `<button class="dk" data-k="${k}"><img src="${icon(img, 64)}" alt="" draggable="false"><span>${label}</span></button>`);
-  $("#dock").innerHTML = `${things.join("")}<i class="dk-sep"></i><button class="btn" data-click="autoFill()">Fill best</button><button class="btn primary" data-click="buildMode()">Done</button>`;
-  deselect();
-  ui.view?.fit();
-}
-
 register({
   openTab,
   setLapse,
   setHeat,
   viewPop,
-  buildMode,
   pickHeat(mode) {
     setHeat(mode);
     renderView();

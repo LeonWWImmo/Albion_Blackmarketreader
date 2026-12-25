@@ -31,9 +31,8 @@ export const SHELL = `
 <div class="views">
   <section class="view" id="view-island">
     <div class="loader" id="loader"><div class="spin"></div><b>Building your island</b></div>
-    <div class="float tools8"><button class="tx8 own" id="bBuild" data-click="buildMode()">Build</button><button class="tx8" id="bView" data-click="viewPop()">View</button><button class="tx8" id="bCv" data-click="toggleCv()">Chests</button><button class="tx8 own" id="bSea" data-click="openSea()">All islands</button><hr><button class="ib zm" data-click="zoom(1.35)" title="Zoom out"><span class="ms">remove</span></button><button class="ib zm" data-click="zoom(0.74)" title="Zoom in"><span class="ms">add</span></button><button class="ib zm" data-click="fitIsland()" title="Whole island"><span class="ms">fit_screen</span></button><button class="ib own" id="bClear" data-click="askClear(this)" data-pop title="Clear this island"><span class="ms">delete</span></button></div>
+    <div class="float tools8"><button class="tx8" id="bView" data-click="viewPop()">View</button><button class="tx8" id="bCv" data-click="toggleCv()">Chests</button><button class="tx8 own" id="bSea" data-click="openSea()">All islands</button><hr><button class="ib zm" data-click="zoom(1.35)" title="Zoom out"><span class="ms">remove</span></button><button class="ib zm" data-click="zoom(0.74)" title="Zoom in"><span class="ms">add</span></button><button class="ib zm" data-click="fitIsland()" title="Whole island"><span class="ms">fit_screen</span></button><button class="ib own" id="bClear" data-click="askClear(this)" data-pop title="Clear this island"><span class="ms">delete</span></button></div>
     <div class="float" id="view8"></div>
-    <div class="float dock" id="dock"></div>
     <aside class="float ins"><div class="ins-b" id="ins"></div></aside>
   </section>
   ${page("crops", "Plants", "What one farm with 9 plants earns today.", search("crops", "plants") + seg("cropFilter", [["all", "All"], ["crop", "Crops"], ["herb", "Herbs"]], "setCropFilter"), table("cropTbl"))}

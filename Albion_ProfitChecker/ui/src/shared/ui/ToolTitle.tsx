@@ -2,7 +2,7 @@ import { useLocation } from "react-router-dom";
 import { currentTool } from "./toolTabs";
 import "./toolNav.css";
 
-/** The tool's name in its header, in a typeface of its own (gold: a premium tool). */
+/** The tool's name in its header, gold for a premium tool. */
 export function ToolTitle() {
   const { pathname } = useLocation();
   const tool = currentTool(pathname);

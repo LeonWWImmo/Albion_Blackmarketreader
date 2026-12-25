@@ -75,7 +75,7 @@ export function bindInput(signal) {
   E.canvas.addEventListener(
     "pointerdown",
     (e) => {
-      if (!other() && !S.drag) down = { x: e.clientX, y: e.clientY, moved: false };
+      if (!other()) down = { x: e.clientX, y: e.clientY, moved: false };
     },
     opts
   );
@@ -160,13 +160,13 @@ export function bindWheel(signal) {
         return;
       }
       if (e.deltaY > 0) {
-        if (!INN.cur && !S.drag && !ui.visit && far > Math.min(860, E.fitDist * 1.45)) {
+        if (!INN.cur && !ui.visit && far > Math.min(860, E.fitDist * 1.45)) {
           take(e);
           void openSea();
         }
         return;
       }
-      if (INN.cur || S.drag || E.heat || far / DS() > 120) return;
+      if (INN.cur || E.heat || far / DS() > 120) return;
       aim(e.clientX, e.clientY);
       let best = null,
         bd = 7;

@@ -120,7 +120,7 @@ export function treesBack(hd) {
 
 /** The house the camera looks at from close by is open. */
 function roomTarget() {
-  if (S.drag || E.heat || E.camera.position.distanceTo(E.controls.target) / DS() > (INN.cur ? 72 : 60)) return null;
+  if (E.heat || E.camera.position.distanceTo(E.controls.target) / DS() > (INN.cur ? 72 : 60)) return null;
   let best = null,
     bd = 9;
   for (const o of Object.values(SP)) {

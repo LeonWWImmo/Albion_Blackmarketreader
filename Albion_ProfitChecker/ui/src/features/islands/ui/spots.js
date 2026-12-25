@@ -203,48 +203,4 @@ export function ghostTry(btn) {
   }
 }
 
-// ---- build mode: dragging a building onto a spot
-
-/** What can be dragged onto the island: type, name, picture. */
-export const DOCK = [
-  ["farm", "Crops", "T1_FARM_CARROT_SEED"],
-  ["herb", "Herbs", "T2_FARM_AGARIC_SEED"],
-  ["pasture", "Animals", "T3_FARM_CHICKEN_BABY"],
-  ["kennel", "Mounts", "T6_FARM_DIREWOLF_BABY"],
-  ["house", "House", "T6_FURNITUREITEM_BED"]
-];
-
-/** Follows the pointer from the dock until it lets go over a spot. */
-export function startDrag(e, el) {
-  e.preventDefault();
-  const type = el.dataset.k;
-  const label = document.createElement("div");
-  label.className = "ghost";
-  label.textContent = el.textContent.trim();
-  ui.root.appendChild(label);
-  S.drag = type;
-  ui.root.classList.add("dropping");
-  ui.view?.sync();
-  const end = new AbortController();
-  const move = (ev) => {
-    label.style.left = `${ev.clientX}px`;
-    label.style.top = `${ev.clientY}px`;
-  };
-  const drop = (ev) => {
-    end.abort();
-    label.remove();
-    S.drag = null;
-    ui.root?.classList.remove("dropping");
-    const hit = ev.type === "pointerup" && is3dOn() ? ui.view.pick(ev.clientX, ev.clientY) : null;
-    if (hit?.kind === "farm" && hit.i < openSpots(S.city)) {
-      plant(hit.i, type);
-      selectSpot("farm", hit.i);
-    } else ui.view?.sync();
-  };
-  move(e);
-  addEventListener("pointermove", move, { signal: end.signal });
-  addEventListener("pointerup", drop, { signal: end.signal });
-  addEventListener("pointercancel", drop, { signal: end.signal });
-}
-
 register({ setType, setK, setPet, setMode, setTier, setLab, emptyHouse, setStation, removeSpot, askClear, clearIsland, autoFill, setFocus, focusBest, startTimer, startAll, harvestAll, cycleSpot });

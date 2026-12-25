@@ -7,7 +7,7 @@ import { $, $$, closeDr, closePop, later, pop8, swRow, toast } from "./kit.js";
 import { bindHall } from "./hall.js";
 import { islandHTML, merchantHTML, spotHTML } from "./panel.js";
 import { closeSea, leaveSea, seaData, seaHTML } from "./sea.js";
-import { ghostTry, startDrag } from "./spots.js";
+import { ghostTry } from "./spots.js";
 import { TAB_RENDER } from "./tables.js";
 import { boardHTML, renderBell, scheduleNotes } from "./today.js";
 import { renderHeat, renderNav, viewPop } from "./view.js";
@@ -234,10 +234,6 @@ export function bindApp(signal) {
     ghostTry(btn);
   }, opts);
   for (const type of ["pointerleave", "click"]) panel.addEventListener(type, () => ui.view?.ghostOff(), opts);
-  $("#dock").addEventListener("pointerdown", (e) => {
-    const el = e.target.closest("button[data-k]");
-    if (el) startDrag(e, el);
-  }, opts);
   bindHall(signal);
   addEventListener("pagehide", flushSave, opts);
   // the timers count down once a minute, only while someone looks
@@ -266,7 +262,6 @@ export function islandReady() {
   $("#loader")?.classList.add("off");
   if (ui.visit || localStorage.getItem(HINT_KEY)) return;
   later(() => {
-    if (ui.root.classList.contains("building")) return;
     localStorage.setItem(HINT_KEY, "1");
     ui.view?.wave();
     toast(`<b>${innerWidth <= 700 ? "Tap" : "Click"} any field, house or sign.</b> Zoom into a house to look inside.`, 7000);

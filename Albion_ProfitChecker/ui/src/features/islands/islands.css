@@ -1,9 +1,12 @@
 /* Islands (IslandsPage.tsx, index.js). Everything is under #islands, the element the tool fills. Its class
    names are short (.btn, .row, .page), and other pages' style sheets stay loaded: "all: revert" under an id
    keeps their rules out. The page is one screen high: the site's header, then the tool. */
+/* the city of the player's crest colours the ground, as in every tool (factionTheme.css) */
 .islands-body {
   overflow: hidden;
-  background: #05070a;
+  background-color: #05070a;
+  background-image: var(--fx-backdrop);
+  background-attachment: fixed;
 }
 .islands-body .rk-community-tile {
   display: none;
@@ -32,7 +35,6 @@
 }
 #islands {
   overflow: hidden;
-  background: var(--bg);
   color: var(--text);
   font:
     13px/1.45 Inter,
@@ -194,33 +196,6 @@
 }
 #islands .float {
   position: absolute;
-}
-#islands .dock {
-  transform: translateX(-50%);
-}
-#islands .dk {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-}
-#islands .dk:hover {
-  color: var(--text);
-}
-#islands .dk-sep {
-  width: 1px;
-  background: var(--line);
-}
-#islands .ghost {
-  position: fixed;
-  z-index: 99;
-  pointer-events: none;
-  transform: translate(-50%, -115%);
-  border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 12px;
 }
 #islands .ins {
   display: flex;
@@ -982,14 +957,8 @@
   #islands .ins {
     width: 320px;
   }
-  #islands .dock {
-    left: calc((100% - 344px) / 2);
-  }
 }
 @media (max-width: 700px) {
-  #islands .dock {
-    display: none;
-  }
   #islands .drawer {
     border-left: 0;
   }
@@ -1205,6 +1174,9 @@
   color: var(--accent);
 }
 #islands .l3.ghost {
+  z-index: 99;
+  pointer-events: none;
+  font-size: 12px;
   flex-direction: column;
   align-items: center;
   gap: 0;
@@ -1301,7 +1273,6 @@
 #islands .toast8 .ms {
   color: var(--accent);
 }
-#islands.visiting #dock,
 #islands.visiting #heatBox {
   display: none !important;
 }
@@ -2365,45 +2336,6 @@
 #islands #view8 .sec {
   margin-bottom: 7px;
 }
-#islands .dock {
-  display: none !important;
-  gap: 2px;
-  padding: 6px;
-  border-radius: 16px;
-  bottom: 16px;
-  left: calc((100% - 372px) / 2);
-}
-#islands.building .dock {
-  display: flex !important;
-}
-#islands.building .tools8 {
-  display: none;
-}
-#islands .dk {
-  width: 62px;
-  font-size: 12px;
-  color: var(--muted);
-  border-radius: 11px;
-  gap: 4px;
-  padding: 6px 0 5px;
-  font-weight: 450;
-}
-#islands .dk:hover {
-  background: rgba(255, 255, 255, 0.07);
-}
-#islands .dk img {
-  width: 32px;
-  height: 32px;
-}
-#islands .dk-sep {
-  margin: 8px 6px;
-}
-#islands .ghost {
-  background: #f3f3f4;
-  border: 0;
-  color: #111;
-  font-weight: 500;
-}
 #islands .heat8 {
   left: 16px;
   top: calc(var(--head) + 4px);
@@ -2622,9 +2554,6 @@
 #islands .rt {
   color: var(--muted);
   font-size: 13px;
-}
-#islands .view:not(#view-island) {
-  background: radial-gradient(60% 40% at 50% 0%, rgba(var(--a), 0.1), transparent 70%), var(--bg);
 }
 #islands .view:not(#view-island)::before,
 #islands .view:not(#view-island)::after {
@@ -3370,20 +3299,6 @@
     width: auto;
     bottom: calc(46% + 66px);
   }
-  #islands .dock {
-    left: 12px !important;
-    right: 12px;
-    transform: none !important;
-    bottom: calc(46% + 12px);
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  #islands .dk {
-    width: 54px;
-  }
-  #islands .dk-sep {
-    display: none;
-  }
   #islands .vis8 {
     left: 12px;
     right: 12px;
@@ -3585,7 +3500,6 @@
 #islands .chn .inp {
   flex: 1;
 }
-#islands.sea #bBuild,
 #islands.sea #bView,
 #islands.sea #bSea,
 #islands.sea #bClear,
@@ -3729,7 +3643,6 @@
     animation: none;
   }
 }
-#islands.cv #bBuild,
 #islands.cv #bView,
 #islands.cv #bSea,
 #islands.cv #bClear,
@@ -4208,10 +4121,6 @@
 #islands .tk8 small {
   color: var(--dim);
 }
-#islands.dropping {
-  cursor: grabbing;
-  user-select: none;
-}
 #islands .drawer:not(.show) {
   box-shadow: none;
 }
@@ -4257,9 +4166,6 @@
 }
 #islands .lst .ln .tx {
   flex: 1;
-}
-#islands .dk-sep ~ .btn {
-  align-self: center;
 }
 /* phones: the last column, what it earns a day, has to fit */
 @media (max-width: 700px) {

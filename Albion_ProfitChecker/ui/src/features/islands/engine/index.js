@@ -33,7 +33,7 @@ import { DS, islandFocus, resetCam, viewOffset, zoom } from "./camera.js";
 import { cvFit, cvFly, cvFrame, cvInput, cvOff, cvOn } from "./chestmap.js";
 import { coinsFly, effectsFrame, ghostOff, ghostOn } from "./effects.js";
 import { hallUnveil } from "./hall.js";
-import { bindInput, bindWheel, pickAt } from "./input.js";
+import { bindInput, bindWheel } from "./input.js";
 import { onScreen, place, signsFrame, waveAt } from "./labels.js";
 import { applyTime, liveHour, setTime, sunLight } from "./light.js";
 import { chestLid, innFrame } from "./rooms.js";
@@ -131,7 +131,7 @@ function sharpness(dt) {
 
 /** The spots: outline, lifting under the pointer, animals, plants, signs. */
 function spotsFrame(t, dt, now, W, Hh) {
-  const quiet = !!INN.cur || !!E.heat || !!S.drag || S.signs === false || !!ui.visit,
+  const quiet = !!INN.cur || !!E.heat || S.signs === false || !!ui.visit,
     near = E.camera.position.distanceTo(E.controls.target) < 170 * DS();
   for (const o of Object.values(SP)) {
     const u = o.g.userData,
@@ -140,14 +140,13 @@ function spotsFrame(t, dt, now, W, Hh) {
       tm = p && o.kind === "farm" ? timerOf("farm", o.i) : null,
       ready = !!tm && tm.left <= 0,
       sel = S.sel?.[0] === o.kind && S.sel[1] === o.i,
-      can = !!S.drag && o.kind === "farm" && open,
       hov = E.hover === o;
     o.lift = lerp(o.lift, hov && !sel ? 0.5 : 0, 0.18);
     o.g.position.y = o.base + o.lift;
     let op =
-        INN.cur === o ? 0 : sel ? 0.95 : can ? 0.55 + 0.3 * Math.sin(t * 5) : ready ? 0.85 : hov ? 0.9 : quiet || !open ? 0 : Math.max(0.5, waveAt(o, now)),
+        INN.cur === o ? 0 : sel ? 0.95 : ready ? 0.85 : hov ? 0.9 : quiet || !open ? 0 : Math.max(0.5, waveAt(o, now)),
       col = !sel && ready ? 0xffc94d : 0xffffff;
-    if (E.heat && o.hv && !sel && !can) {
+    if (E.heat && o.hv && !sel) {
       op = 0.95;
       col = o.hv.hex;
     }
@@ -362,7 +361,6 @@ export function mountIsland(view) {
     ready: showsIsland,
     fit: () => (SEA.on ? seaFit() : CV.on ? cvFit() : resetCam()),
     room: () => (INN.cur ? [INN.cur.kind, INN.cur.i] : null),
-    pick: pickAt,
     coins: coinsFly,
     ghost: ghostOn,
     ghostOff,

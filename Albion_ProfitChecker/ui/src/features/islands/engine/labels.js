@@ -40,7 +40,7 @@ export function burst(o, text) {
 
 /** The signs over bank, merchant and the rest. Names that would cover each other shrink to their icon. */
 export function signsFrame(W, Hh, tick) {
-  const off = !!INN.cur || !!E.heat || !!S.drag || S.signs === false,
+  const off = !!INN.cur || !!E.heat || S.signs === false,
     L = [];
   for (const [ch, e] of SIGNS)
     if (ch.parent !== E.world) {

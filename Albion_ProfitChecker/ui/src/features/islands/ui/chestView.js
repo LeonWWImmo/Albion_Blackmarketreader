@@ -14,7 +14,7 @@ import { enterGuild } from "./guild.js";
 import { $, closeDr, closePop, layer, nap, secI, toast } from "./kit.js";
 import { cvForm, cvRegears, rgCard, rgGo, rgLine } from "./regears.js";
 import { travel } from "./sea.js";
-import { buildMode, setHeat, viewPop } from "./view.js";
+import { setHeat, viewPop } from "./view.js";
 import { exitVisit } from "./visit.js";
 
 /** The chests on screen. */
@@ -46,7 +46,6 @@ export function openCv() {
   if (S.cv || S.sea || ui.busy || (ui.visit && !inGuild())) return;
   closePop();
   closeDr();
-  buildMode(false);
   viewPop(false);
   if (S.heat) setHeat("");
   const [kind, i] = S.sel ?? [];

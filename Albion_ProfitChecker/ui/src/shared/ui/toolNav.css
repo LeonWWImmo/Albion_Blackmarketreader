@@ -70,9 +70,8 @@ body.with-rail .bm-header {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #f4f8fc;
-  /* index.html loads only the letters the names need (toolTitleFont.test.ts) */
-  font: 600 29px/1.2 Grenze, "Space Grotesk", system-ui, sans-serif;
-  letter-spacing: 0.005em;
+  font: 600 21px/1.25 Inter, system-ui, sans-serif;
+  letter-spacing: -0.022em;
 }
 
 /* ---------- the search ---------- */
@@ -231,7 +230,7 @@ body.with-rail .bm-header {
     display: none;
   }
   .tool-title-name {
-    font-size: 24px;
+    font-size: 18px;
   }
   .with-rail .bm-header-row {
     gap: 14px;
@@ -279,7 +278,7 @@ body.with-rail .bm-header {
     display: flex;
   }
   .tool-title-name {
-    font-size: 22px;
+    font-size: 17px;
   }
   .with-rail .bm-header .bm-status {
     grid-area: 2 / 2 / 3 / 3;
@@ -327,7 +326,7 @@ body.with-rail .bm-header {
 
 @media (max-width: 380px) {
   .tool-title-name {
-    font-size: 19px;
+    font-size: 15px;
   }
 }
 
