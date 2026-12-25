@@ -33,6 +33,8 @@ namespace IslandReader
         string server;
         string map, owner, me;
         bool mine;
+        int quiet;
+        bool changed;
         string houses, travelPoint;
         readonly Dictionary<long, Thing> things = new Dictionary<long, Thing>();
         readonly Dictionary<long, string> growth = new Dictionary<long, string>();
@@ -45,8 +47,8 @@ namespace IslandReader
         /// <summary>`output` gets every fact as one line of JSON.</summary>
         public Island(Action<string> output) { send = output; }
 
-        /// <summary>For the window: "" (no game yet), "game", "mine" or "other".</summary>
-        public string State { get { return map != null && me != null ? (mine ? "mine" : "other") : server != null ? "game" : ""; } }
+        /// <summary>For the window: "" (no game yet), "game", "mine", "other", or "changed" (a game update renumbered the messages).</summary>
+        public string State { get { return changed ? "changed" : map != null && me != null ? (mine ? "mine" : "other") : server != null ? "game" : ""; } }
 
         public void Server(string name)
         {
@@ -62,6 +64,7 @@ namespace IslandReader
         public IEnumerable<string> Known()
         {
             yield return Hello();
+            if (changed) yield return Changed;
             if (map == null || me == null) yield break;
             yield return Arrival();
             if (!mine) yield break;
@@ -104,6 +107,7 @@ namespace IslandReader
         {
             if (m.Kind == Kind.Response && m.Result == 0)
             {
+                Watch(m);
                 if (m.Code == OpChangeZone) ChangeZone(m);
                 else if (m.Code == OpJoin) Join(m);
                 else if (m.Code == OpHarvest && map != null) Harvested(m);
@@ -111,6 +115,26 @@ namespace IslandReader
             if (map == null) return;
             if (m.Kind == Kind.Request && m.Code == OpHarvest) harvests[m.Num(255, -1)] = m.Num(0, -1);
             if (m.Kind == Kind.Event) Event(m);
+            if (mine && things.Count == 0 && m.Kind == Kind.Event && ++quiet == Silence) Renumbered();
+        }
+
+        // ---- a game update may give the messages new numbers: then say so instead of showing nothing
+
+        const string Changed = "{\"e\":\"changed\"}";
+        /// <summary>So many events on the own island without a single building: they have other numbers now.</summary>
+        const int Silence = 400;
+
+        /// <summary>The answer to a zone change to an island is known by what is in it, whatever its number.</summary>
+        void Watch(Message m)
+        {
+            string place = m.Text(0), zone = m.Text(1);
+            if (m.Code != OpChangeZone && place != null && place.StartsWith(Prefix) && zone != null && zone.StartsWith("ISLAND-")) Renumbered();
+        }
+        void Renumbered()
+        {
+            if (changed) return;
+            changed = true;
+            send(Changed);
         }
 
         void ChangeZone(Message m)
@@ -131,6 +155,7 @@ namespace IslandReader
             me = name;
             if (map == null) return;
             mine = name == owner && map.StartsWith("ISLAND-PLAYER");
+            quiet = 0;
             if (mine) foreach (string line in Known()) send(line);
             else
             {

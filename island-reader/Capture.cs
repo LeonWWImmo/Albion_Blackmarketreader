@@ -89,6 +89,7 @@ namespace IslandReader
         {
             if (b[at] == 193 && b[at + 1] == 169 && b[at + 2] == 238) return "eu";
             if (b[at] == 5 && b[at + 1] == 188 && b[at + 2] == 125) return "us";
+            if (b[at] == 85 && b[at + 1] == 234 && b[at + 2] == 70) return "us"; // since November 2026
             if (b[at] == 5 && b[at + 1] == 45 && b[at + 2] == 187) return "asia";
             return null;
         }

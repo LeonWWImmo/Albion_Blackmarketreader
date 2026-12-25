@@ -16,7 +16,7 @@ import { closeDr, openDr, stopTimers, toast } from "./ui/kit.js";
 import { startReader, stopReader } from "./ui/live.js";
 import { resetRank } from "./ui/ranking.js";
 import { rgGo } from "./ui/regears.js";
-import { SHELL } from "./ui/shell.js";
+import { BAR, SHELL } from "./ui/shell.js";
 import { exitVisit, visitIsland } from "./ui/visit.js";
 
 const warn = (error) => console.warn("Islands:", error);
@@ -77,15 +77,17 @@ function followLink(params) {
   }
 }
 
-/** Opens the page in `root` for one server. */
-export function openIslands(root, region) {
+/** Opens the page in `root` for one server; `bar` is its place in the site's header. */
+export function openIslands(root, bar, region) {
   const end = new AbortController();
   const { signal } = end;
   const params = new URLSearchParams(location.search);
-  ui.root = root;
+  Object.assign(ui, { root, bar });
   root.innerHTML = SHELL;
+  bar.innerHTML = BAR;
   loadPlan(region);
   listen(root, signal);
+  listen(bar, signal);
   bindApp(signal);
   watchGuild(refreshGuild, (message) => {
     toast(`${esc(message)} The last change was not saved.`, 9000);
@@ -140,10 +142,11 @@ export function openIslands(root, region) {
       resetRank();
       resetIsles();
       ui.view?.dispose();
-      Object.assign(ui, { view: null, visit: null, lapse: 0, busy: false, trial: false, root: null });
+      Object.assign(ui, { view: null, visit: null, lapse: 0, busy: false, trial: false, root: null, bar: null });
       setPlan(null);
       root.innerHTML = "";
       root.className = "";
+      bar.innerHTML = "";
     }
   };
 }

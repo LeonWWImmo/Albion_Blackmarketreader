@@ -17,7 +17,7 @@ export const TIMERS = {};
 export const ST = {};
 
 /** Shared by the parts of the page, never stored: the 3D view, whose island is open, hours looked ahead, a choice only tried out (hover). */
-export const ui = { view: null, visit: null, lapse: 0, busy: false, trial: false, region: "eu", root: null };
+export const ui = { view: null, visit: null, lapse: 0, busy: false, trial: false, region: "eu", root: null, bar: null };
 
 /** The chest view: search text, tab, house, chest, new regear, message, collected stops. */
 export const cv = { q: "", tab: "chests", house: null, open: null, draft: null, msg: "", done: {} };

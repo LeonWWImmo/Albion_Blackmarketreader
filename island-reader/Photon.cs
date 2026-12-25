@@ -54,7 +54,8 @@ namespace IslandReader
             public readonly HashSet<int> Seen = new HashSet<int>();
             public int Got;
         }
-        readonly Dictionary<int, Parts> parts = new Dictionary<int, Parts>();
+        /// <summary>By channel and number: every channel counts for itself.</summary>
+        readonly Dictionary<long, Parts> parts = new Dictionary<long, Parts>();
 
         public List<Message> Packet(byte[] b, int start, int length)
         {
@@ -70,16 +71,17 @@ namespace IslandReader
                 {
                     case 6: Decode(b, body, len, found); break;
                     case 7: if (len > 4) Decode(b, body + 4, len - 4, found); break;
-                    case 8: if (len >= 20) Part(b, body, len, found); break;
+                    case 8: if (len >= 20) Part(b[at + 1], b, body, len, found); break;
                 }
                 at += size;
             }
             return found;
         }
 
-        void Part(byte[] b, int at, int len, List<Message> found)
+        void Part(byte channel, byte[] b, int at, int len, List<Message> found)
         {
-            int id = Int(b, at), number = Int(b, at + 8), total = Int(b, at + 12), offset = Int(b, at + 16);
+            long id = (long)channel << 32 | (uint)Int(b, at);
+            int number = Int(b, at + 8), total = Int(b, at + 12), offset = Int(b, at + 16);
             at += 20;
             len -= 20;
             if (total <= 0 || total > MaxMessage || offset < 0 || offset > total - len) return;

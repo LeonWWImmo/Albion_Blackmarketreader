@@ -11,7 +11,6 @@ import { freshToken, useAccessToken } from "../guild/useAccessToken";
 import { openIslands, type IslandsHandle } from "./index";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./islands.css";
-import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 /** The account id inside a Supabase access token. */
 function userIdOf(token: string): string {
@@ -24,6 +23,7 @@ export function IslandsPage() {
   const { meta, layers } = useToolAccount("/islands", null, region, setRegion);
   const { token, ready } = useAccessToken();
   const root = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const [islands, setIslands] = useState<IslandsHandle | null>(null);
   // a link to a regear names the server it lies on
   const [asked, setAsked] = useState(() => parseRegion(new URLSearchParams(window.location.search).get("server")));
@@ -49,8 +49,8 @@ export function IslandsPage() {
 
   const waiting = asked !== null && asked !== region;
   useEffect(() => {
-    if (!root.current || waiting) return;
-    const handle = openIslands(root.current, region);
+    if (!root.current || !bar.current || waiting) return;
+    const handle = openIslands(root.current, bar.current, region);
     setIslands(handle);
     return () => {
       setIslands(null);
@@ -77,7 +77,7 @@ export function IslandsPage() {
             </div>
             <ToolTitle />
           </div>
-          <ItemSearch />
+          <div ref={bar} className="isl-bar" />
           {meta}
         </div>
       </header>

@@ -12,6 +12,9 @@ growing time, laborers and their jobs, and what lies in the chests and bank tabs
 ## What it does not do
 
 - It sends nothing to the game and changes nothing in it. It does not read or touch the game's memory or files.
+  `build.ps1` proves it on the finished program: it looks up every Windows function the program calls and
+  deletes the program when one could send to the network, open a connection to somewhere, touch another
+  process or load native code.
 - It does not pass on chat, other players, or character names. Your character is a short code, made on your
   PC, so the page can keep several characters apart.
 - It talks to no server on the internet. The page connects to it at `127.0.0.1:47655`; only
@@ -24,9 +27,12 @@ Signed in, the page keeps your island plan with your account, as it does without
 - Windows asks for administrator rights: listening to the network (a raw socket) is not possible without.
   While it runs there is a firewall rule for it, removed when it ends.
 - The program is not signed, so Windows warns about an unknown publisher. You can build it yourself.
-- Albion encrypts some connections, and a game update may change the messages. Then nothing or only a part
-  is read until this program is updated.
-- Sandbox Interactive does not support such programs. Use it at your own risk.
+- Albion encrypts some connections, and a game update may give the messages new numbers. The program notices
+  the latter and says so; it needs an update then.
+- It is no official program. Albion's technical lead on programs that listen to the network: "As long as you just
+  look and analyze we are ok with it. The moment you modify or manipulate something or somehow interfere with our
+  services we will react" ([forum](https://forum.albiononline.com/index.php/Thread/51604-Is-it-allowed-to-scan-your-internet-trafic-and-pick-up-logs/?postID=512670#post512670)).
+  Nobody but Sandbox Interactive can promise anything beyond that. Use it at your own risk.
 
 ## Build
 

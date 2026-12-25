@@ -39,6 +39,13 @@ beforeEach(() => {
 });
 
 describe("the island the player stands on", () => {
+  it("says so when a game update renumbered the messages", () => {
+    send({ e: "hello", v: 1, server: "us" }, { e: "changed" }, { e: "island", mine: true, map: "ISLAND-PLAYER-FOREST-0001f", who: "aa11" });
+    expect(reader.seen.changed).toBe(true);
+    send({ e: "hello", v: 1, server: "us" });
+    expect(reader.seen.changed).toBe(false);
+  });
+
   it("is known by its map", () => {
     expect(reader.islandOf("ISLAND-PLAYER-MOUNTAIN-0001c")).toEqual({ city: "Fort Sterling", level: 3 });
     expect(reader.islandOf("ISLAND-PLAYER-MISTS-0001a")).toEqual({ city: "Brecilien", level: 1 });

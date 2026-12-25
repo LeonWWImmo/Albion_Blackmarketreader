@@ -10,37 +10,16 @@ import { DOCK } from "./spots.js";
 
 // ---- tabs
 
-const VIEWS = {
-  profits: [
-    ["crops", "Plants"],
-    ["animals", "Animals"],
-    ["mounts", "Mounts"],
-    ["laborers", "Journals"]
-  ],
-  prices: [
-    ["prices", "Market"],
-    ["costs", "Buildings"]
-  ]
-};
-const groupOf = (tab) => Object.keys(VIEWS).find((g) => VIEWS[g].some(([v]) => v === tab)) ?? "island";
-/** The tab last open in each group. */
-const last = {};
-
-/** Opens a group of tabs (at the tab last seen there) or one of its tabs. */
-export function nav8(group, tab) {
-  setTab(group === "island" ? "island" : (last[group] = tab ?? last[group] ?? VIEWS[group][0][0]));
-  renderNav();
-}
-
-let drawnNav = "";
 export function renderNav() {
-  if (drawnNav === S.tab && $("#nav8 .on")) return;
-  drawnNav = S.tab;
-  const group = groupOf(S.tab);
-  for (const b of $$("#nav8 button")) b.classList.toggle("on", b.dataset.g === group);
-  const sub = $("#sub8");
-  sub.hidden = group === "island";
-  sub.innerHTML = (VIEWS[group] ?? []).map(([v, label]) => `<button class="${v === S.tab ? "on" : ""}" data-click="nav8('${group}','${v}')">${label}</button>`).join("");
+  for (const b of $$("#tabs9 button")) {
+    const on = b.dataset.v === S.tab;
+    b.classList.toggle("on", on);
+    on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  }
+}
+function openTab(tab) {
+  setTab(tab);
+  renderNav();
 }
 
 // ---- looking ahead
@@ -174,7 +153,7 @@ export function buildMode(on = !S.build8) {
 }
 
 register({
-  nav8,
+  openTab,
   setLapse,
   setHeat,
   viewPop,

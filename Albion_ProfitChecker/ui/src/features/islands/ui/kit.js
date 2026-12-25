@@ -5,9 +5,9 @@ import { npcPrice } from "../core/data.js";
 import { buyP, cityRows, mk, sellP, thin } from "../core/market.js";
 import { S, ui } from "../core/state.js";
 
-/** The first match inside the Islands page, or null. */
-export const $ = (selector) => ui.root?.querySelector(selector) ?? null;
-export const $$ = (selector) => [...(ui.root?.querySelectorAll(selector) ?? [])];
+/** The first match inside the Islands page (or its part of the site's header), or null. */
+export const $ = (selector) => ui.root?.querySelector(selector) ?? ui.bar?.querySelector(selector) ?? null;
+export const $$ = (selector) => [...(ui.root?.querySelectorAll(selector) ?? []), ...(ui.bar?.querySelectorAll(selector) ?? [])];
 
 const timers = new Set();
 /** setTimeout that ends with the page. */

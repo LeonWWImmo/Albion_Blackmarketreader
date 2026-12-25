@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Blackmarket Reader: Island Reader")]
 [assembly: AssemblyProduct("Blackmarket Reader")]
 [assembly: AssemblyDescription("Fills your island plan on blackmarketreader.com while you play Albion Online")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 
 namespace IslandReader
 {
@@ -178,12 +178,13 @@ namespace IslandReader
             if (Status == null) return;
             Tuple<string, int, bool> now = Status();
             Set(page, now.Item2 > 0 ? "●  Connected to the page" : "○  Open the Islands page and click Connect", now.Item2 > 0);
-            string text = !now.Item3 ? "○  Windows does not let it listen. Start it as administrator."
+            string text = now.Item1 == "changed" ? "○  Albion was updated: get the new Island Reader"
+                : !now.Item3 ? "○  Windows does not let it listen. Start it as administrator."
                 : now.Item1 == "mine" ? "●  Reading your island"
                 : now.Item1 == "other" ? "●  Not your own island: nothing is read"
                 : now.Item1 == "game" ? "●  Albion found. Go to your island"
                 : "○  Waiting for Albion. Change the zone once";
-            Set(game, text, now.Item1 != "" && now.Item3);
+            Set(game, text, now.Item1 != "" && now.Item1 != "changed" && now.Item3);
         }
         static void Set(Label label, string text, bool good)
         {

@@ -20,7 +20,7 @@ const TAB_NAME = /^@/;
 export const seen = {};
 /** Forgets everything read. */
 export function forget() {
-  Object.assign(seen, { server: null, place: null, houses: [], point: null, things: new Map(), grown: new Map(), jobs: new Map(), tabs: new Map(), chests: new Map(), harvested: new Set(), log: [] });
+  Object.assign(seen, { server: null, place: null, houses: [], point: null, things: new Map(), grown: new Map(), jobs: new Map(), tabs: new Map(), chests: new Map(), harvested: new Set(), log: [], changed: false });
 }
 forget();
 
@@ -41,12 +41,13 @@ const TAKE = {
     seen.server = f.server;
   },
   island(f) {
-    const { server, log } = seen;
+    const { server, log, changed } = seen;
     forget();
     const isl = f.mine ? islandOf(f.map) : null;
-    Object.assign(seen, { server, log, place: isl ? { ...isl, who: String(f.who) } : { other: true, guild: !!f.guild } });
+    Object.assign(seen, { server, log, changed, place: isl ? { ...isl, who: String(f.who) } : { other: true, guild: !!f.guild } });
     if (isl) note(`On your ${isl.city} island`);
   },
+  changed: () => (seen.changed = true),
   leave: () => (seen.place = null),
   houses: (f) => (seen.houses = Array.from({ length: f.at.length >> 1 }, (_, i) => [f.at[2 * i], f.at[2 * i + 1]])),
   point: (f) => (seen.point = [f.x, f.z]),

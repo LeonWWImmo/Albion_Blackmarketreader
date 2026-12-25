@@ -6,4 +6,4 @@ export type IslandsHandle = {
   setUser(user: IslandsPlayer | null): Promise<void>;
   close(): void;
 };
-export function openIslands(root: HTMLElement, region: RegionId): IslandsHandle;
+export function openIslands(root: HTMLElement, bar: HTMLElement, region: RegionId): IslandsHandle;

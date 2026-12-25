@@ -15,7 +15,7 @@ Keep them short and player-friendly (not technical), and without emoji.
 - Switching the server has a new look: pick your globe, also right in the Blackmarket Flipper.
 - Phones get the new top bar and menu too, and the premium tools show how old their prices are.
 - Pages load a lot faster: item pictures and previews are a fraction of their old size.
-- New: Islands. Plan your islands on a 3D map of the real thing: fields, pastures, kennels and houses with today's profit, or let the tool fill every spot with what earns most. With profit pages for plants, animals, mounts and journals, a shopping list and harvest timers.
+- New: Islands. Plan your islands on a 3D map of the real thing: fields, pastures, kennels and houses with today's profit, or let the tool fill every spot with what earns most. With a tab each for plants, animals, mounts, journals, the market and buildings, a shopping list and harvest timers.
 - Islands, chests: paste a chest log from the game and see what lies in which house and what it is worth. Search every chest at once.
 - Islands, guild island: one shared island for your guild with chests and regears. Reserve a set, send the player a link, and it shows them the way to the chest.
 - Islands, ranking: see whose islands are worth the most and visit the ones that are open. You decide who can look at yours.

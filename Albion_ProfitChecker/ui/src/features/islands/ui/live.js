@@ -14,6 +14,7 @@ const ADDRESS = "ws://127.0.0.1:47655/";
 const ON = "bmr-islands-reader";
 const DOWNLOAD = "/download/island-reader.exe";
 const SOURCE = "https://github.com/LeonWWImmo/Albion_Blackmarketreader/tree/main/island-reader";
+const RULES = "https://forum.albiononline.com/index.php/Thread/51604-Is-it-allowed-to-scan-your-internet-trafic-and-pick-up-logs/?postID=512670#post512670";
 const REGION = { eu: "Europe", us: "America", asia: "Asia" };
 
 /** "off", "trying" (first click), "looking" (by itself, every few seconds) or "on". */
@@ -120,6 +121,7 @@ function status() {
   if (state === "trying") return ["", "Looking for the Island Reader", "It asks once whether this page may read along. Your browser may ask too."];
   if (state !== "on") return ["", "Not connected", ""];
   if (wrongServer()) return ["warn", `You play on ${REGION[seen.server] ?? "another server"}`, `Pick ${REGION[seen.server] ?? "it"} as region at the top of this page.`];
+  if (seen.changed) return ["warn", "Albion was updated", "The messages of the game changed. Quit the Island Reader and download it again. If that does not help, a new one is on its way."];
   if (!seen.server) return ["", "Waiting for Albion", "Start the game, or change the zone once."];
   if (!seen.place) return ["on", "Albion found", "Go to your island. Already there? Leave it once and come back."];
   if (seen.place.guild) return ["", "On a guild island", "Only your own islands are read for now."];
@@ -131,7 +133,7 @@ function status() {
 export function liveStrip() {
   if (state !== "on") return "";
   const [tone, title, text] = status();
-  return `<button class="nx lv9 ${tone}" data-click="openReader()"><i></i><div><b>${title}</b><small>${seen.place?.city && !wrongServer() ? counts() : text}</small></div></button>`;
+  return `<button class="nx lv9 ${tone}" data-click="openReader()"><i></i><div><b>${title}</b><small>${tone === "on" && seen.place?.city ? counts() : text}</small></div></button>`;
 }
 const many = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 function counts() {
@@ -162,6 +164,7 @@ function setup() {
 function live() {
   const [tone, title, text] = status();
   const head = `<div class="nx lv9 ${tone}"><i></i><div><b>${title}</b><small>${text}</small></div></div>`;
+  if (seen.changed) return `${head}<a class="btn" href="${DOWNLOAD}" download>Download</a>`;
   if (!seen.place?.city || wrongServer()) return head;
   const p = progress();
   const rows = [
@@ -180,9 +183,9 @@ function live() {
 const PROMISE = `<div>${secI("What it does")}<ul class="pr9">
   <li class="y">Reads your own island: level, buildings, plants, animals, laborers and the chests you open.</li>
   <li class="y">Hands that to this page, on your PC only. Signed in, your plan is kept with your account like before.</li>
-  <li class="n">Sends nothing to the game and changes nothing in it. It only listens to what your PC receives anyway.</li>
+  <li class="n">Only listens. It sends nothing to the game, changes nothing and does not touch the game's memory or files. A build that could is refused automatically.</li>
   <li class="n">Does not pass on chat, other players or the names of your characters.</li>
-</ul><div class="sub8">Sandbox Interactive does not support such programs. It puts up with ones that only listen, like the Albion Data Client, as long as they give no advantage in fights. The <a href="${SOURCE}" target="_blank" rel="noopener">source code</a> is public.</div></div>`;
+</ul><div class="sub8">Albion's technical lead on such programs: <a href="${RULES}" target="_blank" rel="noopener">“As long as you just look and analyze we are ok with it.”</a> That is why this one can only look. It is still not an official program, and nobody but Sandbox Interactive can promise anything. The <a href="${SOURCE}" target="_blank" rel="noopener">source code</a> is public.</div></div>`;
 const body = () => `${state === "on" ? live() : setup()}${PROMISE}${state === "on" || remembered() ? '<button class="tl8 rm" data-click="cutReader()">Disconnect</button>' : ""}`;
 
 export function openReader() {
