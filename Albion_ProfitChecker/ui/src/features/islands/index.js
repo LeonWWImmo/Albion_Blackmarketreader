@@ -5,14 +5,14 @@ import { ago, esc } from "./core/format.js";
 import { guild, resetGuild, sendGuild, watchGuild } from "./core/guild.js";
 import { loadPrices } from "./core/items.js";
 import { S, ST, loadPlan, setPlan, ui } from "./core/state.js";
-import { pushNow, startSync, stopSync } from "./core/sync.js";
+import { pushNow, resync, startSync, stopSync, watchSync } from "./core/sync.js";
 import { listen, register } from "./ui/actions.js";
 import { bindApp, firstDraw, islandReady, redraw } from "./ui/app.js";
 import { fillChestPrices } from "./ui/chests.js";
 import { toGuild } from "./ui/chestView.js";
 import { openGuild, refreshGuild } from "./ui/guild.js";
 import { loadIsles, resetIsles } from "./ui/isles.js";
-import { closeDr, openDr, stopTimers, toast } from "./ui/kit.js";
+import { $, layer, stopTimers, toast } from "./ui/kit.js";
 import { startReader, stopReader } from "./ui/live.js";
 import { resetRank } from "./ui/ranking.js";
 import { rgGo } from "./ui/regears.js";
@@ -49,20 +49,34 @@ async function startPrices(region, signal) {
   }
 }
 
-/** Both the account's plan and this browser's were changed: the player says which one stays. */
+/** Both the account's plan and this browser's were changed: the player says which one stays. Nothing is saved to the
+    account before that, so the question stays on screen. */
 let choice = null;
 function askWhich({ at, pick }) {
-  choice = (side) => {
-    choice = null;
-    pick(side);
-    closeDr();
-    redraw();
-  };
-  openDr(`<div class="dr-h"><div><div class="t">Two island plans</div><div class="s">This browser and your account have different ones. Which one do you want to keep?</div></div></div>
+  const before = choice?.done;
+  return new Promise((answered) => {
+    choice = {
+      pick,
+      done() {
+        before?.();
+        answered();
+      }
+    };
+    layer("which8", "").innerHTML = `<div class="card8" role="alertdialog" aria-labelledby="whT"><b id="whT">Two island plans</b><p>This browser and your account have different ones. Which one do you want to keep?</p>
     <div class="set8"><button class="tg8" data-click="keepPlan('account')"><span><b>The one from my account</b><small>Saved ${esc(ago(at))}</small></span><span class="ms">chevron_right</span></button>
-    <button class="tg8" data-click="keepPlan('browser')"><span><b>The one in this browser</b><small>Replaces the one in your account</small></span><span class="ms">chevron_right</span></button></div>`);
+    <button class="tg8" data-click="keepPlan('browser')"><span><b>The one in this browser</b><small>Replaces the one in your account</small></span><span class="ms">chevron_right</span></button></div></div>`;
+    $("#which8 button").focus();
+  });
 }
-register({ keepPlan: (side) => choice?.(side) });
+function answerWhich(side) {
+  if (!choice) return;
+  const { pick, done } = choice;
+  choice = null;
+  if (side) pick(side);
+  $("#which8")?.remove();
+  done();
+}
+register({ keepPlan: answerWhich });
 
 /** What the address asks for: an island to visit, a guild invite, a regear to pick up. */
 function followLink(params) {
@@ -90,7 +104,7 @@ export function openIslands(root, bar, region) {
   listen(bar, signal);
   bindApp(signal);
   watchGuild(refreshGuild, (message) => {
-    toast(`${esc(message)} The last change was not saved.`, 9000);
+    toast(esc(message), 9000);
     refreshGuild();
   });
   firstDraw();
@@ -102,6 +116,19 @@ export function openIslands(root, bar, region) {
     void sendGuild();
     pushNow().catch(warn);
   }
+  /** Brings the browser's plan and the account's together, with a question when both were changed. */
+  async function meet(sync) {
+    try {
+      const result = await sync;
+      if (signal.aborted) return;
+      if (result.pick) await askWhich(result);
+      else answerWhich();
+      redraw();
+    } catch (error) {
+      warn(error);
+    }
+  }
+  watchSync(() => void meet(resync(exitVisit)));
   let known = false;
   return {
     /** Who is signed in: { id, token() } or null; called once it is known, and when it changes. */
@@ -110,16 +137,9 @@ export function openIslands(root, bar, region) {
       known = true;
       setToken(() => user?.token() ?? null);
       stopSync();
-      if (user) {
-        try {
-          const result = await startSync(user.id, exitVisit);
-          if (signal.aborted) return;
-          if (result.pick) askWhich(result);
-          else redraw();
-        } catch (error) {
-          warn(error);
-        }
-      } else if (!first) {
+      if (user) await meet(startSync(user.id, exitVisit));
+      else if (!first) {
+        answerWhich();
         exitVisit();
         resetGuild();
         resetRank();
@@ -144,6 +164,7 @@ export function openIslands(root, bar, region) {
       ui.view?.dispose();
       Object.assign(ui, { view: null, visit: null, lapse: 0, busy: false, trial: false, root: null, bar: null });
       setPlan(null);
+      choice = null;
       root.innerHTML = "";
       root.className = "";
       bar.innerHTML = "";

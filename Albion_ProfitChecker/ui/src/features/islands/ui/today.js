@@ -17,22 +17,20 @@ export function openBoard() {
 
 export const boardHTML = () => {
   const tasks = todayTasks();
-  const { done } = daily();
-  const list = tasks.map((x) => `<button class="${done[x.k] ? "on" : ""}" data-click="tickTask('${x.k}')"><span class="ms">check</span><span>${x.t}<small>${x.s}</small></span></button>`).join("");
+  const list = tasks.map((x) => `<button class="${isDone(x.k) ? "on" : ""}" data-click="tickTask('${x.k}')"><span class="ms">check</span><span>${x.t}<small>${x.s}</small></span></button>`).join("");
   return `${spotHead("Shopping list", `${S.city} island`)}${shopHTML()}${tasks.length ? `<div>${secI("Today", "Tick what you did. The list starts fresh every day.")}<div class="tk8">${list}</div></div>` : ""}`;
 };
 
 // ---- today's tasks
 
-/** What was ticked today, by task. */
-export function daily() {
-  const day = new Date().toISOString().slice(0, 10);
-  if (S.daily?.day !== day) S.daily = { day, done: {} };
-  return S.daily;
-}
+const today = () => new Date().toISOString().slice(0, 10);
+/** Every character's islands have their own ticks. */
+const tickKey = (k) => `${S.ch}|${S.city}|${k}`;
+const isDone = (k) => S.daily?.day === today() && !!S.daily.done[tickKey(k)];
 function tickTask(k) {
-  const { done } = daily();
-  done[k] = !done[k];
+  const done = isDone(k);
+  if (S.daily?.day !== today()) S.daily = { day: today(), done: {} };
+  S.daily.done[tickKey(k)] = !done;
   ui.view?.sync();
   save();
   renderIns();
@@ -194,9 +192,10 @@ function afterNight(time) {
   if (d.getHours() >= 23) d.setDate(d.getDate() + 1);
   return d.setHours(8, 0, 0, 0);
 }
-const DAY_MS = 864e5;
+/** The longest a browser's timer can wait, about 24 days. */
+const WAIT_MAX_MS = 2 ** 31 - 1;
 let waiting = [];
-/** Sets the messages of the next day, one per time something gets ready; called after every change. */
+/** Sets the messages, one per minute something gets ready; called after every change. */
 export function scheduleNotes() {
   waiting.forEach(clearTimeout);
   waiting = [];
@@ -208,10 +207,11 @@ export function scheduleNotes() {
   for (const row of islandTotals(S.city).rows) {
     const t = timerOf(row.kind, row.i);
     if (!t) continue;
-    const left = t.left + ui.lapse * 3600e3;
-    if (left <= 0 || left > DAY_MS) continue;
-    const time = r.quiet ? afterNight(Date.now() + left) : Date.now() + left;
-    const minute = Math.round(time / 60000);
+    // also what got ready in the night, or seconds ago, and was not told yet
+    const ready = Date.now() + t.left + ui.lapse * 3600e3;
+    const minute = Math.ceil((r.quiet ? afterNight(ready) : ready) / 60000);
+    const wait = minute * 60000 - Date.now();
+    if (wait <= 0 || wait > WAIT_MAX_MS) continue;
     at.set(minute, [...(at.get(minute) ?? []), row]);
   }
   const city = S.city;
@@ -231,6 +231,7 @@ function alertState(a) {
 function tellAlerts() {
   for (const a of S.alerts ?? []) {
     const { now, hit } = alertState(a);
+    if (now == null) continue; // no price (yet): nothing to say about it
     if (hit && !a.told) send(nm(a.id), a.side === "above" ? `Sells for ${fmt(now)} now` : `Costs ${fmt(now)} now`, a.id);
     a.told = hit;
   }

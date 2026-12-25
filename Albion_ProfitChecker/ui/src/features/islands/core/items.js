@@ -44,7 +44,10 @@ export async function loadChestItems(region, stores, keys = []) {
   const ids = [...new Set([...storedIds(stores), ...wanted])].filter((id) => !hasPrice(id) && !asked.has(id)).slice(0, PER_CALL);
   if (!ids.length) return unknown;
   for (const id of ids) asked.add(id);
-  const { prices } = await json(`/api/aodp/prices?region=${region}&ids=${ids.sort().map(encodeURIComponent).join(",")}`);
+  const { prices } = await json(`/api/aodp/prices?region=${region}&ids=${ids.sort().map(encodeURIComponent).join(",")}`).catch((error) => {
+    for (const id of ids) asked.delete(id); // the next look into a chest asks again
+    throw error;
+  });
   const more = {};
   for (const [id, rows] of Object.entries(prices)) {
     const [, , buys, sells] = rows[0]; // the lowest quality on offer

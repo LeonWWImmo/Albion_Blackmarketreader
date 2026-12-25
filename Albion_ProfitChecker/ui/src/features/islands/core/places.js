@@ -20,7 +20,8 @@ function chestsOf(store, house, regears) {
       const n = count - (regears.length ? heldIn(regears, house, j, key) : 0);
       if (n <= 0) continue;
       const o = itemOf(key);
-      items.push({ key, id: o.id || key, img: o.img, n, name: esc(o.n) + (o.e ? ` .${o.e}` : ""), p: itemPrice(key) || 0 });
+      const raw = o.n + (o.e ? ` .${o.e}` : "");
+      items.push({ key, id: o.id || key, img: o.img, n, raw, name: esc(raw), p: itemPrice(key) || 0 });
     }
     items.sort((a, b) => b.n * b.p - a.n * a.p);
     const b = regears.filter((r) => r.st !== "taken" && r.h === house && r.j === j);
@@ -35,14 +36,15 @@ export function placesOf(city, regears = []) {
   const same = {};
   const houses = P[city].farm.slice(0, openSpots(city)).flatMap((p, i) => {
     if (p?.type !== "house") return [];
-    const name = p.n ? esc(p.n) : p.lab ? labOf(p.lab).name : guild ? "House" : "Empty house";
+    const name = p.n ? p.n : p.lab ? labOf(p.lab).name : guild ? "House" : "Empty house";
     same[name] = (same[name] || 0) + 1;
     return [{ key: `farm${i}`, i, t: p.t, name, no: same[name], vault: guild, col: guild ? HOUSE_COLORS[i % HOUSE_COLORS.length] : undefined }];
   });
   const rows = [{ key: "bank", t: 6, name: "Bank", no: 1 }, ...houses];
   return rows.map(({ name, no, ...h }) => {
     const chests = chestsOf(stores[h.key], h.key, regears);
-    return { ...h, n: same[name] > 1 ? `${name} ${no}` : name, chests, v: chests.reduce((a, c) => a + c.v, 0) };
+    const raw = same[name] > 1 ? `${name} ${no}` : name;
+    return { ...h, raw, n: esc(raw), chests, v: chests.reduce((a, c) => a + c.v, 0) };
   });
 }
 
@@ -77,8 +79,8 @@ export function findIn(list, text) {
         if (inside || has(`${r.w} ${r.r}`, words)) out.regears.push({ h, c, r });
       }
       if (regear) continue;
-      if (has(`${c.raw} ${h.n}`, words)) out.chests.push({ h, c });
-      for (const x of c.items) if (has(itemText(x.name, x.id), words)) out.items.push({ h, c, x });
+      if (has(`${c.raw} ${h.raw}`, words)) out.chests.push({ h, c });
+      for (const x of c.items) if (has(itemText(x.raw, x.id), words)) out.items.push({ h, c, x });
     }
   out.items.sort((a, b) => b.x.n * b.x.p - a.x.n * a.x.p);
   return out;

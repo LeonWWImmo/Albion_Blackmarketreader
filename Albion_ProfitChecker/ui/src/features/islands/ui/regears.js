@@ -1,7 +1,7 @@
 // Regears on the guild's island: a leader or officer reserves a set of gear for a player and puts it
 // in a chest; the player gets a message with a link that leads to the chest.
 import { ago, esc, fmt, icon } from "../core/format.js";
-import { canEdit, editGuild, guild, openRegears, takeRegear } from "../core/guild.js";
+import { canEdit, chestRef, editGuild, guild, openRegears, takeRegear } from "../core/guild.js";
 import { loadNames } from "../core/items.js";
 import { idByName, itemOf, itemPrice, matchNames } from "../core/market.js";
 import { chestAt } from "../core/places.js";
@@ -25,14 +25,11 @@ const missing = (r) => r.p.filter((p) => !p.h).map((p) => p.k);
 const inside = (r) => r.p.filter((p) => p.h).map((p) => p.k);
 export const regearIcon = (r) => icon(itemOf(r.p[0]?.k ?? "").img, 64);
 
-/** House and chest a regear lies in, as shown: ["Regears", chest]; null when the chest is gone. */
-function whereOf(r) {
-  const at = chestAt(places(), r.h, r.j);
-  return at && [at[0].n, at[1]];
-}
+/** House and chest a regear lies in; null when the chest is gone. */
+const whereOf = (r) => chestAt(places(), r.h, r.j);
 const placeText = (r) => {
   const at = whereOf(r);
-  return at ? `${at[0]}, ${at[1].n}` : "Chest is gone";
+  return at ? `${at[0].n}, ${at[1].n}` : "Chest is gone";
 };
 
 export function rgLine(r) {
@@ -138,11 +135,18 @@ function cvMake() {
   const set = guild.doc.sets.find((s) => s.n === f?.r);
   const player = f?.w.trim().slice(0, PLAYER_MAX);
   if (!player || !set) return;
-  const p = piecesFor(set.items, f.h, f.j);
+  // where its chests are in the plan this is saved in; a piece whose chest is gone by then is missing
+  const lies = ({ h, j }) => {
+    const find = h && chestRef(h, j);
+    return (doc) => (find && find(doc) >= 0 ? { h, j: find(doc) } : {});
+  };
+  const pieces = piecesFor(set.items, f.h, f.j).map((p) => ({ k: p.k, at: lies(p) }));
+  const place = lies(f);
+  const at = Date.now();
   let id = 0;
   editGuild((doc) => {
     id = doc.id++;
-    doc.rg.push({ id, w: player, r: set.n, p, h: f.h, j: f.j, at: Date.now(), st: "open" });
+    doc.rg.push({ id, w: player, r: set.n, p: pieces.map((p) => ({ k: p.k, ...p.at(doc) })), ...place(doc), at, st: "open" });
   });
   S.lastSet = set.n;
   cv.draft = null;
@@ -217,13 +221,13 @@ const link = (r) => `${location.origin}/islands?regear=${r.id}&server=${ui.regio
 function message(r) {
   const at = whereOf(r);
   const gone = missing(r);
-  return `${r.w}, your regear is ready.\nWhere: ${guild.info.name} guild island, ${at ? `${at[0]}, chest "${at[1].raw}"` : "ask an officer"}\nSet: ${inside(r).map(nameOf).join(", ")}${gone.length ? `\nStill missing: ${gone.map(nameOf).join(", ")}` : ""}\nShow me the way: ${link(r)}`;
+  return `${r.w}, your regear is ready.\nWhere: ${guild.info.name} guild island, ${at ? `${at[0].raw}, chest "${at[1].raw}"` : "ask an officer"}\nSet: ${inside(r).map(nameOf).join(", ")}${gone.length ? `\nStill missing: ${gone.map(nameOf).join(", ")}` : ""}\nShow me the way: ${link(r)}`;
 }
 function listText() {
   const by = new Map();
   for (const r of openRegears()) {
     const at = whereOf(r);
-    const place = at ? `${at[0]}, chest "${at[1].raw}"` : "Ask an officer";
+    const place = at ? `${at[0].raw}, chest "${at[1].raw}"` : "Ask an officer";
     by.set(place, [...(by.get(place) ?? []), `${r.w} (${r.r}${missing(r).length ? ", not complete yet" : ""})`]);
   }
   return `Regears ready on the ${guild.info.name} guild island:\n${[...by].map(([place, who]) => `- ${place}: ${who.join(", ")}`).join("\n")}`;

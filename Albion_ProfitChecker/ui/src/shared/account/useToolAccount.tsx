@@ -68,6 +68,8 @@ export function useToolAccount(
   const [showStylePicker, setShowStylePicker] = useState(false);
   const [showRegionPicker, setShowRegionPicker] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
+  // the crests to pick from load with the first look into the panel, not with every page
+  const [showCrests, setShowCrests] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -134,6 +136,7 @@ export function useToolAccount(
 
   useEffect(() => {
     document.body.classList.toggle("panel-open", showAccount);
+    if (showAccount) setShowCrests(true);
     return () => document.body.classList.remove("panel-open");
   }, [showAccount]);
 
@@ -258,7 +261,7 @@ export function useToolAccount(
         <div className="panel-section">
           <h4>Select profile avatar</h4>
           <div className="avatar-grid">
-            {allowedAvatars.map((src) => (
+            {showCrests && allowedAvatars.map((src) => (
               <img key={src} src={assetUrl(src.replace(/^\//, ""))} data-avatar={src} alt="" onClick={() => onAvatarChange(src)} />
             ))}
           </div>

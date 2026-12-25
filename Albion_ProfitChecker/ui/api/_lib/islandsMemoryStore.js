@@ -23,9 +23,11 @@ export function createMemoryIslandsStore() {
     async islandById(id) {
       return structuredClone([...islands.values()].find((r) => r.id === id) ?? null);
     },
-    async saveIsland(row) {
+    async saveIsland(row, base) {
       const k = key(row.user_id, row.region);
+      if (islands.has(k) && Date.parse(islands.get(k).updated_at) !== base) return false;
       islands.set(k, { id: randomUUID(), value: 0, ...islands.get(k), ...structuredClone(row) });
+      return true;
     },
     async ranking(region, limit, userIds) {
       return ranked(region).filter((r) => !userIds || userIds.includes(r.user_id)).slice(0, limit);

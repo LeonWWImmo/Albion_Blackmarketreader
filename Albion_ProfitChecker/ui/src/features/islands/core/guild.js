@@ -34,31 +34,41 @@ export function setGuild(answer) {
   guild.v = v ?? 0;
   guild.loaded = true;
 }
-/** Loads the guild's island of this server (null without one). */
-export async function loadGuild(region = ui.region) {
-  setGuild(await api.guild(region));
+/** The same with the changes on top that the server does not have yet. */
+export function putGuild(answer) {
+  setGuild(answer);
+  if (guild.doc) for (const change of waiting) change(guild.doc);
+}
+/** Asks the server something it answers with the guild as it is then. */
+async function ask(request) {
+  const { region } = ui;
+  const answer = await request(region);
+  if (region === ui.region) putGuild(answer);
   return guild.info;
 }
+/** Loads the guild's island of this server (null without one). */
+export const loadGuild = () => ask(api.guild);
 export function resetGuild() {
   clearTimeout(timer);
   waiting = [];
   Object.assign(guild, { info: null, doc: null, v: 0, loaded: false });
 }
 
-/** Creating, joining, leaving, roles: the server answers with the guild as it is then. */
+/** Creating, joining, leaving, roles. */
 export async function guildDo(action, data = {}) {
-  setGuild(await api.guildDo({ region: ui.region, action, ...data }));
-  return guild.info;
+  await sendAll();
+  return ask((region) => api.guildDo({ region, action, ...data }));
 }
 
 const TRIES = 3;
 /** Changes together in one request are cheaper: it goes out this long after the last one. */
 const SAVE_AFTER_MS = 800;
-/** Made on the plan shown, not confirmed by the server yet. */
+const RETRY_AFTER_MS = 15000;
+/** Made on the plan shown, not confirmed by the server yet. A new list for every guild shown. */
 let waiting = [];
 let timer = 0;
-let sending = false;
-/** Called when a newer shared plan replaced the one on screen, or a change could not be saved. */
+let running = null;
+/** Called when a newer shared plan replaced the one on screen, or changes were not saved (yet). */
 let onReplace = () => {};
 let onFail = () => {};
 export function watchGuild(replaced, failed) {
@@ -75,33 +85,76 @@ export function editGuild(change) {
 }
 
 /** Sends what is waiting (also when the page closes). */
-export async function sendGuild() {
+export function sendGuild() {
   clearTimeout(timer);
-  if (sending || !waiting.length || !guild.doc) return;
-  sending = true;
-  const region = ui.region;
-  const sent = waiting.length;
+  running ??= send().then((again) => {
+    running = null;
+    if (waiting.length) timer = setTimeout(sendGuild, again ?? SAVE_AFTER_MS);
+  });
+  return running;
+}
+/** Everything waiting has to be with the server before it changes the plan itself. */
+async function sendAll() {
+  if (running) await running;
+  if (waiting.length) await sendGuild();
+  if (waiting.length) throw new Error("No connection. Try again in a moment.");
+}
+
+/** One save; answers how long to wait before the next try when there was no connection. */
+async function send() {
+  const list = waiting;
+  if (!list.length || !guild.doc) return;
+  const { region } = ui;
+  const shown = () => list === waiting; // the page may show another server by the time the answer comes
+  let { doc, v } = guild;
+  let sent = list.length;
   try {
     for (let i = 1; ; i++) {
       try {
-        const { v } = await api.guildSave({ region, v: guild.v, data: guild.doc });
-        guild.v = v;
+        ({ v } = await api.guildSave({ region, v, data: doc }));
         break;
       } catch (error) {
         if (error.status !== 409 || i === TRIES) throw error;
         // somebody else saved: their plan, with our changes on top
-        setGuild(error.body.now);
-        for (const change of waiting) change(guild.doc);
-        onReplace();
+        const { now } = error.body;
+        if (shown()) {
+          putGuild(now);
+          onReplace();
+          ({ doc, v } = guild);
+          sent = list.length;
+        } else {
+          doc = { ...freshDoc(), ...now.doc };
+          v = now.v;
+          for (const change of list) change(doc);
+        }
       }
     }
-    waiting = waiting.slice(sent);
+    if (!shown()) return;
+    guild.v = v;
+    list.splice(0, sent);
   } catch (error) {
-    waiting = [];
-    onFail(error.message);
+    if (!shown()) return;
+    if (!error.status || error.status === 429 || error.status >= 500) {
+      onFail(`${error.message} Your last change is not saved yet.`);
+      return RETRY_AFTER_MS;
+    }
+    // refused for good: back to what the server has
+    list.length = 0;
+    await loadGuild().catch(() => {});
+    onFail(`${error.message} The last change was not saved.`);
   }
-  sending = false;
-  if (waiting.length) timer = setTimeout(sendGuild, SAVE_AFTER_MS);
+}
+
+/**
+ * The chest j of a place now, as a function that finds it in another version of the plan: somebody else may have
+ * added or removed chests before it. Answers its number there, -1 when it is gone.
+ */
+export function chestRef(key, j) {
+  const id = guild.doc?.st[key]?.chests[j]?.id;
+  return (doc) => {
+    const chests = doc.st[key]?.chests ?? [];
+    return id ? chests.findIndex((c) => c.id === id) : j < chests.length ? j : -1;
+  };
 }
 
 /** A member (or officer) marks a regear as picked up, or not after all. */
@@ -111,6 +164,7 @@ export async function takeRegear(id, on) {
     guild.doc.rg = guild.doc.rg.map((r) => (r.id === id ? { ...regear, st: on ? "taken" : "open", tk: Date.now() } : r));
     return onReplace();
   }
-  setGuild(await api.guildDo({ region: ui.region, action: "take", id, on }));
+  await sendAll();
+  await ask((region) => api.guildDo({ region, action: "take", id, on }));
   onReplace();
 }

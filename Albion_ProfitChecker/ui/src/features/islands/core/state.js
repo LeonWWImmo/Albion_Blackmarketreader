@@ -49,6 +49,8 @@ const FRESH = {
   seaCh: "all"
 };
 const SAVED = "detail goldP px premium water first spec specs daily have shopH remind alerts sellMode city heat wx shareName hall signs chars ch look craft".split(" ");
+/** How the player looks at it: kept in this browser, but no change of the plan. */
+const VIEW = ["city", "heat", "wx", "detail", "shopH", "signs"];
 /** What belongs to a character, not to the account. */
 const CH_KEYS = ["premium", "spec", "specs", "have"];
 
@@ -114,8 +116,12 @@ export function storePlan(data, at) {
   }
 }
 
+const content = (d) => JSON.stringify({ ...d, at: undefined, s: { ...d.s, ...Object.fromEntries(VIEW.map((k) => [k, undefined])) } });
+/** Whether two plans hold the same, however they are looked at. */
+export const sameContent = (a, b) => content(a) === content(b);
+
 const listeners = new Set();
-/** Calls back after every change that was stored. Returns the way out. */
+/** Calls back after every change of the plan that was stored. Returns the way out. */
 export function onSave(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -125,7 +131,10 @@ let pending = 0;
 function write() {
   clearTimeout(pending);
   pending = 0;
-  storePlan(plan(), Math.max(Date.now(), storedAt + 1));
+  const now = plan();
+  if (JSON.stringify(now) === stored) return;
+  if (sameContent(now, JSON.parse(stored))) return storePlan(now, storedAt);
+  storePlan(now, Math.max(Date.now(), storedAt + 1));
   for (const fn of listeners) fn();
 }
 /** Stores the plan shortly after the last change (a slider or typing would write on every step). */

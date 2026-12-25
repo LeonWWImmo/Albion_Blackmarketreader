@@ -3322,6 +3322,31 @@
     width: 100vw;
   }
 }
+/* the question which of two plans stays: over everything until it is answered */
+#islands #which8 {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(5, 7, 10, 0.72);
+}
+#islands .card8 {
+  width: min(420px, 100%);
+  padding: 22px;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: #0c0e12;
+}
+#islands .card8 > b {
+  font-size: 18px;
+  font-weight: 600;
+}
+#islands .card8 > p {
+  margin: 6px 0 16px;
+  color: var(--muted);
+}
 #islands .big8 b.pos,
 #islands .num.pos,
 #islands .pos {

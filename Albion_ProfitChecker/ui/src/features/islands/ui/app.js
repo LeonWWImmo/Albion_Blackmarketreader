@@ -28,6 +28,7 @@ export function update() {
   ui.view?.sync();
   renderIns();
   save();
+  scheduleNotes();
 }
 
 /** After a change that touches every number (premium, focus, another island). */

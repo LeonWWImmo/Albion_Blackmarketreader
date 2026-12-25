@@ -105,8 +105,9 @@ const REGEAR_STATES = new Set(["open", "taken", "wrong"]);
 
 function cleanChest(c) {
   const items = {};
-  for (const [k, n] of Object.entries(isObject(c?.items) ? c.items : {}).slice(0, ITEMS_MAX)) if (ITEM_KEY.test(k) && whole(n, 0, 1e7)) items[k] = whole(n, 0, 1e7);
-  return { n: text(c?.n, 24) || "Chest", items, seen: list(c?.seen).filter((x) => typeof x === "string").map((x) => x.slice(0, 200)).slice(-SEEN_MAX) };
+  // below zero: taken out in a log line whose line of putting it in was not pasted yet
+  for (const [k, n] of Object.entries(isObject(c?.items) ? c.items : {}).slice(0, ITEMS_MAX)) if (ITEM_KEY.test(k) && Number.isFinite(n) && whole(n, -1e7, 1e7)) items[k] = whole(n, -1e7, 1e7);
+  return { ...(text(c?.id, 16) && { id: text(c.id, 16) }), n: text(c?.n, 24) || "Chest", items, seen: list(c?.seen).filter((x) => typeof x === "string").map((x) => x.slice(0, 200)).slice(-SEEN_MAX) };
 }
 const at = (o) => (PLACE.test(o?.h) ? { h: o.h, j: whole(o.j, 0, CHESTS_MAX) } : {});
 function cleanRegear(r) {

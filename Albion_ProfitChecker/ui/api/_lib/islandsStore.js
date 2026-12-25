@@ -40,8 +40,16 @@ export function createIslandsStore(db) {
     async islandById(id) {
       return must(await islands().select("user_id, region, name, look, data").eq("id", id).maybeSingle());
     },
-    async saveIsland(row) {
-      must(await islands().upsert(row, { onConflict: "user_id,region" }));
+    /** Saves over the plan of `base` (ms), or a first one; false when another one was saved since. */
+    async saveIsland(row, base) {
+      if (base) {
+        const over = await islands().update(row).eq("user_id", row.user_id).eq("region", row.region).eq("updated_at", new Date(base).toISOString()).select("id");
+        if (must(over).length) return true;
+      }
+      const first = await islands().insert(row);
+      if (first.error?.code === UNIQUE_VIOLATION) return false;
+      must(first);
+      return true;
     },
     /** The most valuable islands, of everyone or of these players. */
     async ranking(region, limit, userIds) {

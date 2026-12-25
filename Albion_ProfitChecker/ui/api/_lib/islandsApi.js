@@ -148,13 +148,14 @@ const GET = {
 };
 
 const POST = {
+  /** `base`: when the plan this one was made from was saved. A newer one is not overwritten: 409, the player picks. */
   async save({ user, region, body, deps: { store, now, prices } }) {
     const { data } = body;
     need(data && typeof data === "object" && !Array.isArray(data), 400, "No plan sent.");
     need(JSON.stringify(data).length <= PLAN_MAX_BYTES, 413, "This plan is too big to keep with your account.");
     const list = await prices(region).catch(() => null);
     const at = now().toISOString();
-    await store.saveIsland({
+    const row = {
       user_id: user.id,
       region,
       name: name(body.name),
@@ -163,7 +164,8 @@ const POST = {
       updated_at: at,
       // without prices right now the value stays as it was
       ...(list && { value: planValue(data, list) })
-    });
+    };
+    need(await store.saveIsland(row, +body.base || 0), 409, "Your islands were changed somewhere else in the meantime.");
     return { at: Date.parse(at) };
   },
 
@@ -247,6 +249,7 @@ const GUILD = {
       need(isLead(me.role) || regear.w.toLowerCase() === me.name.toLowerCase(), 403, `This regear is for ${regear.w}.`);
       delete regear.by;
       delete regear.tk;
+      delete regear.logged; // back in the chest: its pieces are reserved again
       regear.st = body.on ? "taken" : "open";
       if (body.on) regear.tk = deps.now().getTime();
       if ((await store.saveGuildDoc(guild.id, guild.v, doc)) !== null) return;

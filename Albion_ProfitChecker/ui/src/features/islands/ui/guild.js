@@ -183,7 +183,7 @@ register({
   },
   nameHouse(i, name) {
     editHouses((doc) => {
-      doc.farm[i].n = name.trim().slice(0, 24) || "House";
+      if (doc.farm[i]) doc.farm[i].n = name.trim().slice(0, 24) || "House";
     });
   },
   makeGuild: () => void enter("create", { name: field("gName"), city: field("gCity") }),

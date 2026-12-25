@@ -21,7 +21,11 @@ let store;
 let deps;
 const call = (action, { user, query = {}, body, region = "eu" } = {}) =>
   handleIslands(action, { method: body ? "POST" : "GET", query: { region, ...query }, body: body && { region, ...body }, token: user ?? null, client: "test" }, deps);
-const save = (user, name, look, data = plan()) => call("save", { user, body: { name, look, data } });
+/** Saves over whatever the player has there now. */
+const save = async (user, name, look, data = plan()) => {
+  const base = (await call("mine", { user })).body.saved?.at ?? 0;
+  return call("save", { user, body: { name, look, data, base } });
+};
 const idOf = async (user) => (await call("ranking", { user })).body.rows.find((r) => r.me).id;
 const guildDo = (user, action, data = {}) => call("guild-do", { user, body: { action, ...data } });
 
@@ -51,6 +55,14 @@ describe("a player's plan", () => {
     const { at } = (await save("ann", "Ann", "private")).body;
     expect((await call("mine", { user: "ann", query: { have: String(at) } })).body.saved).toEqual({ at });
     expect((await call("mine", { user: "ann", query: { have: String(at - 1) } })).body.saved.data).toEqual(plan());
+  });
+  it("is not saved over one changed somewhere else", async () => {
+    const { at } = (await save("ann", "Ann", "private")).body;
+    const put = (base, k) => call("save", { user: "ann", body: { name: "Ann", look: "private", data: plan([farm(k)]), base } });
+    expect((await put(0, "BEAN")).status).toBe(409);
+    expect((await put(at - 1, "BEAN")).status).toBe(409);
+    expect((await call("mine", { user: "ann" })).body.saved.data).toEqual(plan());
+    expect((await put(at, "BEAN")).status).toBe(200);
   });
   it("needs an account, a known server and a plan", async () => {
     expect((await call("mine")).status).toBe(401);
@@ -187,7 +199,9 @@ describe("a guild island", () => {
     expect((await guildDo("cy", "take", { id: 1, on: true })).status).toBe(403);
     const taken = await guildDo("bo", "take", { id: 1, on: true });
     expect(taken.body).toMatchObject({ v: 3, doc: { rg: [{ st: "taken", tk: NOW.getTime() }] } });
-    expect((await guildDo("ann", "take", { id: 1, on: false })).body.doc.rg[0].st).toBe("open");
+    const { doc: now, v } = taken.body;
+    await guildSave("ann", v, { ...now, rg: [{ ...now.rg[0], logged: true }] }); // a chest log said the same
+    expect((await guildDo("ann", "take", { id: 1, on: false })).body.doc.rg).toEqual(doc.rg);
     expect((await guildDo("ann", "take", { id: 9, on: true })).status).toBe(404);
   });
   it("allows one per player and server, and the leader deletes it", async () => {
@@ -208,6 +222,8 @@ describe("a guild island", () => {
     expect(clean.id).toBe(2);
     expect(clean.rg).toEqual(doc.rg);
     expect(cleanGuildDoc("x")).toBeNull();
+    const items = { "Elder's Mace|0": -5, "Bag|0": "x", "Cape|0": 0 };
+    expect(cleanGuildDoc({ ...doc, st: { bank: { chests: [{ id: "c1", n: "A", items, seen: [] }] } } }).st.bank.chests).toEqual([{ id: "c1", n: "A", items: { "Elder's Mace|0": -5 }, seen: [] }]);
   });
 });
 

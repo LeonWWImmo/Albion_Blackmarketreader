@@ -89,13 +89,18 @@ describe("sync with the account", () => {
   const row = { P: { Lymhurst: { farm: [{ type: "farm", k: "BEAN" }], small: [] } }, LV: {}, TIMERS: {}, ST: {}, s: {} };
   let saved: { at: number; data: unknown } | null;
   let sent: string[];
+  let lost = false;
   beforeEach(() => {
+    sync.stopSync();
+    lost = false;
     saved = null;
     sent = [];
     setToken(() => "token");
     vi.stubGlobal("fetch", async (url: string, { body }: { body?: string } = {}) => {
       sent.push(url);
+      if (body && (saved?.at ?? 0) !== JSON.parse(body).base) return new Response("{}", { status: 409 });
       if (body) saved = { at: (saved?.at ?? 0) + 1e13, data: JSON.parse(body).data };
+      if (body && lost) throw new Error("offline");
       const have = Number(new URL(url, "http://x").searchParams.get("have"));
       const mine = saved && (have === saved.at ? { at: saved.at } : saved);
       return new Response(JSON.stringify(body ? { at: saved!.at } : { saved: mine, guild: { info: null, doc: null, v: 0 } }));
@@ -132,6 +137,126 @@ describe("sync with the account", () => {
     choice.pick("account");
     expect(crop()).toBe("BEAN");
   });
+  it("does not save over a plan changed on another device meanwhile", async () => {
+    plant("CARROT");
+    await sync.startSync("ann", () => {});
+    await sync.pushNow();
+    saved = { at: saved!.at + 1, data: row }; // the phone
+    const clash = vi.fn();
+    sync.watchSync(clash);
+    plant("TURNIP");
+    await sync.pushNow();
+    expect(clash).toHaveBeenCalledOnce();
+    expect(saved!.data).toBe(row);
+    const choice = await sync.resync(() => {});
+    choice.pick("browser");
+    await sync.pushNow();
+    expect((saved!.data as any).P.Lymhurst.farm[0].k).toBe("TURNIP");
+  });
+  it("goes on by itself when only the answer to a save got lost", async () => {
+    await sync.startSync("ann", () => {});
+    plant("CARROT");
+    lost = true;
+    await sync.pushNow().catch(() => {});
+    lost = false;
+    plant("TURNIP");
+    const clash = vi.fn();
+    sync.watchSync(clash);
+    await sync.pushNow();
+    expect(clash).toHaveBeenCalledOnce();
+    expect(await sync.resync(() => {})).toBe("same");
+    await sync.pushNow();
+    expect((saved!.data as any).P.Lymhurst.farm[0].k).toBe("TURNIP");
+  });
+  it("does not count looking around as a change", async () => {
+    plant("CARROT");
+    await sync.startSync("ann", () => {});
+    await sync.pushNow();
+    state.S.city = "Martlock";
+    state.save();
+    state.flushSave();
+    saved = { at: saved!.at + 1, data: row }; // the phone
+    expect(await sync.startSync("ann", () => {})).toBe("taken");
+    expect(crop()).toBe("BEAN");
+  });
+  it("sends the browser's plan to the next account too", async () => {
+    plant("CARROT");
+    await sync.startSync("ann", () => {});
+    await sync.pushNow();
+    sync.stopSync();
+    saved = null;
+    await sync.startSync("bo", () => {});
+    await sync.pushNow();
+    expect(saved).not.toBeNull();
+  });
+});
+
+describe("the guild's shared plan", () => {
+  const chest = (id: string) => ({ id, n: id, items: {}, seen: [] });
+  let server: { v: number; doc: any };
+  let guild: any;
+  let failing = false;
+  let onFail: any;
+  const answer = () => ({ info: { id: "g", name: "Reds", city: "Martlock", role: "leader", members: [] }, doc: structuredClone(server.doc), v: server.v });
+  beforeEach(async () => {
+    guild = await load("./core/guild.js");
+    guild.resetGuild();
+    failing = false;
+    onFail = vi.fn();
+    guild.watchGuild(() => {}, onFail);
+    server = { v: 1, doc: { farm: [], st: { farm0: { chests: [chest("a"), chest("b"), chest("c")] } }, rg: [{ id: 1, st: "open", p: [] }, { id: 2, st: "open", p: [] }], sets: [], craft: {}, id: 3 } };
+    vi.stubGlobal("fetch", async (url: string, { body }: { body?: string } = {}) => {
+      if (failing) throw new Error("offline");
+      const sent = body && JSON.parse(body);
+      if (url.includes("guild-save")) {
+        if (sent.v !== server.v) return new Response(JSON.stringify({ error: "x", now: answer() }), { status: 409 });
+        server = { v: server.v + 1, doc: sent.data };
+        return new Response(JSON.stringify({ v: server.v }));
+      }
+      if (url.includes("guild-do")) {
+        server.doc.rg.find((r: any) => r.id === sent.id).st = "taken";
+        server.v++;
+      }
+      return new Response(JSON.stringify(answer()));
+    });
+    await guild.loadGuild();
+  });
+  const names = () => server.doc.st.farm0.chests.map((c: any) => c.id);
+
+  it("removes the chest that was meant, also when others are gone by then", async () => {
+    server.doc.st.farm0.chests.shift(); // another officer removed "a"
+    server.v++;
+    const find = guild.chestRef("farm0", 1);
+    guild.editGuild((doc: any) => find(doc) >= 0 && doc.st.farm0.chests.splice(find(doc), 1));
+    await guild.sendGuild();
+    expect(names()).toEqual(["c"]);
+    expect(guild.guild.v).toBe(server.v);
+  });
+  it("keeps a change made right before a regear is marked", async () => {
+    guild.editGuild((doc: any) => (doc.rg = doc.rg.filter((r: any) => r.id !== 1)));
+    await guild.takeRegear(2, true);
+    await guild.sendGuild();
+    expect(server.doc.rg).toEqual([{ id: 2, st: "taken", p: [] }]);
+    expect(guild.guild.doc.rg).toEqual(server.doc.rg);
+  });
+  it("keeps a change while there is no connection and sends it later", async () => {
+    failing = true;
+    guild.editGuild((doc: any) => (doc.craft.T4_BAG = 1));
+    await guild.sendGuild();
+    expect(onFail.mock.calls[0][0]).toContain("not saved yet");
+    failing = false;
+    await guild.sendGuild();
+    expect(server.doc.craft).toEqual({ T4_BAG: 1 });
+  });
+  it("saves the last change of a server the page has left, and stays off the new one", async () => {
+    server.v++; // somebody else saved
+    guild.editGuild((doc: any) => (doc.craft.T4_BAG = 1));
+    const saving = guild.sendGuild();
+    guild.resetGuild();
+    await saving;
+    expect(server.doc.craft).toEqual({ T4_BAG: 1 });
+    expect(guild.guild.info).toBeNull();
+  });
 });
 
 describe("market", () => {
@@ -163,6 +288,12 @@ describe("chest log", () => {
     const again = [line("Elder's Mace", -4, "2026-12-24 11:00:00"), ...first];
     expect(places.bookLog(chest, places.parseChestLog(again.join("\n")))).toHaveLength(1);
     expect(chest.items).toEqual({});
+  });
+  it("finds items by the name with its apostrophe", () => {
+    state.ST.Lymhurst = { bank: { chests: [{ n: "Ann's", items: { "Elder's Mace|0": 1 }, seen: [] }] } };
+    const list = places.placesOf("Lymhurst");
+    expect(places.findIn(list, "elder's mace").items).toHaveLength(1);
+    expect(places.findIn(list, "ann's").chests).toHaveLength(1);
   });
   it("skips what is no log line", () => {
     expect(places.parseChestLog("hello\n\n\"a\"\t\"b\"")).toEqual([]);

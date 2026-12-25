@@ -3,7 +3,7 @@
 import { CHEST_IMG } from "../core/data.js";
 import { chestVal, islandValue, storeVal } from "../core/calc.js";
 import { esc, fmt, icon } from "../core/format.js";
-import { canEdit, editGuild } from "../core/guild.js";
+import { canEdit, chestRef, editGuild } from "../core/guild.js";
 import { itemOf, itemPrice } from "../core/market.js";
 import { bookLog, parseChestLog } from "../core/places.js";
 import { S, ST, inGuild, is3dOn, storeOf, ui } from "../core/state.js";
@@ -22,6 +22,15 @@ export function editStore(key, change) {
   if (inGuild()) editGuild((doc) => change((doc.st[key] ??= { chests: [] }), doc));
   else change(storeOf(key));
   update();
+}
+
+/** Changes one chest: change(chest, its number, the place, the guild's plan). In a newer plan of the guild it is found again. */
+function editChest(key, j, change) {
+  const find = inGuild() ? chestRef(key, j) : () => j;
+  editStore(key, (s, doc) => {
+    const at = find(doc);
+    if (s.chests[at]) change(s.chests[at], at, s, doc);
+  });
 }
 
 /** Loads names and prices of new items in the chests shown, then draws again. */
@@ -116,8 +125,8 @@ const NAMES = ["Journals", "Resources", "Food", "Seeds", "Gear"];
 export function renameChest(key, j, name) {
   const v = String(name).trim().slice(0, 24);
   if (v)
-    editStore(key, (s) => {
-      if (s.chests[j]) s.chests[j].n = v;
+    editChest(key, j, (c) => {
+      c.n = v;
     });
   const field = $("#chestN");
   if (field) field.value = storeOf(key).chests[j].n;
@@ -128,10 +137,11 @@ export function renameChest(key, j, name) {
 /** Adds a chest and opens it; returns its number, -1 when it is not allowed. */
 export function addChest(key, open = true) {
   if (!canChange()) return -1;
+  const id = Math.random().toString(36).slice(2, 10);
   editStore(key, (s) => {
     let n = s.chests.length + 1;
     while (s.chests.some((c) => c.n === `Chest ${n}`)) n++;
-    s.chests.push({ n: `Chest ${n}`, items: {}, seen: [] });
+    s.chests.push({ ...(inGuild() && { id }), n: `Chest ${n}`, items: {}, seen: [] });
   });
   const j = storeOf(key).chests.length - 1;
   if (open) {
@@ -153,7 +163,11 @@ export function openChest(key, j, msg = "") {
     .map(([k, n]) => ({ k, n, o: itemOf(k), p: itemPrice(k) }))
     .sort((a, b) => (b.p || 0) * b.n - (a.p || 0) * a.n);
   const edit = canChange();
-  const priced = (x) => (x.p != null ? `<b>${fmt(x.p * x.n)}</b>` : inGuild() ? "" : `<input class="pin" type="number" placeholder="price" aria-label="Price each" data-change="setItemPrice(${q(x.k)},this.value,${at})">`);
+  // the player's own price can be changed again; emptied, the market's counts
+  const priced = (x) =>
+    inGuild() || (x.p != null && S.px?.[x.k] == null)
+      ? x.p != null ? `<b>${fmt(x.p * x.n)}</b>` : ""
+      : `<input class="pin" type="number" min="0" placeholder="price" aria-label="Price each" value="${S.px?.[x.k] ?? ""}" data-change="setItemPrice(${q(x.k)},this.value,${at})">`;
   const title = edit ? `<label><input id="chestN" maxlength="24" value="${esc(c.n)}" aria-label="Chest name" spellcheck="false" data-change="renameChest(${at},this.value)" data-enter=""><span class="ms">edit</span></label>` : `<b>${esc(c.n)}</b>`;
   let h = `<div class="dr-h"><img src="${icon(CHEST_IMG, 96)}" alt=""><div class="cn9">${title}<div class="s">${items.length ? `${items.length} item${items.length > 1 ? "s" : ""}, ${fmt(chestVal(c))}` : "Empty"}</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>`;
   if (edit && /^Chest \d+$/.test(c.n)) h += `<div class="chips9" id="chips9">${NAMES.map((n) => `<button data-click="renameChest(${at},'${n}')">${n}</button>`).join("")}</div>`;
@@ -165,7 +179,7 @@ export function openChest(key, j, msg = "") {
   h += blk(
     "In this chest",
     items.length
-      ? `<div class="list">${items.map((x) => row(x.o.img, `${x.n}× ${esc(x.o.n)}${x.o.e ? ` .${x.o.e}` : ""}`, x.p != null ? `${fmt(x.p)} each` : "No price yet", priced(x), "")).join("")}</div>`
+      ? `<div class="list">${items.map((x) => row(x.o.img, `${x.n}× ${esc(x.o.n)}${x.o.e ? ` .${x.o.e}` : ""}`, x.p == null ? "No price yet" : !inGuild() && S.px?.[x.k] != null ? `Your price, ${fmt(x.p * x.n)} together` : `${fmt(x.p)} each`, priced(x), "")).join("")}</div>`
       : `<div class="dim">Nothing in here yet.</div>`
   );
   openDr(h + (edit ? `<button class="tl8 rm" data-click="cutChest(${at})">Remove chest</button>` : ""));
@@ -177,10 +191,9 @@ export function pasteLog(key, j, text) {
   if (!rows.length) return "No log lines found. Copy the log in game and paste it here.";
   let fresh = [];
   let regears = "";
-  editStore(key, (s, doc) => {
-    if (!s.chests[j]) return;
-    fresh = bookLog(s.chests[j], rows);
-    if (doc) regears = noteLog(doc, key, j, fresh);
+  editChest(key, j, (c, at, s, doc) => {
+    fresh = bookLog(c, rows);
+    if (doc) regears = noteLog(doc, key, at, fresh);
   });
   void fillChestPrices();
   return `${fresh.length} of ${rows.length} lines added${fresh.length < rows.length ? " (the rest were in already)" : ""}.${regears}`;
@@ -190,13 +203,19 @@ const addLog = (key, j) => openChest(key, j, pasteLog(key, j, $("#logIn").value)
 function cutChest(key, j) {
   const c = storeOf(key).chests[j];
   if (countItems(c) && !confirm(`Remove "${c.n}" with everything in it?`)) return;
-  editStore(key, (s, doc) => {
-    s.chests.splice(j, 1);
-    // regears in the chests behind it moved up, the ones in it are gone
-    if (doc) {
-      doc.rg = doc.rg.filter((r) => r.h !== key || r.j !== j);
-      for (const r of doc.rg) for (const p of [r, ...r.p]) if (p.h === key && p.j > j) p.j--;
-    }
+  editChest(key, j, (_, at, s, doc) => {
+    s.chests.splice(at, 1);
+    if (!doc) return;
+    // regears in it are gone, single pieces in it are missing, the chests behind it moved up
+    doc.rg = doc.rg.filter((r) => r.h !== key || r.j !== at);
+    for (const r of doc.rg)
+      for (const p of [r, ...r.p]) {
+        if (p.h !== key) continue;
+        if (p.j === at) {
+          delete p.h;
+          delete p.j;
+        } else if (p.j > at) p.j--;
+      }
   });
   closeDr();
 }
@@ -210,7 +229,8 @@ register({
   openChest,
   setMoney,
   setItemPrice(k, price, key, j) {
-    (S.px ??= {})[k] = Math.max(0, +price || 0);
+    if (+price > 0) (S.px ??= {})[k] = +price;
+    else if (S.px) delete S.px[k];
     update();
     openChest(key, j);
   }
