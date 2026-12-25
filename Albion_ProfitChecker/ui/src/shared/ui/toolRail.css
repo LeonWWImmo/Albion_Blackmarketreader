@@ -121,12 +121,13 @@
     stroke-linejoin: round;
     overflow: visible;
   }
-  .tool-rail-link.active svg {
+  .tool-rail-link.active .tool-rail-icon svg {
     color: rgb(var(--accent-rgb));
   }
 
   /* ---------- the names ---------- */
   .tool-rail-label,
+  .tool-rail-crown,
   .tool-rail-group span {
     opacity: 0;
     transform: translateX(-8px);
@@ -135,16 +136,16 @@
   .tool-rail-label {
     padding-left: 3px;
   }
-  .tool-rail.is-open :is(.tool-rail-label, .tool-rail-group span) {
+  .tool-rail.is-open :is(.tool-rail-label, .tool-rail-crown, .tool-rail-group span) {
     opacity: 1;
     transform: none;
   }
-  .tool-rail:has(:focus-visible) :is(.tool-rail-label, .tool-rail-group span) {
+  .tool-rail:has(:focus-visible) :is(.tool-rail-label, .tool-rail-crown, .tool-rail-group span) {
     opacity: 1;
     transform: none;
   }
   @media (hover: hover) {
-    .tool-rail:hover :is(.tool-rail-label, .tool-rail-group span) {
+    .tool-rail:hover :is(.tool-rail-label, .tool-rail-crown, .tool-rail-group span) {
       opacity: 1;
       transform: none;
       transition-delay: 0.1s;
@@ -242,13 +243,18 @@
   }
 
   /* ---------- premium: gold ---------- */
-  .tool-rail-link.is-premium:not([href="/premium"]) .tool-rail-label::after {
-    content: "✦";
-    margin-left: 8px;
-    font-size: 11px;
-    color: rgb(var(--gold-rgb));
+  .tool-rail-crown {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin: 0 12px 0 auto;
+    fill: none;
+    stroke: rgb(var(--gold-rgb));
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .tool-rail-link.is-premium.active svg,
+  .tool-rail-link.is-premium.active .tool-rail-icon svg,
   .tool-rail-link[href="/premium"] {
     color: rgb(var(--gold-rgb));
   }

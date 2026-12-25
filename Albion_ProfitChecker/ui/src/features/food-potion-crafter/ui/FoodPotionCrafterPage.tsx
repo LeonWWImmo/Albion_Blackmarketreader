@@ -9,7 +9,7 @@ import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { useSeo } from "../../../shared/seo/useSeo";
 import { SeoHeading } from "../../../shared/seo/SeoHeading";
-import { MobileNavBurger, RegionButton, ToolTitle, ResponsiveFilters, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag, craftBonusPercentFor } from "../../../shared";
+import { MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag, craftBonusPercentFor } from "../../../shared";
 import type { City, ConsumableCategory, ConsumableRecipe, MarketRegion, RecipeIngredient } from "../core";
 import { buildConsumablePriceSnapshot, ingredientPricesPath, loadIngredients, loadRecipes, outputPricesPath } from "../data";
 import { deriveFoodPotionRows, useFoodPotionState } from "../hooks";
@@ -29,6 +29,7 @@ import { overlayLive, useLiveMode } from "@shared/live/liveData";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
+import { ItemSearch } from "../../price-checker/ui/ItemSearch";
 
 const KNOWN_CITIES: City[] = ["Caerleon", "Brecilien", "Bridgewatch", "Lymhurst", "Fort Sterling", "Martlock", "Thetford"];
 const PRICE_STORAGE_KEY = "food-potion-prices-v1";
@@ -572,6 +573,11 @@ export function FoodPotionCrafterPage() {
             </div>
             <ToolTitle />
           </div>
+          {mode === "scanner" ? (
+            <ToolSearch placeholder="Search recipes or ingredients" value={filters.searchTerm} onChange={filters.setSearchTerm} />
+          ) : (
+            <ItemSearch />
+          )}
           <div className="bm-meta">
             <RegionButton region={region} onClick={() => setShowRegionConfirm(true)} />
             <LastUpdatedBadge stamp={liveUpdated} emptyLabel="Manual pricing" />
@@ -762,7 +768,7 @@ export function FoodPotionCrafterPage() {
             </div>
           ) : null}
           {mode === "scanner" ? (
-            <div className="fp-field fp-field-wide">
+            <div className="fp-field fp-field-wide in-topbar">
               <label>Search</label>
               <div className="search-field">
                 <input type="search" value={filters.searchTerm} onChange={(e) => filters.setSearchTerm(e.target.value)} placeholder="Recipe or ingredient" />

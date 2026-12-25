@@ -5,11 +5,13 @@ import { parseQuery, searchItems, type SearchHit } from "../core/search";
 import { onIconError } from "./icon";
 import { itemPath } from "./paths";
 import { TierBadge } from "./badges";
+import { useSlashFocus } from "@shared/ui/ToolSearch";
+import "./searchBox.css";
 
 type Props = {
   index: ItemIndex | null;
-  /** hero: the big search on /prices; compact: the one in an item page's top bar */
-  size: "hero" | "compact";
+  /** hero: the big search on /prices; compact: an item page on a phone; bar: a tool's header */
+  size: "hero" | "compact" | "bar";
 };
 
 /** Item search as a combobox: type, arrow through the hits, Enter opens one. "/" focuses it from anywhere. */
@@ -24,16 +26,7 @@ export function SearchBox({ index, size }: Props) {
 
   useEffect(() => setActive(0), [query]);
 
-  useEffect(() => {
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (event.key !== "/" || target?.closest("input, textarea, select, [contenteditable]")) return;
-      event.preventDefault();
-      input.current?.focus();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useSlashFocus(input);
 
   const pick = (hit: SearchHit) => {
     setOpen(false);
@@ -76,7 +69,7 @@ export function SearchBox({ index, size }: Props) {
           aria-autocomplete="list"
           aria-activedescendant={showList && hits[active] ? `${listId}-${active}` : undefined}
           aria-label="Search an item"
-          placeholder={size === "hero" ? (index ? `Search ${index.items.length.toLocaleString("en-US")} items…` : "Loading items…") : "Search another item…"}
+          placeholder={size === "hero" ? (index ? `Search ${index.items.length.toLocaleString("en-US")} items…` : "Loading items…") : size === "bar" ? "Price of any item" : "Search another item…"}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -88,7 +81,7 @@ export function SearchBox({ index, size }: Props) {
           autoComplete="off"
           spellCheck={false}
         />
-        {size === "hero" ? <kbd aria-hidden="true">/</kbd> : null}
+        {size !== "compact" ? <kbd aria-hidden="true">/</kbd> : null}
       </div>
       {showList ? (
         <ul className="pc-search-list" role="listbox" id={listId}>

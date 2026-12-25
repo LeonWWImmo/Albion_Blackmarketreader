@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useMediaQuery } from "@shared/hooks/useMediaQuery";
-import { currentTool, leavesDashboard, toolTabs } from "./ToolNav";
+import { currentTool, leavesDashboard, toolTabs } from "./toolTabs";
 import { TOOL_ICONS } from "./toolIcons";
 import "./toolRail.css";
 
@@ -50,6 +50,17 @@ export function ToolRail() {
     window.addEventListener("resize", place); // the rows follow the window's height
     return () => window.removeEventListener("resize", place);
   }, [active?.to]);
+
+  // the header is one with the page until something scrolls under it (toolNav.css)
+  useEffect(() => {
+    const onScroll = () => document.body.classList.toggle("is-scrolled", shown && window.scrollY > 6);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.body.classList.remove("is-scrolled");
+    };
+  }, [shown]);
 
   // on a low window the list scrolls: keep the current tool in view
   // (braces: newer browsers return a promise here, which React would take for the effect's cleanup)
@@ -120,6 +131,11 @@ export function ToolRail() {
                   </svg>
                 </span>
                 <span className="tool-rail-label">{tab.label}</span>
+                {tab.premium && tab.group ? (
+                  <svg className="tool-rail-crown" viewBox="0 0 24 24" role="img" aria-label="Premium">
+                    {TOOL_ICONS["/premium"]}
+                  </svg>
+                ) : null}
               </Link>
             </Fragment>
           );

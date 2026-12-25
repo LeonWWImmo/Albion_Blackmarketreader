@@ -13,7 +13,7 @@ import { BLACK_MARKET, mergeBuyMap, mergeCities, mergeCityMap, sourceOf, useLive
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { useSeo } from "../../shared/seo/useSeo";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
-import { JournalControls, MobileNavBurger, RegionButton, ToolTitle, NumberStepper, professionForItem, resolveJournalProfit, useJournals, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, ResponsiveFilters, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, craftBonusPercentFor, craftCategoryOf, craftCategoryLabel, nextDailyReset } from "../../shared";
+import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, NumberStepper, professionForItem, resolveJournalProfit, useJournals, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, ResponsiveFilters, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, craftBonusPercentFor, craftCategoryOf, craftCategoryLabel, nextDailyReset } from "../../shared";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./craftingCalculator.css";
 import {
@@ -1399,6 +1399,18 @@ export function CraftingCalculatorPage() {
     setSearchTerm(item.name);
   }
 
+  /** Typing opens an item as soon as its whole name stands there; leaving the field takes the best match. */
+  function onSearchInput(next: string) {
+    setSearchTerm(next);
+    const exact = findItemBySearchInput(next);
+    if (exact) onSelectSearchItem(exact);
+  }
+
+  function onSearchCommit() {
+    const match = findItemBySearchInput(searchTerm) || searchResults[0];
+    if (match) onSelectSearchItem(match);
+  }
+
   async function onRegionSave(next: MarketRegion) {
     setRegion(next);
     setRegionSettled(true);
@@ -1585,6 +1597,7 @@ export function CraftingCalculatorPage() {
             </div>
             <ToolTitle />
           </div>
+          <ToolSearch placeholder="Item to craft" value={searchTerm} onChange={onSearchInput} onCommit={onSearchCommit} suggestions={searchSuggestions} />
           <div className="bm-meta">
             <RegionButton region={region} onClick={() => setShowRegionConfirm(true)} />
             <LastUpdatedBadge stamp={craftingUpdated} />
@@ -1865,29 +1878,13 @@ export function CraftingCalculatorPage() {
               </div>
             ) : null}
             <input
-              className="detail-input"
+              className="detail-input in-topbar"
               list="cc-item-suggestions"
               value={searchTerm}
-              onChange={(e) => {
-                const next = e.target.value;
-                setSearchTerm(next);
-                const exact = findItemBySearchInput(next);
-                if (exact) onSelectSearchItem(exact);
-              }}
-              onBlur={() => {
-                const exact = findItemBySearchInput(searchTerm);
-                if (exact) {
-                  onSelectSearchItem(exact);
-                  return;
-                }
-                if (searchResults.length) onSelectSearchItem(searchResults[0]);
-              }}
+              onChange={(e) => onSearchInput(e.target.value)}
+              onBlur={onSearchCommit}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && searchResults.length) {
-                  e.preventDefault();
-                  const exact = findItemBySearchInput(searchTerm);
-                  onSelectSearchItem(exact || searchResults[0]);
-                }
+                if (e.key === "Enter") onSearchCommit();
               }}
               placeholder="Search by item name"
             />

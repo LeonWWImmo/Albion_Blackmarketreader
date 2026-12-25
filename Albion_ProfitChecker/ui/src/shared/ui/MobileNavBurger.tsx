@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
-import { isActiveTab, leavesDashboard, toolTabs } from "./ToolNav";
+import { isActiveTab, leavesDashboard, toolTabs } from "./toolTabs";
 import "./mobileNavBurger.css";
 
 /**

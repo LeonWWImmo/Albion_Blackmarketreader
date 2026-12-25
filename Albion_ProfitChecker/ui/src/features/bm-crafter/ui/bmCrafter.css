@@ -207,6 +207,20 @@ body {
   box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
 }
 
+/* the filters lie on the page like the header above them, until something scrolls under both */
+body.with-rail .bm-filters {
+  background: rgba(8, 13, 16, 0.95);
+  border-bottom-color: transparent;
+}
+body.with-rail:not(.is-scrolled) .bm-filters {
+  background: transparent;
+}
+/* here the filters stay under the header: it covers, instead of fading out over them */
+body.with-rail.bm-crafter .bm-header::before {
+  inset: 0;
+  background: linear-gradient(180deg, #05080b, #080d10);
+}
+
 /* Today's daily bonus: two columns wide for its chips, a full row once the grid narrows. */
 .bm-filters .bm-bonus-block {
   grid-column: span 2;
@@ -221,7 +235,7 @@ body {
 
 .bm-filters {
   position: sticky;
-  top: 60px;
+  top: 72px;
   z-index: 40;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));

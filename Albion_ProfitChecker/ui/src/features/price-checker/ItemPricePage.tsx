@@ -121,7 +121,9 @@ function ItemView({ index, item, region, setRegion }: { index: ItemIndex; item: 
         <Link to="/prices" className="pc-back">
           <span aria-hidden="true">←</span> Price Checker
         </Link>
-        <SearchBox index={index} size="compact" />
+        <div className="pc-topbar-search in-topbar">
+          <SearchBox index={index} size="compact" />
+        </div>
       </div>
 
       <section className="pc-card pc-head" style={{ "--quality": QUALITIES[quality - 1].color, "--enchant": ENCHANT_COLOR[enchant] } as CSSProperties}>

@@ -9,6 +9,7 @@ import { MobileNavBurger, ToolTitle } from "../../shared";
 import { GuildWelcome } from "./ui/GuildWelcome";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./guild.css";
+import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 /** The page frame of every Guild page: header, tool tabs, account and region. */
 export function GuildShell({ children }: { children: (region: Region, setRegion: (next: Region) => void) => ReactNode }) {
@@ -41,6 +42,7 @@ export function GuildShell({ children }: { children: (region: Region, setRegion:
             </div>
             <ToolTitle />
           </div>
+          <ItemSearch />
           {meta}
         </div>
       </header>

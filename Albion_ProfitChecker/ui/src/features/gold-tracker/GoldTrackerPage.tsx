@@ -48,6 +48,7 @@ import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
+import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 const RANGES: ReadonlyArray<{ key: GoldRange; label: string }> = [
   { key: "24h", label: "24H" },
@@ -403,6 +404,7 @@ export function GoldTrackerPage() {
             </div>
             <ToolTitle />
           </div>
+          <ItemSearch />
           <div className="bm-meta">
             <RegionButton region={region} onClick={requestRegionToggle} />
             <LastUpdatedBadge stamp={stamp} emptyLabel="Loading prices" />

@@ -28,6 +28,7 @@ import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "./focusPlanner.css";
 import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
+import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 const BUDGETS = [10000, 20000, 30000];
 const MORE = 25;
@@ -192,6 +193,7 @@ export function FocusPlannerPage() {
             </div>
             <ToolTitle />
           </div>
+          <ItemSearch />
           {meta}
         </div>
       </header>

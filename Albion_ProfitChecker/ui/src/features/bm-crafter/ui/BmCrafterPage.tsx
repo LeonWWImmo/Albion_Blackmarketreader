@@ -14,7 +14,7 @@ import { parseRegion } from "@shared/region/regions";
 import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { useSeo } from "../../../shared/seo/useSeo";
 import { SeoHeading } from "../../../shared/seo/SeoHeading";
-import { JournalControls, MobileNavBurger, RegionButton, ToolTitle, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
+import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
 import {
   buildArtefactId,
   buildMaterialId,
@@ -468,6 +468,7 @@ export function BmCrafterPage() {
             </div>
             <ToolTitle />
           </div>
+          <ToolSearch placeholder="Search items" value={filters.searchTerm} onChange={filters.setSearchTerm} />
           <div className="bm-meta">
             <RegionButton region={region} onClick={requestRegionToggle} />
             <LastUpdatedBadge stamp={lastUpdated} />
@@ -680,7 +681,7 @@ export function BmCrafterPage() {
           </div>
         </div>
 
-        <div className="filter-block">
+        <div className="filter-block in-topbar">
           <p>Search Item</p>
           <div className="search-field">
             <input

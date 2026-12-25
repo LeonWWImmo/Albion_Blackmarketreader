@@ -11,7 +11,7 @@ import { loadLive, type LiveSnapshot, type LiveStatus } from "@shared/live/liveD
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
-import { MobileNavBurger, ToolTitle, useSessionState } from "../../shared";
+import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
 import { CREST, ENCHANT_COLOR, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
@@ -37,6 +37,7 @@ import "../city-crafter/cityCrafter.css";
 import "../city-flipper/cityFlipper.css";
 import "./enchantFlipper.css";
 import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
+import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 const PAGE = 40;
 /** The job runs every 30 minutes; a little later the next snapshot is there. */
@@ -315,6 +316,7 @@ export function EnchantFlipperPage() {
             </div>
             <ToolTitle />
           </div>
+          {live.kind === "ok" ? <ToolSearch placeholder="Search enchants" value={search} onChange={setSearch} /> : <ItemSearch />}
           {meta}
         </div>
       </header>
@@ -525,7 +527,7 @@ export function EnchantFlipperPage() {
                     ))}
                   </select>
                 </label>
-                <label className="cc-field cc-search">
+                <label className="cc-field cc-search in-topbar">
                   <span>Search</span>
                   <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Item name" />
                 </label>

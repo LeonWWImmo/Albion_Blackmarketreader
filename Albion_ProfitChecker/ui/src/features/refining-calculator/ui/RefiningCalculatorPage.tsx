@@ -9,7 +9,7 @@ import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { useSeo } from "../../../shared/seo/useSeo";
 import { SeoHeading } from "../../../shared/seo/SeoHeading";
-import { MobileNavBurger, RegionButton, ToolTitle, ResponsiveFilters, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag, craftBonusPercentFor } from "../../../shared";
+import { MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag, craftBonusPercentFor } from "../../../shared";
 import { createStackingContext, getReturnRatePresetConfig, makeRefiner, type Enchant, type MarketRegion, type MaterialKey, type RefineTierInput, type RefineVariant, type ReturnRatePreset, type StackedRefining, type Tier } from "../core";
 import { buildRefiningLiveSnapshot, DEFAULT_PRICE_BY_ITEM_ID, ENCHANTS, MATERIAL_BY_KEY, MATERIAL_DEFINITIONS, REFINE_VARIANTS, TIERS, isEnchantAvailable, rawItemIdFor, refinedItemIdFor } from "../data";
 import "../../bm-crafter/ui/bmCrafter.css";
@@ -1032,6 +1032,7 @@ export function RefiningCalculatorPage() {
             </div>
             <ToolTitle />
           </div>
+          <ToolSearch placeholder="Search results" value={resultSearchTerm} onChange={setResultSearchTerm} />
           <div className="bm-meta">
             <RegionButton region={region} onClick={() => setShowRegionConfirm(true)} />
             <LastUpdatedBadge stamp={refiningUpdated} />
@@ -1129,7 +1130,7 @@ export function RefiningCalculatorPage() {
           </div>
           <div className="rc-table-toolbar">
             <span>Results Table</span>
-            <label className="rc-result-search">
+            <label className="rc-result-search in-topbar">
               <span className="material-symbols-outlined">search</span>
               <input type="search" value={resultSearchTerm} onChange={(event) => setResultSearchTerm(event.target.value)} placeholder="Search results" />
             </label>

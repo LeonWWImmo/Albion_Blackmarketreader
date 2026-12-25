@@ -11,6 +11,7 @@ import { freshToken, useAccessToken } from "../guild/useAccessToken";
 import { openIslands, type IslandsHandle } from "./index";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./islands.css";
+import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 /** The account id inside a Supabase access token. */
 function userIdOf(token: string): string {
@@ -76,6 +77,7 @@ export function IslandsPage() {
             </div>
             <ToolTitle />
           </div>
+          <ItemSearch />
           {meta}
         </div>
       </header>

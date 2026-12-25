@@ -12,8 +12,10 @@ export * from "./BottomSheet";
 export * from "./RegionPicker";
 export * from "./RegionSwitchDialog";
 export * from "./DemoVideo";
-export * from "./ToolNav";
+export * from "./toolTabs";
+export * from "./ToolTitle";
 export * from "./RegionButton";
+export * from "./ToolSearch";
 export * from "./DailyBonusInfo";
 
 export * from "./InfoTip";

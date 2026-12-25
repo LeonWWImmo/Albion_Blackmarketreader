@@ -29,6 +29,7 @@ import { CopyGuide } from "./CopyGuide";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { useRegion } from "@shared/region/useRegion";
 import { InfoTip } from "@shared/ui/InfoTip";
+import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 type Region = RegionId;
 type Player = { name: string; share: number; repair: number; added?: boolean };
@@ -395,6 +396,7 @@ export function LootSplitPage() {
             </div>
             <ToolTitle />
           </div>
+          <ItemSearch />
           {meta}
         </div>
       </header>

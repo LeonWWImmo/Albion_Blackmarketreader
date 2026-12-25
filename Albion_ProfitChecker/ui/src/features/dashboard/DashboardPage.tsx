@@ -12,7 +12,11 @@ import { RegionSwitch } from "@shared/ui/RegionSwitch";
 import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
-import { ToolTitle } from "@shared/ui/ToolNav";
+import { RegionButton } from "@shared/ui/RegionButton";
+import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
+import { ToolSearch } from "@shared/ui/ToolSearch";
+import { ToolTitle } from "@shared/ui/ToolTitle";
+import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { baseName, nameMap } from "@shared/albion/itemNames";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
@@ -374,6 +378,7 @@ export function DashboardPage() {
     if (!isPhone) setDealSheetOpen(false);
   }, [isPhone]);
   const [showRegionModal, setShowRegionModal] = useState(false);
+  const [showRegionSwitch, setShowRegionSwitch] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
   const [toastText, setToastText] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
@@ -826,6 +831,15 @@ export function DashboardPage() {
         <div className="loading-text">Loading data...</div>
       </div>
       {showRegionModal ? <RegionPicker onPick={(next) => void onRegionConfirm(next)} /> : null}
+      <RegionSwitchDialog
+        open={showRegionSwitch}
+        region={region}
+        onCancel={() => setShowRegionSwitch(false)}
+        onPick={(next) => {
+          setShowRegionSwitch(false);
+          void onRegionSave(next);
+        }}
+      />
       <div className="page">
       <header className={`topbar ${topbarHidden ? "topbar-hidden" : ""}`}>
         <MobileNavBurger accent="var(--fx-accent)" />
@@ -835,22 +849,12 @@ export function DashboardPage() {
         </a>
         <ToolTitle />
         <div className="topbar-search">
-          <input className="search" placeholder="Search markets" list="searchSuggestions" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-          <datalist id="searchSuggestions">
-            {searchSuggestions.map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
+          <ToolSearch placeholder="Search markets" value={searchTerm} onChange={setSearchTerm} suggestions={searchSuggestions} />
         </div>
         <div className="topbar-right">
           <div className="topbar-meta">
-            <div className="badge">
-              Last updated: <span className="lu-time">{stamp.time}</span> <span className="lu-date">{stamp.date}</span>{stamp.relative ? <span className="lu-ago"> ({stamp.relative})</span> : null}
-            </div>
-            <div className="pill-row">
-              <span className="pill">Deals: {kpis.deals}</span>
-              <span className="pill">Region: {regionName(region)}</span>
-            </div>
+            <LastUpdatedBadge stamp={stamp} />
+            <RegionButton region={region} onClick={() => setShowRegionSwitch(true)} />
           </div>
           <div className="account-wrap">
             <button ref={accountBtnRef} className="account-btn" onClick={() => setShowAccount(true)}>

@@ -51,6 +51,11 @@ body.dashboard-body > #root {
   align-items: flex-end;
   margin-bottom: 8px;
 }
+/* a hidden InfoTip bubble at the right edge must not widen the page */
+.dash-page {
+  overflow-x: clip;
+}
+
 .topbar {
   position: fixed;
   top: 12px;
@@ -139,39 +144,11 @@ body.dashboard-body > #root {
 .topbar-meta .badge {
   margin-top: 0;
 }
-/* beside the side rail: one line as high as the other tools' header */
+/* beside the side rail: the same header as every tool (toolNav.css), here over the page */
 @media (min-width: 901px) {
   .topbar {
     top: 0;
     left: var(--rail-w, 0px);
-    height: 60px;
-    padding: 0 24px;
-  }
-  .topbar-search {
-    margin: 0 auto;
-  }
-  .topbar-meta {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-    padding-right: 0;
-    border-right: 0;
-  }
-  .topbar-meta .badge,
-  .topbar-meta .pill,
-  .topbar-meta .lu-time,
-  .topbar-meta .lu-date {
-    font: 500 12.5px/1 Inter, system-ui, sans-serif;
-    letter-spacing: 0;
-    text-transform: none;
-    color: #94a3b8;
-  }
-  .topbar-meta .badge {
-    gap: 5px;
-  }
-  .topbar-meta .pill-row {
-    gap: 16px;
-    flex-wrap: nowrap;
   }
 }
 .dash-hero {

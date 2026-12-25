@@ -7,6 +7,7 @@ import type { Region } from "@shared/types";
 import { MobileNavBurger, ToolTitle } from "../../../shared";
 import "../../bm-crafter/ui/bmCrafter.css";
 import "../priceChecker.css";
+import { ItemSearch } from "./ItemSearch";
 
 /** The page frame every Price Checker page shares: header, tool tabs, account and region. */
 export function PriceCheckerShell({ children }: { children: (region: Region, setRegion: (next: Region) => void) => ReactNode }) {
@@ -34,6 +35,7 @@ export function PriceCheckerShell({ children }: { children: (region: Region, set
             </div>
             <ToolTitle />
           </div>
+          {pathname === "/prices" ? null : <ItemSearch />}
           {meta}
         </div>
       </header>

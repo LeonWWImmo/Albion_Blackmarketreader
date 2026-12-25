@@ -1,6 +1,4 @@
-import { useLocation } from "react-router-dom";
 import { premiumVisible } from "@shared/premium/premium";
-import "./toolNav.css";
 
 type Group = "Flipping" | "Crafting" | "Market" | "Island & guild";
 type Tab = { to: string; label: string; group?: Group; premium?: true };
@@ -36,9 +34,3 @@ export const currentTool = (pathname: string) => TOOL_TABS.find((tab) => tab.to 
 
 /** dashboard.css styles bare class names (.profit, .pill) and stays loaded: leaving the dashboard loads the next page fresh. */
 export const leavesDashboard = (pathname: string) => isActiveTab("/dashboard", pathname);
-
-/** The tool's name in its header. Desktop only: phones show the site's name between burger and account. */
-export function ToolTitle() {
-  const { pathname } = useLocation();
-  return <span className="tool-title">{currentTool(pathname)?.label}</span>;
-}

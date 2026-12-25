@@ -11,7 +11,7 @@ import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { loadLive, type LiveStatus } from "@shared/live/liveData";
-import { MobileNavBurger, ToolTitle, useFestivities, useJournals, useSessionState } from "../../shared";
+import { MobileNavBurger, ToolSearch, ToolTitle, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
 import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
@@ -27,6 +27,7 @@ import "../bm-crafter/ui/bmCrafter.css";
 import "../focus-planner/focusPlanner.css";
 import "./cityCrafter.css";
 import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
+import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 const PAGE = 40;
 /** The live job runs every 30 minutes; a little later the next snapshot is there. */
@@ -225,6 +226,7 @@ export function CityCrafterPage() {
             </div>
             <ToolTitle />
           </div>
+          {live.kind === "ok" ? <ToolSearch placeholder="Search crafts" value={search} onChange={setSearch} /> : <ItemSearch />}
           {meta}
         </div>
       </header>
@@ -326,7 +328,7 @@ export function CityCrafterPage() {
               <NumberField label="Station fee" info={INFO.stationFee} value={usageFee} onChange={setUsageFee} hint="per 100 nutrition" />
               <NumberField label="Sold / day ≥" info={INFO.minSold} value={minSold} onChange={setMinSold} />
               <NumberField label="Profit % ≥" info={INFO.minRoi} value={minRoi} onChange={setMinRoi} hint="profit per silver spent" />
-              <label className="cc-field cc-search">
+              <label className="cc-field cc-search in-topbar">
                 <span>Search</span>
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Item name" />
               </label>
