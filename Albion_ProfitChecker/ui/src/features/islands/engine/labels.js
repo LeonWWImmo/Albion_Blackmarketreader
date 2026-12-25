@@ -24,10 +24,11 @@ const SIGN_Y = { BANK_ISLAND: 10, FARMING_MERCHANT: 12, BOARD: 12, HALL: 18, RAN
 
 export const SIGNS = new Map();
 
-/** Where a point of the scene lies on the canvas, null outside of it. */
+/** Where a point of the scene lies on the canvas, null outside of it and under the site's header. */
 export function onScreen(v, W, Hh, edge = 1.1) {
   v.project(E.camera);
-  return v.z < 1 && Math.abs(v.x) < edge && Math.abs(v.y) < edge ? [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * Hh, v.z] : null;
+  const y = (-v.y * 0.5 + 0.5) * Hh;
+  return v.z < 1 && Math.abs(v.x) < edge && Math.abs(v.y) < edge && y > E.head + 26 ? [(v.x * 0.5 + 0.5) * W, y, v.z] : null;
 }
 
 /** A text that rises from a spot. */

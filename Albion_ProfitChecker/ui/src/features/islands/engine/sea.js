@@ -2,14 +2,15 @@
 import * as T from "three";
 import { MAPS, SEA_AT, loadMap } from "../core/data.js";
 import { goIsland } from "../ui/sea.js";
-import { E, HIT, PV, SEA, box, clamp, gIco, lerp, mat, mesh, parse, prism, sky } from "./base.js";
+import { E, HIT, PV, SEA, box, clamp, gIco, lerp, mat, mesh, parse, prism } from "./base.js";
 import { flyRaw, flyTo, orbitAt, panelWidth, phone, resetCam } from "./camera.js";
 import { LAND_LIMITS, wake } from "./index.js";
 import { aim, ray, showCard } from "./input.js";
 import { CL, sunLight } from "./light.js";
 import { ROOF } from "./models.js";
-import { groundColors, paintTerrain } from "./terrain.js";
-import { SHALLOW, depthByte, rasterField, waterOf } from "./world.js";
+import { skyDome } from "./sky.js";
+import { groundColors, groundTypes, paintTerrain } from "./terrain.js";
+import { SHALLOW, depthByte, rasterField, seaDisc, waterOf } from "./world.js";
 
 const SK = 0.235;
 
@@ -114,7 +115,6 @@ async function seaBuild() {
     hl = new T.HemisphereLight("#d6ecff", "#71624a", 1.5),
     sl = sunLight(230, 0.5);
   sc.add(hl, sl, sl.target);
-  sc.background = sky;
   SEA.hemi = hl;
   SEA.sun = sl;
   const W = 560,
@@ -128,7 +128,8 @@ async function seaBuild() {
   await Promise.all(
     Object.entries(SEA_AT).map(async ([city, [px, pz]]) => {
       const m = await loadMap(city),
-        [h, paint] = await Promise.all([rasterField(m), paintTerrain(m, 1)]),
+        [h, types] = await Promise.all([rasterField(m), groundTypes(m)]),
+        paint = paintTerrain(m, types, 1),
         at = (x, z) =>
           h.h[
             clamp(Math.round(((h.z1 - z) / (h.z1 - h.z0)) * (h.Hh - 1)), 0, h.Hh - 1) * h.W +
@@ -222,10 +223,9 @@ async function seaBuild() {
     })
   );
   if (!E.renderer) return;
-  SEA.water = waterOf(new T.DataTexture(F, W * q, Hh * q), new T.Vector4(-W / 2, -Hh / 2, W, Hh), SHALLOW.FOREST, new T.Color(1, 1, 1));
-  const w = new T.Mesh(new T.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), SEA.water);
-  w.renderOrder = 2;
-  sc.add(w, mesh(new T.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), mat("#2f86a3"), 0, -2.2, 0, false));
+  const far = new T.Vector4(0, 20, 330, 720);
+  SEA.water = waterOf(new T.DataTexture(F, W * q, Hh * q), new T.Vector4(-W / 2, -Hh / 2, W, Hh), SHALLOW.FOREST, new T.Color(1, 1, 1), far);
+  sc.add(seaDisc(far, SEA.water, 0), seaDisc(far, mat("#1f7f98"), -2.2), skyDome(far));
   const bt = new T.Group();
   bt.add(box(1.7, 0.7, 4, "#7a5534", 0, 0.5, 0), box(1.2, 0.5, 1.1, "#8a6240", 0, 0.7, 2.2), box(0.18, 4.2, 0.18, "#5a3a22", 0, 2.6, 0.2));
   const sail = new T.Mesh(
@@ -393,11 +393,7 @@ export function seaFrame(t, dt, now) {
     SEA.sun.color.copy(E.sun.color);
     SEA.sun.intensity = E.sun.intensity;
     SEA.sun.position.copy(E.sun.position).sub(E.sun.target.position);
-    const a = SEA.water.uniforms,
-      b = E.water.uniforms;
-    a.uLight.value.copy(b.uLight.value);
-    a.uNight.value = b.uNight.value;
-    a.uSun.value.copy(b.uSun.value);
+    SEA.water.uniforms.uLight.value.copy(E.water.uniforms.uLight.value);
   }
   E.controls.target.x = clamp(E.controls.target.x, -190, 190);
   E.controls.target.z = clamp(E.controls.target.z, -140, 150);

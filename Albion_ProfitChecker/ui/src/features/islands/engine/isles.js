@@ -73,6 +73,7 @@ function berths(n) {
     ext = Math.max(x1 - x0, z1 - z0),
     W = E.canvas.clientWidth,
     right = W > 700 ? 1 - 1000 / W : 0.8, // the panel lies there
+    top = 1 - (2 * (E.head + 44)) / E.canvas.clientHeight, // and the header there
     home = homeView(),
     cam = E.camera.clone(),
     at = new T.Vector3(),
@@ -92,7 +93,7 @@ function berths(n) {
       for (let q = 0; q < 12 && free; q++) free = hW(X + Math.cos(q * 0.524) * (r + 12), Z + Math.sin(q * 0.524) * (r + 12)) < -3;
       if (!free || out.some((o) => Math.hypot(o.X - X, o.Z - Z) < r + o.r + 22)) continue;
       at.set(X, 24, Z).project(cam);
-      if (at.x < -0.92 || at.x > right || at.y > 0.9) continue;
+      if (at.x < -0.92 || at.x > right || at.y > top) continue;
       out.push({ X, Z, r });
     }
   return out;

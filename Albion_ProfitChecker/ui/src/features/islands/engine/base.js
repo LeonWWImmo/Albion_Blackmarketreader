@@ -27,6 +27,7 @@ export const fresh = () => ({
   bank: null,
   pile: null,
   tier: -1,
+  head: 0,
   crowns: null,
   crownColors: null,
   weather: null,
@@ -80,9 +81,6 @@ export const loadImg = (src) =>
     i.onerror = () => failed(new Error("picture not readable"));
     i.src = src;
   });
-
-/** The sky's colour, also mirrored in the water. */
-export const sky = new T.Color();
 
 /** What hit boxes are made of; they are never drawn. */
 export const HIT = keep(new T.MeshBasicMaterial());

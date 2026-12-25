@@ -9,6 +9,9 @@ import { wx, wz } from "./world.js";
 /** Width of the panel beside the island (it lies below on a phone). */
 export const panelWidth = () => (phone() ? 0 : (E.canvas.parentElement.querySelector(".ins")?.offsetWidth ?? 0) + 14);
 
+/** Height of the site's header, which lies over the top of the picture. */
+const headHeight = () => parseFloat(getComputedStyle(E.canvas).getPropertyValue("--head")) || 0;
+
 export const phone = () => innerWidth <= 700;
 
 /** The way the camera looks at an island first. */
@@ -21,9 +24,11 @@ export const orbitAt = (t, az, pol, d) =>
 export const DS = () => (innerWidth <= 700 ? 1.75 : 1);
 
 export function viewOffset() {
+  E.head = headHeight();
   const W = E.canvas.clientWidth,
     Hh = E.canvas.clientHeight;
-  E.camera.setViewOffset(W, Hh, panelWidth() / 2, phone() ? Hh * 0.2 : 0, W, Hh);
+  // the island lies in the middle of what the panel leaves free, with the horizon under the header
+  E.camera.setViewOffset(W, Hh, panelWidth() / 2, Hh * (phone() ? 0.13 : -0.11), W, Hh);
   E.camera.aspect = W / Hh;
   E.camera.updateProjectionMatrix();
 }
@@ -34,8 +39,8 @@ export function homeView() {
     [x0, z0, x1, z1] = MAPS[S.city].box,
     W = E.canvas.clientWidth - panelWidth(),
     Hh = E.canvas.clientHeight * (phone() ? 0.55 : 1);
-  const dist = (E.fitDist = ((Math.max(x1 - x0, z1 - z0) * 0.5) / Math.tan((E.camera.fov * Math.PI) / 360) / clamp(W / Math.max(1, Hh), 0.5, 1.25)) * 0.74);
-  return { t, p: orbitAt(t, AZIMUTH, 0.92, dist) };
+  const dist = (E.fitDist = ((Math.max(x1 - x0, z1 - z0) * 0.5) / Math.tan((E.camera.fov * Math.PI) / 360) / clamp(W / Math.max(1, Hh), 0.5, 1.25)) * 0.8);
+  return { t, p: orbitAt(t, AZIMUTH, 1.12, dist) };
 }
 
 export function resetCam(now) {

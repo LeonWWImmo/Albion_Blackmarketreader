@@ -166,7 +166,7 @@ export function closeDr() {
   ui.view?.chestLid(-1);
 }
 
-/** Opens a small menu under a button, or closes it when it was that button's. */
+/** Opens a small menu under a button (above it where there is no room), or closes it when it was that button's. */
 export function pop8(btn, html, w = 220) {
   const p = layer("pop8", "pop");
   const own = p.classList.contains("show") && pop8.of === btn.className;
@@ -177,7 +177,8 @@ export function pop8(btn, html, w = 220) {
   p.style.width = `${w}px`;
   const r = btn.getBoundingClientRect();
   p.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left))}px`;
-  p.style.top = `${Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8)}px`;
+  const h = p.offsetHeight;
+  p.style.top = `${r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - 8 - h) : r.bottom + 6}px`;
 }
 export const closePop = () => $("#pop8")?.classList.remove("show");
 

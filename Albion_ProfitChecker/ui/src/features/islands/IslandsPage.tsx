@@ -66,7 +66,7 @@ export function IslandsPage() {
     <div className="isl-page">
       {layers}
       <header className="bm-header">
-        <MobileNavBurger accent="#e0b252" />
+        <MobileNavBurger />
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">

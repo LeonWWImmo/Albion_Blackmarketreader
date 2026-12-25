@@ -3,9 +3,9 @@ import { LAB, STATIONS } from "../core/data.js";
 import { OPT, bestOf, focusGain, houseCalc, plotValue, spotName, timerOf } from "../core/calc.js";
 import { fmt } from "../core/format.js";
 import { P, S, TIMERS, clearTimer, is3dOn, openSpots, ui } from "../core/state.js";
-import { selectSpot, update } from "./app.js";
+import { clearSel, selectSpot, update } from "./app.js";
 import { parseAction, register, runAction } from "./actions.js";
-import { later } from "./kit.js";
+import { closePop, later, pop8, toast } from "./kit.js";
 
 export const FOCUS_A_DAY = 10000;
 const farm = () => P[S.city].farm;
@@ -67,6 +67,27 @@ export function removeSpot(kind, i) {
   P[S.city][kind][i] = null;
   clearTimer(kind, i);
   update();
+}
+
+/** Asks before the island on screen is emptied. */
+function askClear(btn) {
+  const { farm, small } = P[S.city];
+  const n = [...farm, ...small].filter(Boolean).length;
+  if (!n) return toast("This island is empty already");
+  pop8(
+    btn,
+    `<div class="clr8"><b>Clear ${S.city}?</b><p>${n === 1 ? "1 spot is" : `${n} spots are`} emptied and the timers stop. Your chests and other islands stay.</p><div><button class="btn" data-click="closePop()">Cancel</button><button class="btn red8" data-click="clearIsland()">Clear island</button></div></div>`,
+    290
+  );
+}
+export function clearIsland() {
+  if (ui.visit) return;
+  for (const spots of Object.values(P[S.city])) spots.fill(null);
+  delete TIMERS[S.city];
+  closePop();
+  clearSel();
+  update();
+  toast(`${S.city} is empty`);
 }
 
 /** Fills every free spot: the four best fields, then houses with the laborers that earn most. */
@@ -226,4 +247,4 @@ export function startDrag(e, el) {
   addEventListener("pointercancel", drop, { signal: end.signal });
 }
 
-register({ setType, setK, setPet, setMode, setTier, setLab, emptyHouse, setStation, removeSpot, autoFill, setFocus, focusBest, startTimer, startAll, harvestAll, cycleSpot });
+register({ setType, setK, setPet, setMode, setTier, setLab, emptyHouse, setStation, removeSpot, askClear, clearIsland, autoFill, setFocus, focusBest, startTimer, startAll, harvestAll, cycleSpot });

@@ -54,7 +54,7 @@ const FULL = 13,
   CALM_MS = 4000;
 
 /** How close and how low the camera may go over an island. */
-export const LAND_LIMITS = { minDistance: 16, maxDistance: 900, maxPolarAngle: 1.32 };
+export const LAND_LIMITS = { minDistance: 16, maxDistance: 620, maxPolarAngle: 1.32 };
 
 /** Something happened: draw (again), smoothly for a moment. */
 export function wake() {
@@ -228,7 +228,6 @@ function lifeFrame(t, dt) {
   for (const c of E.world.getObjectByName("clouds").children) {
     c.position.x += c.userData.v * dt;
     if (c.position.x > 460) c.position.x = -460;
-    c.userData.m.opacity = clamp((c.position.distanceTo(E.camera.position) - 90) / 220, 0.12, 0.92);
   }
   for (const b of E.world.getObjectByName("birds").children) {
     const d = b.userData;
@@ -250,7 +249,7 @@ function lifeFrame(t, dt) {
     f.f.scale.set(s, s * 1.1, s);
     f.gl.material.opacity = 0.45 + Math.sin(t * 7 + f.f.id) * 0.12;
   }
-  if (E.flies && E.night > 0.4) {
+  if (E.flies?.material.opacity > 0.02) {
     const a = E.flies.geometry.attributes.position,
       b = E.flies.geometry.userData.base;
     for (let i = 0; i < a.count; i++)
@@ -317,7 +316,7 @@ export function mountIsland(view) {
   E.renderer.shadowMap.autoUpdate = false;
   E.scene = new T.Scene();
   E.scene.fog = new T.Fog("#8fd0ea", 900, 2400);
-  E.camera = new T.PerspectiveCamera(34, 1, 2, 6000);
+  E.camera = new T.PerspectiveCamera(38, 1, 2, 3000);
   E.hemi = new T.HemisphereLight("#d6ecff", "#71624a", 1.5);
   E.sun = sunLight(240, 0.6);
   INN.light = new T.PointLight("#ffd9a0", 0, 26, 1.4);

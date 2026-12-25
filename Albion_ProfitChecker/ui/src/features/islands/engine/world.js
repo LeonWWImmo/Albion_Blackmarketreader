@@ -42,16 +42,16 @@ import {
   parse,
   prism,
   rnd,
-  sky,
   sm,
   softTex
 } from "./base.js";
-import { islandFocus, resetCam } from "./camera.js";
+import { islandFocus, phone, resetCam } from "./camera.js";
 import { hallBuild } from "./hall.js";
 import { SIGNS } from "./labels.js";
+import { SKY, SKY_GLSL, skyDome } from "./sky.js";
 import { chest, dummy, galleon, kiosk, rabbit, rowboat } from "./models.js";
 import { sync } from "./spots.js";
-import { groundColors, paintTerrain } from "./terrain.js";
+import { FOREST, GRASS, blurRows, groundColors, groundTypes, paintTerrain } from "./terrain.js";
 
 export const BUILD = { n: 0 };
 
@@ -59,21 +59,38 @@ export const showsIsland = () => !!(E.world && E.spots && E.built === S.city && 
 
 const WATER_VERT = `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 
-const WATER_FRAG = `uniform sampler2D uH; uniform vec4 uBox; uniform float uT,uNight; uniform vec3 uDeep,uShal,uLight,uSky,uSun; varying vec3 vW;
-      float th(vec2 p){ vec2 uv=(p-uBox.xy)/uBox.zw; if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) return -4.5; return texture2D(uH,uv).r*14.-6.; }
+const WATER_FRAG = `${SKY_GLSL}
+      uniform sampler2D uH; uniform vec4 uBox; uniform float uT; uniform vec3 uDeep,uShal,uLight; varying vec3 vW;
+      /* height of the ground and how near the land is */
+      vec2 th(vec2 p){ vec2 uv=(p-uBox.xy)/uBox.zw; if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) return vec2(-4.5,0.); vec4 t=texture2D(uH,uv); return vec2(t.r*14.-6.,t.g); }
       vec2 wv(vec2 p,vec2 d,float f,float s){ float a=dot(p,d)*f+uT*s; return d*f*cos(a); }
-      void main(){ vec2 p=vW.xz; float d=-th(p);
+      float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y); }
+      void main(){ vec2 p=vW.xz; vec3 v=cameraPosition-vW; float dist=length(v); v/=dist; float out_=distance(p,uFar.xy), fade=smoothstep(uFar.z,uFar.w,out_);
+        vec2 bed=th(p); float d=-bed.x, big=ns(p*.018+uT*.02), fine=ns(p*.23+vec2(uT*.35,-uT*.22));
         vec2 g=wv(p,normalize(vec2(.8,.6)),.21,1.3)*.5+wv(p,normalize(vec2(-.5,.9)),.33,1.7)*.35+wv(p,normalize(vec2(.3,-.95)),.57,2.3)*.2+wv(p,normalize(vec2(-.9,-.2)),.91,2.9)*.12;
-        g*=mix(1.,.14,smoothstep(120.,420.,length(cameraPosition-vW)));
-        vec3 n=normalize(vec3(-g.x,1.,-g.y)), v=normalize(cameraPosition-vW);
-        float sh=smoothstep(5.,.3,d);
-        vec3 deep=vec3(.03,.16,.29), c=mix(deep,uDeep,smoothstep(14.,3.,d)); c=mix(c,uShal,sh*.75);
-        float fr=pow(1.-max(dot(n,v),0.),4.); c=mix(c,uSky*.85,fr*.6);
-        float sp=pow(max(dot(reflect(-normalize(uSun),n),v),0.),90.)*(1.-uNight*.7); c+=vec3(1.,.95,.85)*sp*.9;
-        float band=abs(d-.35-.22*sin(uT*1.2+p.x*.11+p.y*.09)); float f=smoothstep(.45,.0,band)*.35+smoothstep(.55,.0,d)*.4;
-        c=mix(c,vec3(.95,.98,1.),clamp(f,0.,.6));
-        c*=uLight; float a=mix(.94,.62,sh); a=max(a,clamp(f,0.,.6));
-        float dist=length(vW.xz-cameraPosition.xz); c=mix(c,uSky,smoothstep(700.,2000.,dist));
+        vec2 rip=vec2(ns(p*.55+uT*.5),ns(p.yx*.55-uT*.45+9.))-.5;
+        g=(g*(.35+big*.9)+rip*.4)*mix(1.,.1,smoothstep(120.,480.,dist));
+        vec3 n=normalize(vec3(-g.x,1.,-g.y)), r=reflect(-v,n);
+        /* from bright shallows over turquoise to the deep blue further out */
+        float sh=smoothstep(4.6,.2,d);
+        vec3 deep=uDeep*vec3(.34,.5,.72), c=mix(uDeep,deep,clamp(smoothstep(.45,1.5,out_/uFar.z)*.9+(big-.5)*.45,0.,1.));
+        c=mix(c,uShal,clamp(sh*sh*.8+smoothstep(.05,.95,bed.y+(big-.5)*.25)*.68,0.,.92));
+        c+=vec3(.1,.16,.15)*pow(1.-abs(fine*2.-1.),5.)*sh*.5;
+        c*=uLight;
+        float fr=.04+.96*pow(1.-max(dot(n,v),0.),4.);
+        c=mix(c,skyAt(r,max(r.y,0.)*.6),min(fr,1.)*.55);
+        float sp=max(dot(normalize(vec3(r.x,max(r.y,0.),r.z)),uSun),0.);
+        c+=uGlow*(pow(sp,24.)*.1+pow(sp,300.)*.55);
+        /* the glittering path below a low sun or the moon */
+        float path=pow(max(dot(normalize(-v.xz),normalize(uSun.xz)),0.),130.)*(.3+.7*smoothstep(70.,280.,dist))*(1.-smoothstep(.08,.3,uSun.y))*smoothstep(-.1,.8,out_/uFar.z);
+        c+=uGlow*path*(.12+1.5*smoothstep(.62,.95,ns(vec2(dot(p,vec2(uSun.z,-uSun.x))*.16,dot(p,uSun.xz)*.62)+vec2(uT*.2,uT*.9))));
+        c+=uGlow*(1.-uNight)*.2*(1.-smoothstep(120.,330.,dist))*smoothstep(.78,1.,ns(p*vec2(.7,1.1)+vec2(uT*.6,-uT*.4)))*smoothstep(.45,.75,big);
+        float wob=.22*sin(uT*1.2+p.x*.11+p.y*.09)+(fine-.5)*.5, band=abs(d-.45-wob), band2=abs(d-1.5-wob*1.6);
+        float f=smoothstep(.34,.0,band)*.5+smoothstep(.16,.0,band2)*.22*fine+smoothstep(.55,.0,d)*.42;
+        f=clamp(f,0.,.75); c=mix(c,vec3(.95,.98,1.)*uLight,f);
+        float a=max(mix(.95,.55,sh),f);
+        c=mix(c,skyAt(-v,-v.y-horizon(-v)),fade); a=mix(a,1.,fade);
         gl_FragColor=vec4(c,a);
         #include <colorspace_fragment>
       }`;
@@ -160,14 +177,15 @@ export async function buildWorld(city) {
   islandLoading();
   clearWorld();
   const m = await loadMap(city);
-  const [field, paint] = await Promise.all([rasterField(m), paintTerrain(m, 4)]);
+  const [field, types] = await Promise.all([rasterField(m), groundTypes(m)]);
   if (mine !== BUILD.n || !E.renderer) return; // another island was opened meanwhile, or the page left
   E.field = field;
   E.world = new T.Group();
   E.scene.add(E.world);
-  addGround(m, paint);
+  addGround(m, paintTerrain(m, types, 4));
   addWater(m);
   addPlants(m);
+  addMeadow(m, types);
   addDocks(m);
   for (const p of m.poi) {
     const g = poiModel(p);
@@ -188,6 +206,7 @@ export async function buildWorld(city) {
 }
 
 const SEABED = -4.55;
+const seaSize = ({ box: [x0, z0, x1, z1] }) => Math.max(x1 - x0, z1 - z0);
 /** The ground: a grid with the heights of the game's map, painted from its ground types. */
 function addGround(m, paint) {
   const tex = new T.CanvasTexture(paint);
@@ -242,12 +261,11 @@ function addGround(m, paint) {
       );
   };
   E.terrain = mesh(geo, mt, 0, 0, 0, false);
-  const floor = mesh(new T.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), mat("#2f86a3"), 0, SEABED, 0, false);
-  E.world.add(E.terrain, floor);
+  E.world.add(E.terrain);
 }
 
-/** The sea's material: colour and foam follow the heights in `heights`, laid over `box`. */
-export function waterOf(heights, box, shallow, light) {
+/** The sea's material: colour and foam follow the heights in `heights`, laid over `box`; it ends as `far` says (sky.js). */
+export function waterOf(heights, box, shallow, light, far) {
   heights.magFilter = heights.minFilter = T.LinearFilter;
   heights.needsUpdate = true;
   return new T.ShaderMaterial({
@@ -256,34 +274,47 @@ export function waterOf(heights, box, shallow, light) {
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
     uniforms: {
+      ...SKY,
+      uFar: { value: far },
       uT: U.t,
       uH: { value: heights },
       uBox: { value: box },
-      uDeep: { value: new T.Color("#2a8fb6") },
+      uDeep: { value: new T.Color("#1a93b8") },
       uShal: { value: new T.Color(shallow) },
-      uLight: { value: light },
-      uSky: { value: sky },
-      uNight: { value: 0 },
-      uSun: { value: new T.Vector3(0, 1, 0) }
+      uLight: { value: light }
     }
   });
 }
 
+/** A round piece of sea as big as `far` says. */
+export function seaDisc({ x, y, w }, material, height) {
+  const disc = new T.Mesh(new T.CircleGeometry(w, 72).rotateX(-Math.PI / 2), material);
+  disc.position.set(x, height, y);
+  disc.renderOrder = material.transparent ? 2 : 0;
+  return disc;
+}
+
 function addWater(m) {
+  const { x, z } = islandFocus(),
+    ext = seaSize(m),
+    far = new T.Vector4(x, z, ext * 0.8, ext * 1.55);
   const px = new Uint8Array(E.field.h.length * 4);
+  // green: how near the land is, for a wide band of bright water around it
+  let near = Float32Array.from(E.field.h, (h) => (h > 0 ? 1 : 0));
+  for (let pass = 0; pass < 2; pass++) near = blurRows(blurRows(near, E.field.W, E.field.Hh), E.field.Hh, E.field.W);
   E.field.h.forEach((h, i) => {
     px[i * 4] = depthByte(h);
+    px[i * 4 + 1] = Math.sqrt(near[i]) * 255;
     px[i * 4 + 3] = 255;
   });
   E.water = waterOf(
     new T.DataTexture(px, E.field.W, E.field.Hh),
     new T.Vector4(-E.field.W / 2, -E.field.Hh / 2, E.field.W, E.field.Hh),
     SHALLOW[m.biome],
-    new T.Color(1, 1, 1)
+    new T.Color(1, 1, 1),
+    far
   );
-  const water = new T.Mesh(new T.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), E.water);
-  water.renderOrder = 2;
-  E.world.add(water);
+  E.world.add(seaDisc(far, E.water, 0), seaDisc(far, mat("#1f7f98"), SEABED), skyDome(far));
 }
 
 /** Trees, bushes and rocks, one mesh each; fireflies for the night. */
@@ -347,9 +378,78 @@ function addPlants(m) {
   fg.userData.base = at.slice();
   E.flies = new T.Points(
     fg,
-    new T.PointsMaterial({ map: softTex, color: "#e9ff8a", size: 2.2, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })
+    new T.PointsMaterial({ map: softTex, size: 2.2, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 })
   );
   E.world.add(E.flies);
+}
+
+/** Grass tufts and flowers on the open ground, one mesh each; they only move on the graphics card. */
+function addMeadow(m, types) {
+  const [w, h] = m.raster.grid,
+    M4 = new T.Matrix4(),
+    Q = new T.Quaternion(),
+    V1 = new T.Vector3(),
+    Sc = new T.Vector3(),
+    C = new T.Color(),
+    up = new T.Vector3(0, 1, 0),
+    green = new T.Color(groundColors(m.biome)[0]),
+    kept = [...E.taken, ...m.poi.map((p) => [p.x, p.z, 9])],
+    spots = [],
+    want = phone() ? 2600 : 6500;
+  for (let i = 0; i < want * 6 && spots.length < want; i++) {
+    const px = Math.random() * w,
+      py = Math.random() * h,
+      type = types[(py | 0) * w + (px | 0)],
+      x = E.field.x0 + (px / w) * (E.field.x1 - E.field.x0),
+      z = E.field.z1 - (py / h) * (E.field.z1 - E.field.z0);
+    if ((type !== GRASS && type !== FOREST) || kept.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) continue;
+    const y = hAt(x, z);
+    if (y > 0.8 && Math.abs(hAt(x + 1.5, z) - y) + Math.abs(hAt(x, z + 1.5) - y) < 1.6) spots.push([wx(x), y, wz(z)]);
+  }
+  // three blades, dark at the root
+  const blades = new T.BufferGeometry(),
+    P3 = [],
+    N = [],
+    K = [];
+  for (let b = 0; b < 3; b++) {
+    const a = b * 2.1,
+      [c, s] = [Math.cos(a), Math.sin(a)];
+    P3.push(c * 0.3, 0, s * 0.3, -c * 0.3, 0, -s * 0.3, s * 0.45, 1, -c * 0.45);
+    for (const k of [0.85, 0.85, 1.4]) {
+      N.push(0, 1, 0);
+      K.push(k, k, k);
+    }
+  }
+  for (const [name, list] of [["position", P3], ["normal", N], ["color", K]]) blades.setAttribute(name, new T.Float32BufferAttribute(list, 3));
+  const leaf = sway(new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })),
+    wind = leaf.onBeforeCompile;
+  leaf.onBeforeCompile = (sh) => {
+    wind(sh);
+    // lit like the ground it stands on, from both sides
+    sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", "vec3 normal=normalize(vNormal), nonPerturbedNormal=normal;");
+  };
+  const grass = new T.InstancedMesh(blades, leaf, spots.length);
+  spots.forEach(([x, y, z], i) => {
+    const s = rnd(0.6, 1.4);
+    grass.setMatrixAt(i, M4.compose(V1.set(x, y - 0.08, z), Q.setFromAxisAngle(up, rnd(0, 6)), Sc.set(s, s * rnd(0.8, 1.2), s)));
+    grass.setColorAt(i, C.copy(green).offsetHSL(rnd(-0.03, 0.04), rnd(0, 0.12), rnd(0, 0.09)));
+  });
+  // flowers stand in small groups of one colour
+  const beds = Math.min(46, spots.length),
+    flowers = new T.InstancedMesh(gIco(1, 0), sway(new T.MeshLambertMaterial({ flatShading: true })), beds * 7);
+  for (let i = 0; i < beds; i++) {
+    const [x, , z] = spots[(i * 137) % spots.length],
+      color = ["#fff6e0", "#ffd84a", "#c58bff", "#ff7f8e", "#7fb8ff"][i % 5];
+    for (let k = 0; k < 7; k++) {
+      const X = x + rnd(-2.6, 2.6),
+        Z = z + rnd(-2.6, 2.6),
+        s = rnd(0.26, 0.42);
+      flowers.setMatrixAt(i * 7 + k, M4.compose(V1.set(X, hW(X, Z) + rnd(0.6, 1), Z), Q.identity(), Sc.set(s, s * 0.7, s)));
+      flowers.setColorAt(i * 7 + k, C.set(color));
+    }
+  }
+  grass.receiveShadow = flowers.receiveShadow = true;
+  E.world.add(grass, flowers);
 }
 
 /** Landing stages, and arched bridges where the ground is high on both sides. */
@@ -834,8 +934,7 @@ function addSky() {
   for (let i = 0; i < 7; i++) {
     const c = new T.Group(),
       n = 3 + ((Math.random() * 3) | 0),
-      cm = new T.MeshLambertMaterial({ color: "#ffffff", flatShading: true, transparent: true, depthWrite: false });
-    c.userData.m = cm;
+      cm = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // the sky has painted ones, these cast the shadows
     for (let k = 0; k < n; k++) {
       const s = rnd(4.5, 8);
       const b = ball(s, cm, k * s * 0.9 - n * 3, rnd(-1, 2), rnd(-4, 4), 1);
@@ -875,7 +974,7 @@ function addSky() {
     const sp = new Float32Array(900 * 3);
     for (let i = 0; i < 900; i++) {
       const a = rnd(0, 6.283),
-        e = rnd(0.08, 1.45),
+        e = rnd(-0.1, 1.45),
         r = 1900;
       sp[i * 3] = Math.cos(a) * Math.cos(e) * r;
       sp[i * 3 + 1] = Math.sin(e) * r;
