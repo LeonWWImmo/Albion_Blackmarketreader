@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSeo } from "../shared/seo/useSeo";
 import { assetUrl, assets, CommunityTile, DemoVideo } from "@shared/index";
+import { previewSrcSet } from "@shared/assets/assets";
 import { premiumVisible } from "@shared/premium/premium";
 import { LandingPremium } from "./LandingPremium";
 import "./landing.css";
@@ -105,9 +106,9 @@ export function LandingPage() {
     []
   );
 
-  const heroDesktop = assetUrl("picture/hero-forge-1280.jpg");
-  const heroMobile = assetUrl("picture/hero-forge-768.jpg");
-  const heroOriginal = assetUrl("picture/hero-forge.jpg");
+  const heroDesktop = assetUrl("picture/hero-forge-1280.webp");
+  const heroMobile = assetUrl("picture/hero-forge-768.webp");
+  const heroOriginal = assetUrl("picture/hero-forge.webp");
   const heroSrcSet = `${heroMobile} 768w, ${heroDesktop} 1280w, ${heroOriginal} 1672w`;
 
 
@@ -322,7 +323,7 @@ export function LandingPage() {
                 aria-label="Zoom Blackmarket Crafter tool preview"
                 onClick={() => setZoomSrc(assets.bmCrafterPreview)}
               >
-                <img className="mockup-preview" src={assets.bmCrafterPreview} alt="Blackmarket Crafter full tool preview" />
+                <img className="mockup-preview" src={assets.bmCrafterPreview} srcSet={previewSrcSet(assets.bmCrafterPreview)} sizes="(max-width: 768px) 92vw, 640px" alt="Blackmarket Crafter full tool preview" />
               </button>
             </div>
           </div>
@@ -446,6 +447,8 @@ export function LandingPage() {
                 <img
                   className="zoomable"
                   src={assetUrl("picture/Silver-dashboard.webp")}
+                  srcSet={previewSrcSet(assetUrl("picture/Silver-dashboard.webp"))}
+                  sizes="(max-width: 768px) 92vw, 640px"
                   loading="lazy"
                   decoding="async"
                   alt="Blackmarket Flipper silver profit"
@@ -457,6 +460,8 @@ export function LandingPage() {
                 <img
                   className="zoomable"
                   src={assetUrl("picture/Profit-Dashboard.webp")}
+                  srcSet={previewSrcSet(assetUrl("picture/Profit-Dashboard.webp"))}
+                  sizes="(max-width: 768px) 92vw, 640px"
                   loading="lazy"
                   decoding="async"
                   alt="Blackmarket Flipper percent profit"
@@ -512,6 +517,10 @@ export function LandingPage() {
                           <img
                             className="zoomable"
                             src={slide.image}
+                            srcSet={slide.image.endsWith(".webp") ? previewSrcSet(slide.image) : undefined}
+                            sizes="(max-width: 768px) 92vw, 640px"
+                            loading="lazy"
+                            decoding="async"
                             alt={`${slide.title} preview`}
                             onClick={(event) => setZoomSrc((event.currentTarget as HTMLImageElement).src)}
                           />

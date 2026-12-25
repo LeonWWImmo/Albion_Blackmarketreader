@@ -78,5 +78,6 @@ const TIER_PREFIX = /^(Beginner's|Novice's|Journeyman's|Adept's|Expert's|Master'
 /** "Adept's Bag" -> "Bag", for a family shown once across all its tiers. */
 export const baseName = (name: string) => name.replace(TIER_PREFIX, "");
 
-export const iconUrl = (id: string, quality = 1) =>
-  `https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png${quality > 1 ? `?quality=${quality}` : ""}`;
+/** An item's picture from Albion's render service: 96 px (sharp up to 48 CSS px on a 2x screen) is a fifth of the full 217 px in bytes. */
+export const iconUrl = (id: string, quality = 1, size = 96) =>
+  `https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=${size}${quality > 1 ? `&quality=${quality}` : ""}`;

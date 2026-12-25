@@ -10,8 +10,8 @@ import "./searchBox.css";
 
 type Props = {
   index: ItemIndex | null;
-  /** hero: the big search on /prices; compact: an item page on a phone; bar: a tool's header */
-  size: "hero" | "compact" | "bar";
+  /** hero: the big search on /prices; bar: a tool's header */
+  size: "hero" | "bar";
 };
 
 /** Item search as a combobox: type, arrow through the hits, Enter opens one. "/" focuses it from anywhere. */
@@ -69,7 +69,7 @@ export function SearchBox({ index, size }: Props) {
           aria-autocomplete="list"
           aria-activedescendant={showList && hits[active] ? `${listId}-${active}` : undefined}
           aria-label="Search an item"
-          placeholder={size === "hero" ? (index ? `Search ${index.items.length.toLocaleString("en-US")} items…` : "Loading items…") : size === "bar" ? "Price of any item" : "Search another item…"}
+          placeholder={size === "hero" ? (index ? `Search ${index.items.length.toLocaleString("en-US")} items…` : "Loading items…") : "Price of any item"}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -81,7 +81,7 @@ export function SearchBox({ index, size }: Props) {
           autoComplete="off"
           spellCheck={false}
         />
-        {size !== "compact" ? <kbd aria-hidden="true">/</kbd> : null}
+        <kbd aria-hidden="true">/</kbd>
       </div>
       {showList ? (
         <ul className="pc-search-list" role="listbox" id={listId}>

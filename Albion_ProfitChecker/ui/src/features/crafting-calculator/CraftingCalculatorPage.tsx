@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSPr
 import { blackMarketResultsFiles, parseRegion, type RegionId } from "@shared/region/regions";
 import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { useSearchParams } from "react-router-dom";
-import { assetUrl, onItemIconError } from "@shared/assets/assets";
+import { itemIcon, assetUrl, onItemIconError } from "@shared/assets/assets";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
@@ -1565,7 +1565,7 @@ export function CraftingCalculatorPage() {
       label: `${selectedItem?.name || "Item"} ${selectedRow.uid} breakdown`,
       props: {
         itemName: selectedItem?.name || "Item",
-        iconSrc: selectedItem ? `/itemicons/T4_${selectedItem.id}.png` : assetUrl("picture/accountsymbol.png"),
+        iconSrc: selectedItem ? itemIcon(`T4_${selectedItem.id}`) : assetUrl("picture/accountsymbol.png"),
         tierLabel: selectedRow.uid,
         profit: { text: typeof view.profit === "number" ? formatNumber(view.profit) : "-", tone: tone(view.profit) },
         gain: { text: typeof view.gain === "number" ? `${view.gain.toFixed(1)}%` : "-", tone: tone(view.gain) },
@@ -1679,7 +1679,7 @@ export function CraftingCalculatorPage() {
             <div className="cc-phone-head">
             <button type="button" className="cc-phone-item" onClick={() => setPickerOpen(true)} aria-label={`Change item (current: ${selectedItem?.name || "none"})`}>
               <img
-                src={selectedItem ? `/itemicons/T4_${selectedItem.id}.png` : assetUrl("picture/accountsymbol.png")}
+                src={selectedItem ? itemIcon(`T4_${selectedItem.id}`) : assetUrl("picture/accountsymbol.png")}
                 onError={onItemIconError}
                 alt=""
               />
@@ -1821,7 +1821,7 @@ export function CraftingCalculatorPage() {
               <button type="button" className="cc-item-pick" onClick={() => setPickerOpen(true)} title="Change item" aria-label={`Change item (current: ${selectedItem?.name || "none"})`}>
                 <img
                   className="cc-item-image"
-                  src={selectedItem ? `/itemicons/T4_${selectedItem.id}.png` : assetUrl("picture/accountsymbol.png")}
+                  src={selectedItem ? itemIcon(`T4_${selectedItem.id}`) : assetUrl("picture/accountsymbol.png")}
                   onError={onItemIconError}
                   alt="item"
                 />
@@ -1877,23 +1877,6 @@ export function CraftingCalculatorPage() {
                 <LiveModeSwitch mode={live.mode} setMode={live.setMode} status={live.status} />
               </div>
             ) : null}
-            <input
-              className="detail-input in-topbar"
-              list="cc-item-suggestions"
-              value={searchTerm}
-              onChange={(e) => onSearchInput(e.target.value)}
-              onBlur={onSearchCommit}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") onSearchCommit();
-              }}
-              placeholder="Search by item name"
-            />
-            <datalist id="cc-item-suggestions">
-              {searchSuggestions.map((value) => (
-                <option key={value} value={value} />
-              ))}
-            </datalist>
-
             <div className="cc-grid-2">
               <div>
                 <div className="cc-caption">{isBlackMarketSell ? "Black Market Value" : "Market Value"}</div>

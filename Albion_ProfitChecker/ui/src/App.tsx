@@ -37,11 +37,31 @@ const GuildStartPage = lazy(() => import("./features/guild").then((m) => ({ defa
 const GuildPage = lazy(() => import("./features/guild").then((m) => ({ default: m.GuildPage })));
 const BattlePage = lazy(() => import("./features/guild").then((m) => ({ default: m.BattlePage })));
 
+/** Each tool's code, asked for while the pointer rests on its row in the rail: the page is there on click. */
+const TOOL_CODE: Record<string, () => Promise<unknown>> = {
+  "/crafting-calculator": () => import("./features/crafting-calculator"),
+  "/bm-crafter": () => import("./features/bm-crafter"),
+  "/refining-calculator": () => import("./features/refining-calculator"),
+  "/food-potion-crafter": () => import("./features/food-potion-crafter"),
+  "/focus-planner": () => import("./features/focus-planner"),
+  "/city-crafter": () => import("./features/city-crafter"),
+  "/city-flipper": () => import("./features/city-flipper"),
+  "/enchant-flipper": () => import("./features/enchant-flipper"),
+  "/gold-tracker": () => import("./features/gold-tracker"),
+  "/loot-split": () => import("./features/loot-split"),
+  "/prices": () => import("./features/price-checker"),
+  "/islands": () => import("./features/islands/IslandsPage"),
+  "/guild": () => import("./features/guild"),
+  "/dashboard": () => import("./features/dashboard"),
+  "/premium": () => import("./pages/PremiumPage")
+};
+const preloadTool = (path: string) => void TOOL_CODE[path]?.().catch(() => undefined);
+
 export function App() {
   const { pathname } = useLocation();
   return (
     <>
-      <ToolRail />
+      <ToolRail onAim={preloadTool} />
       <PageErrorBoundary resetKey={pathname}>
         <Suspense fallback={null}>
           <Routes>

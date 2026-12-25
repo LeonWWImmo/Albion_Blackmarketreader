@@ -123,7 +123,7 @@ export function PriceCheckerPage() {
                     setShowAll(false);
                   }}
                 >
-                  <img src={iconUrl(c.icon)} alt="" loading="lazy" width={56} height={56} onError={onIconError} />
+                  <img src={iconUrl(c.icon, 1, 128)} alt="" loading="lazy" width={56} height={56} onError={onIconError} />
                   <b>{c.label}</b>
                   <small>{counts.get(c.key) ?? "…"}</small>
                 </button>
@@ -133,7 +133,7 @@ export function PriceCheckerPage() {
               <div className="pc-family-grid">
                 {(showAll ? browse : browse.slice(0, BROWSE_FIRST)).map(({ lead, tiers }) => (
                   <Link key={lead.id} to={itemPath(lead)} className="pc-family">
-                    <img src={iconUrl(lead.id)} alt="" loading="lazy" width={64} height={64} onError={onIconError} />
+                    <img src={iconUrl(lead.id, 1, 128)} alt="" loading="lazy" width={64} height={64} onError={onIconError} />
                     <b>{tiers.length > 1 ? baseName(lead.name) : lead.name}</b>
                     <small>{tiers.length > 1 ? `T${tiers[0]}–T${tiers[tiers.length - 1]}` : tiers.length ? `T${tiers[0]}` : ""}</small>
                   </Link>

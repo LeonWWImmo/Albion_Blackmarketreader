@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { assetUrl, onItemIconError } from "@shared/assets/assets";
+import { itemIcon, assetUrl, onItemIconError } from "@shared/assets/assets";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
@@ -36,7 +36,7 @@ const PRICE_STORAGE_KEY = "food-potion-prices-v1";
 
 function iconUrl(itemId: string): string {
   // Enchanted food shares the base item's icon (the @N variants are our synthetic ids).
-  return `/itemicons/${itemId.replace(/@\d+$/, "")}.png`;
+  return itemIcon(itemId.replace(/@\d+$/, ""));
 }
 
 /** Fish sauce used to enchant food: enchant level → sauce item. Fish sauce IS subject to the return rate. */
@@ -764,15 +764,6 @@ export function FoodPotionCrafterPage() {
                     .{e}
                   </button>
                 ))}
-              </div>
-            </div>
-          ) : null}
-          {mode === "scanner" ? (
-            <div className="fp-field fp-field-wide in-topbar">
-              <label>Search</label>
-              <div className="search-field">
-                <input type="search" value={filters.searchTerm} onChange={(e) => filters.setSearchTerm(e.target.value)} placeholder="Recipe or ingredient" />
-                <span className="material-symbols-outlined">search</span>
               </div>
             </div>
           ) : null}

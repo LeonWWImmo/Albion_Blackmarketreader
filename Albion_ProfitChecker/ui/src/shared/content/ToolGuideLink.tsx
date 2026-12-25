@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { AuthService } from "@shared/auth/authService";
-import { TOOL_CONTENT, type ToolSlug } from "./toolContentData";
+import guideLinks from "virtual:guide-links";
+import type { ToolSlug } from "./toolContentData";
 import { useGuideDismissal } from "./useGuideDismissal";
 import "./toolGuideLink.css";
 
@@ -12,12 +13,10 @@ import "./toolGuideLink.css";
  * signed out). The guides stay reachable from the account panel and the site footer.
  */
 export function ToolGuideLink({ slug, authService }: { slug: ToolSlug; authService?: AuthService | null }) {
-  const entry = TOOL_CONTENT[slug];
+  const guide = guideLinks[slug];
   const { dismissed, dismiss } = useGuideDismissal(slug, authService ?? null);
 
-  if (!entry || dismissed) return null;
-
-  const { guide } = entry;
+  if (!guide || dismissed) return null;
 
   return (
     <div className="tool-guide-link-bar">

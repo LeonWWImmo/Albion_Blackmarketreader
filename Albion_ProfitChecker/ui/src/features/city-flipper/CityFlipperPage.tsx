@@ -146,11 +146,13 @@ export function CityFlipperPage() {
   const visible = premiumVisible();
   const { pathname } = useLocation();
   const [region, setRegion] = useRegion();
-  const { meta, layers } = useToolAccount(pathname, "city-flipper", region, setRegion);
+  // the free preview's time; with premium the snapshot's own (both: when the live prices were taken)
+  const [previewAt, setPreviewAt] = useState<string | null>(null);
+  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
+  const { meta, layers } = useToolAccount(pathname, "city-flipper", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : previewAt);
 
   const [opts, setOpts] = useSessionState<Settings>("cf-settings-2", DEFAULTS);
   const [search, setSearch] = useState("");
-  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);
   const [shown, setShown] = useState(PAGE);
@@ -285,7 +287,7 @@ export function CityFlipperPage() {
           <PlainHero />
         )}
 
-        {live.kind === "guest" || live.kind === "locked" ? <Teaser region={region} guest={live.kind === "guest"} nameOf={nameOf} /> : null}
+        {live.kind === "guest" || live.kind === "locked" ? <Teaser region={region} guest={live.kind === "guest"} nameOf={nameOf} onTime={setPreviewAt} /> : null}
         {live.kind === "loading" ? <p className="cc-note">Loading the live market…</p> : null}
         {live.kind === "error" || live.kind === "off" ? (
           <p className="cc-note">
@@ -387,10 +389,6 @@ export function CityFlipperPage() {
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="cc-field cc-search in-topbar">
-                <span>Search</span>
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Item name" />
               </label>
             </section>
 
@@ -618,7 +616,7 @@ type FlipTeaser = { city: string; pricesAt: string; cities: Array<{ city: string
  * Without premium: what each city's flips could make today and Lymhurst's best three flips, worked
  * out on the server. The rest never reaches the browser, so there is nothing to unlock here.
  */
-function Teaser({ region, guest, nameOf }: { region: string; guest: boolean; nameOf: (id: string) => string }) {
+function Teaser({ region, guest, nameOf, onTime }: { region: string; guest: boolean; nameOf: (id: string) => string; onTime: (at: string | null) => void }) {
   const [data, setData] = useState<FlipTeaser | null>(null);
   const [failed, setFailed] = useState(false);
   const now = useMemo(nowMinute, [data]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -629,12 +627,16 @@ function Teaser({ region, guest, nameOf }: { region: string; guest: boolean; nam
     setFailed(false);
     fetch(`/api/market/teaser?region=${region}&tool=flips`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((body: FlipTeaser) => alive && setData(body))
+      .then((body: FlipTeaser) => {
+        if (!alive) return;
+        setData(body);
+        onTime(body.pricesAt);
+      })
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, [region]);
+  }, [region, onTime]);
 
   const href = guest ? `/login?next=${encodeURIComponent("/city-flipper")}` : "/premium";
   if (failed)

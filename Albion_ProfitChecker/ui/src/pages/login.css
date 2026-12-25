@@ -18,7 +18,7 @@ body.login-body {
     radial-gradient(ellipse 60% 55% at 12% 78%, rgba(255, 122, 47, 0.28) 0%, transparent 62%),
     radial-gradient(ellipse 55% 45% at 88% 16%, rgba(74, 116, 201, 0.2) 0%, transparent 65%),
     linear-gradient(to bottom, rgba(6, 8, 14, 0.22), rgba(5, 7, 12, 0.62)),
-    url("/picture/hero-forge.jpg");
+    url("/picture/hero-forge.webp");
   background-size: cover;
   background-position: center;
   z-index: -2;
@@ -209,7 +209,7 @@ body.login-body {
       radial-gradient(ellipse 60% 55% at 12% 78%, rgba(255, 122, 47, 0.28) 0%, transparent 62%),
       radial-gradient(ellipse 55% 45% at 88% 16%, rgba(74, 116, 201, 0.2) 0%, transparent 65%),
       linear-gradient(to bottom, rgba(6, 8, 14, 0.22), rgba(5, 7, 12, 0.62)),
-      url("/picture/hero-forge-768.jpg");
+      url("/picture/hero-forge-768.webp");
   }
 }
 

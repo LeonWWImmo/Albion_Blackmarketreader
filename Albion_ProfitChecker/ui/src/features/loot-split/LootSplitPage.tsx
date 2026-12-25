@@ -559,7 +559,7 @@ export function LootSplitPage() {
                       {v.id ? (
                         <>
                           <img
-                            src={`https://render.albiononline.com/v1/item/${v.id}.png${v.quality > 1 ? `?quality=${v.quality}` : ""}`}
+                            src={`https://render.albiononline.com/v1/item/${v.id}.png?size=128${v.quality > 1 ? `&quality=${v.quality}` : ""}`}
                             alt=""
                             onLoad={(e) => e.currentTarget.classList.add("is-loaded")}
                             onError={(e) => e.currentTarget.classList.add("is-failed")}

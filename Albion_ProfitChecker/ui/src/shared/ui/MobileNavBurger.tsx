@@ -1,7 +1,8 @@
-import { useState, type CSSProperties } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { isActiveTab, leavesDashboard, toolTabs } from "./toolTabs";
+import { TOOL_ICONS } from "./toolIcons";
 import "./mobileNavBurger.css";
 
 /**
@@ -32,16 +33,26 @@ export function MobileNavBurger({ accent }: { accent?: string }) {
                     ×
                   </button>
                 </div>
-                {toolTabs().map((tool) => (
-                  <Link
-                    key={tool.to}
-                    to={tool.to}
-                    reloadDocument={leavesDashboard(pathname)}
-                    className={`mnav-item ${isActiveTab(tool.to, pathname) ? "active" : ""}${tool.premium ? " is-premium" : ""}`}
-                    onClick={() => setOpen(false)}
-                  >
-                    {tool.label}
-                  </Link>
+                {toolTabs().map((tool, i, all) => (
+                  <Fragment key={tool.to}>
+                    {tool.group && tool.group !== all[i - 1]?.group ? <span className="mnav-group">{tool.group}</span> : null}
+                    <Link
+                      to={tool.to}
+                      reloadDocument={leavesDashboard(pathname)}
+                      className={`mnav-item ${isActiveTab(tool.to, pathname) ? "active" : ""}${tool.premium ? " is-premium" : ""}`}
+                      onClick={() => setOpen(false)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        {TOOL_ICONS[tool.to] ?? <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />}
+                      </svg>
+                      {tool.label}
+                      {tool.premium && tool.group ? (
+                        <svg className="mnav-crown" viewBox="0 0 24 24" role="img" aria-label="Premium">
+                          {TOOL_ICONS["/premium"]}
+                        </svg>
+                      ) : null}
+                    </Link>
+                  </Fragment>
                 ))}
                 {/* Tool pages hide the floating Discord tile on phones (it shares the corner with the
                     filter button), so the community link lives here instead. */}
@@ -51,6 +62,9 @@ export function MobileNavBurger({ accent }: { accent?: string }) {
                   className={`mnav-item mnav-item-community ${pathname === "/community" ? "active" : ""}`}
                   onClick={() => setOpen(false)}
                 >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7L8 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" />
+                  </svg>
                   Discord
                 </Link>
               </nav>

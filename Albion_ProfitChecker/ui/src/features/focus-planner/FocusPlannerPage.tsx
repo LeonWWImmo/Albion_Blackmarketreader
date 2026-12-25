@@ -19,7 +19,7 @@ import { CRAFT_CITIES, type CityCraftRow, type MatFrom, type SellMode } from "..
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "../city-crafter/core/quality";
 import { CraftDetail } from "../city-crafter/CraftDetail";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
+import { Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, signedIn, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
 import { computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
 import { SpecsModal } from "../crafting-calculator/specs/SpecsModal";
 import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs";
@@ -48,6 +48,7 @@ type PreviewLine = {
 };
 /** The free preview, as /api/market/teaser?tool=focus sends it (api/_lib/focusTeaser.js). */
 type FocusTeaser = {
+  pricesAt: string;
   count: number;
   plans: Array<{ budget: number; total: number; used: number; crafts: number; lineCount: number; top: PreviewLine[] }>;
 };
@@ -56,7 +57,10 @@ export function FocusPlannerPage() {
   const visible = premiumVisible();
   const { pathname } = useLocation();
   const [region, setRegion] = useRegion();
-  const { meta, layers } = useToolAccount(pathname, "focus-planner", region, setRegion);
+  // the free preview's time; with premium the snapshot's own (both: when the live prices were taken)
+  const [previewAt, setPreviewAt] = useState<string | null>(null);
+  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
+  const { meta, layers } = useToolAccount(pathname, "focus-planner", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : previewAt);
   const festivities = useFestivities(region);
   const journals = useJournals(region);
 
@@ -77,7 +81,6 @@ export function FocusPlannerPage() {
   const [shown, setShown] = useState(MORE);
   const [showSpecs, setShowSpecs] = useState(false);
 
-  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
   const [recipes, setRecipes] = useState<BmRecipe[]>([]);
   const [daily, setDaily] = useState<DailyPrices | null>(null);
 
@@ -109,7 +112,8 @@ export function FocusPlannerPage() {
     let alive = true;
     setLive({ kind: "loading" });
     void loadLive(region).then((status) => alive && setLive(status));
-    void loadRecipes().then((list) => alive && setRecipes(list));
+    // without a sign-in there is only the server's preview: it needs no recipes and no daily prices
+    void signedIn().then((yes) => yes && alive && loadRecipes().then((list) => alive && setRecipes(list)));
     return () => {
       alive = false;
     };
@@ -120,7 +124,7 @@ export function FocusPlannerPage() {
     setDaily(null);
     if (!visible || dataMode === "live") return;
     let alive = true;
-    void loadDaily(region).then((data) => alive && setDaily(data));
+    void signedIn().then((yes) => yes && alive && loadDaily(region).then((data) => alive && setDaily(data)));
     return () => {
       alive = false;
     };
@@ -200,7 +204,7 @@ export function FocusPlannerPage() {
 
       <main className="cc-main">
         {live.kind === "guest" || live.kind === "locked" ? (
-          <Teaser region={region} guest={live.kind === "guest"} />
+          <Teaser region={region} guest={live.kind === "guest"} onTime={setPreviewAt} />
         ) : live.kind === "error" ? (
           <section className="cc-gate">
             <span className="cc-kicker">✦ Focus Planner</span>
@@ -426,7 +430,7 @@ function PlanTable({ lines, plan = false, href, open, setOpen, sell, now, usageF
  * worked out on the server (live prices, no specs, sold as Normal). The rest never reaches the
  * browser, so there is nothing to unlock here.
  */
-function Teaser({ region, guest }: { region: string; guest: boolean }) {
+function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onTime: (at: string | null) => void }) {
   const [data, setData] = useState<FocusTeaser | "failed" | null>(null);
   const [budget, setBudget] = useState(BUDGETS[0]);
 
@@ -435,12 +439,16 @@ function Teaser({ region, guest }: { region: string; guest: boolean }) {
     setData(null);
     fetch(`/api/market/teaser?region=${region}&tool=focus`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((body: FocusTeaser) => alive && setData(body))
+      .then((body: FocusTeaser) => {
+        if (!alive) return;
+        setData(body);
+        onTime(body.pricesAt);
+      })
       .catch(() => alive && setData("failed"));
     return () => {
       alive = false;
     };
-  }, [region]);
+  }, [region, onTime]);
 
   const href = guest ? `/login?next=${encodeURIComponent("/focus-planner")}` : "/premium";
   const cta = (

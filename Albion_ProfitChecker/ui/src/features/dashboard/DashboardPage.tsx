@@ -20,6 +20,7 @@ import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { baseName, nameMap } from "@shared/albion/itemNames";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
+import { itemIcon } from "@shared/assets/assets";
 
 type Region = RegionId;
 type City = "ALL" | "Lymhurst" | "Martlock" | "Fort Sterling" | "Thetford" | "Bridgewatch" | "Caerleon";
@@ -122,7 +123,7 @@ function toPhoneDeal(item: ResultItem, key: string): PhoneDeal {
     tierLabel: `${getItemTier(item.id) || "T?"}${enchant ? `.${enchant}` : ""}`,
     enchant,
     // Only the T4 icon of each item ships with the site; the tier is shown as a chip instead.
-    iconSrc: `/itemicons/T4_${base}.png`,
+    iconSrc: itemIcon(`T4_${base}`),
     city: item.city,
     cityCrest: smallCrestFor(item.city),
     buy: Number(item.lym || 0),
@@ -384,9 +385,7 @@ export function DashboardPage() {
   const [toastVisible, setToastVisible] = useState(false);
   const [showPremiumPreview, setShowPremiumPreview] = useState(false);
   const [visibleCount, setVisibleCount] = useState(CARD_BATCH_SIZE);
-  const [topbarHidden, setTopbarHidden] = useState(false);
   const cardsSentinelRef = useRef<HTMLDivElement | null>(null);
-  const lastScrollYRef = useRef(0);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
   const chartPanelRef = useRef<HTMLElement | null>(null);
@@ -676,30 +675,6 @@ export function DashboardPage() {
     return () => observer.disconnect();
   }, [visibleCount, cardsItems.length]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentY = window.scrollY || 0;
-      const hero = document.querySelector(".dash-hero") as HTMLElement | null;
-      const heroTrigger = hero ? hero.offsetTop + hero.offsetHeight * 0.65 : 260;
-      const delta = currentY - lastScrollYRef.current;
-      const scrollingDown = delta > 4;
-      const scrollingUp = delta < -4;
-      const beyondHero = currentY > heroTrigger;
-
-      if (beyondHero && scrollingDown) {
-        setTopbarHidden(true);
-      } else if (scrollingUp || !beyondHero) {
-        setTopbarHidden(false);
-      }
-
-      lastScrollYRef.current = currentY;
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   function applyFilters() {
     const nextProfit = parseNumericInput(minProfitDraft);
     const nextCost = parseNumericInput(maxCostDraft);
@@ -840,29 +815,26 @@ export function DashboardPage() {
           void onRegionSave(next);
         }}
       />
-      <div className="page">
-      <header className={`topbar ${topbarHidden ? "topbar-hidden" : ""}`}>
+      <header className="bm-header">
         <MobileNavBurger accent="var(--fx-accent)" />
-        <a className="topbar-brand" href="/">
-          <img src={assetUrl("picture/testo ohne background.png")} alt="Logo" className="topbar-logo" />
-          <span className="topbar-title">Blackmarket Reader</span>
-        </a>
-        <ToolTitle />
-        <div className="topbar-search">
+        <div className="bm-header-row">
+          <div className="bm-brand">
+            <div className="bm-brand-home">Blackmarket Reader</div>
+            <ToolTitle />
+          </div>
           <ToolSearch placeholder="Search markets" value={searchTerm} onChange={setSearchTerm} suggestions={searchSuggestions} />
-        </div>
-        <div className="topbar-right">
-          <div className="topbar-meta">
+          <div className="bm-meta">
             <LastUpdatedBadge stamp={stamp} />
             <RegionButton region={region} onClick={() => setShowRegionSwitch(true)} />
-          </div>
-          <div className="account-wrap">
-            <button ref={accountBtnRef} className="account-btn" onClick={() => setShowAccount(true)}>
-              <img src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="avatar" />
-            </button>
+            <div className="account-wrap">
+              <button ref={accountBtnRef} type="button" className="account-btn" aria-label="Account" onClick={() => setShowAccount(true)}>
+                <img src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="avatar" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
+      <div className="page">
 
       {user ? (
         <section
@@ -1072,7 +1044,7 @@ export function DashboardPage() {
                 <span className="premium-badge"><span className="premium-dot" />New</span>
               </div>
               <button className="premium-preview" type="button" onClick={() => setShowPremiumPreview(true)}>
-                <img src={assetUrl("picture/bm-crafter-table.webp")} alt="Blackmarket Crafter tool preview" />
+                <img loading="lazy" decoding="async" width={800} height={450} src={assetUrl("picture/bm-crafter-table-800.webp")} alt="Blackmarket Crafter tool preview" />
               </button>
               <a className="premium-button" href="/#bm-crafter-access">Crafting tools</a>
             </div>

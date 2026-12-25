@@ -23,7 +23,8 @@ function readPinned(): boolean {
  * it shows the icons, under the pointer it opens over the page, and pinned it stays open beside it.
  * Narrower touch screens have no pointer to open it: there the button at the foot opens it over the page.
  */
-export function ToolRail() {
+export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
+  const aim = useRef(0);
   const { pathname } = useLocation();
   const active = currentTool(pathname);
   const shown = Boolean(active);
@@ -124,6 +125,12 @@ export function ToolRail() {
                 to={tab.to}
                 reloadDocument={!on && leavesDashboard(pathname)}
                 aria-current={on ? "page" : undefined}
+                onPointerEnter={() => {
+                  window.clearTimeout(aim.current);
+                  // not for rows the pointer only passes; from the dashboard the page loads fresh anyway
+                  if (!on) aim.current = window.setTimeout(() => onAim?.(tab.to), 90);
+                }}
+                onPointerLeave={() => window.clearTimeout(aim.current)}
               >
                 <span className="tool-rail-icon">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

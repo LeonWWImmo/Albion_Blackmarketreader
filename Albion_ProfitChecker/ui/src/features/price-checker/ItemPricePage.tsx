@@ -109,7 +109,7 @@ function ItemView({ index, item, region, setRegion }: { index: ItemIndex; item: 
     description: `Live Albion Online price of ${item.name} in every royal city, Caerleon, Brecilien and the Black Market: the cheapest place to buy, the best place to sell and the price history.`,
     keywords: `${item.name} price, ${item.name} Albion Online, Albion Online prices, Albion Online price checker`,
     canonical: `https://blackmarketreader.com/prices/${item.slug}`,
-    ogImage: iconUrl(item.id)
+    ogImage: iconUrl(item.id, 1, 217)
   });
 
   const loading = quotes.status === "loading";
@@ -121,15 +121,12 @@ function ItemView({ index, item, region, setRegion }: { index: ItemIndex; item: 
         <Link to="/prices" className="pc-back">
           <span aria-hidden="true">←</span> Price Checker
         </Link>
-        <div className="pc-topbar-search in-topbar">
-          <SearchBox index={index} size="compact" />
-        </div>
       </div>
 
       <section className="pc-card pc-head" style={{ "--quality": QUALITIES[quality - 1].color, "--enchant": ENCHANT_COLOR[enchant] } as CSSProperties}>
         <div className="pc-head-main">
           <div className="pc-icon">
-            <img key={`${id}.${quality}`} src={iconUrl(id, quality)} alt="" width={128} height={128} onError={onIconError} />
+            <img key={`${id}.${quality}`} src={iconUrl(id, quality, 217)} alt="" width={128} height={128} onError={onIconError} />
           </div>
           <div className="pc-head-text">
             <p className="pc-head-cat">

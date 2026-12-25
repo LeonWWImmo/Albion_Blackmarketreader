@@ -13,7 +13,7 @@ function fmt(value: number): string {
 
 /** Albion CDN icon for a profession's (full) journal. */
 function journalIcon(profession: JournalProfession): string {
-  return `https://render.albiononline.com/v1/item/T4_${JOURNAL_PROFESSIONS[profession].stem}_FULL.png`;
+  return `https://render.albiononline.com/v1/item/T4_${JOURNAL_PROFESSIONS[profession].stem}_FULL.png?size=64`;
 }
 
 interface JournalControlsProps {

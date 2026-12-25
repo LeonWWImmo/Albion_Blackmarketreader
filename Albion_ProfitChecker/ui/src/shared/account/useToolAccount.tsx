@@ -24,6 +24,8 @@ import { sanitizeAvatarUrl } from "./avatarUrl";
 import { PriceCoverage } from "./PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
 import { AccountSecurity } from "./AccountSecurity";
+import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
+import { formatUpdated } from "@shared/time/lastUpdated";
 
 type Region = RegionId;
 type UserState = { id: string; email: string | null; avatar: string; region: Region | null };
@@ -55,7 +57,9 @@ export function useToolAccount(
   /** the tool's guide for the guide link, or null while it has none */
   guide: ToolSlug | null,
   region: Region,
-  setRegion: (next: Region) => void
+  setRegion: (next: Region) => void,
+  /** when the tool's prices are from (ISO), for the age beside the Region button; left out: no age */
+  updatedAt?: string | null
 ): { meta: ReactNode; layers: ReactNode; faction: Faction | null } {
   const NEXT = encodeURIComponent(path);
   const [authService, setAuthService] = useState<AuthService | null>(null);
@@ -206,6 +210,7 @@ export function useToolAccount(
 
   const meta = (
     <div className="bm-meta">
+      {updatedAt ? <LastUpdatedBadge stamp={formatUpdated(updatedAt)} /> : null}
       <RegionButton region={region} onClick={() => setShowRegionConfirm(true)} />
       <div className="account-wrap">
         <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">

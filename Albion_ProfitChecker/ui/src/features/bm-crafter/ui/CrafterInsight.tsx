@@ -1,4 +1,4 @@
-import { onItemIconError } from "@shared/assets/assets";
+import { itemIcon, onItemIconError } from "@shared/assets/assets";
 import { DailyBonusTag } from "../../../shared";
 import { normalizeItemId } from "../domain";
 import type { BmCrafterRow } from "../hooks";
@@ -37,7 +37,7 @@ export function CrafterInsight({ row, materials, artefactCost, sources }: Crafte
         <div className="side-icon" data-enchant={row?.enchant ? row.enchant : undefined}>
           <div className="side-icon-inner">
             <img
-              src={row ? `/itemicons/T4_${normalizeItemId(row.item.id)}.png` : ""}
+              src={row ? itemIcon(`T4_${normalizeItemId(row.item.id)}`) : ""}
               alt=""
               onError={onItemIconError}
             />

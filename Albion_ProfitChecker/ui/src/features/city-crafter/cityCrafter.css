@@ -241,11 +241,7 @@
 .cc-field input:focus {
   outline: none;
   border-color: rgba(var(--cc-gold-rgb), 0.7);
-}
-.cc-search {
-  flex: 1 1 180px;
-}
-.cc-search input {
+}.cc-search input {
   width: 100%;
 }
 

@@ -157,7 +157,7 @@ function Ladder({ base, from, to, quality, city, steps, nameOf, now }: LadderPro
             style={{ "--e": ENCHANT_COLOR[level], "--h": `${STEP_HEIGHT[level]}%`, "--d": `${level * 120}ms` } as CSSProperties}
           >
             {level === from ? <span className="ef-tag">Buy</span> : level === to ? <span className="ef-tag">Sell</span> : null}
-            <img src={iconUrl(idAt(base, level), quality || 1)} alt="" width={56} height={56} />
+            <img src={iconUrl(idAt(base, level), quality || 1, 128)} alt="" width={56} height={56} />
             <span className="ef-lv">.{level}</span>
             <span className="ef-pr">{step ? (step.price ? silver(step.price) : "–") : "✦"}</span>
             {step && level > from ? (
@@ -226,11 +226,13 @@ export function EnchantFlipperPage() {
   const visible = premiumVisible();
   const { pathname } = useLocation();
   const [region, setRegion] = useRegion();
-  const { meta, layers } = useToolAccount(pathname, "enchant-flipper", region, setRegion);
+  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
+  const outside = live.kind === "guest" || live.kind === "locked";
+  const teaser = useTeaser(region, outside);
+  const { meta, layers } = useToolAccount(pathname, "enchant-flipper", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : teaser && teaser !== "failed" ? teaser.pricesAt : null);
 
   const [opts, setOpts] = useSessionState<Settings>("ef-settings-2", DEFAULTS);
   const [search, setSearch] = useState("");
-  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);
   const [shown, setShown] = useState(PAGE);
@@ -294,8 +296,6 @@ export function EnchantFlipperPage() {
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setOpts((o) => ({ ...o, [key]: value }));
 
   const flips = useMemo(() => (snap ? enchantFlips(snap, { ...opts, search }, now, nameOf, opts.sort) : []), [snap, opts, search, now, nameOf]);
-  const outside = live.kind === "guest" || live.kind === "locked";
-  const teaser = useTeaser(region, outside);
 
   if (!visible) return <Navigate to="/" replace />;
 
@@ -526,10 +526,6 @@ export function EnchantFlipperPage() {
                       </option>
                     ))}
                   </select>
-                </label>
-                <label className="cc-field cc-search in-topbar">
-                  <span>Search</span>
-                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Item name" />
                 </label>
               </section>
             ) : null}

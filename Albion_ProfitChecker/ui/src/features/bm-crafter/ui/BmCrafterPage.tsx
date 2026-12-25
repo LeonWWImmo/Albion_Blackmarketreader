@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { assetUrl, onItemIconError } from "@shared/assets/assets";
+import { itemIcon, assetUrl, onItemIconError } from "@shared/assets/assets";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { premiumVisible } from "@shared/premium/premium";
@@ -681,19 +681,6 @@ export function BmCrafterPage() {
           </div>
         </div>
 
-        <div className="filter-block in-topbar">
-          <p>Search Item</p>
-          <div className="search-field">
-            <input
-              type="search"
-              placeholder="Type item name"
-              value={filters.searchTerm}
-              onChange={(e) => filters.setSearchTerm(e.target.value)}
-            />
-            <span className="material-symbols-outlined">search</span>
-          </div>
-        </div>
-
         <div className="filter-block">
           <p>Craft City</p>
           <div className="bm-city-field">
@@ -814,7 +801,7 @@ export function BmCrafterPage() {
                           <div className="item-info">
                             <div className="item-icon">
                               <img
-                                src={`/itemicons/T4_${baseId}.png`}
+                                src={itemIcon(`T4_${baseId}`)}
                                 alt=""
                                 loading="lazy"
                                 decoding="async"

@@ -1,4 +1,4 @@
-import { premiumVisible } from "@shared/premium/premium";
+import { premiumVisible } from "@shared/premium/visible";
 
 type Group = "Flipping" | "Crafting" | "Market" | "Island & guild";
 type Tab = { to: string; label: string; group?: Group; premium?: true };

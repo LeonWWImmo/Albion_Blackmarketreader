@@ -209,7 +209,7 @@
   top: calc(100% + 10px);
   left: 50%;
   right: auto;
-  width: max(100%, 400px);
+  width: max(100%, min(400px, 100vw - 24px));
   translate: -50% 0;
 }
 

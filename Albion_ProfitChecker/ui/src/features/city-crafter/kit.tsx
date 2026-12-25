@@ -6,6 +6,7 @@ import { InfoTip } from "@shared/ui/InfoTip";
 import { normalizeRecipesPayload, type BmRecipe } from "../bm-crafter";
 import { dailyFromFiles, type DailyPrices } from "./core/books";
 import type { CityCraftOptions } from "./core/cityCraft";
+import { accessToken } from "@shared/premium/premium";
 
 /**
  * The `journal` option of a craft: the silver one craft adds by filling crafting journals, priced like
@@ -62,6 +63,8 @@ export const short = (n: number) => (Math.abs(n) >= 1e6 ? `${(n / 1e6).toFixed(1
 export const age = (minutes: number) =>
   minutes < 60 ? `${Math.max(0, Math.round(minutes))} min` : minutes < 48 * 60 ? `${Math.round(minutes / 60)} h` : `${Math.round(minutes / 1440)} d`;
 export const nowMinute = () => Math.round(Date.now() / 60000);
+
+export const signedIn = () => accessToken().then(Boolean, () => false);
 
 let recipesOnce: Promise<BmRecipe[]> | null = null;
 export const loadRecipes = () =>

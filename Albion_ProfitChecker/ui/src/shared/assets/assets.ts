@@ -13,9 +13,15 @@ export const assets = {
   bmCrafterPreview: assetUrl("picture/bm-crafter-table.webp"),
   craftingCalcPreview: assetUrl("picture/crafting-calc-preview.webp"),
   refiningCalcPreview: assetUrl("picture/refining-calc-preview.webp"),
-  foodPotionCrafterPreview: assetUrl("picture/food-potion-crafter-preview.png"),
+  foodPotionCrafterPreview: assetUrl("picture/food-potion-crafter-preview.webp"),
   favicon: assetUrl("favicon.ico")
 };
+
+/** A tool preview's smaller copy (800 px, a third of the bytes) beside the full one, which the zoom opens. */
+export const previewSrcSet = (webp: string) => `${webp.replace(/\.webp$/, "-800.webp")} 800w, ${webp} 1600w`;
+
+/** One of our own item icons: 168 px WebP, made from the PNG beside it (scripts/webp-icons.py). */
+export const itemIcon = (id: string) => `/itemicons/${id}.webp`;
 
 const ALBION_CDN_BASE = "https://render.albiononline.com/v1/item";
 
@@ -32,13 +38,13 @@ export function onItemIconError(event: SyntheticEvent<HTMLImageElement>): void {
     return;
   }
   if (img.dataset.iconFallback === "placeholder") return;
-  const match = img.src.match(/\/itemicons\/([^/?#]+\.png)/);
+  const match = img.src.match(/\/itemicons\/([^/?#]+)\.webp/);
   if (!match) {
     img.dataset.iconFallback = "placeholder";
     img.src = assetUrl("picture/accountsymbol.png");
     return;
   }
   img.dataset.iconFallback = "cdn";
-  img.src = `${ALBION_CDN_BASE}/${match[1]}`;
+  img.src = `${ALBION_CDN_BASE}/${match[1]}.png?size=128`;
 }
 

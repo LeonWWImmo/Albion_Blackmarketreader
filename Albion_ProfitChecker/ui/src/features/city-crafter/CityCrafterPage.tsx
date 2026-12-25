@@ -17,7 +17,7 @@ import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
 import { CraftDetail, QuoteAge } from "./CraftDetail";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
+import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, signedIn, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
 import { CRAFT_CITIES, cityCraftRows, citySummary, worthIt, type BuyMode, type CityCraftOptions, type CityCraftRow, type MatFrom, type SellMode } from "./core/cityCraft";
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "./core/quality";
 import { applyFocusEfficiency, computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
@@ -51,7 +51,10 @@ export function CityCrafterPage() {
   const visible = premiumVisible();
   const { pathname } = useLocation();
   const [region, setRegion] = useRegion();
-  const { meta, layers } = useToolAccount(pathname, "city-crafter", region, setRegion);
+  // the free preview's time; with premium the snapshot's own (both: when the live prices were taken)
+  const [previewAt, setPreviewAt] = useState<string | null>(null);
+  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
+  const { meta, layers } = useToolAccount(pathname, "city-crafter", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : previewAt);
   const festivities = useFestivities(region);
   const journals = useJournals(region);
   // on by default here (the other tools keep theirs off): crafting fills journals anyway
@@ -77,7 +80,6 @@ export function CityCrafterPage() {
   const [shown, setShown] = useState(PAGE);
   const [showSpecs, setShowSpecs] = useState(false);
 
-  const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
   const [recipes, setRecipes] = useState<BmRecipe[]>([]);
   const [daily, setDaily] = useState<DailyPrices | null>(null);
 
@@ -109,7 +111,8 @@ export function CityCrafterPage() {
     let alive = true;
     setLive({ kind: "loading" });
     void loadLive(region).then((status) => alive && setLive(status));
-    void loadRecipes().then((list) => alive && setRecipes(list));
+    // without a sign-in there is only the server's preview: it needs no recipes and no daily prices
+    void signedIn().then((yes) => yes && alive && loadRecipes().then((list) => alive && setRecipes(list)));
     return () => {
       alive = false;
     };
@@ -120,7 +123,7 @@ export function CityCrafterPage() {
     setDaily(null);
     if (!visible || dataMode === "live") return;
     let alive = true;
-    void loadDaily(region).then((data) => alive && setDaily(data));
+    void signedIn().then((yes) => yes && alive && loadDaily(region).then((data) => alive && setDaily(data)));
     return () => {
       alive = false;
     };
@@ -265,7 +268,7 @@ export function CityCrafterPage() {
         )}
 
         {live.kind === "guest" || live.kind === "locked" ? (
-          <Teaser region={region} guest={live.kind === "guest"} />
+          <Teaser region={region} guest={live.kind === "guest"} onTime={setPreviewAt} />
         ) : live.kind === "error" ? (
           <Gate status={live} />
         ) : !book || !recipes.length ? (
@@ -328,10 +331,6 @@ export function CityCrafterPage() {
               <NumberField label="Station fee" info={INFO.stationFee} value={usageFee} onChange={setUsageFee} hint="per 100 nutrition" />
               <NumberField label="Sold / day ≥" info={INFO.minSold} value={minSold} onChange={setMinSold} />
               <NumberField label="Profit % ≥" info={INFO.minRoi} value={minRoi} onChange={setMinRoi} hint="profit per silver spent" />
-              <label className="cc-field cc-search in-topbar">
-                <span>Search</span>
-                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Item name" />
-              </label>
             </section>
 
             <section className="cc-results" aria-label={`Crafts in ${city}`}>
@@ -541,7 +540,7 @@ type TeaserCity = { city: string; count: number; topDaily: number; top: TeaserRo
  * Without premium: Lymhurst's best three crafts, worked out on the server. The rest never reaches
  * the browser, so there is nothing to unlock here; the other cities are shown locked.
  */
-function Teaser({ region, guest }: { region: string; guest: boolean }) {
+function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onTime: (at: string | null) => void }) {
   const [cities, setCities] = useState<TeaserCity[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -551,12 +550,16 @@ function Teaser({ region, guest }: { region: string; guest: boolean }) {
     setFailed(false);
     fetch(`/api/market/teaser?region=${region}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((data: { cities?: TeaserCity[] }) => alive && setCities(data.cities ?? []))
+      .then((data: { cities?: TeaserCity[]; pricesAt?: string }) => {
+        if (!alive) return;
+        setCities(data.cities ?? []);
+        onTime(data.pricesAt ?? null);
+      })
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, [region]);
+  }, [region, onTime]);
 
   if (failed) return <Gate status={{ kind: guest ? "guest" : "locked" }} />;
   if (!cities) return <p className="cc-note">Loading the market…</p>;

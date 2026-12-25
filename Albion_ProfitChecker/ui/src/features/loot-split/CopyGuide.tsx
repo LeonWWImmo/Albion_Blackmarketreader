@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Sheet } from "./Sheet";
 
-const icon = (id: string) => `https://render.albiononline.com/v1/item/${id}.png`;
+const icon = (id: string) => `https://render.albiononline.com/v1/item/${id}.png?size=96`;
 
 const CHEST = ["T6_2H_CROSSBOW", "T5_HIDE_LEVEL1@1", "T4_BAG", "T5_RUNE", "T6_MAIN_SWORD", "T4_POTION_HEAL", "T5_HEAD_LEATHER_SET2", "T6_SOUL", "", "", "", ""];
 const LOG_ROWS: [string, string, string, number][] = [

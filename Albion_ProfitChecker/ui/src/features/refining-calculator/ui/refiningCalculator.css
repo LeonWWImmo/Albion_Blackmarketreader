@@ -603,34 +603,6 @@
   text-align: right;
 }
 
-.rc-result-search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1 1 180px;
-  min-width: 0;
-  max-width: 300px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg);
-  padding: 6px 10px;
-}
-
-.rc-result-search .material-symbols-outlined {
-  color: var(--text-secondary);
-  font-size: 16px;
-}
-
-.rc-result-search input {
-  min-width: 0;
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: #e2e8f0;
-  font-size: 11px;
-}
-
 .rc-page .modal-card.rc-focus-modal {
   width: min(1040px, calc(100vw - 48px)) !important;
   max-width: none !important;
@@ -1194,18 +1166,7 @@
     display: none;
   }
 
-  body.refining-calculator-body .rc-result-search {
-    flex: 1 1 100%;
-    max-width: none;
-    height: 42px;
-    padding: 0 14px;
-  }
-
   /* 16px keeps iOS from zooming the page in when the field is focused */
-  body.refining-calculator-body .rc-result-search input {
-    font-size: 16px;
-  }
-
   body.refining-calculator-body .rc-logic-seg {
     display: flex;
     flex: 1 1 100%;

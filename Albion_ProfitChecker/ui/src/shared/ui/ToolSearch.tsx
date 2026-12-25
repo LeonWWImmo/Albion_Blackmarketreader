@@ -27,9 +27,8 @@ export function useSlashFocus(input: { current: HTMLInputElement | null }) {
 }
 
 /**
- * The search in a tool's header (toolNav.css, from 769px). A tool with a list of its own filters it
- * here; the others show ItemSearch (price-checker) in the same place. Phones keep the field in the
- * tool's filters, which wear the class "in-topbar" to disappear where this one shows.
+ * The search in a tool's header (toolNav.css): it filters the tool's own list. Tools without one show
+ * ItemSearch (price-checker) in the same place.
  */
 export function ToolSearch({ placeholder, value, onChange, suggestions, onCommit }: Props) {
   const input = useRef<HTMLInputElement>(null);
