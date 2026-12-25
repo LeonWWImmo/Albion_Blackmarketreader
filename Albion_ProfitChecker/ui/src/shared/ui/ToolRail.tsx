@@ -52,7 +52,10 @@ export function ToolRail() {
   }, [active?.to]);
 
   // on a low window the list scrolls: keep the current tool in view
-  useEffect(() => activeLink.current?.scrollIntoView({ block: "nearest" }), [active?.to]);
+  // (braces: newer browsers return a promise here, which React would take for the effect's cleanup)
+  useEffect(() => {
+    activeLink.current?.scrollIntoView({ block: "nearest" });
+  }, [active?.to]);
 
   useEffect(() => setPeek(false), [pathname, wide]);
   useEffect(() => {
