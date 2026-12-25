@@ -13,7 +13,7 @@ import { BLACK_MARKET, mergeBuyMap, mergeCities, mergeCityMap, sourceOf, useLive
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { useSeo } from "../../shared/seo/useSeo";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
-import { JournalControls, MobileNavBurger, ToolNav, NumberStepper, professionForItem, resolveJournalProfit, useJournals, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, ResponsiveFilters, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, craftBonusPercentFor, craftCategoryOf, craftCategoryLabel, nextDailyReset } from "../../shared";
+import { JournalControls, MobileNavBurger, RegionButton, ToolTitle, NumberStepper, professionForItem, resolveJournalProfit, useJournals, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, ResponsiveFilters, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, craftBonusPercentFor, craftCategoryOf, craftCategoryLabel, nextDailyReset } from "../../shared";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./craftingCalculator.css";
 import {
@@ -1583,13 +1583,10 @@ export function CraftingCalculatorPage() {
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           <div className="bm-meta">
-            <button className="bm-pill" type="button" onClick={() => setShowRegionConfirm(true)}>
-              <span className="material-symbols-outlined">language</span>
-              Region: <span>{region.toUpperCase()}</span>
-            </button>
+            <RegionButton region={region} onClick={() => setShowRegionConfirm(true)} />
             <LastUpdatedBadge stamp={craftingUpdated} />
             <div className="account-wrap">
               <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">

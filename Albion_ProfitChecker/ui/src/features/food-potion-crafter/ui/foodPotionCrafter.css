@@ -281,6 +281,13 @@ body.food-potion-crafter-body {
   }
 }
 
+/* Tablet beside the side rail: two rows, four names in one ran out of the page */
+@media (min-width: 769px) and (max-width: 900px) {
+  .fp-category-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* ---- Phone (≤640px) ---- */
 @media (max-width: 640px) {
   /* 4-tab bar was a fixed 4×150px grid (min 600px) that forced horizontal overflow. */

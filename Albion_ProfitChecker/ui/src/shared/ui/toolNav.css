@@ -1,158 +1,98 @@
-/* The tool tabs (ToolNav.tsx). The tab look itself lives with .bm-nav .nav-tab in bmCrafter.css;
-   this adds the one-line labels and the "Crafting" menu that holds the four crafting tools. */
+/* The header of a tool page beside the side rail (ToolRail.tsx): the tool's name on the left; prices'
+   age, region and account on the right, always on one line. Phones (768px and down) keep the header of
+   bmCrafter.css: burger, site name, account. */
 
-.bm-nav.bm-nav-switch .nav-tab {
-  white-space: nowrap;
+.tool-title {
+  display: none;
 }
 
-.tool-nav-menu {
-  position: relative;
-  display: inline-flex;
-}
-
-/* Eleven tabs: closer together until the screen has room for them beside the region and account */
-@media (min-width: 1101px) and (max-width: 1720px) {
-  .bm-nav.bm-nav-switch .nav-tab {
-    padding-inline: 9px;
+@media (min-width: 769px) {
+  .tool-title {
+    display: block;
+    font: 650 17px/1.2 Inter, system-ui, sans-serif;
+    letter-spacing: -0.012em;
+    color: #f1f5f9;
+    white-space: nowrap;
   }
-}
 
-/* only the family: size and weight come from .bm-nav .nav-tab, including its smaller phone sizes */
-.bm-nav button.nav-tab {
-  gap: 6px;
-  font-family: inherit;
-}
-
-.bm-nav button.nav-tab svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.15s ease;
-}
-
-.bm-nav button.nav-tab[aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-
-.tool-nav-panel {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  z-index: 1600;
-  display: grid;
-  gap: 2px;
-  width: 290px;
-  padding: 8px;
-  border-radius: 16px;
-  background: rgba(9, 14, 18, 0.98);
-  border: 1px solid rgba(var(--fx-accent-rgb, 45, 212, 191), 0.4);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-  animation: tool-nav-drop 0.15s ease both;
-}
-
-.tool-nav-panel p {
-  margin: 4px 10px 6px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(183, 247, 223, 0.55);
-}
-
-.tool-nav-panel a {
-  display: grid;
-  gap: 2px;
-  padding: 9px 12px;
-  border-radius: 11px;
-  text-decoration: none;
-  color: #e8fff6;
-}
-
-.tool-nav-panel a:hover,
-.tool-nav-panel a:focus-visible {
-  background: rgba(var(--fx-accent-rgb, 45, 212, 191), 0.12);
-  outline: none;
-}
-
-.tool-nav-panel a.is-on {
-  background: rgba(var(--fx-accent-rgb, 45, 212, 191), 0.18);
-  box-shadow: inset 3px 0 0 rgba(var(--fx-accent-rgb, 45, 212, 191), 0.9);
-}
-
-.tool-nav-panel b {
-  font-size: 14.5px;
-}
-
-.tool-nav-panel small {
-  font-size: 12px;
-  color: rgba(183, 247, 223, 0.6);
-}
-
-@keyframes tool-nav-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tool-nav-panel,
-  .bm-nav button.nav-tab svg {
-    animation: none;
-    transition: none;
-  }
-}
-
-/* Premium: a gold tab whatever the faction colour (.bm-nav .nav-tab.is-premium beats .bm-nav .nav-tab) */
-.bm-nav .nav-tab.is-premium {
-  color: #ffe7a8;
-  border-color: rgba(224, 178, 82, 0.55);
-  border-bottom-color: transparent;
-  background: linear-gradient(180deg, rgba(64, 46, 14, 0.92), rgba(28, 20, 6, 0.96));
-}
-.bm-nav .nav-tab.is-premium::before {
-  content: "✦";
-  margin-right: 6px;
-  color: #e0b252;
-}
-.bm-nav .nav-tab.is-premium:hover,
-.bm-nav .nav-tab.is-premium.active {
-  color: #fff6dc;
-  border-color: rgba(255, 231, 168, 0.85);
-  border-bottom-color: transparent;
-  background: linear-gradient(180deg, rgba(96, 68, 20, 0.96), rgba(40, 28, 8, 0.98));
-  box-shadow: inset 0 1px 0 rgba(255, 231, 168, 0.2), 0 0 16px rgba(224, 178, 82, 0.25);
-}
-
-/* a premium tool in the crafting menu */
-.tool-nav-panel a.is-premium b {
-  color: #f2cd78;
-}
-.tool-nav-panel a.is-premium b::before {
-  content: "✦ ";
-  color: #e0b252;
-}
-
-/* narrower desktops: the star alone, so the header keeps its one line (with every premium tab and
-   the longest crafting name in the dropdown, the full labels need about 1620px) */
-@media (max-width: 1640px) {
-  .bm-nav .nav-tab.is-premium .nav-tab-text {
+  /* the rail carries the logo and the site's name; the h1 stays for screen readers and crawlers */
+  .with-rail .bm-brand-home,
+  .with-rail .topbar-brand,
+  .with-rail .ob-brand {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
   }
-  .bm-nav .nav-tab.is-premium::before {
-    margin-right: 0;
-  }
-}
 
-/* a premium tab with its own mark (the City Flipper's arrows) instead of the star */
-.bm-nav .nav-tab.is-premium[data-icon]::before {
-  content: attr(data-icon);
+  .with-rail .bm-header {
+    flex: none;
+    height: 60px;
+    padding: 0 24px;
+  }
+  .with-rail .bm-header-row {
+    height: 100%;
+    flex-wrap: nowrap;
+  }
+  .with-rail .bm-header .bm-meta {
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 16px;
+    font-family: Inter, system-ui, sans-serif;
+  }
+
+  /* the prices' age: quiet text with its dot, left of the controls */
+  .with-rail .bm-header .bm-status {
+    order: -1;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    color: #94a3b8;
+  }
+  .with-rail .bm-header .bm-status-full {
+    display: none;
+  }
+  .with-rail .bm-header .bm-status-compact {
+    display: inline;
+  }
+  .with-rail .bm-header .pulse {
+    box-shadow: none;
+  }
+
+  .with-rail .bm-header .bm-pill {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9px;
+    background: transparent;
+    color: #e6edf3;
+    font: 600 13px/1 Inter, system-ui, sans-serif;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .with-rail .bm-header .bm-pill:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .with-rail .bm-header .bm-pill .material-symbols-outlined {
+    font-size: 16px;
+    color: #94a3b8;
+  }
+  .with-rail .region-word {
+    display: none;
+  }
+
+  .with-rail .bm-header .account-wrap {
+    margin-left: 0;
+  }
+  .with-rail .bm-header .account-btn {
+    width: 36px;
+    height: 36px;
+  }
 }

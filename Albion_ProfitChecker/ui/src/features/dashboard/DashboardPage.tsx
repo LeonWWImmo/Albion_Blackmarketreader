@@ -12,8 +12,7 @@ import { RegionSwitch } from "@shared/ui/RegionSwitch";
 import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import { PriceCoverage } from "@shared/account/PriceCoverage";
 import { PremiumSection } from "@shared/premium/PremiumSection";
-import { premiumVisible } from "@shared/premium/premium";
-import { ToolRail } from "@shared/ui/ToolRail";
+import { ToolTitle } from "@shared/ui/ToolNav";
 import { baseName, nameMap } from "@shared/albion/itemNames";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
@@ -828,16 +827,13 @@ export function DashboardPage() {
       </div>
       {showRegionModal ? <RegionPicker onPick={(next) => void onRegionConfirm(next)} /> : null}
       <div className="page">
-      <img src={assetUrl("picture/testo ohne background.png")} alt="Logo" className="logo-fixed" onClick={() => { window.location.href = "/"; }} />
-      <button className="mobile-back" onClick={() => { window.location.href = "/"; }}>Back</button>
-      <ToolRail />
-
       <header className={`topbar ${topbarHidden ? "topbar-hidden" : ""}`}>
         <MobileNavBurger accent="var(--fx-accent)" />
         <a className="topbar-brand" href="/">
           <img src={assetUrl("picture/testo ohne background.png")} alt="Logo" className="topbar-logo" />
           <span className="topbar-title">Blackmarket Reader</span>
         </a>
+        <ToolTitle />
         <div className="topbar-search">
           <input className="search" placeholder="Search markets" list="searchSuggestions" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
           <datalist id="searchSuggestions">
@@ -846,16 +842,6 @@ export function DashboardPage() {
             ))}
           </datalist>
         </div>
-        <nav className="topbar-nav">
-          <a className="nav-link active" href="/dashboard">Blackmarket Flipper</a>
-          <a className="nav-link" href="/#bm-crafter-access">Crafting-Tools</a>
-          <a className="nav-link" href="/gold-tracker">Gold Tracker</a>
-          <a className="nav-link" href="/loot-split">Loot Split</a>
-          <a className="nav-link" href="/prices">Price Checker</a>
-          <a className="nav-link" href="/guild">Guild</a>
-          <a className="nav-link" href="/community">Community</a>
-          {premiumVisible() ? <a className="nav-link nav-link-premium" href="/premium">Premium</a> : null}
-        </nav>
         <div className="topbar-right">
           <div className="topbar-meta">
             <div className="badge">

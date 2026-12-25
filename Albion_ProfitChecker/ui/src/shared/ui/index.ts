@@ -13,6 +13,7 @@ export * from "./RegionPicker";
 export * from "./RegionSwitchDialog";
 export * from "./DemoVideo";
 export * from "./ToolNav";
+export * from "./RegionButton";
 export * from "./DailyBonusInfo";
 
 export * from "./InfoTip";

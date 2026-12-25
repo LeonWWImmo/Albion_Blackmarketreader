@@ -6,7 +6,7 @@ import { useToolAccount } from "@shared/account/useToolAccount";
 import { parseRegion } from "@shared/region/regions";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
-import { MobileNavBurger, ToolNav } from "../../shared";
+import { MobileNavBurger, ToolTitle } from "../../shared";
 import { freshToken, useAccessToken } from "../guild/useAccessToken";
 import { openIslands, type IslandsHandle } from "./index";
 import "../bm-crafter/ui/bmCrafter.css";
@@ -74,7 +74,7 @@ export function IslandsPage() {
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           {meta}
         </div>

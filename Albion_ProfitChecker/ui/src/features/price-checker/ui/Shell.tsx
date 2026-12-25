@@ -4,7 +4,7 @@ import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { useRegion } from "@shared/region/useRegion";
 import type { Region } from "@shared/types";
-import { MobileNavBurger, ToolNav } from "../../../shared";
+import { MobileNavBurger, ToolTitle } from "../../../shared";
 import "../../bm-crafter/ui/bmCrafter.css";
 import "../priceChecker.css";
 
@@ -32,7 +32,7 @@ export function PriceCheckerShell({ children }: { children: (region: Region, set
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           {meta}
         </div>

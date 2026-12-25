@@ -1,5 +1,4 @@
-/* Always fully styled; visibility is toggled per breakpoint below so the same look applies
-   whether shown on phone (≤640, all tools) or portrait tablet (641–768, crafting-tools header). */
+/* Phones and portrait tablets */
 .mnav-burger {
   display: none;
   align-items: center;
@@ -22,17 +21,9 @@
   transform: scale(0.94);
 }
 
-/* Phone: burger on every tool. */
-@media (max-width: 640px) {
+/* Where the side rail is not shown (toolRail.css). */
+@media (max-width: 768px) {
   .mnav-burger {
-    display: flex;
-  }
-}
-
-/* Portrait tablet: only the crafting-tools header (its inline switcher doesn't fit); the
-   dashboard header already fits at this width, so its burger stays hidden. */
-@media (min-width: 641px) and (max-width: 768px) {
-  .bm-header .mnav-burger {
     display: flex;
   }
 }

@@ -14,7 +14,8 @@ import {
   GuestSignInLink,
   MobileNavBurger,
   RegionPicker,
-  ToolNav,
+  RegionButton,
+  ToolTitle,
   StylePicker,
   exitGuestToLogin,
   hasChosenFaction,
@@ -400,13 +401,10 @@ export function GoldTrackerPage() {
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           <div className="bm-meta">
-            <button className="bm-pill" type="button" onClick={requestRegionToggle}>
-              <span className="material-symbols-outlined">language</span>
-              Region: <span>{region.toUpperCase()}</span>
-            </button>
+            <RegionButton region={region} onClick={requestRegionToggle} />
             <LastUpdatedBadge stamp={stamp} emptyLabel="Loading prices" />
             <div className="account-wrap">
               <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">

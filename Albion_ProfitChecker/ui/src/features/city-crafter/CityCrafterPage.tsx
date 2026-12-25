@@ -11,7 +11,7 @@ import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { loadLive, type LiveStatus } from "@shared/live/liveData";
-import { MobileNavBurger, ToolNav, useFestivities, useJournals, useSessionState } from "../../shared";
+import { MobileNavBurger, ToolTitle, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
 import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
@@ -223,7 +223,7 @@ export function CityCrafterPage() {
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           {meta}
         </div>

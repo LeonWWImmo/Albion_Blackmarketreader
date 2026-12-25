@@ -3,7 +3,7 @@ import { REGIONS, type RegionId } from "@shared/region/regions";
 import { assetUrl } from "@shared/assets/assets";
 import { useSeo } from "../../shared/seo/useSeo";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
-import { MobileNavBurger, ToolNav, useSessionState } from "../../shared";
+import { MobileNavBurger, ToolTitle, useSessionState } from "../../shared";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./lootSplit.css";
 import { groupTrips, mergeLogs, netStacks, parseLootLog, type LogEntry } from "./core/lootLog";
@@ -393,7 +393,7 @@ export function LootSplitPage() {
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           {meta}
         </div>

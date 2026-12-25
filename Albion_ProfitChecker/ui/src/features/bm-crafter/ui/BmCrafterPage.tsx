@@ -14,7 +14,7 @@ import { parseRegion } from "@shared/region/regions";
 import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { useSeo } from "../../../shared/seo/useSeo";
 import { SeoHeading } from "../../../shared/seo/SeoHeading";
-import { JournalControls, MobileNavBurger, ToolNav, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
+import { JournalControls, MobileNavBurger, RegionButton, ToolTitle, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
 import {
   buildArtefactId,
   buildMaterialId,
@@ -466,13 +466,10 @@ export function BmCrafterPage() {
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           <div className="bm-meta">
-            <button className="bm-pill" type="button" onClick={requestRegionToggle}>
-              <span className="material-symbols-outlined">language</span>
-              Region: <span>{region.toUpperCase()}</span>
-            </button>
+            <RegionButton region={region} onClick={requestRegionToggle} />
             <LastUpdatedBadge stamp={lastUpdated} />
             <div className="account-wrap">
               <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">

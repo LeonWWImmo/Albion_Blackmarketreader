@@ -11,7 +11,7 @@ import { loadLive, type LiveStatus } from "@shared/live/liveData";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
-import { MobileNavBurger, ToolNav, useSessionState } from "../../shared";
+import { MobileNavBurger, ToolTitle, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
 import { CREST, ENCHANT_COLOR, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
@@ -250,7 +250,7 @@ export function CityFlipperPage() {
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           {meta}
         </div>

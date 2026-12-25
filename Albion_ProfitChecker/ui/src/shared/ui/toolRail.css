@@ -1,208 +1,409 @@
-/* The tool rail (ToolRail.tsx): the icon strip on the left of the dashboard and /premium that
-   opens like a banner on hover. Desktop only; phones use MobileNavBurger. */
+/* The side rail (ToolRail.tsx). Closed: a strip of icons. Under the pointer, or when the keyboard is in
+   it: open over the page, the names slide in. Pinned (from 1440px): open beside the page. Its width is
+   --rail-w, which the page keeps free. Phones (768px and down) have no rail but MobileNavBurger. */
 
 .tool-rail {
-  position: fixed;
-  left: 0;
-  top: 116px;
-  width: 68px;
-  z-index: 42;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 10px 8px;
-  border-radius: 0 18px 18px 0;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-left: none;
-  background: linear-gradient(180deg, rgba(14,22,34,0.88), rgba(8,14,24,0.9));
-  backdrop-filter: blur(10px);
-  box-shadow: 12px 18px 42px rgba(0,0,0,0.35);
-  overflow: hidden;
-  transition: width 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
-}
-.tool-rail:hover {
-  width: 300px;
-  border-color: rgba(var(--fx-accent-rgb),0.25);
-  box-shadow: 12px 20px 48px rgba(0,0,0,0.46), 0 0 24px rgba(var(--fx-accent-rgb),0.12);
-}
-.tool-rail-link {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  text-decoration: none;
-  color: rgba(233,237,245,0.88);
-  border: 1px solid transparent;
-  white-space: nowrap;
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
-}
-.tool-rail-link:hover {
-  background: rgba(255,255,255,0.05);
-  border-color: rgba(255,255,255,0.12);
-  transform: translateX(2px);
-}
-.tool-rail-link.active {
-  color: var(--fx-accent);
-  background: rgba(var(--fx-accent-rgb),0.12);
-  border-color: rgba(var(--fx-accent-rgb),0.3);
-}
-.tool-rail-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #d9e2f0;
-  background: rgba(10,18,28,0.92);
-  border: 1px solid rgba(255,255,255,0.12);
-  flex: 0 0 auto;
-}
-.tool-rail-icon svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-  display: block;
-}
-.tool-rail-link.active .tool-rail-icon {
-  color: #071017;
-  background: var(--fx-accent);
-  border-color: rgba(var(--fx-accent-rgb),0.6);
-  box-shadow: 0 0 14px rgba(var(--fx-accent-rgb),0.32);
-}
-.tool-rail-label {
-  opacity: 0;
-  transform: translateX(-10px);
-  pointer-events: none;
-  transition: opacity 150ms ease, transform 180ms ease;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-.tool-rail:hover .tool-rail-label {
-  opacity: 1;
-  transform: translateX(0);
+  display: none;
 }
 
-/* ===========================================================================
-   Tool rail unfurls like a banner
-   Closed it is the same narrow icon strip as before. On hover it does not just
-   get wider — a pennant notch opens in its trailing edge and a bright pole line
-   runs down the hinge, so it reads as a flag being unrolled.
-   =========================================================================== */
+@media (min-width: 769px) {
+  body.with-rail {
+    --rail-w: 64px;
+  }
+  body.with-rail.rail-pinned {
+    --rail-w: 236px;
+  }
+  body.with-rail > #root {
+    box-sizing: border-box;
+    padding-left: var(--rail-w);
+    transition: padding-left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
 
-.tool-rail {
-  /* Five points in both states so the notch can animate rather than pop in. */
-  clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%);
-  /* Closed it is a soft rounded tab; unfurled the cloth squares off for the point. */
-  border-radius: 0 18px 18px 0;
-  transition:
-    width 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    clip-path 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    border-radius 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    border-color 220ms ease,
-    box-shadow 220ms ease;
+  .tool-rail {
+    --accent-rgb: var(--fx-accent-rgb, 92, 240, 200);
+    --gold-rgb: 224, 178, 82;
+    /* logo, 16 rows and 5 group gaps fill the window's height, so a laptop needs no scrolling */
+    --row: clamp(28px, calc((100vh - 80px) / 19.4), 42px);
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 65; /* above the pages' sticky bars, below their dialogs */
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 64px;
+    overflow: hidden;
+    background: #080a0e;
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+    font: 500 14px/1 Inter, system-ui, sans-serif;
+    transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
+  }
+  .tool-rail *,
+  .tool-rail *::before {
+    box-sizing: border-box;
+  }
+
+  /* ---------- open ---------- */
+  .tool-rail.is-open {
+    width: 236px;
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.55);
+  }
+  .tool-rail:has(:focus-visible) {
+    width: 236px;
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.55);
+  }
+  @media (hover: hover) {
+    .tool-rail:hover {
+      width: 236px;
+      box-shadow: 24px 0 60px rgba(0, 0, 0, 0.55);
+      transition-delay: 0.07s; /* a pointer passing by does not open it */
+    }
+  }
+  .rail-pinned .tool-rail {
+    box-shadow: none !important;
+  }
+
+  /* ---------- rows ---------- */
+  .tool-rail-home,
+  .tool-rail-link,
+  .tool-rail-pin {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    width: 100%;
+    height: var(--row);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: #8b98a9;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .tool-rail-home:focus-visible,
+  .tool-rail-link:focus-visible,
+  .tool-rail-pin:focus-visible {
+    outline: 2px solid rgba(var(--accent-rgb), 0.8);
+    outline-offset: -2px;
+  }
+  .tool-rail-link:hover,
+  .tool-rail-pin:hover {
+    color: #f1f5f9;
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .tool-rail-link.active {
+    color: #f8fafc;
+    font-weight: 600;
+  }
+  .tool-rail-link.active:hover {
+    background: none;
+  }
+  .tool-rail-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 47px; /* the closed rail without its padding: icons stay where they are when it opens */
+    height: 100%;
+  }
+  .tool-rail-icon svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+  .tool-rail-link.active svg {
+    color: rgb(var(--accent-rgb));
+  }
+
+  /* ---------- the names ---------- */
+  .tool-rail-label,
+  .tool-rail-group span {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.14s ease, transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tool-rail-label {
+    padding-left: 3px;
+  }
+  .tool-rail.is-open :is(.tool-rail-label, .tool-rail-group span) {
+    opacity: 1;
+    transform: none;
+  }
+  .tool-rail:has(:focus-visible) :is(.tool-rail-label, .tool-rail-group span) {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: hover) {
+    .tool-rail:hover :is(.tool-rail-label, .tool-rail-group span) {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.1s;
+    }
+  }
+
+  /* ---------- the logo ---------- */
+  .tool-rail-home {
+    height: 60px; /* the header beside it */
+    padding: 0 8px;
+    border-radius: 0;
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+  }
+  .tool-rail-home img {
+    display: block;
+    width: 44px;
+    height: 44px;
+    mix-blend-mode: screen; /* the icon's black ground disappears */
+    transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .tool-rail-home:hover img {
+    transform: scale(1.1) rotate(-5deg);
+  }
+
+  /* ---------- the list ---------- */
+  .tool-rail-list {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    padding: 0 8px 8px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .tool-rail-list::-webkit-scrollbar {
+    display: none;
+  }
+  /* between two groups: a short line, which gives way to the group's name */
+  .tool-rail-group {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: calc(var(--row) * 0.68);
+    padding: 0 0 5px 14px;
+    color: #5d6a7b;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .tool-rail-group::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 19px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+    transition: opacity 0.14s ease;
+  }
+  .tool-rail-group:first-child::before,
+  .tool-rail-mark + .tool-rail-group::before,
+  .tool-rail.is-open .tool-rail-group::before {
+    opacity: 0;
+  }
+  .tool-rail:has(:focus-visible) .tool-rail-group::before {
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .tool-rail:hover .tool-rail-group::before {
+      opacity: 0;
+    }
+  }
+
+  /* the marker behind the current tool: it slides to the next one */
+  .tool-rail-mark {
+    position: absolute;
+    top: 0;
+    left: 8px;
+    right: 8px;
+    border-radius: 10px;
+    background: rgba(var(--accent-rgb), 0.12);
+    transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.4, 1), background 0.25s ease;
+  }
+  .tool-rail-mark::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: rgb(var(--accent-rgb));
+    transition: background 0.25s ease;
+  }
+
+  /* ---------- premium: gold ---------- */
+  .tool-rail-link.is-premium:not([href="/premium"]) .tool-rail-label::after {
+    content: "✦";
+    margin-left: 8px;
+    font-size: 11px;
+    color: rgb(var(--gold-rgb));
+  }
+  .tool-rail-link.is-premium.active svg,
+  .tool-rail-link[href="/premium"] {
+    color: rgb(var(--gold-rgb));
+  }
+  .tool-rail-link[href="/premium"]:hover,
+  .tool-rail-link[href="/premium"].active {
+    color: #ffe7a8;
+  }
+  .tool-rail-mark.is-premium {
+    background: rgba(var(--gold-rgb), 0.14);
+  }
+  .tool-rail-mark.is-premium::before {
+    background: rgb(var(--gold-rgb));
+  }
+
+  /* ---------- keep open ---------- */
+  .tool-rail-pin {
+    width: auto;
+    margin: 0 8px 10px;
+    color: #64748b;
+  }
+  /* with a pointer but no room beside the page, there is nothing to keep open */
+  @media (hover: hover) and (max-width: 1439px) {
+    .tool-rail-pin {
+      display: none;
+    }
+  }
+  .tool-rail-chevron {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.24s ease;
+  }
+  .tool-rail.is-open .tool-rail-chevron {
+    transform: scaleX(-1);
+  }
+
+  /* ---------- each icon moves the way its tool does ---------- */
+  .tool-rail-link svg * {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
 }
 
-.tool-rail:hover,
-.tool-rail:focus-within {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 52px) 50%, 100% 100%, 0 100%);
-  border-radius: 0 6px 6px 0;
-  /* deep swallowtail, so the labels need to clear it */
-  padding-right: 58px;
+@media (min-width: 769px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tool-rail-link:hover .i-draw {
+    stroke-dasharray: 1;
+    animation: rail-draw 0.6s ease both;
+  }
+  .tool-rail-link:hover .i-right {
+    animation: rail-right 0.5s ease;
+  }
+  .tool-rail-link:hover .i-left {
+    animation: rail-left 0.5s ease;
+  }
+  .tool-rail-link:hover .i-up {
+    animation: rail-up 0.5s ease both;
+  }
+  .tool-rail-link:hover .i-late {
+    animation-delay: 0.08s;
+  }
+  .tool-rail-link .i-hammer {
+    transform-origin: 10% 90%;
+  }
+  .tool-rail-link:hover .i-hammer {
+    animation: rail-hammer 0.55s ease;
+  }
+  .tool-rail-link:hover .i-dots,
+  .tool-rail-link:hover .i-bubble {
+    animation: rail-blink 0.6s steps(2, jump-none);
+  }
+  .tool-rail-link .i-flame {
+    transform-origin: 50% 100%;
+  }
+  .tool-rail-link:hover .i-flame {
+    animation: rail-flame 0.6s ease;
+  }
+  .tool-rail-link .i-gate {
+    transform-origin: 50% 100%;
+  }
+  .tool-rail-link:hover .i-gate {
+    animation: rail-gate 0.5s ease;
+  }
+  .tool-rail-link:hover .i-pulse {
+    animation: rail-pulse 0.55s ease;
+  }
+  .tool-rail-link .i-tag {
+    transform-origin: 20% 20%;
+  }
+  .tool-rail-link:hover .i-tag {
+    animation: rail-swing 0.6s ease;
+  }
+  .tool-rail-link:hover .i-coin,
+  .tool-rail-link:hover .i-crown,
+  .tool-rail-link:hover .i-sword {
+    animation: rail-hop 0.5s ease;
+  }
+  .tool-rail-link .i-lid {
+    transform-origin: 0% 100%;
+  }
+  .tool-rail-link:hover .i-lid {
+    animation: rail-lid 0.6s ease;
+  }
+  .tool-rail-link .i-palm {
+    transform-origin: 50% 70%;
+  }
+  .tool-rail-link:hover .i-palm {
+    animation: rail-swing 0.8s ease;
+  }
 }
 
-/* Sword watermark woven into the cloth, behind the icons. Faint so it reads as
-   texture rather than another control; it lifts a little once the banner opens. */
-.tool-rail::after {
-  content: "";
-  position: absolute;
-  left: 6px;
-  top: 50%;
-  width: 56px;
-  height: 250px;
-  transform: translateY(-50%);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 72' fill='%235cf0c8'%3E%3Cpath d='M12 1l3.2 8.6v34.2h-6.4V9.6z'/%3E%3Crect x='2.5' y='45' width='19' height='4.2' rx='2.1'/%3E%3Crect x='10.2' y='50' width='3.6' height='15' rx='1.2'/%3E%3Ccircle cx='12' cy='68' r='3.2'/%3E%3C/svg%3E") center / contain no-repeat;
-  opacity: 0.05;
-  transition: opacity 260ms ease, left 280ms cubic-bezier(0.22, 0.61, 0.36, 1), width 280ms cubic-bezier(0.22, 0.61, 0.36, 1);
-  pointer-events: none;
-  z-index: 0;
+@keyframes rail-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
-
-/* Unfurled there is real cloth to charge, so the blade slides out and grows into it. */
-.tool-rail:hover::after,
-.tool-rail:focus-within::after {
-  left: 118px;
-  width: 110px;
-  opacity: 0.09;
+@keyframes rail-right {
+  45% { transform: translateX(3px); }
 }
-
-/* The pole the banner hangs from. */
-.tool-rail::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: linear-gradient(180deg, rgba(var(--fx-accent-rgb), 0.15), rgba(var(--fx-accent-rgb), 0.55), rgba(var(--fx-accent-rgb), 0.15));
-  opacity: 0;
-  transition: opacity 240ms ease;
-  pointer-events: none;
+@keyframes rail-left {
+  45% { transform: translateX(-3px); }
 }
-
-.tool-rail:hover::before,
-.tool-rail:focus-within::before {
-  opacity: 1;
+@keyframes rail-up {
+  from { transform: translateY(5px); opacity: 0; }
 }
-
-/* Labels ride out with the cloth instead of appearing in place. */
-.tool-rail-label {
-  transform: translateX(-14px);
-  transition: opacity 200ms ease 60ms, transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1) 40ms;
+@keyframes rail-hammer {
+  35% { transform: rotate(-24deg); }
+  60% { transform: rotate(10deg); }
+}
+@keyframes rail-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+@keyframes rail-flame {
+  30% { transform: scale(0.94, 1.1); }
+  60% { transform: scale(1.05, 0.94); }
+}
+@keyframes rail-gate {
+  50% { transform: scaleY(0.35); }
+}
+@keyframes rail-pulse {
+  45% { transform: scale(0.6); }
+}
+@keyframes rail-swing {
+  25% { transform: rotate(9deg); }
+  60% { transform: rotate(-7deg); }
+}
+@keyframes rail-hop {
+  40% { transform: translateY(-3px); }
+}
+@keyframes rail-lid {
+  45% { transform: rotate(-16deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tool-rail,
-  .tool-rail::before,
-  .tool-rail::after,
-  .tool-rail-label {
-    transition: none;
+  .tool-rail *,
+  body.with-rail > #root {
+    transition: none !important;
   }
-}
-
-@media (max-width: 1100px) {
-  .tool-rail {
-    display: none;
-  }
-}
-
-/* Premium: a gold entry, whatever the faction colour */
-.tool-rail-link.is-premium {
-  color: #f2cd78;
-}
-.tool-rail-link.is-premium .tool-rail-icon {
-  color: #e0b252;
-  border-color: rgba(224, 178, 82, 0.45);
-  background: linear-gradient(160deg, rgba(224, 178, 82, 0.22), rgba(10, 18, 28, 0.92));
-}
-.tool-rail-link.is-premium.active,
-.tool-rail-link.is-premium:hover {
-  color: #ffe7a8;
-  background: rgba(224, 178, 82, 0.12);
-  border-color: rgba(224, 178, 82, 0.35);
-}
-.tool-rail-link.is-premium.active .tool-rail-icon {
-  color: #1a1204;
-  background: linear-gradient(135deg, #b8862f, #ffe7a8 55%, #e0b252);
-  border-color: rgba(255, 231, 168, 0.7);
-  box-shadow: 0 0 14px rgba(224, 178, 82, 0.45);
 }

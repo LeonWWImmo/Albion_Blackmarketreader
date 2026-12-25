@@ -21,17 +21,10 @@ body.dashboard-body {
   justify-content: center;
 }
 /* the app root fills the body: as a centered flex item without a width, .page's min(1500px, 100%)
-   resolved to 1500px and the page ran out both sides (under the side rail) below 1536px */
+   resolved to 1500px and the page ran out both sides below 1536px */
 body.dashboard-body > #root {
   width: 100%;
   min-width: 0;
-}
-/* the side rail (68px, fixed, shown above 1100px) must not cover the page's left edge */
-@media (min-width: 1101px) {
-  body.dashboard-body {
-    padding-left: 80px;
-    padding-right: 80px;
-  }
 }
 .static-bg {
   position: fixed;
@@ -114,63 +107,11 @@ body.dashboard-body > #root {
 .topbar-search input::placeholder {
   color: rgba(255,255,255,0.25);
 }
-.topbar-nav {
-  display: flex;
-  gap: 10px;
-  flex-wrap: nowrap;
-  margin-left: 0;
-}
-.nav-link {
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  text-decoration: none;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
-}
-.nav-link:hover {
-  color: var(--text);
-  border-color: rgba(255,255,255,0.12);
-}
-.nav-link.active {
-  color: var(--fx-accent);
-  border-color: rgba(var(--fx-accent-rgb),0.25);
-  background: rgba(var(--fx-accent-rgb),0.12);
-}
-/* Premium (behind premiumVisible): gold, whatever the faction colour */
-.nav-link.nav-link-premium {
-  color: #f2cd78;
-  border-color: rgba(224,178,82,0.35);
-  background: rgba(224,178,82,0.08);
-}
-.nav-link.nav-link-premium:hover {
-  color: #ffe7a8;
-  border-color: rgba(255,231,168,0.6);
-  background: rgba(224,178,82,0.16);
-}
-/* narrower desktops: tighter links, so the account button stays in the window with the Premium link */
-@media (max-width: 1400px) {
-  .topbar-nav .nav-link {
-    padding: 8px 10px;
-  }
-}
 @media (max-width: 1260px) {
   .topbar {
     gap: 10px;
     padding-left: 16px;
     padding-right: 16px;
-  }
-  .topbar-nav {
-    gap: 2px;
-  }
-  .topbar-nav .nav-link {
-    padding: 8px 7px;
   }
   .topbar-right {
     gap: 10px;
@@ -197,6 +138,41 @@ body.dashboard-body > #root {
 }
 .topbar-meta .badge {
   margin-top: 0;
+}
+/* beside the side rail: one line as high as the other tools' header */
+@media (min-width: 901px) {
+  .topbar {
+    top: 0;
+    left: var(--rail-w, 0px);
+    height: 60px;
+    padding: 0 24px;
+  }
+  .topbar-search {
+    margin: 0 auto;
+  }
+  .topbar-meta {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding-right: 0;
+    border-right: 0;
+  }
+  .topbar-meta .badge,
+  .topbar-meta .pill,
+  .topbar-meta .lu-time,
+  .topbar-meta .lu-date {
+    font: 500 12.5px/1 Inter, system-ui, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #94a3b8;
+  }
+  .topbar-meta .badge {
+    gap: 5px;
+  }
+  .topbar-meta .pill-row {
+    gap: 16px;
+    flex-wrap: nowrap;
+  }
 }
 .dash-hero {
   margin: 120px 0 70px;
@@ -912,22 +888,6 @@ body.dashboard-body > #root {
   display: inline-block;
   animation: spin 1s linear infinite;
 }
-.logo-fixed {
-  position: fixed;
-  top: 12px;
-  left: 30px;
-  height: 140px;
-  filter: drop-shadow(0 10px 18px rgba(0,0,0,0.5)) drop-shadow(0 0 18px rgba(var(--fx-accent-rgb),0.35));
-  z-index: 20;
-  cursor: pointer;
-  transition: transform 160ms ease, filter 160ms ease;
-  pointer-events: none;
-}
-.dashboard .logo-fixed { display: none; }
-.logo-fixed:hover {
-  transform: scale(1.08);
-  filter: drop-shadow(0 12px 22px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(var(--fx-accent-rgb),0.45));
-}
 .account-wrap {
   position: static;
   z-index: 2;
@@ -948,21 +908,6 @@ body.dashboard-body > #root {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.mobile-back {
-  display: none;
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 30;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: none;
-  background: linear-gradient(135deg, var(--fx-accent), var(--fx-accent2));
-  color: #0b1118;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 8px 18px rgba(0,0,0,0.35);
 }
 .account-btn:hover {
   box-shadow: none;
@@ -1365,7 +1310,6 @@ body.dashboard-body.panel-open::before {
     padding-right: 0;
     margin-left: 0;
   }
-  .logo-fixed { height: 100px; left: 12px; top: 10px; }
   .hero { flex-direction: column; align-items: flex-start; gap: 12px; }
   .hero-cta { align-items: flex-start; width: 100%; }
   .layout { flex-direction: column; gap: 18px; }
@@ -1383,7 +1327,6 @@ body.dashboard-body.panel-open::before {
     border-radius: 18px;
   }
   .topbar-search { order: 3; }
-  .topbar-nav { justify-content: space-between; }
   .topbar-right {
     width: 100%;
     justify-content: space-between;
@@ -1533,7 +1476,6 @@ body.dashboard-body.panel-open::before {
 
   .topbar { padding: 12px 14px; flex-direction: column; align-items: stretch; gap: 10px; }
   .topbar-search { margin: 0; order: 3; max-width: none; }
-  .topbar-nav { justify-content: center; margin-left: 0; }
   .topbar-right { width: 100%; justify-content: space-between; gap: 10px; }
   .topbar-meta { align-items: flex-start; margin-right: 0; }
 
@@ -1632,10 +1574,6 @@ body.dashboard-body.panel-open::before {
 }
 
 @media (max-width: 520px) {
-  .topbar-nav {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
   .kpi-row {
     grid-template-columns: 1fr;
   }
@@ -1737,12 +1675,6 @@ body.dashboard-body.panel-open::before {
     width: 100% !important;
   }
 
-  .logo-fixed,
-  .tool-rail,
-  .mobile-back {
-    display: none !important;
-  }
-
   .topbar {
     position: sticky !important;
     top: 0 !important;
@@ -1774,10 +1706,6 @@ body.dashboard-body.panel-open::before {
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 210px;
-  }
-
-  .topbar-nav {
-    display: none !important;
   }
 
   .topbar-right {
@@ -2053,22 +1981,6 @@ body.dashboard-body.panel-open::before {
     white-space: nowrap;
   }
 
-  .topbar-nav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-
-  .topbar-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav-link {
-    flex: 0 0 auto;
-    padding: 8px 12px;
-  }
-
   .topbar-right {
     align-items: flex-start;
   }
@@ -2224,16 +2136,10 @@ body.dashboard-body.panel-open::before {
     width: 100% !important;
   }
 
-  .tool-rail,
-  .logo-fixed,
-  .mobile-back {
-    display: none !important;
-  }
-
   .topbar {
     position: fixed !important;
     top: 8px !important;
-    left: 8px !important;
+    left: calc(var(--rail-w, 0px) + 8px) !important;
     right: 8px !important;
     width: auto !important;
     border-radius: 12px !important;
@@ -2267,25 +2173,6 @@ body.dashboard-body.panel-open::before {
     height: 34px;
     font-size: 12px !important;
     padding: 7px 10px !important;
-  }
-
-  .topbar-nav {
-    width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    padding-bottom: 2px;
-  }
-
-  .topbar-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav-link {
-    flex: 0 0 auto;
-    padding: 6px 9px !important;
-    font-size: 10px !important;
   }
 
   .topbar-right {
@@ -2531,11 +2418,6 @@ body.dashboard-body.panel-open::before {
     font-size: 11px !important;
   }
 
-  .nav-link {
-    padding: 5px 8px !important;
-    font-size: 9px !important;
-  }
-
   .dash-hero h1 {
     font-size: 19px !important;
   }
@@ -2586,7 +2468,6 @@ body.dashboard-body.panel-open::before {
     grid-template-columns: 1fr auto !important;
     grid-template-areas:
       "brand right"
-      "nav nav"
       "search search" !important;
     align-items: center !important;
     gap: 7px !important;
@@ -2630,20 +2511,6 @@ body.dashboard-body.panel-open::before {
   .account-btn {
     width: 34px !important;
     height: 34px !important;
-  }
-
-  .topbar-nav {
-    grid-area: nav !important;
-    width: 100% !important;
-    justify-content: flex-start !important;
-    gap: 6px !important;
-    padding-bottom: 0 !important;
-  }
-
-  .nav-link {
-    padding: 6px 9px !important;
-    border-radius: 999px !important;
-    font-size: 10px !important;
   }
 
   .topbar-search {
@@ -2712,11 +2579,6 @@ body.dashboard-body.panel-open::before {
     font-size: 9px !important;
   }
 
-  .nav-link {
-    padding: 5px 8px !important;
-    font-size: 9px !important;
-  }
-
   .topbar-search input {
     height: 31px !important;
     font-size: 11px !important;
@@ -2748,10 +2610,6 @@ body.dashboard-body.panel-open::before {
 
   .account-wrap {
     margin-left: 0 !important;
-  }
-
-  .topbar-nav {
-    gap: 5px !important;
   }
 
   .topbar-search input {

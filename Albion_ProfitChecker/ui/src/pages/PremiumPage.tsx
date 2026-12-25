@@ -7,7 +7,6 @@ import { useToolAccount } from "@shared/account/useToolAccount";
 import { useRegion } from "@shared/region/useRegion";
 import { useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { MobileNavBurger } from "@shared/ui/MobileNavBurger";
-import { ToolRail } from "@shared/ui/ToolRail";
 // the account panel, region pill and modals (as on every tool), then this page on top
 import "../features/bm-crafter/ui/bmCrafter.css";
 import "./premium-page.css";
@@ -241,7 +240,6 @@ export function PremiumPage() {
         </a>
         {meta}
       </header>
-      <ToolRail />
 
       {/* 1. the spotlight */}
       <section className="ob-hero" ref={hero} aria-labelledby="ob-title">

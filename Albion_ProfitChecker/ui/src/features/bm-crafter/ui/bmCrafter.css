@@ -105,7 +105,6 @@ body {
 
 .bm-header-row {
   display: flex;
-  /* too many tabs for the width: the meta (region, account) goes to a second line instead of out of the window */
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -152,30 +151,6 @@ body {
   font-size: 18px;
   margin: 0;
   font-weight: 800;
-}
-
-.bm-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-transform: uppercase;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  font-weight: 700;
-}
-
-.bm-nav .pill {
-  text-decoration: none;
-  color: var(--text-secondary);
-  padding: 4px 14px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-}
-
-.bm-nav .pill.active {
-  border-color: var(--primary);
-  background: rgba(var(--fx-accent-rgb), 0.1);
-  color: var(--primary);
 }
 
 .bm-meta {
@@ -246,7 +221,7 @@ body {
 
 .bm-filters {
   position: sticky;
-  top: 64px;
+  top: 60px;
   z-index: 40;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -345,53 +320,6 @@ body {
   height: 18px;
   opacity: 0;
   cursor: pointer;
-}
-
-.bm-nav.bm-nav-switch {
-  gap: 6px;
-  text-transform: none;
-  letter-spacing: normal;
-  align-items: flex-end;
-}
-
-.bm-nav .nav-tab {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  color: #b7f7df;
-  border: 1px solid rgba(var(--fx-accent-rgb), 0.45);
-  border-bottom-color: transparent;
-  background: linear-gradient(180deg, rgba(19, 45, 40, 0.9), rgba(10, 24, 22, 0.95));
-  border-radius: 12px 12px 0 0;
-  padding: 8px 16px 9px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
-  transition: all 140ms ease;
-  cursor: pointer;
-  position: relative;
-  top: 1px;
-}
-
-.bm-nav .nav-tab:hover {
-  color: #e8fff6;
-  border-color: rgba(var(--fx-accent-rgb), 0.78);
-  border-bottom-color: transparent;
-  background: linear-gradient(180deg, rgba(24, 64, 56, 0.95), rgba(12, 34, 30, 0.98));
-  box-shadow: inset 0 1px 0 rgba(155, 255, 220, 0.12), 0 8px 18px rgba(0, 0, 0, 0.25);
-}
-
-.bm-nav .nav-tab:active {
-  transform: translateY(1px);
-}
-
-.bm-nav .nav-tab.active {
-  color: #eafff7;
-  border-color: rgba(var(--fx-accent-rgb), 0.9);
-  border-bottom-color: transparent;
-  background: linear-gradient(180deg, rgba(28, 76, 64, 0.98), rgba(12, 42, 36, 0.98));
-  box-shadow: inset 0 1px 0 rgba(173, 255, 226, 0.16), 0 0 0 1px rgba(var(--fx-accent-rgb), 0.35);
 }
 
 .max-daily-field input {
@@ -1310,10 +1238,6 @@ tbody td {
   .bm-header-row {
     flex-wrap: wrap;
   }
-  .bm-nav {
-    width: 100%;
-    justify-content: center;
-  }
   .bm-main {
     flex-direction: column;
   }
@@ -1366,10 +1290,6 @@ tbody td {
   .bm-brand h1 {
     font-size: 16px;
   }
-  .bm-nav .nav-tab {
-    font-size: 12px;
-    padding: 6px 10px 7px;
-  }
   .bm-pill,
   .bm-status {
     font-size: 9px;
@@ -1408,9 +1328,6 @@ tbody td {
 }
 
 @media (max-width: 420px) {
-  .bm-nav {
-    display: none;
-  }
   .bm-meta {
     flex-direction: column;
     align-items: flex-start;
@@ -1709,64 +1626,6 @@ body.panel-open::before {
   }
 }
 
-/* Laptop widths: title, tool tabs, region and the full "Last updated: 12:39 (18h ago)" chip do
-   not fit one row, and wrapping the header there made it 40px taller on the most common
-   screens. The short form ("Updated 18h ago", clock time in the tooltip) keeps the one-row
-   header these widths always had. */
-@media (min-width: 1101px) and (max-width: 1600px) {
-  .bm-header .bm-status-full {
-    display: none;
-  }
-
-  .bm-header .bm-status-compact {
-    display: inline;
-  }
-}
-
-/* Below about 1380px even that does not fit and the header ran off the right edge (by up to
-   160px at 1101; with seven tabs still by 90px at 1280). There, and only there, the meta row
-   wraps under the tabs, right-aligned. Wrapping is limited to this band because a wrapping row
-   measures the tabs at their one-line width and would wrap at every laptop width. Below 1101px
-   the header stacks anyway. */
-@media (min-width: 1101px) and (max-width: 1380px) {
-  .bm-header-row {
-    flex-wrap: wrap;
-    row-gap: 12px;
-  }
-
-  .bm-header-row > .bm-meta {
-    margin-left: auto;
-  }
-}
-
-/* Seven tool tabs. On laptop widths a slightly smaller tab keeps the header the height it had
-   with six; at full size they squeezed "Food & Potion Crafter" onto three lines and ran the
-   header off the right edge between 1261 and 1300px. */
-@media (min-width: 1101px) and (max-width: 1600px) {
-  .bm-nav.bm-nav-switch {
-    gap: 5px;
-  }
-
-  .bm-nav .nav-tab {
-    font-size: 14px;
-    padding: 7px 12px 8px;
-  }
-}
-
-/* Stacked header on tablets (769-1100px, the burger takes over below): smaller tabs, and they
-   wrap onto a second row rather than running off the screen. */
-@media (min-width: 769px) and (max-width: 1100px) {
-  .bm-nav.bm-nav-switch {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-
-  .bm-nav .nav-tab {
-    font-size: 13px;
-    padding: 6px 10px 7px;
-  }
-}
-
 /* From 768px down the account button is fixed top-right, like the burger on the left. The
    meta row spreads to both edges there, so keep it clear of the button the same way it is
    kept clear of the burger. */
@@ -1793,7 +1652,7 @@ body.panel-open::before {
    rules). Extends to 768px because the inline tool-switcher strip (~850px) does not fit a
    portrait tablet either — the burger replaces it up to that width. ---- */
 @media (max-width: 768px) {
-  /* The tool switcher scrolls only if every flex ancestor can shrink below content (min-width:0). */
+  /* flex children may shrink below their content */
   .bm-header {
     overflow: hidden;
   }
@@ -1832,10 +1691,6 @@ body.panel-open::before {
   .bm-brand h1 {
     font-size: 15px;
     line-height: 1.15;
-  }
-  /* Tool switching moves into the top-left burger menu on phones; hide the inline strip. */
-  .bm-nav.bm-nav-switch {
-    display: none;
   }
   /* Region + last-updated side by side to save vertical space. */
   .bm-meta {

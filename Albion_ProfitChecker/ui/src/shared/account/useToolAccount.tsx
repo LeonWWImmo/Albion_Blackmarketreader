@@ -16,6 +16,7 @@ import {
   useFactionTheme
 } from "../index";
 import type { Faction } from "../theme/factions";
+import { RegionButton } from "@shared/ui/RegionButton";
 import { RegionSwitch } from "@shared/ui/RegionSwitch";
 import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { parseRegion, type RegionId } from "@shared/region/regions";
@@ -205,10 +206,7 @@ export function useToolAccount(
 
   const meta = (
     <div className="bm-meta">
-      <button className="bm-pill" type="button" onClick={() => setShowRegionConfirm(true)}>
-        <span className="material-symbols-outlined">language</span>
-        Region: <span>{region.toUpperCase()}</span>
-      </button>
+      <RegionButton region={region} onClick={() => setShowRegionConfirm(true)} />
       <div className="account-wrap">
         <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">
           <img src={avatar} alt="avatar" />

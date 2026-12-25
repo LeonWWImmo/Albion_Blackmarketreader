@@ -5,7 +5,7 @@ import { useToolAccount } from "@shared/account/useToolAccount";
 import { TOOL_CONTENT, type ToolSlug } from "@shared/content/toolContentData";
 import { useRegion } from "@shared/region/useRegion";
 import type { Region } from "@shared/types";
-import { MobileNavBurger, ToolNav } from "../../shared";
+import { MobileNavBurger, ToolTitle } from "../../shared";
 import { GuildWelcome } from "./ui/GuildWelcome";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./guild.css";
@@ -39,7 +39,7 @@ export function GuildShell({ children }: { children: (region: Region, setRegion:
               </div>
               <h1>Blackmarket Reader</h1>
             </div>
-            <ToolNav />
+            <ToolTitle />
           </div>
           {meta}
         </div>

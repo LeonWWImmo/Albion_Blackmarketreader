@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
-import { isActiveTab, toolTabs } from "./ToolNav";
+import { isActiveTab, leavesDashboard, toolTabs } from "./ToolNav";
 import "./mobileNavBurger.css";
 
 /**
@@ -36,6 +36,7 @@ export function MobileNavBurger({ accent }: { accent?: string }) {
                   <Link
                     key={tool.to}
                     to={tool.to}
+                    reloadDocument={leavesDashboard(pathname)}
                     className={`mnav-item ${isActiveTab(tool.to, pathname) ? "active" : ""}${tool.premium ? " is-premium" : ""}`}
                     onClick={() => setOpen(false)}
                   >
