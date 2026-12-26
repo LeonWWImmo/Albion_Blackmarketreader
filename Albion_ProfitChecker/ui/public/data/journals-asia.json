@@ -1,0 +1,164 @@
+{
+  "generatedAt": "2026-12-26T10:45:29.484Z",
+  "region": "asia",
+  "cities": [
+    "Lymhurst",
+    "Martlock",
+    "Fort Sterling",
+    "Thetford",
+    "Bridgewatch",
+    "Caerleon",
+    "Brecilien"
+  ],
+  "tiers": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "professions": [
+    "warrior",
+    "hunter",
+    "mage",
+    "toolmaker"
+  ],
+  "journals": {
+    "warrior": {
+      "4": {
+        "empty": {
+          "Lymhurst": 2369
+        },
+        "full": {
+          "Martlock": 3984
+        }
+      },
+      "5": {
+        "empty": {},
+        "full": {
+          "Martlock": 9726,
+          "Bridgewatch": 9751
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 6295,
+          "Martlock": 6311,
+          "Bridgewatch": 5995
+        },
+        "full": {
+          "Martlock": 17999,
+          "Bridgewatch": 17498
+        }
+      },
+      "7": {
+        "empty": {},
+        "full": {}
+      },
+      "8": {
+        "empty": {},
+        "full": {}
+      }
+    },
+    "hunter": {
+      "4": {
+        "empty": {
+          "Lymhurst": 2879
+        },
+        "full": {
+          "Martlock": 3998
+        }
+      },
+      "5": {
+        "empty": {
+          "Lymhurst": 4432,
+          "Bridgewatch": 3899
+        },
+        "full": {
+          "Lymhurst": 13683,
+          "Martlock": 15231,
+          "Bridgewatch": 13526
+        }
+      },
+      "6": {
+        "empty": {
+          "Caerleon": 8273
+        },
+        "full": {
+          "Caerleon": 32488
+        }
+      },
+      "7": {
+        "empty": {
+          "Caerleon": 29988
+        },
+        "full": {
+          "Caerleon": 77768
+        }
+      },
+      "8": {
+        "empty": {},
+        "full": {}
+      }
+    },
+    "mage": {
+      "4": {
+        "empty": {
+          "Martlock": 2088
+        },
+        "full": {
+          "Martlock": 4197
+        }
+      },
+      "5": {
+        "empty": {
+          "Martlock": 2999
+        },
+        "full": {
+          "Martlock": 10394,
+          "Bridgewatch": 10000
+        }
+      },
+      "6": {
+        "empty": {},
+        "full": {}
+      },
+      "7": {
+        "empty": {},
+        "full": {}
+      },
+      "8": {
+        "empty": {},
+        "full": {}
+      }
+    },
+    "toolmaker": {
+      "4": {
+        "empty": {},
+        "full": {}
+      },
+      "5": {
+        "empty": {},
+        "full": {}
+      },
+      "6": {
+        "empty": {
+          "Caerleon": 6699
+        },
+        "full": {}
+      },
+      "7": {
+        "empty": {
+          "Caerleon": 22219
+        },
+        "full": {}
+      },
+      "8": {
+        "empty": {},
+        "full": {
+          "Bridgewatch": 167990
+        }
+      }
+    }
+  }
+}
