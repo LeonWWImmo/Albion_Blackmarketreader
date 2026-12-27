@@ -15,6 +15,7 @@ import { loadIsles, resetIsles } from "./ui/isles.js";
 import { $, layer, stopTimers, toast } from "./ui/kit.js";
 import { startReader, stopReader } from "./ui/live.js";
 import { resetRank } from "./ui/ranking.js";
+import { flushRemind, openRemind, resetRemind, startRemind } from "./ui/remind.js";
 import { rgGo } from "./ui/regears.js";
 import { BAR, SHELL } from "./ui/shell.js";
 import { exitVisit, visitIsland } from "./ui/visit.js";
@@ -78,9 +79,10 @@ function answerWhich(side) {
 }
 register({ keepPlan: answerWhich });
 
-/** What the address asks for: an island to visit, a guild invite, a regear to pick up. */
+/** What the address asks for: the reminders, an island to visit, a guild invite, a regear to pick up. */
 function followLink(params) {
   const [visit, join, regear] = ["visit", "join", "regear"].map((k) => params.get(k));
+  if (params.has("reminders")) return openRemind();
   if (visit) return void visitIsland(visit);
   if (join) return void openGuild(join);
   if (!regear) return;
@@ -114,6 +116,7 @@ export function openIslands(root, bar, region) {
 
   function leave() {
     void sendGuild();
+    flushRemind();
     pushNow().catch(warn);
   }
   /** Brings the browser's plan and the account's together, with a question when both were changed. */
@@ -137,6 +140,7 @@ export function openIslands(root, bar, region) {
       known = true;
       setToken(() => user?.token() ?? null);
       stopSync();
+      resetRemind();
       if (user) await meet(startSync(user.id, exitVisit));
       else if (!first) {
         answerWhich();
@@ -146,6 +150,7 @@ export function openIslands(root, bar, region) {
         redraw();
       }
       if (signal.aborted) return;
+      startRemind();
       void loadIsles();
       if (first) {
         followLink(params);
@@ -156,6 +161,7 @@ export function openIslands(root, bar, region) {
       leave();
       end.abort();
       stopReader();
+      resetRemind();
       stopTimers();
       stopSync();
       resetGuild();

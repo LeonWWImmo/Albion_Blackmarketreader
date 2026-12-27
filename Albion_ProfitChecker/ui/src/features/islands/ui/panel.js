@@ -11,7 +11,7 @@ import { buyCell, closePop, facts, inf, line8, link8, more, opts8, pop8, row, se
 import { liveStrip } from "./live.js";
 import { myRank } from "./ranking.js";
 import { FOCUS_A_DAY, laborers } from "./spots.js";
-import { remindOn } from "./today.js";
+import { remindOn } from "./remind.js";
 
 const growText = (h) => (h >= 48 ? `${Math.round(h / 24)} days` : `${h} h`);
 const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;

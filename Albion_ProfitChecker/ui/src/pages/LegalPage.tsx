@@ -49,11 +49,17 @@ export function LegalPage() {
             <li>Purpose: authentication, security, service reliability, and support.</li>
             <li>Error reports: when something breaks on a page, your browser sends us a technical error report (the error message, the page and your browser name and system) so we can fix it. We don't add your account details or IP address to it, mask email addresses in it, and delete it once the problem is fixed.</li>
             <li>Guild tools: what you save there (see Guild Tools below).</li>
+            <li>
+              Islands reminders, only if you turn them on: when something on your islands is ready, the address of your
+              browser at its message service (Google, Mozilla, Microsoft or Apple, which deliver the message encrypted),
+              and for a private channel on our Discord your Discord user id. That channel is seen by you, the people you
+              invite and our server team. Turning a reminder off or deleting the channel removes this.
+            </li>
             <li>No advertising: the site shows no ads and sells no data.</li>
             <li>
               Service providers: Supabase (accounts and database), Vercel (hosting, anonymous visitor statistics),
               Resend (sends the account emails, such as password reset links){showPremium ? ", Stripe (Premium payments, see Premium below)" : ""} and,
-              only if you connect a webhook, Discord.
+              only if you connect a webhook or your own channel there, Discord.
             </li>
             <li>Retention: kept only as long as needed for account operation or legal duties.</li>
             <li>Rights: you can request access, correction, or deletion of your data.</li>

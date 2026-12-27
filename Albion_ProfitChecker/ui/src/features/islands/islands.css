@@ -4563,3 +4563,108 @@
     height: 19px;
   }
 }
+
+/* ---- reminders ---- */
+#islands .rl9 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#islands .rl9 .tg8 {
+  flex: 1;
+  min-width: 0;
+}
+#islands .rl9 .inf {
+  flex: none;
+  margin-right: 6px;
+}
+#islands .rl9 .inf:hover::after,
+#islands .rl9 .inf:focus::after {
+  left: auto;
+  right: -6px;
+  transform: none;
+}
+#islands .rl9 a {
+  color: var(--accent);
+}
+#islands .dc9 {
+  list-style: none;
+  counter-reset: step;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+#islands .dc9 li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#islands .dc9 li::before {
+  content: counter(step);
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--s2);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 24px;
+  text-align: center;
+}
+#islands .dc9 li > span {
+  flex: 1;
+  min-width: 0;
+}
+#islands .dc9 b {
+  display: block;
+  font-weight: 500;
+}
+#islands .dc9 small {
+  color: var(--dim);
+  font-size: 13px;
+}
+#islands .dc9 .btn,
+#islands .rb9 .btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+#islands .cd9 {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+#islands .rb9 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#islands .qh9 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 12px 10px;
+  color: var(--dim);
+}
+#islands .qh9 select {
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--s3);
+  color: var(--text);
+  font: inherit;
+}
+#islands .hw9 {
+  margin: 4px 0 0;
+}
+#islands .hw9 dt {
+  font-weight: 500;
+}
+#islands .hw9 dd {
+  margin: 2px 0 12px;
+  color: var(--muted);
+  font-size: 13.5px;
+}

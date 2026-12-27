@@ -4,6 +4,8 @@
 // - button "alerts:gold" switches the Gold Alerts role on and off
 // - slash commands /gold and /bonus (api/_lib/discordCommands.js), answered in every channel while
 //   COMMANDS_LIVE, else only in the private tester channel
+// - a player's own private channel: button, form and /invite, /uninvite, /close
+//   (api/_lib/discordChannels.js; CHANNELS_LIVE false: only for the server team)
 // Every request must carry a valid Ed25519 signature from Discord. The bot token comes from
 // DISCORD_BOT_TOKEN (Vercel env).
 import { createPublicKey, verify } from "node:crypto";
@@ -23,6 +25,9 @@ const GOLD_SIGNALS_CHANNEL = "1567578257170239508";
 const TESTER_CHANNEL = "1567453537372344360";
 // false: commands only answer in the tester channel (for trying out new ones)
 const COMMANDS_LIVE = true;
+// false: players' own channels only work for administrators (for trying them out)
+const CHANNELS_LIVE = false;
+const ADMINISTRATOR = 1n << 3n;
 const EPHEMERAL = 1 << 6;
 
 function readBody(req) {
@@ -95,6 +100,23 @@ async function runCommand(interaction) {
   return reply("Unknown command.");
 }
 
+/** The buttons, form and commands of a player's own channel; null when it answered Discord itself. */
+async function playerChannel(interaction) {
+  const admin = (BigInt(interaction.member.permissions ?? 0) & ADMINISTRATOR) !== 0n;
+  if (!CHANNELS_LIVE && !admin) return reply("Your own channel is still being tested, it's coming soon.");
+  const [{ handleChannelInteraction }, { reminderStoreOn }, { discordClient }, { liveGuildStore }] = await Promise.all([
+    import("../_lib/discordChannels.js"),
+    import("../_lib/remindersStore.js"),
+    import("../_lib/discordApi.js"),
+    import("../_lib/guildStore.js")
+  ]);
+  const live = liveGuildStore();
+  if (!live) return reply("This is not available right now.");
+  return handleChannelInteraction(interaction, { store: reminderStoreOn(live.db), discord: discordClient(process.env.DISCORD_BOT_TOKEN), now: () => new Date() });
+}
+const CHANNEL_NAMES = new Set(["invite", "uninvite", "close"]);
+const forChannels = ({ data }) => CHANNEL_NAMES.has(data?.name) || /^channel:/.test(data?.custom_id ?? "");
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).send("Method not allowed");
   const body = await readBody(req);
@@ -110,6 +132,16 @@ export default async function handler(req, res) {
   if (interaction.type === 1) return res.status(200).json({ type: 1 });
 
   if (interaction.guild_id !== GUILD || !interaction.member) return res.status(200).json(reply("This only works on the Blackmarket Reader server."));
+
+  if (forChannels(interaction)) {
+    try {
+      const answer = await playerChannel(interaction);
+      return answer ? res.status(200).json(answer) : res.status(202).send("");
+    } catch (err) {
+      console.error("discord channel failed", err);
+      return res.status(200).json(reply("Something went wrong, please try again in a minute."));
+    }
+  }
 
   if (interaction.type === 2) {
     try {

@@ -108,6 +108,9 @@ export async function startSync(userId, leave, from) {
 /** Looks at the account's copy again after a refused save. */
 export const resync = (leave) => startSync(user, leave, base);
 
+/** The signed-in player whose plan is in place and up to date here, or null. */
+export const syncedUser = () => (ready ? user : null);
+
 export function stopSync() {
   clearTimeout(timer);
   user = null;

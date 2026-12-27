@@ -9,7 +9,8 @@ import { islandHTML, merchantHTML, spotHTML } from "./panel.js";
 import { closeSea, leaveSea, seaData, seaHTML } from "./sea.js";
 import { ghostTry } from "./spots.js";
 import { TAB_RENDER } from "./tables.js";
-import { boardHTML, renderBell, scheduleNotes } from "./today.js";
+import { renderBell, scheduleNotes } from "./remind.js";
+import { boardHTML } from "./today.js";
 import { renderHeat, renderNav, viewPop } from "./view.js";
 import { visitHTML } from "./visit.js";
 

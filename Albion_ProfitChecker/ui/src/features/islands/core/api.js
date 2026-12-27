@@ -45,5 +45,8 @@ export const api = {
   kill: (region, id) => call("kill", { query: { region, id } }),
   guild: (region) => call("guild", { query: { region } }),
   guildDo: (body) => call("guild-do", { body }),
+  /** What the reminders are connected to; and to change it: "save", "device", "code", "test", "leave". */
+  reminders: () => call("remind"),
+  remind: (action, body) => call(`remind-${action}`, { body }),
   guildSave: (body) => call("guild-save", { body })
 };

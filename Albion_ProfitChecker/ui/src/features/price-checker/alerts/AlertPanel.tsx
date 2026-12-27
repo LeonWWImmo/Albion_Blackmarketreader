@@ -24,7 +24,7 @@ const roundNice = (n: number) => {
 };
 
 export function AlertPanel({ base, cheapest, bestSell }: Props) {
-  const { state, busy, save, remove, connect } = useAlerts(true);
+  const { state, busy, save, remove, connect, useOurChannel: ourChannel } = useAlerts(true);
   const [side, setSide] = useState<"below" | "above">("below");
   const [market, setMarket] = useState("ANY");
   const [price, setPrice] = useState(() => String(cheapest ? roundNice(cheapest * 0.9) : ""));
@@ -69,6 +69,13 @@ export function AlertPanel({ base, cheapest, bestSell }: Props) {
     }
   };
 
+  const toOurs = async () => {
+    setError("");
+    const failed = await ourChannel();
+    if (failed) setError(failed);
+    else setChangeHook(false);
+  };
+
   const mine =
     state.kind === "ok" ? state.alerts.filter((a) => a.itemId === base.itemId && a.region === base.region && a.quality === base.quality) : [];
 
@@ -104,8 +111,25 @@ export function AlertPanel({ base, cheapest, bestSell }: Props) {
 
       {state.kind === "ok" && (!state.hook || changeHook) ? (
         <form className="pa-hook" onSubmit={link}>
+          {state.channels && !state.hook?.ours ? (
+            <>
+              <p>
+                <b>Easiest: your own private channel on our Discord.</b> Only you and the friends you invite see it, next to our server team.
+              </p>
+              <div className="pa-row">
+                <a className="pa-cta" href="/islands?reminders">
+                  Create my channel
+                </a>
+                {state.hook ? (
+                  <button type="button" className="pa-link" disabled={busy} onClick={() => void toOurs()}>
+                    I have one, use it
+                  </button>
+                ) : null}
+              </div>
+            </>
+          ) : null}
           <p>
-            <b>Where should the pings go?</b> In Discord: Server settings → Integrations → Webhooks → New Webhook → Copy Webhook URL. A private channel works best.
+            <b>{state.channels ? "Or a channel on your own server." : "Where should the pings go?"}</b> In Discord: Server settings → Integrations → Webhooks → New Webhook → Copy Webhook URL. A private channel works best.
           </p>
           <div className="pa-row">
             <input type="url" required placeholder="https://discord.com/api/webhooks/…" value={url} onChange={(e) => setUrl(e.target.value)} />

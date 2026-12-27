@@ -21,7 +21,8 @@ export type PriceAlert = {
 
 export type NewAlert = Pick<PriceAlert, "region" | "itemId" | "itemName" | "path" | "quality" | "market" | "side" | "price">;
 
-type Listing = { alerts: PriceAlert[]; hook: { name: string } | null; limit: number };
+/** hook.ours: the player's private channel on our Discord; channels: those are open to players. */
+type Listing = { alerts: PriceAlert[]; hook: { name: string; ours?: boolean } | null; limit: number; channels?: boolean };
 
 export type AlertsState =
   | { kind: "loading" }
@@ -91,6 +92,7 @@ export function useAlerts(active: boolean) {
     busy,
     save: (alert: NewAlert) => act("alert-save", alert),
     remove: (id: string) => act("alert-delete", { id }),
-    connect: (url: string) => act("alert-hook", { url })
+    connect: (url: string) => act("alert-hook", { url }),
+    useOurChannel: () => act("alert-hook", { ours: true })
   };
 }

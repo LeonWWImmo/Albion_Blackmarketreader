@@ -1,13 +1,12 @@
-// The day's work: the shopping list, tasks to tick, reminders and price alerts.
+// The day's work: the shopping list and tasks to tick.
 import { LAB, LIVE, PETS, SEEDS } from "../core/data.js";
-import { backLo, crop, focusGain, houseCalc, islandTotals, livestock, pet, timerOf } from "../core/calc.js";
+import { backLo, crop, focusGain, houseCalc, livestock, pet, timerOf } from "../core/calc.js";
 import { fmt, fmtInt, icon, nm } from "../core/format.js";
-import { buyP, sellP } from "../core/market.js";
+import { buyP } from "../core/market.js";
 import { P, S, fx, openSpots, save, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { clearSel, renderIns, update } from "./app.js";
-import { openItem } from "./details.js";
-import { $, blk, later, more, openDr, secI, spotHead, swRow, toast } from "./kit.js";
+import { more, secI, spotHead } from "./kit.js";
 
 export function openBoard() {
   clearSel();
@@ -137,138 +136,9 @@ function shopHTML() {
   <div class="lst">${buy.map(line).join("")}</div>${enough.length ? more(`${enough.length} you have enough of`, `<div class="lst">${enough.map(line).join("")}</div>`) : ""}`;
 }
 
-// ---- reminders: messages of the browser while the page is open in a tab
-
-const remind = () => (S.remind ??= { on: false, ready: true, alerts: true, quiet: true });
-const allowed = () => ("Notification" in window ? Notification.permission : "denied");
-export const remindOn = () => remind().on && allowed() === "granted";
-
-export function renderBell() {
-  const on = remindOn();
-  const bell = $("#bellBtn");
-  bell.classList.toggle("todo", !on);
-  bell.title = on ? "Reminders are on" : "Reminders are off";
-}
-
-function openRemind() {
-  const r = remind();
-  const perm = allowed();
-  const send = {
-    denied: '<div class="sub8">Your browser blocks messages from this page. Allow them in the site settings of the browser.</div>',
-    default: '<button class="btn primary wide" data-click="askNotify()">Allow messages</button>',
-    granted: `${swRow(r.on, "Send me messages", "On this device", `setRemind('on',${!r.on})`)}<button class="btn wide" data-click="testNote()">Send a test</button>`
-  }[perm];
-  const count = S.alerts?.length || 0;
-  openDr(`<span class="rmdr"></span><div class="dr-h"><div><div class="t">Reminders</div><div class="s">A message when your island needs you.</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>
-    <div class="set8">${send}</div>
-    <div class="set8">${swRow(r.ready, "Something is ready", "Crops, animals and journals", `setRemind('ready',${!r.ready})`)}${swRow(r.alerts, "Price alerts", count ? `${count} set` : "Set one on any item", `setRemind('alerts',${!r.alerts})`)}${swRow(r.quiet, "Quiet at night", "23:00 to 08:00", `setRemind('quiet',${!r.quiet})`)}</div>
-    ${count ? `<div class="alist">${S.alerts.map(alertRow).join("")}</div>` : ""}<div class="sub8">Messages come while this page is open in a tab.</div>`);
-}
-function remindChanged() {
-  save();
-  scheduleNotes();
-  renderIns();
-  renderBell();
-  if ($("#drawer.show .rmdr")) openRemind();
-}
-async function askNotify() {
-  if ((await Notification.requestPermission()) === "granted") remind().on = true;
-  if (ui.root) remindChanged();
-}
-
-function send(title, body, img) {
-  try {
-    new Notification(title, { body, icon: icon(img, 64) });
-  } catch {
-    // Android only allows messages from a service worker: show it on the page
-    toast(`<b>${title}</b> ${body}`, 6000);
-  }
-}
-
-/** Moves a time between 23:00 and 08:00 to the morning. */
-function afterNight(time) {
-  const d = new Date(time);
-  if (d.getHours() < 23 && d.getHours() >= 8) return time;
-  if (d.getHours() >= 23) d.setDate(d.getDate() + 1);
-  return d.setHours(8, 0, 0, 0);
-}
-/** The longest a browser's timer can wait, about 24 days. */
-const WAIT_MAX_MS = 2 ** 31 - 1;
-let waiting = [];
-/** Sets the messages, one per minute something gets ready; called after every change. */
-export function scheduleNotes() {
-  waiting.forEach(clearTimeout);
-  waiting = [];
-  if (ui.visit || !remindOn()) return;
-  const r = remind();
-  if (r.alerts) tellAlerts();
-  if (!r.ready) return;
-  const at = new Map();
-  for (const row of islandTotals(S.city).rows) {
-    const t = timerOf(row.kind, row.i);
-    if (!t) continue;
-    // also what got ready in the night, or seconds ago, and was not told yet
-    const ready = Date.now() + t.left + ui.lapse * 3600e3;
-    const minute = Math.ceil((r.quiet ? afterNight(ready) : ready) / 60000);
-    const wait = minute * 60000 - Date.now();
-    if (wait <= 0 || wait > WAIT_MAX_MS) continue;
-    at.set(minute, [...(at.get(minute) ?? []), row]);
-  }
-  const city = S.city;
-  for (const [minute, rows] of at) {
-    const names = [...new Set(rows.map((x) => x.name))].join(", ");
-    waiting.push(later(() => send(`${city} island`, `Ready to harvest: ${names}`, rows[0].img), minute * 60000 - Date.now()));
-  }
-}
-
-// ---- price alerts, checked with every new price list
-
-function alertState(a) {
-  const now = a.side === "above" ? sellP(a.id).p : buyP(a.id).p;
-  return { now, hit: now != null && (a.side === "above" ? now >= a.price : now <= a.price) };
-}
-/** Tells about alerts whose price is there, once until it is gone again. */
-function tellAlerts() {
-  for (const a of S.alerts ?? []) {
-    const { now, hit } = alertState(a);
-    if (now == null) continue; // no price (yet): nothing to say about it
-    if (hit && !a.told) send(nm(a.id), a.side === "above" ? `Sells for ${fmt(now)} now` : `Costs ${fmt(now)} now`, a.id);
-    a.told = hit;
-  }
-}
-
-let side = "above";
-export function alertBlk(id) {
-  const mine = (S.alerts ?? []).flatMap((a, i) => (a.id === id ? [alertRow(a, i)] : []));
-  const sell = sellP(id).p;
-  const buy = buyP(id).p;
-  const start = Math.round(side === "above" ? (sell || 0) * 1.1 : (buy || 0) * 0.9);
-  return `<div id="alertBlk">${blk(
-    "Price alert",
-    `<div class="alf"><div class="seg fill"><button class="${side === "above" ? "on" : ""}" data-click="alertSide('${id}','above')">Sell price above</button><button class="${side === "below" ? "on" : ""}" data-click="alertSide('${id}','below')">Buy price below</button></div>
-    <div class="alr"><input type="number" id="alP" min="1" aria-label="Price" value="${start || ""}"><button class="btn primary" data-click="addAlert('${id}')">Set alert</button></div>
-    <div class="sub8">Now: sell ${fmt(sell)}, buy ${fmt(buy)}</div></div>${mine.length ? `<div class="alist">${mine.join("")}</div>` : ""}`
-  )}</div>`;
-}
-function alertRow(a, i) {
-  const { now, hit } = alertState(a);
-  return `<div class="al-r"><img src="${icon(a.id, 48)}" alt=""><button class="tx" data-click="openItem('${a.id}')"><b>${nm(a.id)}</b><small>${a.side === "above" ? "sell above" : "buy below"} ${fmt(a.price)}, now ${fmt(now)}</small></button><em class="${hit ? "hit" : ""}">${hit ? "Now!" : "waiting"}</em><button class="ib" data-click="delAlert(${i})" title="Remove"><span class="ms">close</span></button></div>`;
-}
-function showAlert(id) {
-  openItem(id);
-  $("#alertBlk").scrollIntoView({ block: "center" });
-}
-
 register({
   openBoard,
   tickTask,
-  openRemind,
-  askNotify: () => void askNotify(),
-  testNote: () => send(`${S.city} island`, "This is how a reminder looks.", "T1_CARROT"),
-  setRemind(k, on) {
-    remind()[k] = on;
-    remindChanged();
-  },
   setHave(id, n) {
     (S.have ??= {})[id] = Math.max(0, Math.round(+n || 0));
     save();
@@ -278,24 +148,5 @@ register({
     S.shopH = v;
     save();
     renderIns();
-  },
-  alertSide(id, v) {
-    side = v;
-    showAlert(id);
-  },
-  addAlert(id) {
-    const price = Math.round(+$("#alP").value || 0);
-    if (price <= 0) return;
-    const a = { id, side, price };
-    a.told = alertState(a).hit;
-    (S.alerts ??= []).push(a);
-    save();
-    showAlert(id);
-  },
-  delAlert(i) {
-    const [a] = S.alerts.splice(i, 1);
-    save();
-    if ($("#drawer.show .rmdr")) openRemind();
-    else showAlert(a.id);
   }
 });

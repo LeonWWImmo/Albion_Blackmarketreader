@@ -1,7 +1,9 @@
 // Price alerts (premium): "this item's cheapest listing drops below X" or "a buy order rises above
 // X", set on the Price Checker, checked every 30 minutes (GitHub job -> /api/market/alerts-run)
-// against AODP and posted to the player's own Discord webhook. An alert fires once, then waits until
+// against AODP and posted to the player's own Discord webhook, or without one to their private channel
+// on our Discord (discordChannels.js). An alert fires once, then waits until
 // the price has gone back before it can fire again. Routed through api/market.js (marketLive.js).
+import { LOBBY } from "./discordChannels.js";
 import { checkWebhook, postWebhook } from "./guildDiscord.js";
 import { LIVE_LOCATIONS, LIVE_REGIONS, fetchRows } from "./marketLive.js";
 import { REGIONS } from "./regions.js";
@@ -124,6 +126,9 @@ export function alertHello() {
   };
 }
 
+/** In the player's own channel on our Discord an alert pings them; a webhook of their own stays as it was. */
+const pingFor = (hook) => (hook.discordId ? { content: `<@${hook.discordId}>`, allowed_mentions: { users: [hook.discordId] } } : {});
+
 /** What the browser gets of an alert. */
 export const alertView = (a) => ({
   id: a.id,
@@ -192,12 +197,12 @@ export async function runAlerts(deps) {
     if (!hooks.has(alert.user_id)) hooks.set(alert.user_id, await deps.store.getAlertHook(alert.user_id));
     const hook = hooks.get(alert.user_id);
     if (!hook) return;
-    const sent = await deps.post(hook.url, alertMessage(alert, best));
+    const sent = await deps.post(hook.url, { ...alertMessage(alert, best), ...pingFor(hook) });
     if (sent === "ok") {
       await deps.store.markFired(alert.id, best.price, now.toISOString());
       result.fired += 1;
     } else if (sent === "gone") {
-      await deps.store.removeAlertHook(alert.user_id);
+      await deps.store.removeAlertHook(alert.user_id, hook);
       hooks.set(alert.user_id, null);
       result.failed += 1;
     } else result.failed += 1;
@@ -236,7 +241,7 @@ export async function handleAlerts(action, req, deps) {
   const { store } = deps;
   const listing = async () => {
     const hook = await store.getAlertHook(user.id);
-    return { alerts: (await store.listAlerts(user.id)).map(alertView), hook: hook ? { name: hook.name ?? "Discord webhook" } : null, limit: MAX_ALERTS };
+    return { alerts: (await store.listAlerts(user.id)).map(alertView), hook: hook ? { name: hook.name ?? "Discord webhook", ...(hook.discordId && { ours: true }) } : null, limit: MAX_ALERTS, ...(LOBBY && { channels: true }) };
   };
 
   if (action === "alerts") return ok(await listing());
@@ -269,6 +274,14 @@ export async function handleAlerts(action, req, deps) {
   if (action === "alert-delete") {
     const id = String(req.body?.id ?? "");
     if (!(await store.deleteAlert(user.id, id))) return fail(404, "This alert is gone already.");
+    return ok(await listing());
+  }
+
+  if (action === "alert-hook" && req.body?.ours) {
+    // back to the private channel on our Discord: the webhook of their own goes, once there is a channel
+    if (!(await store.playerChannel(user.id))) return fail(409, "Create your channel on our Discord first.");
+    const own = await store.getAlertHook(user.id);
+    if (!own.discordId) await store.removeAlertHook(user.id, own);
     return ok(await listing());
   }
 
@@ -313,20 +326,27 @@ export function alertStoreOn(db) {
     async rearm(id) {
       must(await db.from("price_alerts").update({ armed: true }).eq("id", id));
     },
+    /** Where a player's alerts go: their own webhook first, else their channel on our Discord ({ discordId }), or null. */
     async getAlertHook(userId) {
-      return must(await db.from("alert_webhooks").select("url, name").eq("user_id", userId).maybeSingle());
+      return must(await db.from("alert_webhooks").select("url, name").eq("user_id", userId).maybeSingle()) ?? (await this.playerChannel(userId));
+    },
+    async playerChannel(userId) {
+      const { data, error } = await db.from("player_channels").select("webhook_url, name, discord_id").eq("user_id", userId).maybeSingle();
+      if (error) console.error("player channel of an alert", error.message); // the alerts work without it
+      return data ? { url: data.webhook_url, name: data.name, discordId: data.discord_id } : null;
     },
     async saveAlertHook(userId, url, name) {
       must(await db.from("alert_webhooks").upsert({ user_id: userId, url, name }, { onConflict: "user_id" }));
     },
-    async removeAlertHook(userId) {
-      must(await db.from("alert_webhooks").delete().eq("user_id", userId));
+    async removeAlertHook(userId, hook) {
+      if (hook.discordId) must(await db.from("player_channels").delete().match({ user_id: userId, webhook_url: hook.url }));
+      else must(await db.from("alert_webhooks").delete().eq("user_id", userId));
     }
   };
 }
 
-/** The same in memory, for tests and `npm run dev`. */
-export function memoryAlertStore() {
+/** The same in memory, for tests and `npm run dev`; `channels` is the reminders' memory store. */
+export function memoryAlertStore(channels) {
   let alerts = [];
   const hooks = new Map();
   let next = 1;
@@ -354,13 +374,19 @@ export function memoryAlertStore() {
       alerts = alerts.map((a) => (a.id === id ? { ...a, armed: true } : a));
     },
     async getAlertHook(userId) {
-      return hooks.get(userId) ?? null;
+      return hooks.get(userId) ?? (await this.playerChannel(userId));
+    },
+    async playerChannel(userId) {
+      const c = await channels?.findChannel({ user_id: userId });
+      return c ? { url: c.webhook_url, name: c.name, discordId: c.discord_id } : null;
     },
     async saveAlertHook(userId, url, name) {
       hooks.set(userId, { url, name });
     },
-    async removeAlertHook(userId) {
-      hooks.delete(userId);
+    async removeAlertHook(userId, hook) {
+      if (!hook.discordId) return void hooks.delete(userId);
+      const c = await channels.findChannel({ user_id: userId });
+      if (c?.webhook_url === hook.url) await channels.removeChannel(c.channel_id);
     }
   };
 }

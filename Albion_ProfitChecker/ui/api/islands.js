@@ -1,7 +1,10 @@
 // /api/islands/<action> (vercel.json rewrites it to /api/islands?action=<action>): the Islands
-// tool's server, see api/_lib/islandsApi.js.
+// tool's server, see api/_lib/islandsApi.js, and its reminders (remind*, api/_lib/reminders.js).
+// Env (Vercel): SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY; for the reminders CRON_SECRET,
+// VAPID_PRIVATE_KEY (messages to browsers) and DISCORD_BOT_TOKEN (deleting a player's channel).
 import { createHash } from "node:crypto";
 import { getIslandPrices, sendResult } from "./_lib/aodp.js";
+import { discordClient } from "./_lib/discordApi.js";
 import { getEvent } from "./_lib/gameinfo.js";
 import { userFromToken } from "./_lib/guildStore.js";
 import { handleIslands } from "./_lib/islandsApi.js";
@@ -9,9 +12,14 @@ import { liveIslandsStore } from "./_lib/islandsStore.js";
 import { loadItemList } from "./_lib/itemList.js";
 import { loadValues } from "./_lib/itemValue.js";
 import { clientAddress, createRateLimiter } from "./_lib/rateLimit.js";
+import { handleReminders } from "./_lib/reminders.js";
+import { reminderStoreOn } from "./_lib/remindersStore.js";
+import { pushKeys } from "./_lib/webPush.js";
 
 const limiter = createRateLimiter({ limit: 90, windowMs: 60_000 });
 const writeLimiter = createRateLimiter({ limit: 60, windowMs: 60_000 });
+const remindLimiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
+const vapid = pushKeys(process.env.VAPID_PRIVATE_KEY);
 /** Signs kills read from the killboard; made from a key only the server has. */
 const secret = createHash("sha256").update(`islands:${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""}`).digest("hex");
 
@@ -28,8 +36,26 @@ function readBody(raw) {
 export default async function handler(req, res) {
   const live = liveIslandsStore();
   const { action, ...query } = req.query ?? {};
+  const name = String(action ?? "");
+  if (name.startsWith("remind")) {
+    const botToken = process.env.DISCORD_BOT_TOKEN;
+    const answer = await handleReminders(
+      name,
+      { method: req.method, body: readBody(req.body), token: String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null },
+      {
+        store: live ? reminderStoreOn(live.db) : null,
+        userFromToken: (token) => userFromToken(live.db, token),
+        now: () => new Date(),
+        cronSecret: process.env.CRON_SECRET,
+        keys: vapid,
+        discord: botToken ? discordClient(botToken) : null,
+        limiter: remindLimiter
+      }
+    );
+    return sendResult(res, answer, req);
+  }
   const result = await handleIslands(
-    String(action ?? ""),
+    name,
     { method: req.method, query, body: readBody(req.body), token: String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null, client: clientAddress(req) },
     {
       store: live?.store ?? null,

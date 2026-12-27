@@ -7,7 +7,7 @@ import { S } from "../core/state.js";
 import { register } from "./actions.js";
 import { renderAll } from "./app.js";
 import { $, backParts, blk, cityTable, drHead, facts, hist, inf, kpis, ledger, link8, openDr, row, stack } from "./kit.js";
-import { alertBlk } from "./today.js";
+import { alertBlk } from "./remind.js";
 
 /** Chances of a whole number between a and b, all alike. */
 const uniform = (a, b) => Array.from({ length: b + 1 }, (_, v) => (v < a ? 0 : 1 / (b - a + 1)));

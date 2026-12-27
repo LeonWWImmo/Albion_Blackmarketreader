@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { randomBytes } from "node:crypto";
 import { guideLinks } from "./vite.guideLinks";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
@@ -89,6 +90,10 @@ function devApi(): Plugin {
         await examples.addExamplePlayers(store, regions.REGION_IDS);
         return store;
       });
+      // reminders: in memory too. Messages to this browser are real (a new key per start); Discord is
+      // only played: DEV_CHANNEL=1 connects the first code to a made-up channel, nothing is sent there
+      const remindStore = import("./api/_lib/remindersStore.js").then((m) => m.memoryReminderStore());
+      const devKeys = import("./api/_lib/webPush.js").then((m) => m.pushKeys(randomBytes(32).toString("base64url")));
       server.middlewares.use("/api/islands", async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");
         const [{ handleIslands }, { getIslandPrices, sendResult }, { getEvent }, { loadValues }, { loadItemList }, { createClient }, envJs] = await Promise.all([
@@ -110,8 +115,35 @@ function devApi(): Plugin {
         } catch {
           body = null;
         }
+        const action = url.pathname.replace(/^\/+/, "");
+        if (action.startsWith("remind")) {
+          const { handleReminders, runReminders } = await import("./api/_lib/reminders.js");
+          const store = await remindStore;
+          const deps = {
+            store,
+            userFromToken: async (token: string) => {
+              const { data } = await auth.getUser(token);
+              return data?.user?.email_confirmed_at ? { id: data.user.id } : null;
+            },
+            now: () => new Date(),
+            keys: await devKeys,
+            discord: async () => null,
+            lobby: "0",
+            post: async (_url: string, payload: unknown) => {
+              console.log("dev Discord message", JSON.stringify(payload));
+              return "ok";
+            }
+          };
+          await runReminders(deps); // no cron here: what is due goes out with the next request
+          const token = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null;
+          const answer = await handleReminders(action, { method: req.method, body, token }, deps);
+          const player = action === "remind-code" && process.env.DEV_CHANNEL && token ? await deps.userFromToken(token) : null;
+          if (player) setTimeout(() => void store.addChannel({ user_id: player.id, discord_id: "1", channel_id: "1", webhook_url: "dev", name: "🔔-tester" }), 4000);
+          sendResult(res, answer, req);
+          return;
+        }
         const result = await handleIslands(
-          url.pathname.replace(/^\/+/, ""),
+          action,
           { method: req.method, query: Object.fromEntries(url.searchParams), body, token: (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null },
           {
             store: await islandsStore,
@@ -167,7 +199,7 @@ function devApi(): Plugin {
       // restart of the dev server does not ask again.
       const marketStore = import("./api/_lib/marketLive.js").then((m) => m.createMemoryMarketStore());
       const cacheFile = (region: string) => path.join(rootDir, `node_modules/.cache/bmr-market-${region}.json`);
-      const alertStore = import("./api/_lib/priceAlerts.js").then((m) => m.memoryAlertStore());
+      const alertStore = import("./api/_lib/priceAlerts.js").then(async (m) => m.memoryAlertStore(await remindStore));
       const marketFetching = new Map<string, Promise<void>>();
       // one AODP client for the dev server: every local fetch shares its limits (api/_lib/aodpClient.js)
       const devAodp = import("./api/_lib/aodpClient.js").then((m) => m.createAodpClient());
