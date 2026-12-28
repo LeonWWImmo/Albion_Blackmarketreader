@@ -96,7 +96,7 @@ const GET = {
     return { rows: rows.filter((r) => r.look === "public" && r.name).slice(0, NEAR_MAX).map((r) => ({ id: r.id, n: r.name, v: r.value })) };
   },
 
-  /** The game's items by number, for what the Island Reader finds in a chest. */
+  /** The game's items by number, for what our Windows program finds in a chest. */
   async items({ deps: { itemList } }) {
     return { list: await itemList() };
   },

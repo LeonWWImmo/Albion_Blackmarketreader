@@ -64,7 +64,7 @@ function timersHTML() {
   const now = Date.now();
   const list = islandTimers().sort((a, b) => urgency(a) - urgency(b) || 0);
   const live = liveStrip();
-  const connect = live ? "" : `<div class="rl9"><button class="tg8" data-click="openReader()"><span><b>Fill in the times by themselves</b><small>Connect the game and leave the Island Reader running</small></span><span class="ms">chevron_right</span></button></div>`;
+  const connect = live ? "" : `<div class="rl9"><button class="tg8" data-click="openReader()"><span><b>Fill in the times by themselves</b><small>Connect the game and leave our program running</small></span><span class="ms">chevron_right</span></button></div>`;
   const off = remindOn() ? "" : `<div class="rl9"><button class="tg8" data-click="remindTab('messages')"><span><b>Messages are off</b><small>Get told when something is ready, also on Discord</small></span><span class="ms">chevron_right</span></button></div>`;
   if (!list.length) return `<div class="emp"><b>Nothing is planted yet</b><p>Put fields, animals or laborers on your island first. Their timers show up here.</p></div>${live || connect}`;
   const spots = list.flatMap((x) => x.spots);
@@ -88,7 +88,7 @@ function tick() {
 
 const HELP = [
   ["When do I get a message?", "When crops, animals or laborers are ready. What you plant within 15 minutes comes as one message."],
-  ["What do I have to do?", "Click “Start” after planting and “Harvested” after each round, here or on your island. The Island Reader does it for you."],
+  ["What do I have to do?", "Click “Start” after planting and “Harvested” after each round, here or on your island. With the game connected it happens by itself."],
   ["What if I miss it?", "The message stays on screen until you click it. If nothing was harvested you are told again after 30 minutes, 1 hour and 2 hours."],
   ["Which islands?", "All cities and characters of the server you play on."],
   ["Who sees my Discord channel?", "You, the friends you invite and our server team. Type /invite there to let a friend in, /uninvite to take them out."]
@@ -142,7 +142,7 @@ function messagesHTML() {
       ${remindOn() ? `<div class="rb9"><button class="btn" data-click="testNote()">Send a test</button>${info?.channel ? `<a class="btn" href="${esc(info.channel.url)}" target="_blank" rel="noopener">Open my channel</a>` : ""}</div>` : ""}</div>
     <div class="rm9">${secI("What")}<div class="set8">
       ${line(swRow(r.ready, "Something is ready", "Crops, animals and laborers", `setRemind('ready',${!r.ready})`), "Follows the timers of your islands, in every city.")}
-      ${line(swRow(r.again, "Tell me again", "Until I have harvested", `setRemind('again',${!r.again})`), "After 30 minutes, 1 hour and 2 hours. It stops as soon as you click Harvested, or the Island Reader saw it.")}
+      ${line(swRow(r.again, "Tell me again", "Until I have harvested", `setRemind('again',${!r.again})`), "After 30 minutes, 1 hour and 2 hours. It stops as soon as you click Harvested, or our program saw it in game.")}
       ${line(swRow(r.sound, "Sound on this page", "A chime when something is ready", `setRemind('sound',${!r.sound})`), "Only while Islands is open in a tab.")}
       ${line(swRow(r.alerts, "Price alerts", count ? `${count} set` : "Set one on any item in the Market tab", `setRemind('alerts',${!r.alerts})`), "These need this page open. For alerts with the page closed, set them in the Price Checker (Premium).")}
       ${line(swRow(r.quiet, "Quiet hours", r.quiet ? "Messages wait until they end" : "Off", `setRemind('quiet',${!r.quiet})`), "What gets ready in these hours is told when they are over.")}

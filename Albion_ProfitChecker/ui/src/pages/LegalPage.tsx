@@ -21,6 +21,11 @@ export function LegalPage() {
     };
   }, []);
 
+  // "/legal#reader": the browser looked for the section before the page was drawn
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
+
   return (
     <div className="legal-page">
       <div className="legal-shell">
@@ -73,6 +78,63 @@ export function LegalPage() {
             <li>Retention: kept only as long as needed for account operation or legal duties.</li>
             <li>Rights: you can request access, correction, or deletion of your data.</li>
           </ul>
+        </section>
+
+        <section className="legal-section" id="reader">
+          <h2>Blackmarketreader.com for Windows</h2>
+          <p>
+            A small program you can start on your PC while you play. It fills your island on the Islands page. You don't
+            need it for anything else on this site.
+          </p>
+          <h3>What it reads</h3>
+          <p>
+            It listens to the network packets between your PC and Albion's game servers (UDP ports 5055 and 5056).
+            Everything else that passes is dropped at once. Out of the game's messages it takes only this, and only while you
+            stand on an island of your own:
+          </p>
+          <ul>
+            <li>The island: its city and level, which server you play on, and where the buildings stand.</li>
+            <li>Buildings: farms, pastures, kennels, houses and crafting stations, with their tier and place.</li>
+            <li>Plants and animals: which ones, and since when they grow. What you harvest.</li>
+            <li>Laborers: which ones, their tier, the journal they work on and when they are back.</li>
+            <li>Chests and bank tabs you open: the tab's name, and the items with their amounts.</li>
+          </ul>
+          <h3>What it does not pass on</h3>
+          <ul>
+            <li>Names: your character's name leaves the program only as a short code, so the page can keep several characters apart. The code is worked out from the name, so whoever knows the name can check it.</li>
+            <li>To know which island is yours it compares the owner's name with yours, inside the program. Neither is kept or passed on.</li>
+            <li>Chat, other players, their positions, fights, trades and your silver: not read out.</li>
+            <li>Islands of others and guild islands: nothing is read there.</li>
+            <li>Your Albion login: not read out. The program does not open the game, its files or its memory.</li>
+          </ul>
+          <h3>Where it goes</h3>
+          <ul>
+            <li>Only to the Islands page in the browser on the same PC (address 127.0.0.1, port 47655). Only our own website is let in, and only after you clicked Allow in the program. The program itself sends nothing to the internet.</li>
+            <li>The page puts it into your island plan. Without an account the plan stays in your browser. Signed in, it is saved to your account like a plan you typed in (see Privacy Policy above).</li>
+            <li>To name the items in your chests, the page loads the list of all items from our server. It does not send what is in your chests for that. To show what they are worth, it asks our server for the prices of the items you have.</li>
+            <li>If you linked a character for Battle trophies, the page sends us the short code once, to confirm that the character is yours.</li>
+          </ul>
+          <h3>What it changes on your PC</h3>
+          <ul>
+            <li>It asks for administrator rights, because Windows lets nobody else listen to the network.</li>
+            <li>While it runs there is a firewall rule named "Blackmarketreader.com", so Windows lets the game's packets through to it. The rule is removed when you quit.</li>
+            <li>It keeps one small file with the pages you allowed: %LocalAppData%\BlackmarketReader\allowed-pages.txt. Delete it to be asked again.</li>
+            <li>Nothing is installed and it does not start with Windows. To remove it, quit it and delete the program and that file.</li>
+          </ul>
+          <h3>Is it allowed?</h3>
+          <p>
+            It is not an official program. Albion's technical lead wrote about programs that listen to the network:{" "}
+            <a href="https://forum.albiononline.com/index.php/Thread/51604-Is-it-allowed-to-scan-your-internet-trafic-and-pick-up-logs/?postID=512670#post512670" target="_blank" rel="noopener">
+              "As long as you just look and analyze we are ok with it."
+            </a>{" "}
+            That is why this one can only look: every build is checked for functions that could send to the game or touch
+            another program, and refused if it has one. Still, only Sandbox Interactive can promise anything, so you use it
+            at your own risk. The{" "}
+            <a href="https://github.com/LeonWWImmo/Albion_Blackmarketreader/tree/main/reader" target="_blank" rel="noopener">
+              source code
+            </a>{" "}
+            is public.
+          </p>
         </section>
 
         <section className="legal-section" id="guild">

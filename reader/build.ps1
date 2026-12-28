@@ -1,16 +1,17 @@
-# Builds the Island Reader with the C# compiler every Windows has (no SDK needed).
-#   .\build.ps1          the program players download -> ui\public\download\island-reader.exe
-#   .\build.ps1 -Test    the test build that plays a recording -> out\island-reader-test.exe
+# Builds Blackmarketreader.com for Windows with the C# compiler every Windows has (no SDK needed).
+#   .\build.ps1          the program players download -> ui\public\download\blackmarketreader.exe
+#   .\build.ps1 -Test    the test build that plays a recording -> out\reader-test.exe
 param([switch]$Test)
 $ErrorActionPreference = "Stop"
 $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$sources = "Photon.cs", "Island.cs", "Capture.cs", "PageServer.cs", "Program.cs", "Replay.cs" | ForEach-Object { Join-Path $PSScriptRoot $_ }
-$common = "/nologo", "/optimize+", "/warn:4", "/warnaserror+", "/codepage:65001", "/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll"
+$sources = "Photon.cs", "Island.cs", "Capture.cs", "PageServer.cs", "Window.cs", "Program.cs", "Replay.cs" | ForEach-Object { Join-Path $PSScriptRoot $_ }
+$public = Join-Path $PSScriptRoot "..\Albion_ProfitChecker\ui\public"
+$common = "/nologo", "/optimize+", "/warn:4", "/warnaserror+", "/codepage:65001", "/win32icon:$public\favicon.ico", "/resource:$public\picture\islands\ready.jpg,island.jpg", "/resource:$public\apple-touch-icon.png,logo.png", "/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll"
 if ($Test) {
-  $out = Join-Path $PSScriptRoot "out\island-reader-test.exe"
+  $out = Join-Path $PSScriptRoot "out\reader-test.exe"
   $extra = "/target:exe", "/define:TEST"
 } else {
-  $out = Join-Path $PSScriptRoot "..\Albion_ProfitChecker\ui\public\download\island-reader.exe"
+  $out = Join-Path $PSScriptRoot "out\blackmarketreader.exe"
   $extra = "/target:winexe", "/win32manifest:$(Join-Path $PSScriptRoot 'app.manifest')"
 }
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
@@ -35,4 +36,6 @@ $bad = @($calls | Where-Object {
 }) + $native
 if ($calls.Count -lt 100 -or $bad.Count) { Remove-Item $out; throw "Not read only, or not checked ($($calls.Count) calls): $($bad -join ', ')" }
 "Read only: $($calls.Count) functions checked, none sends to the network or touches another process."
+# only a checked program gets to the players (and the dev server never sees a half-written one)
+if (-not $Test) { $out = Copy-Item $out (New-Item -ItemType Directory -Force (Join-Path $public "download")) -Force -PassThru }
 Get-FileHash $out -Algorithm SHA256 | Select-Object Hash, Path | Format-List

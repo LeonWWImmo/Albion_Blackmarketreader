@@ -1,4 +1,4 @@
-// The Island Reader's facts becoming the plan (core/reader.js), with a made-up island. Coordinates are
+// Our Windows program's facts becoming the plan (core/reader.js), with a made-up island. Coordinates are
 // the game's: the plan's map lies 193 / 118 further.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -29,6 +29,19 @@ const on = (i: number, type: string, dx = 0, dz = 0, city = "Lymhurst") => {
 };
 const field = (i: number, seed: string, planted: number) =>
   [-6, 0, 6].flatMap((dx) => [-6, 0, 6].map((dz) => on(i, seed, dx, dz))).map((x) => (send({ e: "grow", id: x, at: planted + HOUR, done: HOUR }), x));
+
+describe("a test island", () => {
+  it("makes room for the real one, what the player planned stays", () => {
+    P.Lymhurst.farm[3] = { type: "farm", k: "BEAN", demo: 1 };
+    P.Lymhurst.farm[4] = { type: "farm", k: "WHEAT" };
+    TIMERS.Lymhurst = { farm3: NOW, farm4: NOW };
+    arrive();
+    reader.apply();
+    expect(P.Lymhurst.farm[3]).toBeNull();
+    expect(P.Lymhurst.farm[4]).toEqual({ type: "farm", k: "WHEAT" });
+    expect(TIMERS.Lymhurst).toEqual({ farm4: NOW });
+  });
+});
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });

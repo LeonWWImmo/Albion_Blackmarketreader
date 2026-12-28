@@ -20,6 +20,7 @@ import { resetRank } from "./ui/ranking.js";
 import { flushRemind, openRemind, resetRemind, startRemind } from "./ui/remind.js";
 import { rgGo } from "./ui/regears.js";
 import { BAR, SHELL } from "./ui/shell.js";
+import { staged } from "./ui/stage.js";
 import { exitVisit, visitIsland } from "./ui/visit.js";
 import { applyWho, askWho, resetWho } from "./ui/who.js";
 
@@ -32,6 +33,7 @@ async function start3d(signal) {
     if (signal.aborted) return;
     ui.view = mountIsland(ui.root.querySelector("#view-island"));
     ui.view?.setHeat(S.heat);
+    if (staged()) ui.view?.drift(true);
   } catch (error) {
     warn(error);
   }

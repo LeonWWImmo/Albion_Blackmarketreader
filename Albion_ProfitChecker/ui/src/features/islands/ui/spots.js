@@ -29,18 +29,24 @@ export function setType(i, type) {
   plant(i, type);
   update();
 }
+/** The spot at i, from now on the player's own and no test any more. */
+function mine(i) {
+  const p = farm()[i];
+  delete p.demo;
+  return p;
+}
 export function setK(i, k) {
-  farm()[i].k = k;
+  mine(i).k = k;
   clearTimer("farm", i);
   update();
 }
 export function setPet(i, id) {
-  farm()[i].id = id;
+  mine(i).id = id;
   clearTimer("farm", i);
   update();
 }
 export function setMode(i, mode) {
-  farm()[i].mode = mode;
+  mine(i).mode = mode;
   update();
 }
 export function setTier(i, t) {
@@ -48,7 +54,7 @@ export function setTier(i, t) {
   update();
 }
 export function setLab(i, lab) {
-  const p = farm()[i];
+  const p = mine(i);
   if (!p.lab !== !lab) clearTimer("farm", i);
   p.lab = lab || null;
   update();
@@ -90,7 +96,7 @@ export function clearIsland() {
   toast(`${S.city} is empty`);
 }
 
-/** Fills every free spot: the four best fields, then houses with the laborers that earn most. */
+/** A test island (ui/demo.js): the four best fields, then houses with the laborers that earn most on every free spot. */
 export function autoFill() {
   const fields = ["farm", "herb", "pasture"].flatMap((type) => OPT[type]().map((o) => ({ type, ...o }))).sort((a, b) => b.v - a.v);
   const labs = laborers(6)
@@ -102,11 +108,11 @@ export function autoFill() {
   farm().forEach((p, i) => {
     if (p || i >= openSpots(S.city)) return;
     if (planted >= 4 && labs.length) {
-      farm()[i] = { type: "house", t: 6, lab: labs[houses++ % labs.length].k };
+      farm()[i] = { type: "house", t: 6, lab: labs[houses++ % labs.length].k, demo: 1 };
       return;
     }
     const { type, k } = fields[planted++ % fields.length];
-    farm()[i] = type === "pasture" ? { type, k, mode: "best" } : { type, k };
+    farm()[i] = { type, k, ...(type === "pasture" && { mode: "best" }), demo: 1 };
   });
   S.sel = null;
   S.merchant = false;
@@ -116,7 +122,7 @@ export function autoFill() {
 // ---- focus
 
 export function setFocus(i, on) {
-  farm()[i].focus = on;
+  mine(i).focus = on;
   update();
 }
 /** Gives the day's focus to the spots that earn most from it. */

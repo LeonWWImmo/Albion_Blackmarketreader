@@ -11,7 +11,7 @@ create table if not exists public.island_fighters (
   name text not null,
   guild text not null default '',
   linked_at timestamptz not null default now(),
-  verified_at timestamptz,                            -- the Island Reader saw this character on its island; null: only claimed
+  verified_at timestamptz,                            -- our Windows program saw this character on its island; null: only claimed
   tried_at timestamptz not null,                      -- the killboard was last asked
   checked_at timestamptz,                             -- and last answered
   seen_at timestamptz not null default now(),         -- the player last opened their islands

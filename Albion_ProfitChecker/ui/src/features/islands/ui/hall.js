@@ -60,7 +60,7 @@ const sync3d = () => is3dOn() && ui.view.sync();
 
 // ---- the drawer
 
-/** Behind the name of a character the Island Reader saw on its own island. */
+/** Behind the name of a character our program saw on its own island. */
 const SURE = ' <span class="ms ok9" title="Confirmed with the game">check</span>';
 const tierDot = (tier) => `<i class="td9" style="background:${tier.color}"></i>`;
 function trophyCard(kill, i) {
@@ -76,7 +76,7 @@ const HELP = `<dl class="hw9">
   <dt>Do I have to do anything?</dt><dd>No. We look for new kills when you open Islands, every 10 minutes while you are here, and once a day otherwise.</dd>
   <dt>Which ones stay?</dt><dd>Your 24 best by kill fame. The best six hang on your island. Legendary starts at 1m fame, Gold at 250k, Silver at 75k.</dd>
   <dt>Who sees them?</dt><dd>Everyone in the ranking, like on Albion's killboard, and visitors of your island.</dd>
-  <dt>Do I need to connect the game?</dt><dd>No, the name is enough. With the Island Reader you can confirm once that the character is yours: then nobody else can link it, and it gets a check in the ranking.</dd>
+  <dt>Do I need to connect the game?</dt><dd>No, the name is enough. By connecting it you can confirm once that the character is yours: then nobody else can link it, and it gets a check in the ranking.</dd>
 </dl>`;
 
 function linkForm() {

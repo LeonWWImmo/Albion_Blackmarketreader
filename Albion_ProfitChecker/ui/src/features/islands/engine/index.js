@@ -66,12 +66,13 @@ export function wake() {
   E.raf = requestAnimationFrame(frame);
 }
 
+const UP = new T.Vector3(0, 1, 0);
 function frame(now) {
   E.raf = 0;
   if (!E.renderer || S.tab !== "island" || document.hidden) return;
   const idle = now - E.awakeAt,
     moving = !!E.fly || !!E.hourTo || COINS.length + BURST.length + POPS.length + BEAMS.length > 0;
-  if (!moving && idle > (calm.matches ? CALM_MS : SLEEP_MS)) return;
+  if (!moving && !(E.drift && !calm.matches) && idle > (calm.matches ? CALM_MS : SLEEP_MS)) return;
   E.raf = requestAnimationFrame(frame);
   if (!E.world || SEA.wait || now - E.lastFrame < (moving || idle < BUSY_MS ? FULL : HALF)) return;
   const dt = Math.min(0.05, (now - E.lastFrame) / 1000),
@@ -94,6 +95,10 @@ function frame(now) {
     E.controls.target.lerpVectors(E.fly.ft, E.fly.tt, e);
     E.camera.position.lerpVectors(E.fly.fp, E.fly.tp, e);
     if (k >= 1) E.fly = null;
+  }
+  if (E.drift && !E.fly && !SEA.on && !CV.on && !calm.matches) {
+    const off = E.camera.position.clone().sub(E.controls.target).applyAxisAngle(UP, dt * 0.05);
+    E.camera.position.copy(E.controls.target).add(off);
   }
   E.controls.update();
   if (now - E.shadowAt > (moving || idle < 400 ? 60 : 140)) {
@@ -359,6 +364,13 @@ export function mountIsland(view) {
       wake();
     },
     ready: showsIsland,
+    /** Behind a question over the whole page the island turns slowly; afterwards it lies as before. */
+    drift(on) {
+      if (!!E.drift === on) return;
+      E.drift = on;
+      if (!on && !SEA.on && !CV.on && !INN.cur && !calm.matches) resetCam();
+      wake();
+    },
     fit: () => (SEA.on ? seaFit() : CV.on ? cvFit() : resetCam()),
     room: () => (INN.cur ? [INN.cur.kind, INN.cur.i] : null),
     coins: coinsFly,

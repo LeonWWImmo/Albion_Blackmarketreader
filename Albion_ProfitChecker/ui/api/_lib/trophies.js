@@ -2,7 +2,7 @@
 //   GET  trophies        the player's character and kills; `due` when the killboard may be asked again,
 //                        ?fresh=1 asks it
 //   GET  fighter-find    ?name: the character on every server, to pick the right one from (open)
-//   POST fighter-link    { region, name, who? }: `who` is what the Island Reader says about the character
+//   POST fighter-link    { region, name, who? }: `who` is what our Windows program says about the character
 //                        standing on its island, see shortCode(). It is optional: with it the link is
 //                        checked, and only a checked link takes a character over from another account
 //   POST fighter-verify  { region, who }: checks the link later, once the game is connected
@@ -39,7 +39,7 @@ const NAME = /^[A-Za-z0-9]{2,20}$/;
 const fail = (status, error) => ({ status, body: { error }, maxAge: 0 });
 const ok = (body, maxAge = 0) => ({ status: 200, body, maxAge });
 
-/** How the Island Reader calls a character without telling its name (island-reader/Island.cs ShortCode). */
+/** How our Windows program calls a character without telling its name (reader/Island.cs ShortCode). */
 export const shortCode = (name) => createHash("sha256").update(`bmr-island-reader:${name}`).digest("hex").slice(0, 12);
 
 /** The killboard's weeks start on Monday, 00:00 UTC. */

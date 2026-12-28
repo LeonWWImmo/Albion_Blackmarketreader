@@ -1,7 +1,7 @@
 // What a player has stored on their islands, in silver: the ranking of the Islands tool. The items
 // in every chest at today's market prices plus the silver noted in the houses and the bank, for all
 // characters. What islands and buildings cost does not count. Worked out here on every save, never
-// taken from the browser; what lies in the chests is what the player (or the Island Reader) wrote.
+// taken from the browser; what lies in the chests is what the player (or our Windows program) wrote.
 import { createRequire } from "node:module";
 import { CITY_NAMES, marketId } from "./islandData.js";
 import { unitValue } from "./itemValue.js";

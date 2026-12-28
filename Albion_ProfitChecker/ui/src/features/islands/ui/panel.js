@@ -8,6 +8,7 @@ import { register } from "./actions.js";
 import { clearSel, update } from "./app.js";
 import { chests8 } from "./chests.js";
 import { buyCell, closePop, facts, inf, line8, link8, more, opts8, pop8, row, secI, sellCell, spotHead } from "./kit.js";
+import { isDemo } from "./demo.js";
 import { liveStrip } from "./live.js";
 import { myRank } from "./ranking.js";
 import { FOCUS_A_DAY, laborers } from "./spots.js";
@@ -24,9 +25,9 @@ export function islandHTML() {
   const spots = openSpots(S.city);
   const head = `<div class="top8"><button class="city8" data-click="pickCity(this)" data-pop>${S.city}<span class="ms">expand_more</span></button><button class="lv8" data-click="pickLevel(this)" data-pop>Level ${LV[S.city]}<span class="ms">expand_more</span></button></div>${liveStrip()}${roundStrip()}`;
   if (!t.rows.length)
-    return `${head}<div class="emp"><b>Nothing here yet</b><p>Click a free spot on the island, or let us fill all ${spots} with what earns most today.</p><button class="btn primary wide" data-click="autoFill()">Fill my island</button><button class="btn wide pc9" data-click="openReader()">Read it from the game</button></div>${placesHTML()}`;
+    return `${head}<div class="emp"><b>Nothing here yet</b><p>Bring your real island from Albion, or click a free spot and plan it yourself.</p><button class="btn primary wide pc9" data-click="openReader()">Show my real island</button><button class="btn wide" data-click="autoFill()">Fill with test</button></div>${placesHTML()}`;
   const paid = t.profit > 0 ? `, paid back in ${Math.ceil(t.setup / t.profit)} days` : "";
-  return `${head}<div>${big(t.profit, `${mny(t.profit * 30)} a month${paid}`)}</div>${nextHTML(t)}${spotList(t.rows, spots)}${focusBar(t.focus)}${placesHTML()}`;
+  return `${head}<div>${big(t.profit, `${mny(t.profit * 30)} a month${paid}`)}</div>${nextHTML(t)}${spotList(t.rows, spots)}${isDemo() ? '<button class="tl8" data-click="keepDemo()">Keep this demo as my plan</button>' : ""}${focusBar(t.focus)}${placesHTML()}`;
 }
 
 /** What stands on the island; the same thing on several spots is one line. */

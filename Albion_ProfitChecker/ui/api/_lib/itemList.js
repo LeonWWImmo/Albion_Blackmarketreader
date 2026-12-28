@@ -1,4 +1,4 @@
-// The game's item numbers, for the Island Reader: a chest in the game's messages only names numbers,
+// The game's item numbers, for our Windows program: a chest in the game's messages only names numbers,
 // and these change with every patch. ao-bin-dumps follows the patches within a day.
 const SOURCE = "https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/formatted/items.txt";
 

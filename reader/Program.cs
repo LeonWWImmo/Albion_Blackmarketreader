@@ -1,0 +1,107 @@
+// Blackmarketreader.com for Windows: the start and end of everything. The window is in Window.cs. See README.md.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Threading;
+using System.Windows.Forms;
+
+[assembly: AssemblyTitle("Blackmarketreader.com")]
+[assembly: AssemblyProduct("Blackmarketreader.com")]
+[assembly: AssemblyDescription("Your Albion, live on blackmarketreader.com")]
+[assembly: AssemblyVersion("2.0.0.0")]
+
+namespace IslandReader
+{
+    static class Program
+    {
+        const int Port = 47655;
+
+        static readonly object Gate = new object();
+        static PageServer pages;
+        static Island island;
+
+        [STAThread]
+        static int Main(string[] args)
+        {
+#if TEST
+            return Replay.Run(args);
+#else
+            bool first;
+            using (new Mutex(true, "BlackmarketReaderIslandReader", out first))
+            {
+                if (!first) return Say("Blackmarketreader.com is already running. Look for it next to the clock.");
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                using (var window = new Window())
+                {
+                    try { Start(Port, window.Knows, window.MayRead); }
+                    catch (SocketException) { return Say("Port " + Port + " on this PC is used by another program. Close it and start this one again."); }
+                    var streams = new Dictionary<bool, PhotonStream> { { true, new PhotonStream() }, { false, new PhotonStream() } };
+                    using (pages)
+                    using (new FirewallRule())
+                    using (var capture = new Capture((b, start, length, incoming, region) =>
+                    {
+                        lock (Gate) Packet(streams[incoming], b, start, length, region);
+                    }))
+                    {
+                        window.Now = () => Now(capture.Count > 0);
+                        Application.Run(window);
+                    }
+                }
+            }
+            return 0;
+#endif
+        }
+
+        static int Say(string text)
+        {
+            MessageBox.Show(text, "Blackmarketreader.com", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return 1;
+        }
+
+        internal static Status Now(bool listening)
+        {
+            lock (Gate) return new Status { Game = island.State, Region = island.Region, Pages = pages.Count, Listening = listening };
+        }
+
+        internal static void Start(int port, Func<string, bool> known, Func<string, bool> mayRead)
+        {
+            island = new Island(line => pages.Send(line));
+            pages = new PageServer(port, Gate, known, mayRead, () => island.Known().ToList());
+        }
+
+        internal static void Packet(PhotonStream stream, byte[] b, int start, int length, string region)
+        {
+            lock (Gate)
+            {
+                island.Server(region);
+                foreach (Message m in stream.Packet(b, start, length)) island.Take(m);
+            }
+        }
+    }
+
+#if !TEST
+    /// <summary>Lets answers from Albion's servers through Windows Firewall to this program, only while it runs.</summary>
+    sealed class FirewallRule : IDisposable
+    {
+        const string Name = "Blackmarketreader.com";
+
+        public FirewallRule()
+        {
+            Remove(); // left over when the PC was switched off
+            Netsh("add rule name=\"" + Name + "\" dir=in action=allow protocol=udp remoteport=5055,5056 program=\"" + Application.ExecutablePath + "\"");
+        }
+        static void Remove() { Netsh("delete rule name=\"" + Name + "\""); }
+        static void Netsh(string rule)
+        {
+            var start = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "netsh.exe"), "advfirewall firewall " + rule) { CreateNoWindow = true, UseShellExecute = false };
+            using (Process p = Process.Start(start)) p.WaitForExit(10000);
+        }
+        public void Dispose() { Remove(); }
+    }
+#endif
+}

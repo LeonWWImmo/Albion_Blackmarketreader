@@ -16,7 +16,15 @@ namespace IslandReader
     sealed class PageServer : IDisposable
     {
         const int MaxPages = 8;
-        static readonly string[] Pages = { "https://blackmarketreader.com", "https://www.blackmarketreader.com", "http://localhost:5199" };
+        /// <summary>What a page has to understand; it asks for the newer program when this is too low.</summary>
+        const int Version = 2;
+        static readonly string[] Pages =
+        {
+            "https://blackmarketreader.com", "https://www.blackmarketreader.com",
+            // for trying it out on the developer's own PC; take these out once Islands is live
+            "http://localhost:5199", "http://localhost:5173", "http://localhost:4173", "http://127.0.0.1:5199", "http://127.0.0.1:5173", "http://127.0.0.1:4173"
+        };
+        public static bool IsOurs(string origin) { return Pages.Contains(origin); }
 
         sealed class Page
         {
@@ -26,21 +34,22 @@ namespace IslandReader
 
         readonly TcpListener listener;
         readonly int port;
-        readonly Func<string, bool> allowed;
+        readonly Func<string, bool> allowed, ask;
         readonly Func<IEnumerable<string>> known;
         readonly List<Page> pages = new List<Page>();
         readonly object gate;
         int waiting;
 
         /// <summary>
-        /// `mayRead` asks the player about a page; `everything` is what a new page gets first. `sharedLock`
+        /// `knows` says whether the player allowed a page before, `mayRead` asks; `everything` is what a new page gets first. `sharedLock`
         /// is held while facts change and are sent, so a new page misses none and gets none twice.
         /// </summary>
-        public PageServer(int number, object sharedLock, Func<string, bool> mayRead, Func<IEnumerable<string>> everything)
+        public PageServer(int number, object sharedLock, Func<string, bool> knows, Func<string, bool> mayRead, Func<IEnumerable<string>> everything)
         {
             gate = sharedLock;
             port = number;
-            allowed = mayRead;
+            allowed = knows;
+            ask = mayRead;
             known = everything;
             listener = new TcpListener(IPAddress.Loopback, port) { ExclusiveAddressUse = true };
             listener.Start();
@@ -80,7 +89,7 @@ namespace IslandReader
                 NetworkStream stream = client.GetStream();
                 Dictionary<string, string> head = Head(stream);
                 string key = Refuse(head) ? null : head["sec-websocket-key"];
-                if (key == null || !allowed(head["origin"]))
+                if (key == null)
                 {
                     Write(stream, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
                     return;
@@ -88,7 +97,18 @@ namespace IslandReader
                 string accept;
                 using (var sha = SHA1.Create()) accept = Convert.ToBase64String(sha.ComputeHash(Encoding.ASCII.GetBytes(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
                 Write(stream, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
-                page = new Page { Client = client, Stream = stream };
+                // one of our own pages: it hears that the program is here, and everything else only after a yes
+                string origin = head["origin"];
+                var visitor = new Page { Client = client, Stream = stream };
+                bool before = allowed(origin);
+                Frame(visitor, "{\"e\":\"app\",\"v\":" + Version + ",\"ask\":" + (before ? "false" : "true") + "}");
+                if (!before)
+                {
+                    bool yes = ask(origin);
+                    Frame(visitor, yes ? "{\"e\":\"ok\"}" : "{\"e\":\"no\"}");
+                    if (!yes) return;
+                }
+                page = visitor;
                 lock (gate)
                 {
                     if (pages.Count >= MaxPages) return;
@@ -112,7 +132,7 @@ namespace IslandReader
         {
             string host, origin, key;
             if (head == null || !head.TryGetValue("host", out host) || !head.TryGetValue("origin", out origin) || !head.TryGetValue("sec-websocket-key", out key)) return true;
-            return !(host == "127.0.0.1:" + port || host == "localhost:" + port) || !Pages.Contains(origin) || key.Length > 64;
+            return !(host == "127.0.0.1:" + port || host == "localhost:" + port) || !IsOurs(origin) || key.Length > 64;
         }
 
         /// <summary>The request's header fields, null when it is no plain GET.</summary>

@@ -1,6 +1,6 @@
-# Island Reader
+# Blackmarketreader.com for Windows
 
-A small Windows program that fills the [island planner](https://blackmarketreader.com/islands) while you
+A small Windows program that shows your Albion on the website. So far it reads your island: it fills the [island planner](https://blackmarketreader.com/islands) while you
 play Albion Online. It listens to what the game's server already sends to your PC, picks out what
 concerns **your own island**, and hands it to the open page on the same PC.
 
@@ -18,7 +18,7 @@ growing time, laborers and their jobs, and what lies in the chests and bank tabs
 - It does not pass on chat, other players, or character names. Your character is a short code, made on your
   PC, so the page can keep several characters apart.
 - It talks to no server on the internet. The page connects to it at `127.0.0.1:47655`; only
-  blackmarketreader.com (and a developer's `localhost:5199`) is accepted, and only after you said yes.
+  blackmarketreader.com (and `localhost` for trying it out) is accepted, and only after you clicked Allow.
 
 Signed in, the page keeps your island plan with your account, as it does without this program.
 
@@ -39,8 +39,8 @@ Signed in, the page keeps your island plan with your account, as it does without
 No SDK needed, it uses the C# compiler that is part of Windows:
 
 ```powershell
-.\build.ps1          # the program -> ..\Albion_ProfitChecker\ui\public\download\island-reader.exe
-.\build.ps1 -Test    # a build that plays a recording instead of listening -> out\island-reader-test.exe
+.\build.ps1          # the program -> ..\Albion_ProfitChecker\ui\public\download\blackmarketreader.exe
+.\build.ps1 -Test    # a build that plays a recording instead of listening -> out\reader-test.exe
 ```
 
 | File | What |
@@ -49,5 +49,6 @@ No SDK needed, it uses the C# compiler that is part of Windows:
 | `Photon.cs` | takes the game's messages apart |
 | `Island.cs` | picks the facts about the player's own island |
 | `PageServer.cs` | hands them to the page (WebSocket on 127.0.0.1) |
-| `Program.cs` | window, tray icon, the question, start and end |
+| `Window.cs` | window, tray icon, the question |
+| `Program.cs` | start and end, the firewall rule |
 | `Replay.cs` | plays a recording (test build only) |

@@ -1,6 +1,8 @@
 // Only in the test build: plays a recording ("t": time, "d": in or out, "x": the packet as hex, one JSON
 // object a line) instead of listening, without a window and without administrator rights.
-//   island-reader-test.exe <recording> [--speed 20] [--port 47655] [--print] [--wait]
+//   reader-test.exe <recording> [--speed 20] [--port 47655] [--print] [--wait]
+//   reader-test.exe --shoot <folder>      pictures of the window
+//   reader-test.exe --show [--yes]        the window and the connection to the page, without the game
 #if TEST
 using System;
 using System.Collections.Generic;
@@ -17,6 +19,8 @@ namespace IslandReader
 
         public static int Run(string[] args)
         {
+            if (args[0] == "--shoot") return Shoot(args[1]);
+            if (args[0] == "--show") return Show(Array.IndexOf(args, "--yes") >= 0);
             double speed = double.Parse(Option(args, "--speed", "20"), CultureInfo.InvariantCulture);
             if (Array.IndexOf(args, "--print") >= 0)
             {
@@ -26,11 +30,40 @@ namespace IslandReader
                 foreach (string s in island.Known()) Console.WriteLine(s);
                 return 0;
             }
-            Program.Start(int.Parse(Option(args, "--port", "47655")), origin => true);
+            Program.Start(int.Parse(Option(args, "--port", "47655")), origin => true, origin => true);
             Console.WriteLine("ready");
             Play(args[0], speed, (stream, b) => Program.Packet(stream, b, 0, b.Length, "eu"));
             Console.WriteLine("done");
             if (Array.IndexOf(args, "--wait") >= 0) Thread.Sleep(Timeout.Infinite);
+            return 0;
+        }
+
+        static int Shoot(string folder)
+        {
+            using (var window = new Window())
+            {
+                window.Shoot(Window.View.Home, new Status(), Path.Combine(folder, "app-home.png"));
+                window.Shoot(Window.View.Islands, new Status { Pages = 1 }, Path.Combine(folder, "app-islands.png"));
+                window.Shoot(Window.View.Islands, new Status { Pages = 1, Game = "mine", Region = "eu" }, Path.Combine(folder, "app-live.png"));
+                window.Shoot(Window.View.Ask, new Status(), Path.Combine(folder, "app-ask.png"));
+                window.End();
+            }
+            return 0;
+        }
+
+        /// <summary>yes: the question is answered by itself after a moment, for a check without hands.</summary>
+        static int Show(bool yes)
+        {
+            using (var window = new Window())
+            {
+                Program.Start(47655, origin => false, window.MayRead);
+                window.Now = () => Program.Now(true);
+                var clock = new System.Windows.Forms.Timer { Interval = 1500 };
+                clock.Tick += (s, e) => { if (yes && window.Current == Window.View.Ask) window.Answer(true); };
+                clock.Start();
+                Console.WriteLine("ready");
+                System.Windows.Forms.Application.Run(window);
+            }
             return 0;
         }
 

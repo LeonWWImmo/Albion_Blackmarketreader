@@ -1,4 +1,4 @@
-// What the Island Reader (island-reader/ in the repo, a small Windows program) tells about the player's
+// What our Windows program (reader/ in the repo) tells about the player's
 // own island while they play, and how that becomes the plan: level, buildings, plants, animals,
 // laborers, harvest times and chests. The game only tells what is near the player, so an island fills
 // up while they walk; what was not seen yet stays as it was planned.
@@ -257,6 +257,13 @@ export function apply() {
     const state = () => JSON.stringify([P[city], LV[city], TIMERS[city], ST[city]]);
     const before = state();
     LV[city] = level;
+    // the test island makes room for the real one
+    for (const [kind, list] of Object.entries(P[city]))
+      list.forEach((p, i) => {
+        if (!p?.demo) return;
+        list[i] = null;
+        delete TIMERS[city]?.[kind + i];
+      });
     for (const s of spotsSeen()) {
       const key = s.kind + s.i;
       const old = P[city][s.kind][s.i];

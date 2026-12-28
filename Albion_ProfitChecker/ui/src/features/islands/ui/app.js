@@ -3,6 +3,7 @@ import { S, TIMERS, cv, flushSave, inGuild, is3dOn, save, ui } from "../core/sta
 import { register } from "./actions.js";
 import { bankHTML } from "./chests.js";
 import { closeCv, cvBack, cvBody, cvGo, cvHead, cvMap, openCv } from "./chestView.js";
+import { esc } from "../core/format.js";
 import { $, $$, closeDr, closePop, later, pop8, swRow, toast } from "./kit.js";
 import { islandHTML, merchantHTML, spotHTML } from "./panel.js";
 import { closeSea, leaveSea, seaData, seaHTML } from "./sea.js";
@@ -10,10 +11,12 @@ import { ghostTry } from "./spots.js";
 import { TAB_RENDER } from "./tables.js";
 import { renderBell, scheduleNotes } from "./remind.js";
 import { storedHTML } from "./stored.js";
+import { renderDemo } from "./demo.js";
+import { closeReader } from "./live.js";
 import { boardHTML } from "./today.js";
 import { renderHeat, renderNav, viewPop } from "./view.js";
 import { visitHTML } from "./visit.js";
-import { afterAsk, asking, closeAsk } from "./who.js";
+import { afterAsk, asking, closeAsk, myName } from "./who.js";
 
 // ---- drawing
 
@@ -83,6 +86,7 @@ export function renderIns(force = false) {
   el.innerHTML = chests ? `${cvHead()}<div id="cvR">${cvBody()}</div>` : S.sea ? seaHTML() : panelHTML();
   el.scrollTop = top;
   renderNav();
+  renderDemo();
   if (chests) cvMap();
   if (S.sea && ui.view?.inSea()) ui.view.seaSet(seaData());
 }
@@ -152,7 +156,7 @@ function settingChanged() {
   if (p) p.outerHTML = settingsHTML();
 }
 const settingsHTML = () =>
-  `<div class="set8">${swRow(S.premium, "Premium", "Double harvest, 4 % tax", `setPrem(${!S.premium})`)}${swRow(S.first, "First island", "Much cheaper to buy", `setFirst(${!S.first})`)}
+  `<div class="set8">${ui.visit ? "" : `<button class="lk8" data-click="closePop();changeWho()"><span>Player name</span><em>${esc(myName()) || "Add yours"}</em><span class="ms">chevron_right</span></button>`}${swRow(S.premium, "Premium", "Double harvest, 4 % tax", `setPrem(${!S.premium})`)}${swRow(S.first, "First island", "Much cheaper to buy", `setFirst(${!S.first})`)}
   <div class="srow"><div><b>Sell with</b><small>Orders pay more, instant pays now</small></div><div class="seg">${[["order", "Order"], ["instant", "Instant"]].map(([v, l]) => `<button class="${S.sellMode === v ? "on" : ""}" data-click="setSellMode('${v}')">${l}</button>`).join("")}</div></div>
   <button class="lk8" data-click="closePop();openSpecs()"><span>Your farming specs</span><em></em><span class="ms">chevron_right</span></button></div>`;
 
@@ -195,6 +199,7 @@ function onKey(e) {
   }
   if (e.key !== "Escape") return;
   if (asking()) return closeAsk();
+  if ($("#con9")) return closeReader();
   const box = $(".exv.show");
   if (box) return box.classList.remove("show");
   if ($("#pop8.show")) return closePop();

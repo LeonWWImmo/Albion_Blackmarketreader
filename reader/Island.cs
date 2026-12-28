@@ -50,6 +50,9 @@ namespace IslandReader
         /// <summary>For the window: "" (no game yet), "game", "mine", "other", or "changed" (a game update renumbered the messages).</summary>
         public string State { get { return changed ? "changed" : map != null && me != null ? (mine ? "mine" : "other") : server != null ? "game" : ""; } }
 
+        /// <summary>The server the player is on: eu, us or asia; null before the game was seen.</summary>
+        public string Region { get { return server; } }
+
         public void Server(string name)
         {
             if (name == server) return;

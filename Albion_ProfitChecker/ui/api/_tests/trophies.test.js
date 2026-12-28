@@ -38,8 +38,8 @@ const link = (user = "ann", name = "leon", who = shortCode("Leon")) => post("fig
 const run = () => handleTrophies("kills-run", { method: "GET", token: "cron" }, deps);
 
 describe("linking a character", () => {
-  it("names the character the way the Island Reader does", () => {
-    // SHA-256 of "bmr-island-reader:Leon", its first 6 bytes (island-reader/Island.cs ShortCode)
+  it("names the character the way the Windows program does", () => {
+    // SHA-256 of "bmr-island-reader:Leon", its first 6 bytes (reader/Island.cs ShortCode)
     expect(shortCode("Leon")).toMatch(/^[0-9a-f]{12}$/);
     expect(shortCode("Leon")).not.toBe(shortCode("leon"));
   });

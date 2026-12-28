@@ -1,5 +1,5 @@
-// The island fills itself while the player plays: the connection to the Island Reader on this PC (a
-// WebSocket on 127.0.0.1), what the page says about it, and the drawer that explains it.
+// The island fills itself while the player plays: the connection to our program on this PC (reader/ in the
+// repo, a WebSocket on 127.0.0.1), what the page says about it, and the guide that sets it up.
 import { api } from "../core/api.js";
 import { esc } from "../core/format.js";
 import { apply, characterFor, dropUnseen, forget, needsItems, progress, seen, setItems, take } from "../core/reader.js";
@@ -7,26 +7,34 @@ import { S, save, setCh, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { redraw, renderIns, switchCity } from "./app.js";
 import { fillChestPrices } from "./chests.js";
-import { $, closeDr, later, openDr, secI, toast } from "./kit.js";
+import { $, later, toast } from "./kit.js";
+import { closeStage, openStage } from "./stage.js";
 
 const ADDRESS = "ws://127.0.0.1:47655/";
-/** Set once the reader was connected: from then on the page looks for it by itself. */
+/** Set once the program was connected: from then on the page looks for it by itself. */
 const ON = "bmr-islands-reader";
-const DOWNLOAD = "/download/island-reader.exe";
-const SOURCE = "https://github.com/LeonWWImmo/Albion_Blackmarketreader/tree/main/island-reader";
-const RULES = "https://forum.albiononline.com/index.php/Thread/51604-Is-it-allowed-to-scan-your-internet-trafic-and-pick-up-logs/?postID=512670#post512670";
+/** Set once it was downloaded: the guide goes on with starting it. */
+const GOT = "bmr-islands-program";
+const DOWNLOAD = "/download/blackmarketreader.exe";
+const SOURCE = "https://github.com/LeonWWImmo/Albion_Blackmarketreader/tree/main/reader";
 export const REGION = { eu: "Europe", us: "America", asia: "Asia" };
 
-/** "off", "trying" (first click), "looking" (by itself, every few seconds) or "on". */
+/**
+ * "off", "hunting" (the guide is open and waits for the program), "looking" (connected before: tries by itself),
+ * "found" (it answered), "asking" (it asks the player), "no" (the player said no), "old" (a program from
+ * before this page) or "on".
+ */
 let state = "off";
 let socket = null;
 let wait = 0;
+let turn = 0;
 /** An island the player just came to: the page goes there too, once. */
 let arrived = false;
 let due = false;
 
 const inWindows = () => /Windows/.test(navigator.userAgent);
 const remembered = () => localStorage.getItem(ON) === "1";
+const got = () => localStorage.getItem(GOT) === "1";
 const wrongServer = () => state === "on" && seen.server && seen.server !== ui.region;
 
 /** For other parts of the page: is the reader there, the server the player is on, and the code of the character on its own island. */
@@ -37,16 +45,19 @@ export function onReader(fn) {
   onChange = fn;
 }
 
-function dial(first) {
+function dial() {
   hangUp();
-  state = first ? "trying" : "looking";
+  if (state !== "old") state = $("#con9") ? "hunting" : "looking";
   const ws = (socket = new WebSocket(ADDRESS));
   ws.onopen = () => {
     if (ws !== socket) return;
-    state = "on";
-    wait = 0;
-    localStorage.setItem(ON, "1");
+    if (state !== "old") state = "found";
     show();
+    later(() => {
+      if (ws !== socket || state !== "found") return;
+      state = "old"; // it did not say who it is
+      show();
+    }, 1500);
   };
   ws.onmessage = (e) => {
     if (ws !== socket) return;
@@ -56,6 +67,10 @@ function dial(first) {
     } catch {
       return;
     }
+    if (fact.e === "app") return void meet(fact.ask ? "asking" : "on");
+    if (fact.e === "ok") return void meet("on");
+    if (fact.e === "no") return void meet("no");
+    if (state !== "on") return;
     take(fact);
     if (fact.e === "island") arrived = !!seen.place?.city;
     if (!due) {
@@ -66,22 +81,38 @@ function dial(first) {
   ws.onclose = () => {
     if (ws !== socket) return;
     socket = null;
-    const was = state;
-    state = remembered() ? "looking" : "off";
-    if (was === "on") forget();
-    if (was === "trying" && $("#drawer.show #live9")) toast("<b>The Island Reader does not answer.</b> Start it on this PC, then click Connect again.", 7000);
+    if (state === "on") forget();
+    if (state !== "no") {
+      if (state !== "old") state = $("#con9") && got() ? "hunting" : remembered() ? "looking" : "off";
+      if (state !== "off") again();
+    }
     show();
-    if (remembered()) again();
   };
   show();
 }
+function meet(now) {
+  state = now;
+  if (now === "on") {
+    wait = 0;
+    localStorage.setItem(ON, "1");
+    localStorage.setItem(GOT, "1");
+  } else if (now === "no") localStorage.removeItem(ON);
+  show();
+}
+/** Tries again: soon while the player is setting it up, else less and less often. */
 function again() {
+  const mine = ++turn;
   wait = Math.min(wait + 5000, 30000);
-  later(() => {
-    if (!socket && ui.root && remembered()) document.hidden ? again() : dial(false);
-  }, wait);
+  later(
+    () => {
+      if (mine !== turn || socket || !ui.root || !($("#con9") ? got() : remembered())) return;
+      document.hidden && !$("#con9") ? again() : dial();
+    },
+    $("#con9") ? 1200 : wait
+  );
 }
 function hangUp() {
+  turn++;
   const old = socket;
   socket = null;
   old?.close();
@@ -126,10 +157,11 @@ function goThere() {
 // ---- what the page says about it
 
 function status() {
-  if (state === "trying") return ["", "Looking for the Island Reader", "It asks once whether this page may read along. Your browser may ask too."];
+  if (state === "asking") return ["warn", "Waiting for your yes", "Blackmarketreader.com on this PC asks whether this page may read along."];
+  if (state === "old") return ["warn", "Your program is an old one", "Download the new one."];
   if (state !== "on") return ["", "Not connected", ""];
   if (wrongServer()) return ["warn", `You play on ${REGION[seen.server] ?? "another server"}`, `Pick ${REGION[seen.server] ?? "it"} as region at the top of this page.`];
-  if (seen.changed) return ["warn", "Albion was updated", "The messages of the game changed. Quit the Island Reader and download it again. If that does not help, a new one is on its way."];
+  if (seen.changed) return ["warn", "Albion was updated", "The messages of the game changed. Download the program again. If that does not help, a new one is on its way."];
   if (!seen.server) return ["", "Waiting for Albion", "Start the game, or change the zone once."];
   if (!seen.place) return ["on", "Albion found", "Go to your island. Already there? Leave it once and come back."];
   if (seen.place.guild) return ["", "On a guild island", "Only your own islands are read for now."];
@@ -153,58 +185,128 @@ function show() {
   const btn = $("#liveBtn");
   if (!btn) return;
   const [tone, title] = status();
-  btn.className = `lb9 ${state === "on" ? tone || "wait" : ""}`;
+  btn.className = `lb9 ${state === "on" ? tone || "wait" : tone}`;
   btn.title = title;
   btn.lastElementChild.textContent = state === "on" ? "Live" : "Connect game";
   if (S.tab === "island" && state === "on" && !S.sel && !S.cv) renderIns();
-  if ($("#drawer.show #live9")) $("#live9").innerHTML = body();
+  drawGuide();
   onChange();
 }
 
-const step = (n, title, text, button = "") => `<li><i>${n}</i><div><b>${title}</b><span>${text}</span>${button}</div></li>`;
-function setup() {
-  if (!inWindows()) return '<div class="sub8">This works on the Windows PC you play Albion on. Open this page there.</div>';
-  return `<ol class="st9">
-    ${step(1, "Get the Island Reader", "A small program for Windows 10 and 11, 46 KB, nothing to install.", `<a class="btn" href="${DOWNLOAD}" download>Download</a>`)}
-    ${step(2, "Start it", "Windows asks for administrator rights: without them no program may listen to the network. It also warns about an unknown publisher (More info, Run anyway).")}
-    ${step(3, "Connect", "The Island Reader asks whether this page may read along. Say yes, then go to your island in game.", `<button class="btn primary" data-click="connectReader()" ${state === "trying" ? "disabled" : ""}>${state === "trying" ? "Looking for it" : "Connect"}</button>`)}
-  </ol>`;
+// ---- the guide: how far it is, on the way from the game to the island
+
+const STEPS = ["Download", "Start", "Allow", "Albion", "Your island"];
+/** The step the player is at; 5 = everything runs. */
+function at() {
+  if (state === "on") return seen.changed ? 0 : !seen.server || wrongServer() ? 3 : seen.place?.city ? 5 : 4;
+  if (state === "asking" || state === "no") return 2;
+  return state !== "old" && got() ? 1 : 0;
 }
-function live() {
-  const [tone, title, text] = status();
-  const head = `<div class="nx lv9 ${tone}"><i></i><div><b>${title}</b><small>${text}</small></div></div>`;
-  if (seen.changed) return `${head}<a class="btn" href="${DOWNLOAD}" download>Download</a>`;
-  if (!seen.place?.city || wrongServer()) return head;
+const get = (label, className = "btn primary") => `<a class="${className}" href="${DOWNLOAD}" download data-click="gotReader()">${label}</a>`;
+const waiting = (text) => `<div class="wt9"><i></i>${text}</div>`;
+
+/** The step on screen: its title, what to do, and the button for it. */
+function stepHTML(n) {
+  const [, title, text] = status();
+  const say = (head, body, action = "") => `<h2>${head}</h2><p>${body}</p>${action}`;
+  if (!inWindows() && state !== "on") return say("Open this page on your PC", "Your island is read on the Windows PC you play Albion on. There it takes about two minutes.");
+  if (n === 0) {
+    if (state === "old" || seen.changed) return say(title, text, get("Download"));
+    return say("Bring your real island here", "Get our small Windows program. It reads your island while you play, and this page fills itself.", `${get("Download for Windows")}<button class="tl9" data-click="gotReader()">I have it already</button>`);
+  }
+  if (n === 1)
+    return say(
+      "Start the program",
+      "Open <b>blackmarketreader.exe</b> in your downloads. This page notices by itself.",
+      `${waiting("Waiting for it")}<details class="hp9"><summary>Windows shows a warning?</summary><ul><li><b>“Windows protected your PC”:</b> the program is new and not signed yet. Click More info, then Run anyway.</li><li><b>“Do you want to allow this app to make changes?”</b> Windows lets only administrators listen to the network. Click Yes.</li><li><b>Your browser asks about apps on your device:</b> that is this program. Click Allow.</li></ul></details>${get("Download it again", "tl9")}`
+    );
+  if (n === 2) {
+    if (state === "no") return say("You said no", "Then nothing is read. Changed your mind?", '<button class="btn primary" data-click="connectReader()">Ask me again</button>');
+    return say("Click Allow in the program", "It asks whether this page may read along. Its window is in front, or behind your browser.", waiting("Waiting for your yes"));
+  }
+  if (n === 3) {
+    if (wrongServer()) return say(title, "This page shows another server.", `<button class="btn primary" data-click="switchServer('${seen.server}')">Switch to ${REGION[seen.server]}</button>`);
+    return say("Start Albion", "Playing already? Change the zone once, then the program finds it.", waiting("Waiting for Albion"));
+  }
+  if (n === 4) return say(seen.place ? title : "Go to your island", seen.place ? `${text} Go to your own one.` : "Already there? Leave it once and come back.", waiting("Waiting for your island"));
   const p = progress();
-  const rows = [
-    ["Houses", `${p.houses} of ${p.housesAll}`],
-    ["Farms and pastures", p.farms],
-    ["Plants and animals", p.growing],
-    ["Laborers", p.laborers],
-    ["Chests opened", p.boxes ? `${p.opened} (${p.boxes} seen)` : p.opened]
+  const facts = [
+    [`${p.houses}<i>/${p.housesAll}</i>`, "Houses"],
+    [p.farms, "Farms"],
+    [p.growing, "Plants, animals"],
+    [p.laborers, "Laborers"],
+    [p.opened, "Chests"]
   ];
-  const drop = p.unseen.length
-    ? `<div class="nx"><div><b>${many(p.unseen.length, "planned spot")} not seen in game</b><small>Walk past them, or take them out of the plan.</small></div><button class="btn" data-click="dropSpots()">Remove</button></div>`
-    : "";
-  const log = seen.log.length ? `<div>${secI("Just now")}<div class="lg9">${seen.log.map((x) => `<div>${esc(x.text)}</div>`).join("")}</div></div>` : "";
-  return `${head}<div class="facts">${rows.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>${drop}${log}`;
+  const drop = p.unseen.length ? `<button class="tl9" data-click="dropSpots()">Remove ${many(p.unseen.length, "planned spot")} not seen in game</button>` : "";
+  return say(
+    `This is your ${seen.place.city} island`,
+    "Walk around and open your chests: the game only shows what is near you.",
+    `<div class="fc9">${facts.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>${seen.log.length ? `<div class="lg9" role="status">${esc(seen.log[0].text)}</div>` : ""}<button class="btn primary" data-click="closeReader()">Show me</button>${drop}`
+  );
 }
-const PROMISE = `<div>${secI("What it does")}<ul class="pr9">
-  <li class="y">Reads your own island: level, buildings, plants, animals, laborers and the chests you open.</li>
-  <li class="y">Hands that to this page, on your PC only. Signed in, your plan is kept with your account like before.</li>
-  <li class="n">Only listens. It sends nothing to the game, changes nothing and does not touch the game's memory or files. A build that could is refused automatically.</li>
-  <li class="n">Does not pass on chat, other players or the names of your characters.</li>
-</ul><div class="sub8">Albion's technical lead on such programs: <a href="${RULES}" target="_blank" rel="noopener">“As long as you just look and analyze we are ok with it.”</a> That is why this one can only look. It is still not an official program, and nobody but Sandbox Interactive can promise anything. The <a href="${SOURCE}" target="_blank" rel="noopener">source code</a> is public.</div></div>`;
-const body = () => `${state === "on" ? live() : setup()}${PROMISE}${state === "on" || remembered() ? '<button class="tl8 rm" data-click="cutReader()">Disconnect</button>' : ""}`;
 
+let drawn = "";
+function drawGuide() {
+  const el = $("#con9");
+  if (!el) return;
+  const n = at();
+  el.dataset.at = n;
+  const bar = $("#con9 .pg9");
+  bar.setAttribute("aria-valuenow", n);
+  bar.setAttribute("aria-valuetext", n < 5 ? `Step ${n + 1} of 5: ${STEPS[n]}` : "Connected");
+  [...bar.children].forEach((s, i) => (s.className = i < n ? "done" : i === n ? "now" : ""));
+  $("#con9 .nd9.a small").textContent = n > 3 ? REGION[seen.server] : "The game";
+  $("#con9 .nd9.i small").textContent = n === 5 ? seen.place.city : "On this page";
+  $("#cutRd").hidden = state !== "on" && !remembered();
+  const html = stepHTML(n);
+  if (html === drawn) return;
+  const old = $("#con9 .stp9");
+  const same = old.dataset.n === String(n); // new numbers come without the entrance
+  const open = !!old.querySelector("details[open]");
+  drawn = html;
+  old.innerHTML = html;
+  old.dataset.n = n;
+  if (open && same) old.querySelector("details")?.setAttribute("open", "");
+  if (same) return;
+  old.classList.remove("in");
+  void old.offsetWidth;
+  old.classList.add("in");
+}
+
+/** Opens the guide; from the moment the program was downloaded, it finds it by itself. */
 export function openReader() {
-  openDr(`<div class="dr-h"><div><div class="t">Read from the game</div><div class="s">Your island fills itself while you play.</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div><div id="live9">${body()}</div>`);
+  if ($("#con9")) return;
+  drawn = "";
+  openStage("con9", "Connect Albion").innerHTML = `<button class="cl9" data-click="closeReader()" aria-label="Close"><span class="ms">close</span></button>
+    <div class="cn9">
+      <div class="wr9" aria-hidden="true">
+        <div class="nd9 a"><i><span class="ms">swords</span></i><b>Albion</b><small></small></div><div class="ln9 one"></div>
+        <div class="nd9 p"><i><img src="/apple-touch-icon.png" alt=""></i><b>Blackmarket<wbr>reader.com</b><small>On your PC</small></div><div class="ln9 two"></div>
+        <div class="nd9 i"><i><img src="/picture/islands/ready.jpg" alt=""></i><b>Your island</b><small></small></div>
+      </div>
+      <div class="stp9"></div>
+      <div class="pg9" role="progressbar" aria-label="Connecting" aria-valuemin="0" aria-valuemax="5">${STEPS.map((s) => `<span>${s}</span>`).join("")}</div>
+      <div class="ft9"><span>Only listens. Never touches the game.</span><a href="/legal#reader" target="_blank" rel="noopener">What exactly is read</a><a href="${SOURCE}" target="_blank" rel="noopener">Source code</a><button id="cutRd" data-click="cutReader()">Disconnect</button></div>
+    </div>`;
+  drawGuide();
+  if (state !== "on" && state !== "asking" && inWindows() && got()) dial();
+  $("#con9 .stp9 :is(.btn, summary)")?.focus({ preventScroll: true });
+}
+export function closeReader() {
+  if (!$("#con9")) return;
+  closeStage("con9");
+  if (state === "hunting" || state === "old" || state === "no") {
+    hangUp();
+    state = remembered() ? "looking" : "off";
+    if (remembered()) again();
+    show();
+  }
 }
 
-/** Looks for the reader when it was connected before. */
+/** Looks for the program when it was connected before. */
 export function startReader() {
   wait = 0;
-  if (remembered()) dial(false);
+  if (remembered()) dial();
   else show();
 }
 export function stopReader() {
@@ -216,12 +318,21 @@ export function stopReader() {
 
 register({
   openReader,
-  connectReader: () => dial(true),
+  closeReader,
+  connectReader: dial,
+  /** Downloaded, or there already: from now on the guide looks for it. */
+  gotReader() {
+    localStorage.setItem(GOT, "1");
+    state = "off";
+    dial();
+  },
+  switchServer: (region) => ui.pickRegion(region),
   cutReader() {
     localStorage.removeItem(ON);
+    localStorage.removeItem(GOT);
     stopReader();
     show();
-    closeDr();
+    closeReader();
     redraw();
   },
   dropSpots() {
