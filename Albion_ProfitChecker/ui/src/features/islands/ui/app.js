@@ -4,7 +4,6 @@ import { register } from "./actions.js";
 import { bankHTML } from "./chests.js";
 import { closeCv, cvBack, cvBody, cvGo, cvHead, cvMap, openCv } from "./chestView.js";
 import { $, $$, closeDr, closePop, later, pop8, swRow, toast } from "./kit.js";
-import { bindHall } from "./hall.js";
 import { islandHTML, merchantHTML, spotHTML } from "./panel.js";
 import { closeSea, leaveSea, seaData, seaHTML } from "./sea.js";
 import { ghostTry } from "./spots.js";
@@ -236,7 +235,6 @@ export function bindApp(signal) {
     ghostTry(btn);
   }, opts);
   for (const type of ["pointerleave", "click"]) panel.addEventListener(type, () => ui.view?.ghostOff(), opts);
-  bindHall(signal);
   addEventListener("pagehide", flushSave, opts);
   // the timers count down once a minute, only while someone looks
   const clock = setInterval(() => {

@@ -1,12 +1,10 @@
 // What the server makes of the plans players send to /api/islands: the part others may see, what the
 // islands cost to build, and the guild's shared plan cut down to what the tool writes. Pure functions.
-import { createHmac } from "node:crypto";
 import { ANIMALS, CITY_NAMES, ISLAND_FIRST, ISLAND_STD, LAB, PLOTS, SEEDS, STATIONS, islandCost, npcPrice } from "./islandData.js";
 
 const FARM_SPOTS = PLOTS.farm.at(-1);
 const SMALL_SPOTS = PLOTS.small.at(-1);
 const CHARACTERS_MAX = 20;
-const HALL_MAX = 24;
 
 const isObject = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const list = (x) => (Array.isArray(x) ? x : []);
@@ -59,38 +57,8 @@ export function planValue(data, prices) {
   return Math.round(sum);
 }
 
-// ---- battle trophies: a kill counts when the server itself read it from the killboard
-
-/** Signs a kill as read from the killboard. */
-export const killSignature = (kill, secret) =>
-  createHmac("sha256", secret)
-    .update(JSON.stringify([kill.eid, kill.at, kill.fame, kill.killer, kill.victim, kill.gear, kill.worth].map((x) => (isObject(x) ? [x.n, x.g, x.ip] : x))))
-    .digest("base64url")
-    .slice(0, 24);
-
-const player = (p) => ({ n: text(p?.n, 32) || "?", g: text(p?.g, 40) });
-function cleanTrophy(ex, secret) {
-  if (!isObject(ex) || !Number.isFinite(ex.at)) return null;
-  if (ex.kind === "kill") {
-    const { eid, at, fame, killer, victim, gear, worth, sig } = ex;
-    const kill = { eid, at, fame, killer, victim, gear, worth };
-    if (!isObject(killer) || !isObject(victim) || !Array.isArray(gear) || !sig || sig !== killSignature(kill, secret)) return null;
-    const side = (p) => ({ n: p.n, g: p.g, ip: p.ip });
-    return { ...kill, killer: side(killer), victim: side(victim), id: `k${eid}`, kind: "kill" };
-  }
-  if (ex.kind === "loot" && /^[A-Z0-9_@]*KILLTROPHY[A-Z0-9_@]*$/.test(ex.trophy) && ex.trophy.length < 80) {
-    return { id: text(ex.id, 80), kind: "loot", at: ex.at, trophy: ex.trophy, by: text(ex.by, 24), victim: player(ex.victim) };
-  }
-  return null; // screenshots stay in the player's browser
-}
-
-/** What a visitor gets to see: the islands and the trophies, no chests, silver or names of characters. */
-export function publicPlan(data, secret) {
-  return {
-    islands: islandsByCharacter(data).flat(),
-    hall: list(data?.s?.hall).slice(0, HALL_MAX).map((ex) => cleanTrophy(ex, secret)).filter(Boolean)
-  };
-}
+/** What a visitor gets to see: the islands, no chests, silver or names of characters. */
+export const publicPlan = (data) => islandsByCharacter(data).flat();
 
 // ---- the guild's shared plan
 

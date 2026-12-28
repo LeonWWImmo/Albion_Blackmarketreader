@@ -48,7 +48,7 @@ const FRESH = {
   pQ: "",
   seaCh: "all"
 };
-const SAVED = "detail goldP px premium water first spec specs daily have shopH remind alerts sellMode city heat wx shareName hall signs chars ch look craft".split(" ");
+const SAVED = "detail goldP px premium water first spec specs daily have shopH remind alerts sellMode city heat wx shareName signs chars ch look craft".split(" ");
 /** How the player looks at it: kept in this browser, but no change of the plan. */
 const VIEW = ["city", "heat", "wx", "detail", "shopH", "signs"];
 /** What belongs to a character, not to the account. */

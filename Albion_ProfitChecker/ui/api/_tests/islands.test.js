@@ -35,10 +35,8 @@ beforeEach(() => {
     store,
     userFromToken: async (token) => (token === "bad" ? null : { id: token }),
     now: () => NOW,
-    secret: "s",
     prices: async () => PRICES,
-    values: async () => ({ table: new Map([["T8_BAG", new Map([[1, 1000]])]]) }),
-    killOf: async (region, id) => ({ id: +id, time: "2026-12-20T10:00:00Z", fame: 5000, killer: { name: "Ann", guildName: "Reds", itemPower: 1400 }, victim: { name: "Bo", guildName: null, itemPower: 1300, gear: { Bag: { type: "T8_BAG", quality: 1, count: 1 } } } })
+    trophiesOf: async () => []
   };
 });
 
@@ -139,26 +137,6 @@ describe("the ranking", () => {
     expect((await call("island", { user: "ann", query: { id } })).status).toBe(200);
     const { rows } = (await call("ranking", { user: "ann", query: { scope: "guild" } })).body;
     expect(rows.map((r) => [r.n, r.g, r.open])).toEqual([["Ann", "Reds", true], ["Bo", "Reds", true]]);
-  });
-});
-
-describe("battle trophies", () => {
-  it("shows visitors only kills the server read itself", async () => {
-    const { kill } = (await call("kill", { query: { id: "123456" } })).body;
-    expect(kill).toMatchObject({ eid: 123456, worth: 1000, killer: { n: "Ann", g: "Reds", ip: 1400 }, gear: ["T8_BAG"] });
-    const mine = { ...kill, id: "k123456", kind: "kill" };
-    const hall = [mine, { ...mine, fame: 9e9 }, { id: "s1", kind: "shot", at: 1, title: "x" }, { id: "l1", kind: "loot", at: 1, trophy: "UNIQUE_KILLTROPHY_MISTS_SMALL", by: "Ann", victim: { n: "Bo" }, evil: 1 }];
-    await save("ann", "Ann", "public", plan(undefined, { hall }));
-    const shown = (await call("island", { query: { id: await idOf("ann") } })).body.hall;
-    expect(shown.map((x) => x.id)).toEqual(["k123456", "l1"]);
-    expect(shown[0].fame).toBe(5000);
-    expect(shown[1].evil).toBeUndefined();
-  });
-  it("says when Albion does not know a kill or does not answer", async () => {
-    deps.killOf = vi.fn().mockRejectedValueOnce(Object.assign(new Error("x"), { status: 404 })).mockRejectedValueOnce(Object.assign(new Error("x"), { status: 502 }));
-    expect((await call("kill", { query: { id: "123456" } })).status).toBe(404);
-    expect((await call("kill", { query: { id: "123456" } })).status).toBe(502);
-    expect((await call("kill", { query: { id: "../x" } })).status).toBe(400);
   });
 });
 

@@ -6,11 +6,13 @@ import { guild, resetGuild, sendGuild, watchGuild } from "./core/guild.js";
 import { loadPrices } from "./core/items.js";
 import { S, ST, loadPlan, setPlan, ui } from "./core/state.js";
 import { pushNow, resync, startSync, stopSync, watchSync } from "./core/sync.js";
+import { resetTrophies } from "./core/trophies.js";
 import { listen, register } from "./ui/actions.js";
 import { bindApp, firstDraw, islandReady, redraw } from "./ui/app.js";
 import { fillChestPrices } from "./ui/chests.js";
 import { toGuild } from "./ui/chestView.js";
 import { openGuild, refreshGuild } from "./ui/guild.js";
+import { resetHall, startHall } from "./ui/hall.js";
 import { loadIsles, resetIsles } from "./ui/isles.js";
 import { $, layer, stopTimers, toast } from "./ui/kit.js";
 import { startReader, stopReader } from "./ui/live.js";
@@ -141,6 +143,7 @@ export function openIslands(root, bar, region) {
       setToken(() => user?.token() ?? null);
       stopSync();
       resetRemind();
+      resetTrophies();
       if (user) await meet(startSync(user.id, exitVisit));
       else if (!first) {
         answerWhich();
@@ -151,6 +154,7 @@ export function openIslands(root, bar, region) {
       }
       if (signal.aborted) return;
       startRemind();
+      startHall();
       void loadIsles();
       if (first) {
         followLink(params);
@@ -162,6 +166,8 @@ export function openIslands(root, bar, region) {
       end.abort();
       stopReader();
       resetRemind();
+      resetTrophies();
+      resetHall();
       stopTimers();
       stopSync();
       resetGuild();

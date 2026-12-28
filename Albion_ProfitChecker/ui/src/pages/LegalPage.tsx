@@ -55,6 +55,11 @@ export function LegalPage() {
               and for a private channel on our Discord your Discord user id. That channel is seen by you, the people you
               invite and our server team. Turning a reminder off or deleting the channel removes this.
             </li>
+            <li>
+              Islands battle trophies, only if you link a character: its name, guild and its best kills from Albion's
+              public killboard. Everyone sees them in the ranking of the best kills, and visitors see them on your island.
+              Unlinking the character deletes this.
+            </li>
             <li>No advertising: the site shows no ads and sells no data.</li>
             <li>
               Service providers: Supabase (accounts and database), Vercel (hosting, anonymous visitor statistics),

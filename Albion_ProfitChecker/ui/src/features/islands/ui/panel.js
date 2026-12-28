@@ -11,6 +11,7 @@ import { buyCell, closePop, facts, inf, line8, link8, more, opts8, pop8, row, se
 import { liveStrip } from "./live.js";
 import { myRank } from "./ranking.js";
 import { FOCUS_A_DAY, laborers } from "./spots.js";
+import { trophies } from "../core/trophies.js";
 import { remindOn } from "./remind.js";
 
 const growText = (h) => (h >= 48 ? `${Math.round(h / 24)} days` : `${h} h`);
@@ -76,7 +77,7 @@ function placesHTML() {
   const chests = Object.values(ST[S.city] || {}).reduce((n, s) => n + s.chests.length, 0);
   const bank = storeVal(storeOf("bank"));
   const rank = myRank();
-  return `<div class="pls">${link8("Chests", chests, "openCv()")}${link8("Shopping list", "", "openBoard()")}${link8("Bank", bank ? fmt(bank) : "", "openBank()")}${link8("Ranking", rank && `#${rank}`, "openRank()")}${link8("Battle trophies", S.hall?.length, "openHall()")}${link8("Guild island", "", "openGuild()")}</div>`;
+  return `<div class="pls">${link8("Chests", chests, "openCv()")}${link8("Shopping list", "", "openBoard()")}${link8("Bank", bank ? fmt(bank) : "", "openBank()")}${link8("Ranking", rank && `#${rank}`, "openRank()")}${link8("Battle trophies", trophies.kills.length, "openHall()")}${link8("Guild island", "", "openGuild()")}</div>`;
 }
 
 /** Where one is on a harvest round over several islands. */

@@ -29,6 +29,14 @@ const inWindows = () => /Windows/.test(navigator.userAgent);
 const remembered = () => localStorage.getItem(ON) === "1";
 const wrongServer = () => state === "on" && seen.server && seen.server !== ui.region;
 
+/** For other parts of the page: is the reader there, the server the player is on, and the code of the character on its own island. */
+export const readerSays = () => ({ on: state === "on", server: state === "on" ? seen.server : null, who: (state === "on" && seen.place?.who) || "" });
+let onChange = () => {};
+/** Calls back when that may have changed. */
+export function onReader(fn) {
+  onChange = fn;
+}
+
 function dial(first) {
   hangUp();
   state = first ? "trying" : "looking";
@@ -150,6 +158,7 @@ function show() {
   btn.lastElementChild.textContent = state === "on" ? "Live" : "Connect game";
   if (S.tab === "island" && state === "on" && !S.sel && !S.cv) renderIns();
   if ($("#drawer.show #live9")) $("#live9").innerHTML = body();
+  onChange();
 }
 
 const step = (n, title, text, button = "") => `<li><i>${n}</i><div><b>${title}</b><span>${text}</span>${button}</div></li>`;

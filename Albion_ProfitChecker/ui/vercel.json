@@ -80,6 +80,7 @@
     },
     { "path": "/api/billing/trial-reminders", "schedule": "17 * * * *" },
     { "path": "/api/islands/remind-run", "schedule": "*/5 * * * *" },
+    { "path": "/api/islands/kills-run", "schedule": "23 1,7,13,19 * * *" },
     { "path": "/api/cron/market-live", "schedule": "7,37 * * * *" },
     { "path": "/api/cron/guild-zvz", "schedule": "*/30 * * * *" },
     { "path": "/api/cron/gold-alerts", "schedule": "41 * * * *" },
@@ -252,6 +253,9 @@
   ],
   "functions": {
     "api/guild.js": {
+      "maxDuration": 60
+    },
+    "api/islands.js": {
       "maxDuration": 60
     }
   }

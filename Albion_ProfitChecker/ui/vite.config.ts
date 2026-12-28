@@ -93,10 +93,11 @@ function devApi(): Plugin {
       // reminders: in memory too. Messages to this browser are real (a new key per start); Discord is
       // only played: DEV_CHANNEL=1 connects the first code to a made-up channel, nothing is sent there
       const remindStore = import("./api/_lib/remindersStore.js").then((m) => m.memoryReminderStore());
+      const trophyStore = import("./api/_lib/trophiesStore.js").then((m) => m.memoryTrophyStore());
       const devKeys = import("./api/_lib/webPush.js").then((m) => m.pushKeys(randomBytes(32).toString("base64url")));
       server.middlewares.use("/api/islands", async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");
-        const [{ handleIslands }, { getIslandPrices, sendResult }, { getEvent }, { loadValues }, { loadItemList }, { createClient }, envJs] = await Promise.all([
+        const [{ handleIslands }, { getIslandPrices, sendResult }, { findPlayer, getPlayerTopKills }, { loadValues }, { loadItemList }, { createClient }, envJs] = await Promise.all([
           import("./api/_lib/islandsApi.js"),
           import("./api/_lib/aodp.js"),
           import("./api/_lib/gameinfo.js"),
@@ -142,6 +143,27 @@ function devApi(): Plugin {
           sendResult(res, answer, req);
           return;
         }
+        // battle trophies: Albion's real killboard, kept in memory
+        const trophies = await import("./api/_lib/trophies.js");
+        if (trophies.isTrophyAction(action)) {
+          const answer = await trophies.handleTrophies(
+            action,
+            { method: req.method, query: Object.fromEntries(url.searchParams), body, token: (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null },
+            {
+              store: await trophyStore,
+              userFromToken: async (token: string) => {
+                const { data } = await auth.getUser(token);
+                return data?.user?.email_confirmed_at ? { id: data.user.id } : null;
+              },
+              now: () => new Date(),
+              findPlayer,
+              topKills: getPlayerTopKills,
+              values: loadValues
+            }
+          );
+          sendResult(res, { ...answer, maxAge: 0 }, req);
+          return;
+        }
         const result = await handleIslands(
           action,
           { method: req.method, query: Object.fromEntries(url.searchParams), body, token: (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null },
@@ -152,10 +174,8 @@ function devApi(): Plugin {
               return data?.user?.email_confirmed_at ? { id: data.user.id } : null;
             },
             now: () => new Date(),
-            secret: "dev",
             prices: async (region: string) => (await getIslandPrices(region)).body.prices ?? null,
-            killOf: getEvent,
-            values: loadValues,
+            trophiesOf: async (userId: string, region: string) => (await import("./api/_lib/trophies.js")).trophiesOf(await trophyStore, userId, region),
             itemList: loadItemList
           }
         );

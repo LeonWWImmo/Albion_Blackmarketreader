@@ -1,0 +1,153 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { KEEP, handleTrophies, rangesFor, shortCode, trophiesOf } from "../_lib/trophies.js";
+import { memoryTrophyStore } from "../_lib/trophiesStore.js";
+
+const START = Date.parse("2026-12-28T12:00:00Z"); // a Monday
+const MIN = 60_000;
+const DAY = 86_400_000;
+let time;
+let store;
+let feed;
+let deps;
+const kill = (id, fame, killer = "P1", daysAgo = 0) => ({
+  id,
+  time: new Date(START - daysAgo * DAY).toISOString(),
+  fame,
+  participants: 1,
+  killer: { id: killer, name: "Leon", guildName: "Reds", itemPower: 1400, gear: { MainHand: { type: "T8_MAIN_SWORD" } } },
+  victim: { id: "V", name: `Victim${id}`, guildName: null, itemPower: 1300, gear: { Bag: { type: "T8_BAG", quality: 1, count: 1 } } }
+});
+beforeEach(() => {
+  time = START;
+  store = memoryTrophyStore(async (user) => (user === "ann" ? "isle-1" : null));
+  feed = { week: [kill(1, 5000), kill(2, 90000)], lastWeek: [], month: [kill(3, 70000, "P1", 20)], lastMonth: [] };
+  deps = {
+    store,
+    userFromToken: async (token) => (token === "bad" ? null : { id: token }),
+    now: () => new Date(time),
+    cronSecret: "cron",
+    findPlayer: async (region, name) => ({ leon: { id: "P1", name: "Leon", guildName: "Reds" }, mira: { id: "P2", name: "Mira", guildName: null } })[name.toLowerCase()] ?? null,
+    topKills: vi.fn(async (region, id, range) => feed[range]),
+    values: vi.fn(async () => ({ table: new Map([["T8_BAG", new Map([[1, 1000]])]]) }))
+  };
+});
+const get = (action, user, query = {}) => handleTrophies(action, { method: "GET", query: { region: "eu", ...query }, token: user }, deps);
+const post = (action, user, body = {}) => handleTrophies(action, { method: "POST", body: { region: "eu", ...body }, token: user }, deps);
+const link = (user = "ann", name = "leon", who = shortCode("Leon")) => post("fighter-link", user, { name, who });
+const run = () => handleTrophies("kills-run", { method: "GET", token: "cron" }, deps);
+
+describe("linking a character", () => {
+  it("names the character the way the Island Reader does", () => {
+    // SHA-256 of "bmr-island-reader:Leon", its first 6 bytes (island-reader/Island.cs ShortCode)
+    expect(shortCode("Leon")).toMatch(/^[0-9a-f]{12}$/);
+    expect(shortCode("Leon")).not.toBe(shortCode("leon"));
+  });
+  it("needs the game to show that very character", async () => {
+    expect((await link("ann", "leon", shortCode("Mira"))).status).toBe(403);
+    expect((await link("ann", "leon", null)).status).toBe(400);
+    expect((await link("ann", "nobody", shortCode("nobody"))).status).toBe(404);
+    expect((await link("ann", "<b>", shortCode("Leon"))).status).toBe(400);
+    expect((await link("bad")).status).toBe(401);
+    expect(await store.fighterOf("ann", "eu")).toBeNull();
+    const { status, body } = await link();
+    expect(status).toBe(200);
+    expect(body.fighter).toMatchObject({ name: "Leon", guild: "Reds" });
+    expect(body.kills.map((k) => k.fame)).toEqual([90000, 70000, 5000]);
+    expect(body.kills[0]).toEqual({ eid: 2, at: START, fame: 90000, worth: 1000, killer: { n: "Leon", g: "Reds", ip: 1400, w: "T8_MAIN_SWORD" }, victim: { n: "Victim2", g: "", ip: 1300 }, gear: ["T8_BAG"], group: 1 });
+  });
+  it("can be changed and undone, and a character has one account", async () => {
+    await link();
+    await post("fighter-link", "ann", { name: "Mira", who: shortCode("Mira") });
+    expect((await get("trophies", "ann")).body.fighter.name).toBe("Mira");
+    expect(await store.kills("eu", "P1")).toEqual([]);
+    await link("ann");
+    await link("bo");
+    expect((await get("trophies", "ann")).body).toEqual({ fighter: null, kills: [], due: false });
+    expect((await get("trophies", "bo")).body.kills).toHaveLength(3);
+    await post("fighter-unlink", "bo");
+    expect((await get("trophies", "bo")).body.fighter).toBeNull();
+    expect((await get("kills-top", null)).body.rows).toEqual([]);
+  });
+  it("still works while the killboard is down, and says so when it cannot look up the name", async () => {
+    deps.topKills = async () => Promise.reject(new Error("502"));
+    expect((await link()).body).toMatchObject({ fighter: { name: "Leon", checked: null }, kills: [] });
+    deps.findPlayer = async () => Promise.reject(new Error("502"));
+    expect((await link()).status).toBe(502);
+  });
+});
+
+describe("new kills", () => {
+  it("come by themselves, asked for at most every 10 minutes and once at a time", async () => {
+    await link();
+    deps.topKills.mockClear();
+    feed.week = [kill(9, 400000), ...feed.week];
+    expect((await get("trophies", "ann", { fresh: "1" })).body.kills).toHaveLength(3);
+    expect(deps.topKills).not.toHaveBeenCalled();
+    time += 11 * MIN;
+    expect((await get("trophies", "ann")).body.due).toBe(true);
+    deps.values.mockClear();
+    await Promise.all([get("trophies", "ann", { fresh: "1" }), get("trophies", "ann", { fresh: "1" })]);
+    expect(deps.topKills.mock.calls.map((c) => c[2])).toEqual(["week", "lastWeek"]);
+    expect(deps.values).toHaveBeenCalledWith("eu", ["T8_BAG"]); // only the new one is priced
+    expect((await get("trophies", "ann")).body.kills[0].eid).toBe(9);
+  });
+  it("never leave more than the best ones, and nobody else's", async () => {
+    feed.week = [...Array.from({ length: 40 }, (_, i) => kill(100 + i, 1000 * (i + 1))), kill(500, 9e9, "OTHER")];
+    await link();
+    const { kills } = (await get("trophies", "ann")).body;
+    expect(kills).toHaveLength(KEEP);
+    expect(kills[0].fame).toBe(70000);
+    time += 11 * MIN;
+    feed.week = [kill(600, 95000), kill(601, 10)];
+    await get("trophies", "ann", { fresh: "1" });
+    const now = await store.kills("eu", "P1");
+    expect(now).toHaveLength(KEEP);
+    expect(now[0].event_id).toBe(600);
+    expect(now.some((k) => k.event_id === 601)).toBe(false);
+  });
+  it("of a week that ended since the last look are not missed", () => {
+    const monday = START - 12 * 3600_000;
+    const wednesday = monday + 2 * DAY;
+    expect(rangesFor(new Date(wednesday - MIN).toISOString(), wednesday)).toEqual(["week"]);
+    expect(rangesFor(new Date(START - MIN).toISOString(), START)).toEqual(["week", "lastWeek"]);
+    expect(rangesFor(new Date(monday - MIN).toISOString(), START)).toEqual(["week", "lastWeek"]);
+    expect(rangesFor(new Date(START - 20 * DAY).toISOString(), START)).toContain("month");
+    expect(rangesFor(null, START)).toHaveLength(4);
+  });
+  it("are looked up once a day for who is not here, not for who left long ago", async () => {
+    await link();
+    deps.topKills.mockClear();
+    expect((await handleTrophies("kills-run", { method: "GET", token: "ann" }, deps)).status).toBe(401);
+    expect((await run()).body.waiting).toBe(0);
+    time += 21 * 3600_000;
+    expect((await run()).body).toEqual({ waiting: 1, checked: 1, failed: 0 });
+    expect((await run()).body.waiting).toBe(0);
+    time += 31 * DAY;
+    expect((await run()).body.waiting).toBe(0);
+    await get("trophies", "ann", { fresh: "1" });
+    time += DAY;
+    expect((await run()).body.waiting).toBe(1);
+  });
+});
+
+describe("the best kills of everybody", () => {
+  it("are ranked by fame, of the last 7 days or ever, with the way to open islands", async () => {
+    await link();
+    const week = await get("kills-top", null, { range: "week" });
+    expect(week.maxAge).toBeGreaterThan(0);
+    expect(week.body.rows.map((r) => r.fame)).toEqual([90000, 5000]);
+    expect(week.body.rows[0]).toMatchObject({ killer: { n: "Leon" }, isle: "isle-1" });
+    expect((await get("kills-top", null, { range: "all" })).body.rows).toHaveLength(3);
+    feed.week = [kill(20, 60000), kill(21, 65000)];
+    time += 11 * MIN;
+    await get("trophies", "ann", { fresh: "1" });
+    expect((await get("kills-top", null, { range: "all" })).body.rows.map((r) => r.fame)).toEqual([90000, 70000, 65000]); // three a player
+    expect((await get("kills-top", null, { region: "us" })).body.rows).toEqual([]);
+    expect(JSON.stringify(week.body)).not.toMatch(/user_id|ann|player_id/);
+  });
+  it("hang on the island for its visitors", async () => {
+    await link();
+    expect((await trophiesOf(store, "ann", "eu")).map((k) => k.fame)).toEqual([90000, 70000, 5000]);
+    expect(await trophiesOf(store, "bo", "eu")).toEqual([]);
+  });
+});

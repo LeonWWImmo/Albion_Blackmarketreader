@@ -361,14 +361,25 @@ export async function getPlayerDeaths(region, playerId) {
   return remembered(`deaths:${region}:${playerId}`, async () => parseEvents(await fetchJson(`${HOSTS[region]}/players/${playerId}/deaths`)));
 }
 
+/** Kills per question about a character's best ones. */
+const PLAYER_KILLS = 20;
+/** A character's best kills of a range: "week" (since Monday), "lastWeek", "month" or "lastMonth". Not remembered: asked rarely. */
+export async function getPlayerTopKills(region, playerId, range) {
+  return parseEvents(await fetchJson(`${HOSTS[region]}/players/${playerId}/topkills?range=${range}&limit=${PLAYER_KILLS}&offset=0`));
+}
+
+/** The character with exactly this name (capitals aside): { id, name, guildName }, or null. */
+export async function findPlayer(region, name) {
+  const raw = await fetchJson(`${HOSTS[region]}/search?q=${encodeURIComponent(name)}`);
+  if (!Array.isArray(raw?.players)) throw new GameinfoError("unexpected answer from Albion's killboard", 502);
+  const same = raw.players.filter((p) => p?.Id && String(p.Name).toLowerCase() === name.toLowerCase());
+  const p = same.find((x) => x.Name === name) ?? same[0];
+  return p ? { id: String(p.Id), name: String(p.Name), guildName: p.GuildName || null } : null;
+}
+
 /** Every kill of one fight, both sides. */
 export async function getBattleEvents(region, battleId) {
   return remembered(`battle:${region}:${battleId}`, async () => parseEvents(await fetchJson(`${HOSTS[region]}/events/battle/${battleId}?offset=0&limit=51`)));
-}
-
-/** One kill by its number. */
-export async function getEvent(region, id) {
-  return remembered(`event:${region}:${id}`, async () => parseEvents([await fetchJson(`${HOSTS[region]}/events/${id}`)])[0] ?? null);
 }
 
 export async function searchGuilds(region, query) {

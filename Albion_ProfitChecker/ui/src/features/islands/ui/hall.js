@@ -1,36 +1,31 @@
-// Battle trophies: kills from Albion's killboard, kill trophies from a loot log, own screenshots.
-// They hang on the island; visitors see the kills and trophies, screenshots stay in this browser.
-import { api } from "../core/api.js";
-import { esc, fmt, fmtInt, icon } from "../core/format.js";
-import { S, inGuild, is3dOn, save, saveKey, ui } from "../core/state.js";
-import { q, register } from "./actions.js";
+// Battle trophies: the drawer with the player's own kills and the ranking of everybody's, one kill
+// up close, linking a character, and the pictures that hang on the island in 3D.
+import { api, signedIn } from "../core/api.js";
+import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
+import { inGuild, is3dOn, ui } from "../core/state.js";
+import { EXAMPLES, TIERS, linkFighter, loadTrophies, tierOf, trophies, unlinkFighter, watchTrophies } from "../core/trophies.js";
+import { register } from "./actions.js";
 import { redrawIns } from "./app.js";
-import { $, closeDr, layer, later, openDr, row, secI, toast } from "./kit.js";
+import { $, closeDr, inf, layer, later, more, openDr, secI, toast } from "./kit.js";
+import { onReader, readerSays } from "./live.js";
 
-/** ex: { id, kind: "kill" | "loot" | "shot", at, ... } */
-const hall = () => (ui.visit ? ui.visit.d.hall : (S.hall ?? []));
-const sorted = () => [...hall()].sort((a, b) => b.at - a.at);
-export const HALL_MAX = 24;
+/** What is open: "mine" or "top"; the ranking's range and lists; the example on the island; the form. */
+const view = { tab: "mine", range: "week", top: {}, error: "", example: false, change: false, name: "", msg: "", busy: false };
 
-const PLACE = { OPENWORLD: "Open world", MISTS: "Mists", HELL: "Hellgate" };
-function trophyName(id) {
-  const [, place, size] = /KILLTROPHY_([A-Z]+)_([A-Z]+)/.exec(id) ?? [];
-  return place ? `${PLACE[place] ?? place} kill trophy, ${size.toLowerCase()}` : "Kill trophy";
-}
-const day = (ex, opts = { day: "numeric", month: "short", year: "numeric" }) => new Date(ex.at).toLocaleDateString("en-GB", opts);
-const title = (ex) => (ex.kind === "kill" ? ex.victim.n : ex.kind === "loot" ? trophyName(ex.trophy) : ex.title);
+const best = (list) => [...list].sort((a, b) => b.fame - a.fame);
+const own = () => (ui.visit ? (ui.visit.d.hall ?? []) : view.example ? EXAMPLES : trophies.kills);
+const day = (kill) => new Date(kill.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-// ---- pictures
+// ---- on the island
 
-const shotKey = (id) => `${saveKey(ui.region)}-img-${id}`;
 const drawn = new Map();
-/** The picture of a trophy: the screenshot, or a card drawn once. */
-function picture(ex) {
-  if (ex.kind === "shot") return localStorage.getItem(shotKey(ex.id)) ?? card(ex);
-  if (!drawn.has(ex.id)) drawn.set(ex.id, card(ex));
-  return drawn.get(ex.id);
+/** The picture on the easel, drawn once. */
+function picture(kill) {
+  if (!drawn.has(kill.eid)) drawn.set(kill.eid, card(kill));
+  return drawn.get(kill.eid);
 }
-function card(ex) {
+function card(kill) {
+  const tier = tierOf(kill);
   const c = document.createElement("canvas");
   c.width = 640;
   c.height = 430;
@@ -41,207 +36,221 @@ function card(ex) {
     g.textAlign = align;
     g.fillText(str, x, y);
   };
-  g.fillStyle = "#1f1f22";
+  g.fillStyle = "#17181b";
   g.fillRect(0, 0, 640, 430);
+  g.fillStyle = tier.color;
+  g.fillRect(0, 0, 640, 12);
   g.font = "300px 'Material Symbols Outlined'";
-  g.fillStyle = "rgba(255,255,255,.06)";
+  g.globalAlpha = 0.12;
   g.textAlign = "center";
-  g.fillText(ex.kind === "loot" ? "trophy" : "swords", 470, 360);
-  text({ kill: "Kill", loot: "Kill trophy", shot: "Picture" }[ex.kind], 36, 61, "500 24px", "#a3a3aa");
-  text(day(ex), 604, 61, "500 22px", "rgba(255,255,255,.6)", "right");
-  text(String(ex.victim?.n ?? ex.title).slice(0, 18), 36, 160, "600 54px", "#fff");
-  if (ex.victim?.g) text(`[${ex.victim.g}]`.slice(0, 30), 36, 200, "500 26px", "rgba(255,255,255,.7)");
-  if (ex.kind === "kill") {
-    text(`slain by ${ex.killer.n}`, 36, 250, "500 24px", "rgba(255,255,255,.8)");
-    text(`IP ${fmtInt(ex.victim.ip)}`, 36, 310, "600 26px", "rgba(255,255,255,.75)");
-    text(`${fmt(ex.fame)} fame`, 36, 370, "600 56px", "#fff");
-  } else if (ex.kind === "loot") text(trophyName(ex.trophy), 36, 370, "600 34px", "#fff");
+  g.fillText("swords", 480, 370);
+  g.globalAlpha = 1;
+  text(tier.name, 36, 70, "600 30px", tier.color);
+  text(kill.eid < 0 ? "Example" : day(kill), 604, 70, "500 24px", "rgba(255,255,255,.6)", "right");
+  text(kill.victim.n.slice(0, 18), 36, 170, "600 62px", "#fff");
+  text(`${kill.victim.g ? `[${kill.victim.g}] ` : ""}IP ${fmtInt(kill.victim.ip)}`.slice(0, 40), 36, 216, "500 28px", "rgba(255,255,255,.7)");
+  text(`${fmt(kill.fame)} fame`, 36, 372, "600 70px", "#fff");
   return c.toDataURL("image/jpeg", 0.85);
 }
+/** What hangs on the island in the 3D view, the best first; null where there is no hall (the guild's). */
+export const hallList = () => (inGuild() ? null : best(own()).map((k) => ({ id: String(k.eid), color: tierOf(k).color, img: picture(k) })));
 
-/** What hangs on the island in the 3D view, null where there is no wall for it (the guild's). */
-export const hallList = () => (inGuild() ? null : sorted().map((ex) => ({ id: ex.id, kind: ex.kind, img: picture(ex) })));
+const sync3d = () => is3dOn() && ui.view.sync();
 
-// ---- the list and one trophy
+// ---- the drawer
 
-export function openHall(focus) {
-  const list = sorted();
-  const own = !ui.visit;
-  const cards = list.map((ex) => `<button data-click="openEx(${q(ex.id)})" id="ex-${esc(ex.id)}"><img src="${picture(ex)}" alt=""><b>${esc(title(ex))}</b><small>${ex.kind === "kill" ? `${fmt(ex.fame)} fame` : day(ex)}</small></button>`);
-  const ways = [
-    ["kill", "Killboard link", "Loaded from Albion's killboard"],
-    ["log", "Loot log", "Finds the kill trophies in it"],
-    ["shot", "Screenshot", "Drop, pick or paste"]
-  ].map(([k, t, s]) => `<button class="tg8" data-click="openAdd('${k}')"><span><b>${t}</b><small>${s}</small></span><span class="ms">chevron_right</span></button>`);
-  openDr(`<div class="dr-h"><div><div class="t">Battle trophies</div><div class="s">${list.length ? `${list.length} on display` : own ? "Visitors see them on your island." : "Nothing on display yet."}</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>
-  ${list.length ? `<div class="ha8">${cards.join("")}</div>` : ""}${own ? `<div>${secI("Add one")}<div class="set8">${ways.join("")}</div></div>` : ""}`);
-  if (typeof focus === "string") document.getElementById(`ex-${focus}`)?.scrollIntoView({ block: "center" });
+const tierDot = (tier) => `<i class="td9" style="background:${tier.color}"></i>`;
+function trophyCard(kill, i) {
+  const tier = tierOf(kill);
+  const gear = kill.gear.slice(0, 4).map((id) => `<img src="${icon(esc(id), 64)}" alt="" loading="lazy">`).join("");
+  return `<button class="tr9" style="--tier:${tier.color}" data-click="openKill(${+kill.eid})"><span class="tr9-h"><b>${tier.name}</b><em>#${i + 1}</em></span><span class="tr9-g">${gear}</span><b>${esc(kill.victim.n)}</b><small>${fmt(kill.fame)} fame${kill.worth ? `, ${fmt(kill.worth)} silver` : ""}</small></button>`;
+}
+const grid = (list) => `<div class="tg9">${best(list).map(trophyCard).join("")}</div>`;
+const counts = (list) => `<div class="tc9">${TIERS.map((t) => [t, list.filter((k) => tierOf(k) === t).length]).map(([t, n]) => `<span title="From ${fmt(t.from)} fame">${tierDot(t)}${t.name}<b>${n}</b></span>`).join("")}</div>`;
+
+const HELP = `<dl class="hw9">
+  <dt>Where do the kills come from?</dt><dd>From Albion's public killboard. A kill shows up here a few minutes after it is there.</dd>
+  <dt>Do I have to do anything?</dt><dd>No. We look for new kills when you open Islands, every 10 minutes while you are here, and once a day otherwise.</dd>
+  <dt>Which ones stay?</dt><dd>Your 24 best by kill fame. The best six hang on your island. Legendary starts at 1m fame, Gold at 250k, Silver at 75k.</dd>
+  <dt>Who sees them?</dt><dd>Everyone in the ranking, like on Albion's killboard, and visitors of your island.</dd>
+  <dt>Why the game connection?</dt><dd>It proves that the character is yours. You need it only once, and again to link another one.</dd>
+</dl>`;
+
+const step = (n, title, text, done, more = "") => `<li class="${done ? "ok" : ""}"><i>${done ? '<span class="ms">check</span>' : n}</i><div><b>${title}</b><span>${text}</span>${more}</div></li>`;
+function linkForm() {
+  if (!signedIn()) return '<div><div class="sub8">Sign in to collect your kills. They are kept with your account.</div><a class="btn wide" href="/login?next=/islands">Sign in</a></div>';
+  const reader = readerSays();
+  const right = !reader.server || reader.server === ui.region;
+  return `<div>${secI(`${view.change ? "Link another character" : "Link your character"} ${inf("One character per server, the one you are playing right now. Linking another one replaces it and its trophies.")}`)}<ol class="st9">
+    ${step(1, "Name of your character", "As it is written in game.", !!view.name.trim(), `<input class="inp" id="ftName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Name of your character" placeholder="Character name" value="${esc(view.name)}" data-input="fighterName(this.value)" data-enter="linkMe()">`)}
+    ${step(2, "Connect the game", reader.on ? "The Island Reader is connected." : "With the Island Reader, on the Windows PC you play on.", reader.on, reader.on ? "" : '<button class="btn" data-click="openReader()">Connect game</button>')}
+    ${step(3, "Step onto your island", !right ? "You are playing on another server than the one picked here." : reader.who ? "Your character is there." : "In game, with this character. Already there? Leave it once and come back.", right && !!reader.who)}
+  </ol>${view.msg ? `<div class="add-msg" role="status">${esc(view.msg)}</div>` : ""}<button class="btn primary wide" id="ftGo" data-click="linkMe()" ${right && reader.who && !view.busy ? "" : "disabled"}>${view.busy ? "Checking" : "Link character"}</button>${view.change ? '<button class="tl8" data-click="changeMe(false)">Keep the one I have</button>' : ""}</div>`;
+}
+function fighterHTML() {
+  const { fighter: f } = trophies;
+  return `<div class="nx"><div><b>${esc(f.name)}</b><small>${f.guild ? `${esc(f.guild)}, ` : ""}${f.checked ? `checked ${ago(f.checked)}` : "waiting for the killboard"}</small></div><button class="btn" data-click="changeMe(true)">Change</button></div>`;
+}
+function mineHTML() {
+  if (ui.visit) return own().length ? counts(own()) + grid(own()) : '<div class="sub8">No trophies here yet.</div>';
+  const { fighter, kills, error, known } = trophies;
+  if (signedIn() && !known) return `<div class="sub8 ${error ? "wrn" : ""}">${error ? esc(error) : "Loading"}</div>`;
+  if (fighter && !view.change)
+    return `${fighterHTML()}${kills.length ? counts(kills) + grid(kills) : '<div class="sub8">No kills in the last two months. The next one lands here by itself.</div>'}${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
+  if (view.change) return linkForm();
+  return `<div>${secI(`This is how it looks ${inf("Made-up kills. Yours take their place once your character is linked. Click one to see it up close.")}`)}<img class="tp9" src="/picture/islands/trophies.webp" width="960" height="440" alt="Four trophies on easels in front of the hall on an island" loading="lazy">${grid(EXAMPLES)}${is3dOn() ? `<button class="btn wide" data-click="hallExample(${!view.example})">${view.example ? "Take the examples down" : "Show them on my island"}</button>` : ""}</div>${linkForm()}${more("How it works", HELP)}`;
 }
 
-const popup = (id, html) => {
-  const el = layer(id, "exv");
-  el.innerHTML = `<div class="exv-bg" data-click="closeBox('${id}')"></div>${html}`;
+function topHTML() {
+  const rows = view.top[view.range];
+  const range = `<div class="seg fill">${[["week", "Last 7 days"], ["all", "All time"]].map(([k, l]) => `<button class="${view.range === k ? "on" : ""}" data-click="topRange('${k}')">${l}</button>`).join("")}</div>`;
+  if (!rows) return `${range}<div class="sub8 ${view.error ? "wrn" : ""}">${view.error ? esc(view.error) : "Loading"}</div>`;
+  const me = trophies.fighter?.name;
+  const lines = rows.map((k, i) => `<button class="ln rk9 ${k.killer.n === me ? "me" : ""}" data-click="openKill(${+k.eid})"><span class="num rt">${i + 1}</span><span class="tx"><b>${tierDot(tierOf(k))}${esc(k.killer.n)}</b><small>beat ${esc(k.victim.n)}, ${day(k)}</small></span><b class="num">${fmt(k.fame)}</b><span class="ms">chevron_right</span></button>`);
+  return `${range}${rows.length ? `<div class="lst">${lines.join("")}</div>` : '<div class="sub8">Nobody is in here yet. Link your character and be the first.</div>'}<div class="sub8">Kills of players who linked their character, by kill fame, up to three each. Updated every half hour.</div>`;
+}
+
+function drawHall() {
+  const again = $("#drawer.show .hld");
+  const top = again ? $("#drawer").scrollTop : 0;
+  const tabs = ui.visit ? "" : `<div class="seg fill">${[["mine", "My trophies"], ["top", "Best kills"]].map(([k, l]) => `<button class="${view.tab === k ? "on" : ""}" data-click="hallTab('${k}')">${l}</button>`).join("")}</div>`;
+  openDr(`<div class="dr-h hld"><div><div class="t">Battle trophies</div><div class="s">${ui.visit ? `The best kills of ${esc(ui.visit.d.n)}.` : "Your best kills, straight from Albion's killboard."}</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>${tabs}${ui.visit || view.tab === "mine" ? mineHTML() : topHTML()}`);
+  $("#drawer").scrollTop = top;
+}
+const open = () => !!$("#drawer.show .hld");
+/** Draws the open drawer again, also while a name is being typed. */
+function refresh() {
+  if (!open()) return;
+  const typing = document.activeElement?.id === "ftName" ? document.activeElement.selectionStart : null;
+  drawHall();
+  if (typing === null) return;
+  $("#ftName")?.focus();
+  $("#ftName")?.setSelectionRange(typing, typing);
+}
+
+/** Opens the drawer; from a click on a picture on the island, that kill. */
+export function openHall(focus) {
+  view.change = false;
+  view.msg = "";
+  if (focus) view.tab = "mine";
+  drawHall();
+  if (focus) openKill(+focus);
+}
+async function loadTop() {
+  const { range } = view;
+  if (view.top[range]) return;
+  view.error = "";
+  try {
+    view.top[range] = (await api.bestKills(ui.region, range)).rows;
+  } catch (error) {
+    view.error = error.message;
+  }
+  refresh();
+}
+
+// ---- one kill
+
+const closeBox = () => $("#exv")?.classList.remove("show");
+function openKill(eid) {
+  const kill = [...own(), ...EXAMPLES, ...Object.values(view.top).flat()].find((k) => k.eid === eid);
+  if (!kill) return;
+  const tier = tierOf(kill);
+  const side = (p) => `<b>${esc(p.n)}</b><span>${p.g ? `[${esc(p.g)}] ` : ""}IP ${fmtInt(p.ip)}</span>`;
+  const when = new Date(kill.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const links = [
+    kill.eid > 0 ? `<a class="btn" href="https://albiononline.com/killboard/kill/${+kill.eid}" target="_blank" rel="noopener">Open on the killboard</a>` : "",
+    kill.isle && !ui.visit ? `<button class="btn" data-click="closeBox();visitIsland('${esc(kill.isle)}')">Visit ${esc(kill.killer.n)}'s island</button>` : ""
+  ].join("");
+  const el = layer("exv", "exv");
+  el.innerHTML = `<div class="exv-bg" data-click="closeBox()"></div><div class="exv-c kill" style="--tier:${tier.color}"><div class="exv-h"><b>${tierDot(tier)}${kill.eid < 0 ? "Example: " : ""}${tier.name} trophy</b><button class="x" data-click="closeBox()" title="Close"><span class="ms">close</span></button></div>
+    <div class="vs"><div class="side k"><small>Killer</small>${side(kill.killer)}</div>${kill.killer.w ? `<img src="${icon(esc(kill.killer.w), 96)}" alt="">` : '<span class="ms">swords</span>'}<div class="side v"><small>Victim</small>${side(kill.victim)}</div></div>
+    <div class="exv-fame"><b>${fmtInt(kill.fame)}</b><small>kill fame, ${kill.group > 1 ? `${kill.group} players` : "solo"}, ${when}</small></div>
+    ${kill.gear.length ? `<div class="sec"><span>What they wore</span><span>${kill.worth ? `${fmt(kill.worth)} silver` : ""}</span></div><div class="slots">${kill.gear.map((i) => `<div class="slot"><img src="${icon(esc(i), 96)}" alt="" loading="lazy"></div>`).join("")}</div>` : ""}
+    ${links ? `<div class="rb9">${links}</div>` : ""}</div>`;
   void el.offsetWidth; // fades in from nothing
   el.classList.add("show");
-};
-const closeBox = (id) => $(`#${id}`)?.classList.remove("show");
-const boxHead = (id, text) => `<div class="exv-h"><b>${text}</b><button class="x" data-click="closeBox('${id}')" title="Close"><span class="ms">close</span></button></div>`;
-
-function openEx(id) {
-  const ex = hall().find((x) => x.id === id);
-  if (!ex) return;
-  const who = (p) => `<b>${esc(p.n)}</b><span>${p.g ? `[${esc(p.g)}] ` : ""}IP ${fmtInt(p.ip)}</span>`;
-  const when = new Date(ex.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
-  const body = {
-    kill: () => `<div class="vs"><div class="side k"><small>Killer</small>${who(ex.killer)}</div><span class="ms">swords</span><div class="side v"><small>Victim</small>${who(ex.victim)}</div></div>
-      <div class="exv-fame"><b>${fmtInt(ex.fame)}</b><small>kill fame, ${when}</small></div>
-      ${ex.gear.length ? `<div class="sec"><span>What they wore</span><span>${ex.worth ? fmt(ex.worth) : ""}</span></div><div class="slots">${ex.gear.map((i) => `<div class="slot"><img src="${icon(esc(i), 96)}" alt="" loading="lazy"></div>`).join("")}</div>` : ""}
-      <a class="link" href="https://albiononline.com/killboard/kill/${+ex.eid}" target="_blank" rel="noopener">Open on the killboard</a>`,
-    loot: () => `<div class="exv-tro"><img src="${icon(esc(ex.trophy), 160)}" alt=""><div><b>${trophyName(ex.trophy)}</b><small>dropped by ${esc(ex.victim.n)}${ex.victim.g ? ` [${esc(ex.victim.g)}]` : ""}, picked up by ${esc(ex.by)}</small><small>${when}, read from a loot log</small></div></div>`,
-    shot: () => `<img class="exv-shot" src="${picture(ex)}" alt="">${ex.cap ? `<p class="exv-cap">${esc(ex.cap)}</p>` : ""}<div class="sub8">Only in this browser. Visitors do not see it.</div>`
-  }[ex.kind]();
-  const down = ui.visit ? "" : `<button class="tl8 rm" data-click="cutEx(${q(id)})">Take down</button>`;
-  popup("exv", `<div class="exv-c ${ex.kind}">${boxHead("exv", esc(title(ex)))}${body}${down}</div>`);
-}
-function cutEx(id) {
-  if (!confirm("Take this trophy down?")) return;
-  S.hall = S.hall.filter((x) => x.id !== id);
-  localStorage.removeItem(shotKey(id));
-  save();
-  closeBox("exv");
-  openHall();
-  ui.view?.sync();
 }
 
-// ---- adding one
+// ---- news
 
-const add = { tab: "kill", kill: "", img: "", title: "", cap: "", found: [], msg: "" };
-const clearAdd = () => Object.assign(add, { kill: "", img: "", title: "", cap: "", found: [], msg: "" });
-
-function openAdd(tab = add.tab) {
-  if (tab !== add.tab) add.msg = "";
-  add.tab = tab;
-  const msg = add.msg ? `<div class="add-msg" role="status">${add.msg}</div>` : "";
-  const body = {
-    kill: () => `<p>Paste the link of a kill from the Albion killboard, or its number.</p><div class="alr"><input class="inp" id="kbIn" aria-label="Kill" placeholder="https://albiononline.com/killboard/kill/…" value="${esc(add.kill)}" data-enter="addKill()"><button class="btn primary" data-click="addKill()">Load</button></div>${msg}`,
-    log: () => `<p>Paste the file of a loot logger, one line per item. We pick out the kill trophies.</p><textarea class="login" id="lgIn" aria-label="Loot log" placeholder="timestamp_utc;looted_by__alliance;looted_by__guild;looted_by__name;item_id;item_name;quantity;looted_from__alliance;looted_from__guild;looted_from__name"></textarea><button class="btn primary wide" data-click="readLog()">Find trophies</button>${msg}
-      <div class="list">${add.found.map((x, j) => row(x.trophy, trophyName(x.trophy), `from ${esc(x.victim.n)}`, `<button class="btn" data-click="putLoot(${j})">Display</button>`, "")).join("")}</div>`,
-    shot: () => `<label class="drop ${add.img ? "has" : ""}" id="dropZ"><input type="file" accept="image/*" data-change="takeShot(this.files)" hidden>${add.img ? `<img src="${add.img}" alt="">` : '<b>Drop a screenshot here</b><small>or click to pick one, or paste it (Ctrl+V)</small>'}</label>${msg}
-      <input class="inp" maxlength="40" aria-label="Title" placeholder="Title, like 3v1 in the Mists" value="${esc(add.title)}" data-input="shotText('title',this.value)"><input class="inp" maxlength="140" aria-label="About it" placeholder="A line about it (optional)" value="${esc(add.cap)}" data-input="shotText('cap',this.value)">
-      <button class="btn primary wide" ${add.img ? "" : "disabled"} data-click="putShot()">Put it on display</button><div class="sub8">Screenshots stay in this browser. Visitors do not see them.</div>`
-  }[tab]();
-  popup("hallAdd", `<div class="exv-c add">${boxHead("hallAdd", "Add a battle trophy")}<div class="seg fill">${[["kill", "Killboard"], ["log", "Loot log"], ["shot", "Screenshot"]].map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-click="openAdd('${k}')">${l}</button>`).join("")}</div>${body}</div>`);
-}
-
-function put(ex) {
-  S.hall = [...(S.hall ?? []).filter((x) => x.id !== ex.id), ex].slice(-HALL_MAX);
-  save();
-  closeBox("hallAdd");
-  closeDr();
+/** New kills land on the island; the best of them rises in front of the hall. */
+function news(fresh) {
+  if (!ui.root) return;
+  if (trophies.fighter) view.example = false;
+  refresh();
+  if (ui.visit) return;
   redrawIns();
-  if (is3dOn()) {
-    ui.view.sync();
-    ui.view.hallUnveil(ex.id);
-  }
-  later(() => toast(`<b>On display:</b> ${esc(title(ex))}`), 1200);
+  sync3d();
+  if (!fresh.length) return;
+  const top = best(fresh)[0];
+  const rank = best(trophies.kills).indexOf(top) + 1;
+  if (is3dOn() && rank <= 6 && !open()) ui.view.hallUnveil(String(top.eid));
+  later(() => toast(`<b>New trophy.</b> ${esc(top.victim.n)}, ${fmt(top.fame)} fame, your number ${rank}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, 7000), 900);
 }
 
-async function addKill() {
-  add.kill = $("#kbIn").value.trim();
-  const id = /(\d{5,})\/?(?:\?.*)?$/.exec(add.kill)?.[1];
-  add.msg = id ? "Loading…" : "That does not look like a kill link. It ends with a number, like …/killboard/kill/123456789.";
-  openAdd();
-  if (!id) return;
+export function startHall() {
+  watchTrophies(news);
+  onReader(refresh);
+  void loadTrophies();
+}
+export function resetHall() {
+  Object.assign(view, { tab: "mine", range: "week", top: {}, error: "", example: false, change: false, name: "", msg: "", busy: false });
+  drawn.clear();
+}
+
+async function linkMe() {
+  const { who } = readerSays();
+  if (view.busy || !who) return;
+  Object.assign(view, { busy: true, msg: "" });
+  refresh();
   try {
-    const { kill } = await api.kill(ui.region, id);
-    clearAdd();
-    if (ui.root) put({ ...kill, id: `k${kill.eid}`, kind: "kill" });
+    await linkFighter(view.name.trim(), who);
+    if (!ui.root) return;
+    Object.assign(view, { change: false, name: "", example: false });
+    toast(`<b>Linked.</b> ${esc(trophies.fighter.name)}'s best kills are yours to show.`, 6000);
   } catch (error) {
-    add.msg = esc(error.message);
-    if ($("#hallAdd.show")) openAdd();
+    view.msg = error.message;
+  } finally {
+    view.busy = false;
   }
-}
-
-/** The kill trophies in a loot logger's file. */
-function parseLootLog(text) {
-  return text.split(/\r?\n/).flatMap((line) => {
-    const c = line.split(";").map((x) => x.trim());
-    if (c.length < 10 || !/^[\w@]*KILLTROPHY[\w@]*$/i.test(c[4])) return [];
-    const at = Date.parse(c[0]) || Date.now();
-    return [{ id: `l${at}-${c[4]}-${c[9]}`.slice(0, 80), kind: "loot", at, trophy: c[4].toUpperCase(), by: c[3].slice(0, 24), victim: { n: c[9].slice(0, 24) || "?", g: c[8].slice(0, 32) } }];
-  });
-}
-function readLog() {
-  const all = parseLootLog($("#lgIn").value);
-  add.found = all.filter((x) => !S.hall?.some((y) => y.id === x.id));
-  add.msg = all.length ? `${all.length} kill troph${all.length === 1 ? "y" : "ies"} found` : "No kill trophies in this log.";
-  openAdd();
-}
-
-const SHOT_MAX = 1280;
-/** Takes a picture, made smaller so it fits in the browser's storage. */
-export async function takeShot(files) {
-  const file = [...(files ?? [])].find((f) => f.type.startsWith("image/"));
-  if (!file) return;
-  try {
-    const img = await createImageBitmap(file);
-    const k = Math.min(1, SHOT_MAX / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * k);
-    c.height = Math.round(img.height * k);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    img.close();
-    add.img = c.toDataURL("image/jpeg", 0.78);
-    add.msg = "";
-  } catch {
-    add.msg = "This picture could not be read.";
-  }
-  if (ui.root) openAdd("shot");
-}
-function putShot() {
-  const id = `s${Date.now().toString(36)}`;
-  try {
-    localStorage.setItem(shotKey(id), add.img);
-  } catch {
-    add.msg = "This browser has no room left for pictures. Take an old one down first.";
-    return openAdd();
-  }
-  const ex = { id, kind: "shot", at: Date.now(), title: add.title.trim() || "Screenshot", cap: add.cap.trim() };
-  clearAdd();
-  put(ex);
-}
-
-/** Pasting and dropping pictures while the form is open. */
-export function bindHall(signal) {
-  const open = () => $("#hallAdd.show") && add.tab === "shot";
-  document.addEventListener("paste", (e) => open() && void takeShot(e.clipboardData?.files), { signal });
-  for (const type of ["dragover", "drop"])
-    ui.root.addEventListener(
-      type,
-      (e) => {
-        if (!e.target.closest("#dropZ")) return;
-        e.preventDefault();
-        if (type === "drop") void takeShot(e.dataTransfer.files);
-      },
-      { signal }
-    );
+  if (ui.root) refresh();
 }
 
 register({
   openHall: () => openHall(),
-  openEx,
-  cutEx,
+  openKill,
   closeBox,
-  openAdd,
-  addKill: () => void addKill(),
-  readLog,
-  putLoot: (j) => {
-    const [ex] = add.found.splice(j, 1);
-    put(ex);
+  hallTab(tab) {
+    view.tab = tab;
+    drawHall();
+    if (tab === "top") void loadTop();
   },
-  takeShot: (files) => void takeShot(files),
-  putShot,
-  shotText(k, v) {
-    add[k] = v;
+  topRange(range) {
+    view.range = range;
+    drawHall();
+    void loadTop();
+  },
+  hallExample(on) {
+    view.example = on;
+    sync3d();
+    if (on && is3dOn()) {
+      closeDr();
+      ui.view.hallUnveil(String(EXAMPLES[0].eid));
+      toast("<b>Examples.</b> Click one to look closer. They are only on your screen.", 7000);
+    } else refresh();
+  },
+  fighterName(name) {
+    const tick = !name.trim() !== !view.name.trim();
+    view.name = name;
+    if (tick) refresh();
+  },
+  linkMe: () => void linkMe(),
+  changeMe(on) {
+    Object.assign(view, { change: on, msg: "" });
+    refresh();
+  },
+  unlinkMe: () => {
+    if (!confirm("Unlink this character? Its trophies leave your island and the ranking.")) return;
+    unlinkFighter().catch((error) => ui.root && toast(esc(error.message), 6000));
   }
 });

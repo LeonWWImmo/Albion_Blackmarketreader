@@ -42,7 +42,11 @@ export const api = {
   near: (region) => call("near", { query: { region }, open: true }),
   items: () => call("items", { open: true }),
   island: (id) => call("island", { query: { id } }),
-  kill: (region, id) => call("kill", { query: { region, id } }),
+  /** The linked character and its kills; `fresh` lets the server ask the killboard. */
+  trophies: (region, fresh) => call("trophies", { query: { region, ...(fresh && { fresh: 1 }) } }),
+  /** "link" or "unlink" the player's character. */
+  fighter: (action, body) => call(`fighter-${action}`, { body }),
+  bestKills: (region, range) => call("kills-top", { query: { region, range }, open: true }),
   guild: (region) => call("guild", { query: { region } }),
   guildDo: (body) => call("guild-do", { body }),
   /** What the reminders are connected to; and to change it: "save", "device", "code", "test", "leave". */

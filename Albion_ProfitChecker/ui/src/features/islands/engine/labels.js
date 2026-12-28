@@ -12,7 +12,7 @@ export const SIGN = {
   BANK_ISLAND: ["account_balance", "Bank", "Chests, silver and the value of the island"],
   FARMING_MERCHANT: ["storefront", "Seeds", "What the farming merchant sells"],
   BOARD: ["checklist", "Today", "Shopping list and what to do"],
-  HALL: ["swords", "Battle trophies", "Kills and loot on display"],
+  HALL: ["swords", "Battle trophies", "The best kills on display"],
   RANK: ["leaderboard", "Ranking", "The most valuable islands"],
   GUILD: ["flag", "Guild", "The guild's island and its chests"],
   MATE: ["flag", "Island", "Another player's island"]

@@ -2,13 +2,12 @@
 // account), the ranking by building value, islands open to visitors, and the guild islands.
 // handleIslands(action, request, deps) returns { status, body, maxAge } and never throws.
 //   request  { method, query, body, token, client }
-//   deps     { store (islandsStore.js | islandsMemoryStore.js), userFromToken, now, secret,
-//              prices(region) -> { [id]: [sells, buys] } | null, killOf(region, id), values(region, ids),
+//   deps     { store (islandsStore.js | islandsMemoryStore.js), userFromToken, now,
+//              prices(region) -> { [id]: [sells, buys] } | null, trophiesOf(userId, region) (trophies.js),
 //              itemList(), limiter?, writeLimiter? }
 import { randomBytes } from "node:crypto";
 import { CITY_NAMES } from "./islandData.js";
-import { cleanGuildDoc, killSignature, planValue, publicPlan } from "./islandPlan.js";
-import { unitValue } from "./itemValue.js";
+import { cleanGuildDoc, planValue, publicPlan } from "./islandPlan.js";
 import { isRegionId } from "./regions.js";
 
 const LOOKS = new Set(["private", "guild", "public"]);
@@ -102,7 +101,7 @@ const GET = {
     return { list: await itemList() };
   },
 
-  async island({ user, query, deps: { store, secret } }) {
+  async island({ user, query, deps: { store, trophiesOf } }) {
     need(UUID.test(query.id ?? ""), 400, "This link is not complete.");
     const row = await store.islandById(query.id);
     need(row, 404, "This island does not exist any more.");
@@ -111,35 +110,9 @@ const GET = {
       const found = row.look === "guild" && user ? await store.guildOf(user.id, row.region) : null;
       need(found?.members.some((m) => m.user_id === row.user_id), 403, row.look === "guild" ? "Only members of this player's guild island can visit." : "This island is private.");
     }
-    const plan = publicPlan(row.data, secret);
-    need(plan.islands.length, 404, "Nothing is planned on this island yet.");
-    return { n: row.name || "Unnamed player", ...plan };
-  },
-
-  /** One kill from the killboard, signed, so a trophy on display is one that happened. */
-  async kill({ region, query, deps: { killOf, values, secret } }) {
-    need(/^[1-9]\d{4,14}$/.test(query.id ?? ""), 400, "That does not look like a kill.");
-    let event;
-    try {
-      event = await killOf(region, query.id);
-    } catch (error) {
-      if (error.status === 404) throw new Refused(404, "Albion's killboard does not know this kill on this server. Old kills are removed after a while.");
-      throw new Refused(502, "Albion's killboard is not answering right now. Try again in a minute.");
-    }
-    need(event, 404, "Albion's killboard does not know this kill on this server.");
-    const pieces = Object.values(event.victim.gear);
-    const { table } = await values(region, pieces.map((g) => g.type)).catch(() => ({ table: new Map() }));
-    const side = (p) => ({ n: p.name, g: p.guildName ?? "", ip: p.itemPower });
-    const kill = {
-      eid: event.id,
-      at: Date.parse(event.time),
-      fame: event.fame,
-      killer: side(event.killer),
-      victim: side(event.victim),
-      gear: pieces.map((g) => g.type),
-      worth: Math.round(pieces.reduce((sum, g) => sum + unitValue(table, g.type, g.quality) * g.count, 0))
-    };
-    return { kill: { ...kill, sig: killSignature(kill, secret) } };
+    const islands = publicPlan(row.data);
+    need(islands.length, 404, "Nothing is planned on this island yet.");
+    return { n: row.name || "Unnamed player", islands, hall: await trophiesOf(row.user_id, row.region).catch(() => []) };
   },
 
   async guild({ user, region, deps: { store } }) {
@@ -259,7 +232,7 @@ const GUILD = {
 };
 
 /** These work without an account; signed in, the answer knows who asks. */
-const OPEN = new Set(["ranking", "near", "items", "island", "kill"]);
+const OPEN = new Set(["ranking", "near", "items", "island"]);
 const NO_REGION = new Set(["island", "items"]);
 
 export async function handleIslands(action, request, deps) {

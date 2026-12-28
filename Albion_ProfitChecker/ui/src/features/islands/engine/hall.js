@@ -9,7 +9,7 @@ import { wake } from "./index.js";
 import { hallModel } from "./models.js";
 import { clearTrees, freeSpot, wx, wz } from "./world.js";
 
-/** The hall with the newest six trophies in front of it; none on the guild's island. */
+/** The hall with the best six trophies in front of it; none on the guild's island. */
 export function hallBuild() {
   const L = hallList(),
     sg = L ? L.map((x) => x.id).join() : "none";
@@ -62,8 +62,7 @@ export function hallUnveil(id) {
 }
 
 function easel(ex, k, n) {
-  const g = new T.Group(),
-    gold = ex.kind === "kill" || ex.kind === "loot";
+  const g = new T.Group();
   for (const [x, a] of [
     [-1.6, 0.12],
     [1.6, -0.12]
@@ -77,7 +76,7 @@ function easel(ex, k, n) {
   g.add(bl);
   g.add(box(5.6, 0.3, 0.8, "#5a3a22", 0, 2.6, 0.1));
   const fr = new T.Group();
-  fr.add(box(6.2, 4.4, 0.35, gold ? mat("#d9a63a", { emissive: "#5a3a06" }) : "#6b4428", 0, 0, 0));
+  fr.add(box(6.2, 4.4, 0.35, mat(ex.color, { emissive: "#2a2214" }), 0, 0, 0));
   let tex = E.hall.tex[ex.id];
   if (!tex) {
     tex = E.hall.tex[ex.id] = new T.TextureLoader().load(ex.img, wake);
@@ -91,7 +90,7 @@ function easel(ex, k, n) {
   g.add(fr);
   bake(g);
   const sp = new T.Sprite(glowMat());
-  sp.material.color.set(gold ? "#ffd76a" : "#fff1d6");
+  sp.material.color.set(ex.color);
   sp.material.opacity = 0.25;
   sp.scale.set(14, 14, 1);
   sp.position.set(0, 5, 1.5);
