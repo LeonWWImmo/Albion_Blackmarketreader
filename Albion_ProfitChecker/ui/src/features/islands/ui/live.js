@@ -15,7 +15,7 @@ const ON = "bmr-islands-reader";
 const DOWNLOAD = "/download/island-reader.exe";
 const SOURCE = "https://github.com/LeonWWImmo/Albion_Blackmarketreader/tree/main/island-reader";
 const RULES = "https://forum.albiononline.com/index.php/Thread/51604-Is-it-allowed-to-scan-your-internet-trafic-and-pick-up-logs/?postID=512670#post512670";
-const REGION = { eu: "Europe", us: "America", asia: "Asia" };
+export const REGION = { eu: "Europe", us: "America", asia: "Asia" };
 
 /** "off", "trying" (first click), "looking" (by itself, every few seconds) or "on". */
 let state = "off";

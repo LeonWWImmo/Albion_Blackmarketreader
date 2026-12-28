@@ -13,11 +13,11 @@ export const P = {};
 export const LV = {};
 /** When a spot was planted, by city and spot ("farm3"). */
 export const TIMERS = {};
-/** Chests, silver and gold by city and place ("farm3" = the house there, "bank"). */
+/** Chests and silver by city and place ("farm3" = the house there, "bank"). */
 export const ST = {};
 
-/** Shared by the parts of the page, never stored: the 3D view, whose island is open, hours looked ahead, a choice only tried out (hover). */
-export const ui = { view: null, visit: null, lapse: 0, busy: false, trial: false, region: "eu", root: null, bar: null };
+/** Shared by the parts of the page, never stored: the 3D view, whose island is open, a choice only tried out (hover). */
+export const ui = { view: null, visit: null, busy: false, trial: false, region: "eu", root: null, bar: null, pickRegion: () => {} };
 
 /** The chest view: search text, tab, house, chest, new regear, message, collected stops. */
 export const cv = { q: "", tab: "chests", house: null, open: null, draft: null, msg: "", done: {} };
@@ -48,7 +48,7 @@ const FRESH = {
   pQ: "",
   seaCh: "all"
 };
-const SAVED = "detail goldP px premium water first spec specs daily have shopH remind alerts sellMode city heat wx shareName signs chars ch look craft".split(" ");
+const SAVED = "detail px premium water first spec specs daily have shopH remind alerts sellMode city heat wx shareName signs chars ch look craft".split(" ");
 /** How the player looks at it: kept in this browser, but no change of the plan. */
 const VIEW = ["city", "heat", "wx", "detail", "shopH", "signs"];
 /** What belongs to a character, not to the account. */
@@ -161,11 +161,8 @@ export function clearTimer(kind, i) {
   if (TIMERS[S.city]) delete TIMERS[S.city][kind + i];
 }
 
-/** The time shown: now, or the hours looked ahead. */
-export const simNow = () => Date.now() + ui.lapse * 3600e3;
-
 export function storeOf(key, city = S.city) {
-  return ((ST[city] ??= {})[key] ??= { chests: [], silver: 0, gold: 0 });
+  return ((ST[city] ??= {})[key] ??= { chests: [], silver: 0 });
 }
 
 /** Numbers of the open farm spots nothing stands on. */

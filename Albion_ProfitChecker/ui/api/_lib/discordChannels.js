@@ -5,8 +5,10 @@
 // team (administrators) sees every channel, which Discord does not let us change: the site says so.
 export const GUILD = "1459317201776677174";
 export const INVITE = "https://discord.gg/HF2Ctg73m5";
-/** The public channel with the button; null until it exists (tools/discord/channelsetup.mjs makes it). */
-export const LOBBY = null;
+/** The channel with the button (tools/discord/channelsetup.mjs), hidden until it is opened there and with CHANNELS_LIVE. */
+export const LOBBY = "1587197292270854227";
+/** false: only administrators (on Discord) and the test accounts (on the site) can use it. */
+export const CHANNELS_LIVE = false;
 
 const BOT_ROLE = "1566807491222839437";
 const SITE = "https://blackmarketreader.com";
@@ -26,7 +28,7 @@ const MEMBER = 1;
 
 const NO_PINGS = { parse: [] };
 const PLAYER = [{ type: 6, name: "player", description: "Who?", required: true }];
-/** Registered by tools/discord/commands.mjs. */
+/** Registered by tools/discord/channelsetup.mjs, for administrators only until it is open to everyone. */
 export const CHANNEL_COMMANDS = [
   { name: "invite", description: "Let a friend into your private channel", type: 1, options: PLAYER },
   { name: "uninvite", description: "Take somebody out of your private channel", type: 1, options: PLAYER },
@@ -42,7 +44,7 @@ export const lobbyMessage = () => ({
   content: [
     "## 🔔  Your own channel",
     "Get pinged when something on your islands is ready or an item hits your price. The channel is private: only you, the friends you invite and the server team see it.",
-    `**1.** Open [Islands](<${SITE}/islands>), click the bell and copy your code.`,
+    `**1.** Open [Islands](<${SITE}/islands?reminders>), go to Messages, click Discord and copy your code.`,
     "**2.** Click the button below and paste it. That's all."
   ].join("\n"),
   components: [row(button("channel:new", "Create my channel", 1))],

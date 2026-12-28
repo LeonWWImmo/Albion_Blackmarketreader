@@ -67,11 +67,16 @@ export async function deviceCheck(user) {
 }
 
 /** Shows a message from the open page; false when this browser can't. */
-export async function showNote(title, body, icon) {
+export async function showNote(title, body, icon, tag = "islands") {
+  // stays on screen until it is clicked or closed, and rings again for the same island
+  const options = { body, icon, tag, renotify: true, requireInteraction: true, vibrate: [250, 120, 250, 120, 500], image: "/picture/islands/ready.jpg", data: { url: "/islands?reminders" } };
   try {
     const worker = await navigator.serviceWorker?.getRegistration(WORKER);
-    if (worker) await worker.showNotification(title, { body, icon, data: { url: "/islands" } });
-    else new Notification(title, { body, icon });
+    if (worker) await worker.showNotification(title, options);
+    else {
+      const note = new Notification(title, options);
+      note.onclick = () => (window.focus(), note.close());
+    }
     return true;
   } catch {
     return false;

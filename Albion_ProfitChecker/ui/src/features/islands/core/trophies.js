@@ -79,12 +79,21 @@ function again() {
   timer = setTimeout(() => (document.hidden ? again() : void loadTrophies()), LOOK_AGAIN_MS + 5000);
 }
 
+/** `who`: what the Island Reader says, or nothing. */
 export async function linkFighter(name, who) {
   const answer = await api.fighter("link", { region: ui.region, name, who });
   turn++;
   clearTimeout(timer);
   take(answer, false);
   again();
+}
+/** The Island Reader sees a character on its own island: is it the linked one? True when it just got confirmed. */
+export async function verifyFighter(who) {
+  const { fighter } = trophies;
+  if (!fighter || fighter.sure) return false;
+  const { sure } = await api.fighter("verify", { region: ui.region, who });
+  if (sure) fighter.sure = true;
+  return sure;
 }
 export async function unlinkFighter() {
   const answer = await api.fighter("unlink", { region: ui.region });

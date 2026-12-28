@@ -1,13 +1,13 @@
 // /api/islands/<action>: what the Islands tool keeps on the server. A player's plan (with their
-// account), the ranking by building value, islands open to visitors, and the guild islands.
+// account), the ranking by what is stored on them, islands open to visitors, and the guild islands.
 // handleIslands(action, request, deps) returns { status, body, maxAge } and never throws.
 //   request  { method, query, body, token, client }
 //   deps     { store (islandsStore.js | islandsMemoryStore.js), userFromToken, now,
-//              prices(region) -> { [id]: [sells, buys] } | null, trophiesOf(userId, region) (trophies.js),
+//              valueOf(region, plan) -> silver | null (storedValue.js), trophiesOf(userId, region) (trophies.js),
 //              itemList(), limiter?, writeLimiter? }
 import { randomBytes } from "node:crypto";
 import { CITY_NAMES } from "./islandData.js";
-import { cleanGuildDoc, planValue, publicPlan } from "./islandPlan.js";
+import { cleanGuildDoc, publicPlan } from "./islandPlan.js";
 import { isRegionId } from "./regions.js";
 
 const LOOKS = new Set(["private", "guild", "public"]);
@@ -122,11 +122,11 @@ const GET = {
 
 const POST = {
   /** `base`: when the plan this one was made from was saved. A newer one is not overwritten: 409, the player picks. */
-  async save({ user, region, body, deps: { store, now, prices } }) {
+  async save({ user, region, body, deps: { store, now, valueOf } }) {
     const { data } = body;
     need(data && typeof data === "object" && !Array.isArray(data), 400, "No plan sent.");
     need(JSON.stringify(data).length <= PLAN_MAX_BYTES, 413, "This plan is too big to keep with your account.");
-    const list = await prices(region).catch(() => null);
+    const value = await valueOf(region, data);
     const at = now().toISOString();
     const row = {
       user_id: user.id,
@@ -136,7 +136,7 @@ const POST = {
       data,
       updated_at: at,
       // without prices right now the value stays as it was
-      ...(list && { value: planValue(data, list) })
+      ...(value !== null && { value })
     };
     need(await store.saveIsland(row, +body.base || 0), 409, "Your islands were changed somewhere else in the meantime.");
     return { at: Date.parse(at) };

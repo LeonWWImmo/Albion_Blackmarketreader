@@ -1,4 +1,6 @@
 // Signs and texts over the 3D view.
+import { storedIn } from "../core/calc.js";
+import { fmt } from "../core/format.js";
 import { S, ui } from "../core/state.js";
 import { BURST, E, INN, PV } from "./base.js";
 import { phone } from "./camera.js";
@@ -9,11 +11,11 @@ export const place = (e, [x, y]) => {
 };
 
 export const SIGN = {
-  BANK_ISLAND: ["account_balance", "Bank", "Chests, silver and the value of the island"],
+  BANK_ISLAND: ["account_balance", "Bank", "Chests and silver"],
   FARMING_MERCHANT: ["storefront", "Seeds", "What the farming merchant sells"],
   BOARD: ["checklist", "Today", "Shopping list and what to do"],
   HALL: ["swords", "Battle trophies", "The best kills on display"],
-  RANK: ["leaderboard", "Ranking", "The most valuable islands"],
+  RANK: ["leaderboard", "Ranking", "Who has the most stored"],
   GUILD: ["flag", "Guild", "The guild's island and its chests"],
   MATE: ["flag", "Island", "Another player's island"]
 };
@@ -38,6 +40,8 @@ export function burst(o, text) {
   BURST.push(e);
 }
 
+const name0 = (ch) => ch.userData.name ?? SIGN[ch.userData.poi][1];
+
 /** The signs over bank, merchant and the rest. Names that would cover each other shrink to their icon. */
 export function signsFrame(W, Hh, tick) {
   const off = !!INN.cur || !!E.heat || S.signs === false,
@@ -50,7 +54,8 @@ export function signsFrame(W, Hh, tick) {
   for (const ch of E.world.children) {
     const { poi: n, name: own, k } = ch.userData;
     if (!SIGN[n]) continue;
-    const show = !off && poiLive(n);
+    const bank = E.heat === "stored" && n === "BANK_ISLAND" && !INN.cur;
+    const show = bank || (!off && poiLive(n));
     let e = SIGNS.get(ch);
     if (!e) {
       if (!show) continue;
@@ -66,16 +71,20 @@ export function signsFrame(W, Hh, tick) {
     const p = show && onScreen(PV.copy(ch.position).setY(ch.position.y + SIGN_Y[n]), W, Hh, 1.04);
     e.style.display = p ? "" : "none";
     if (!p) continue;
+    if (tick && n === "BANK_ISLAND") {
+      const text = bank ? `Bank ${fmt(storedIn(S.city)[0].v)}` : name0(ch);
+      if (e.lastChild.textContent !== text) Object.assign(e.lastChild, { textContent: text }) && delete e.w8;
+    }
     place(e, p);
     e.classList.toggle("hl", E.hotPoi?.poi === n && E.hotPoi.k === k);
-    L.push({ e, x: p[0], y: p[1], z: p[2] });
+    L.push({ e, x: p[0], y: p[1], z: p[2], whole: bank });
   }
   if (!tick) return;
   const put = [];
   L.sort((a, b) => a.z - b.z);
   for (const s of L) {
     const w = (s.e.w8 ??= 40 + s.e.lastChild.textContent.length * 7.2),
-      mini = phone() || put.some((o) => Math.abs(o.x - s.x) < (o.w + w) / 2 + 4 && Math.abs(o.y - s.y) < 34);
+      mini = !s.whole && (phone() || put.some((o) => Math.abs(o.x - s.x) < (o.w + w) / 2 + 4 && Math.abs(o.y - s.y) < 34));
     s.e.classList.toggle("mn", mini);
     put.push({ x: s.x, y: s.y, w: mini ? 32 : w });
   }

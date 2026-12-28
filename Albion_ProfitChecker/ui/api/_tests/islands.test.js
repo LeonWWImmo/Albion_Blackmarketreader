@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { parseIslandPrices } from "../_lib/aodp.js";
-import { ISLAND_FIRST, islandCost, npcPrice } from "../_lib/islandData.js";
-import { cleanGuildDoc, cleanSpot, planValue } from "../_lib/islandPlan.js";
+import { npcPrice } from "../_lib/islandData.js";
+import { cleanGuildDoc, cleanSpot } from "../_lib/islandPlan.js";
 import { handleIslands } from "../_lib/islandsApi.js";
 import { parseItemList } from "../_lib/itemList.js";
 import { createMemoryIslandsStore } from "../_lib/islandsMemoryStore.js";
+import { createValuer, storedIn } from "../_lib/storedValue.js";
 
 const NOW = new Date("2026-12-24T12:00:00Z");
-const PRICES = { T1_WOOD: [[100, 0], [0, 0]], T1_ROCK: [[0, 200], [0, 0]] };
 const farm = (k) => ({ type: "farm", k });
 const plan = (spots = [farm("CARROT")], extra = {}) => ({
   P: { Lymhurst: { farm: spots, small: [] } },
@@ -35,7 +36,7 @@ beforeEach(() => {
     store,
     userFromToken: async (token) => (token === "bad" ? null : { id: token }),
     now: () => NOW,
-    prices: async () => PRICES,
+    valueOf: async (region, data) => storedIn(data, () => undefined).silver,
     trophiesOf: async () => []
   };
 });
@@ -73,35 +74,52 @@ describe("a player's plan", () => {
   it("keeps its value while there are no prices", async () => {
     await save("ann", "Ann", "public");
     const before = (await call("ranking")).body.rows[0].v;
-    deps.prices = async () => null;
+    deps.valueOf = async () => null;
     await save("ann", "Ann 2", "public");
     expect((await call("ranking")).body.rows[0]).toMatchObject({ n: "Ann 2", v: before });
   });
 });
 
 describe("the value of a plan", () => {
-  it("is what the server works out, whatever the browser says", () => {
-    const buy = (id) => ({ T1_WOOD: 100, T1_ROCK: 200 })[id] ?? npcPrice(id);
-    const value = planValue({ ...plan(), value: 1e15 }, PRICES);
-    expect(value).toBe(islandCost({ farm: [farm("CARROT")] }, 6, buy, ISLAND_FIRST));
-    expect(value).toBeGreaterThan(ISLAND_FIRST.reduce((a, b) => a + b) + 15 * 300);
+  const house = { type: "house", t: 6, lab: null };
+  const stored = (st, more = {}) => ({ P: { Lymhurst: { farm: [house, farm("CARROT")], small: [] } }, LV: { Lymhurst: 6 }, ST: { Lymhurst: st }, s: {}, ...more });
+  const chest = (items) => ({ chests: [{ n: "C", items, seen: [] }] });
+  const ids = (name) => ({ Bag: "T4_BAG", Rune: "T4_RUNE" })[name];
+  it("is the items in the chests and the silver, of every character, and nothing that was built", () => {
+    const second = { id: 2, n: "Two", d: stored({ farm0: { ...chest({ "Bag|1": 1 }), silver: 5 } }) };
+    const data = stored({ farm0: { ...chest({ "Bag|1": 2, "Rune|0": 10, "Unknown|0": 9 }), silver: 1000 }, bank: { chests: [], silver: 200, gold: 1e9 } }, { value: 1e15, s: { chars: [{ id: 1, n: "One" }, second], px: { "Bag|1": 1e9 } } });
+    expect(storedIn(data, ids)).toEqual({ items: new Map([["T4_BAG@1", 3], ["T4_RUNE", 10]]), silver: 1205 });
+    expect(storedIn(stored({}), ids)).toEqual({ items: new Map(), silver: 0 });
   });
-  it("counts the islands of every character, and none without anything on it", () => {
-    const one = planValue(plan(), PRICES);
-    const second = { id: 2, n: "Two", d: { P: { Martlock: { farm: [farm("CARROT")] } }, LV: { Martlock: 6 } } };
-    expect(planValue(plan(undefined, { chars: [{ id: 1, n: "One" }, second] }), PRICES)).toBe(2 * one);
-    expect(planValue({ P: { Lymhurst: { farm: [null] } }, LV: { Lymhurst: 6 } }, PRICES)).toBe(0);
-  });
-  it("survives plans made of nonsense", () => {
-    for (const data of [{}, { P: null }, { P: { Lymhurst: 5 } }, { s: { chars: "x" } }, { P: { Lymhurst: { farm: { 0: 1 } } } }]) expect(planValue(data, PRICES)).toBe(0);
+  it("leaves out chests of a house that is gone, nonsense and minus amounts", () => {
+    expect(storedIn(stored({ farm1: { silver: 7 }, farm9: { silver: 7 }, x: { silver: 7 }, farm0: { ...chest({ "Bag|0": -3, "Rune|0": "x" }), silver: -5 } }), ids)).toEqual({ items: new Map(), silver: 0 });
+    expect(storedIn(stored({ bank: { silver: 1e300 } }), ids).silver).toBe(1e12);
+    for (const data of [{}, { ST: null }, { ST: { Lymhurst: 5 } }, { s: { chars: "x" } }, { ST: { Lymhurst: { bank: { chests: [null, { items: 5 }] } } } }, { s: { chars: [null, { d: 4 }] } }]) expect(storedIn(data, ids)).toEqual({ items: new Map(), silver: 0 });
     expect(cleanSpot("farm", { type: "constructor", k: "CARROT" })).toBeNull();
     expect(cleanSpot("farm", { type: "house", t: 99, lab: "<b>", n: "x" })).toEqual({ type: "house", t: 8, lab: null });
+  });
+  it("asks for each price once an hour, and has no value while there are none", async () => {
+    let now = 0;
+    const loadValues = vi.fn(async () => ({ table: new Map([["T4_BAG", new Map([[1, 100]])]]), complete: true }));
+    const valueOf = createValuer(loadValues, () => now, ids);
+    const data = stored({ farm0: chest({ "Bag|0": 3, "Rune|0": 10 }) });
+    expect(await valueOf("eu", data)).toBe(300);
+    await valueOf("eu", data);
+    expect(loadValues.mock.calls).toEqual([["eu", ["T4_BAG", "T4_RUNE"]]]);
+    now = 61 * 60_000;
+    loadValues.mockRejectedValueOnce(new Error("429"));
+    expect(await valueOf("eu", data)).toBeNull();
+    expect(await valueOf("us", data)).toBe(300);
+  });
+  it("finds the items by the names in the game's chest log", () => {
+    const names = JSON.parse(readFileSync(new URL("../../public/data/item-names-en.json", import.meta.url), "utf8"));
+    expect(storedIn(stored({ bank: chest({ "Elder's Bag|1": 1 }) })).items).toEqual(new Map([[`${names["Elder's Bag"]}@1`, 1]]));
   });
 });
 
 describe("the ranking", () => {
   beforeEach(async () => {
-    await save("ann", "Ann", "public", plan([farm("CARROT"), farm("CARROT")]));
+    await save("ann", "Ann", "public", { ...plan(), ST: { Lymhurst: { bank: { chests: [], silver: 9e6 } } } });
     await save("bo", "", "private");
   });
   it("lists everybody, but only opens what is open", async () => {
@@ -223,7 +241,7 @@ describe("island prices", () => {
 
 describe("around one's own island", () => {
   it("are the most valuable public islands with a name, for everybody the same", async () => {
-    await save("ann", "Ann", "public", plan([farm("CARROT"), farm("BEAN")]));
+    await save("ann", "Ann", "public", { ...plan(), ST: { Lymhurst: { bank: { chests: [], silver: 9e6 } } } });
     await save("bo", "Bo", "private");
     await save("cy", "", "public");
     await save("di", "Di", "public");

@@ -356,7 +356,8 @@ export async function checkWebhook(url) {
 export async function postWebhook(url, payload) {
   if (!isWebhookUrl(url)) return "gone";
   try {
-    const res = await fetch(url, {
+    // link buttons only show when they are asked for
+    const res = await fetch(payload.components ? `${url}?with_components=true` : url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "User-Agent": USER_AGENT },
       body: JSON.stringify(payload),

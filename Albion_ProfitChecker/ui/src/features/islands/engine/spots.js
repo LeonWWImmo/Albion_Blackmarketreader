@@ -39,6 +39,7 @@ function spotLabel(kind, i, p) {
   }
   if (p.type === "station") return mkLabel("", "");
   const h = E.heat && heatOf(kind, i, E.heat);
+  if (E.heat === "stored" && !h) return mkLabel("", "");
   if (h?.txt) return mkLabel("hv0", `<span class="hv8 ${E.heat !== "day" || h.t === null ? "" : /^[−-]/.test(h.txt) ? "neg" : "pos"}">${h.txt}</span>`);
   return mkLabel("", `<span class="rd"><img src="${icon(spotIcon(p), 64)}" alt=""></span>`);
 }

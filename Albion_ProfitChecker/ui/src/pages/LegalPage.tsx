@@ -60,6 +60,10 @@ export function LegalPage() {
               public killboard. Everyone sees them in the ranking of the best kills, and visitors see them on your island.
               Unlinking the character deletes this.
             </li>
+            <li>
+              Islands, when you are signed in: your island plan with its chests and timers. The ranking shows the name you
+              entered there and the total value of what you have stored, never what lies in your chests.
+            </li>
             <li>No advertising: the site shows no ads and sells no data.</li>
             <li>
               Service providers: Supabase (accounts and database), Vercel (hosting, anonymous visitor statistics),

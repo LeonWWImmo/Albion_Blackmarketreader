@@ -27,6 +27,7 @@ beforeEach(() => {
     now: () => new Date(time),
     cronSecret: "cron",
     findPlayer: async (region, name) => ({ leon: { id: "P1", name: "Leon", guildName: "Reds" }, mira: { id: "P2", name: "Mira", guildName: null } })[name.toLowerCase()] ?? null,
+    playerFame: async (region) => ({ eu: 500, us: 90 })[region] ?? 0,
     topKills: vi.fn(async (region, id, range) => feed[range]),
     values: vi.fn(async () => ({ table: new Map([["T8_BAG", new Map([[1, 1000]])]]) }))
   };
@@ -42,9 +43,36 @@ describe("linking a character", () => {
     expect(shortCode("Leon")).toMatch(/^[0-9a-f]{12}$/);
     expect(shortCode("Leon")).not.toBe(shortCode("leon"));
   });
-  it("needs the game to show that very character", async () => {
-    expect((await link("ann", "leon", shortCode("Mira"))).status).toBe(403);
-    expect((await link("ann", "leon", null)).status).toBe(400);
+  it("shows who has the name on every server, without an account", async () => {
+    deps.findPlayer = async (region, name) => {
+      if (region === "asia") throw new Error("502");
+      return { id: `P-${region}`, name: "Leon", guildName: region === "eu" ? "Reds" : null };
+    };
+    const find = (name) => handleTrophies("fighter-find", { method: "GET", query: { name }, token: null, client: "ip" }, deps);
+    expect((await find("leon")).body).toEqual({ found: [{ region: "eu", name: "Leon", guild: "Reds", fame: 500 }, { region: "us", name: "Leon", guild: "", fame: 90 }], down: ["asia"] });
+    expect((await find("<b>")).status).toBe(400);
+    deps.findLimiter = { take: () => false };
+    expect((await find("leon")).status).toBe(429);
+  });
+  it("works with the name alone, and the game confirms it later", async () => {
+    expect((await link("ann", "leon", "")).body.fighter).toMatchObject({ name: "Leon", sure: false });
+    expect((await post("fighter-verify", "ann", { who: shortCode("Mira") })).body).toEqual({ sure: false });
+    expect((await post("fighter-verify", "bo", { who: shortCode("Leon") })).status).toBe(404);
+    expect((await post("fighter-verify", "ann", { who: shortCode("Leon") })).body).toEqual({ sure: true });
+    expect((await get("trophies", "ann")).body.fighter.sure).toBe(true);
+    expect((await get("kills-top", null, { range: "all" })).body.rows[0].killer.sure).toBe(true);
+    await link("ann", "leon", ""); // linking it again keeps that
+    expect((await get("trophies", "ann")).body.fighter.sure).toBe(true);
+  });
+  it("only leaves its account for one that shows it in the game", async () => {
+    await link("ann", "leon", "");
+    expect((await link("bo", "leon", "")).status).toBe(409);
+    expect((await link("bo", "leon", shortCode("Mira"))).status).toBe(409);
+    expect((await get("trophies", "ann")).body.fighter.name).toBe("Leon");
+    expect((await link("bo", "leon")).status).toBe(200);
+    expect((await get("trophies", "ann")).body.fighter).toBeNull();
+  });
+  it("needs an account and a name that exists", async () => {
     expect((await link("ann", "nobody", shortCode("nobody"))).status).toBe(404);
     expect((await link("ann", "<b>", shortCode("Leon"))).status).toBe(400);
     expect((await link("bad")).status).toBe(401);
@@ -53,7 +81,7 @@ describe("linking a character", () => {
     expect(status).toBe(200);
     expect(body.fighter).toMatchObject({ name: "Leon", guild: "Reds" });
     expect(body.kills.map((k) => k.fame)).toEqual([90000, 70000, 5000]);
-    expect(body.kills[0]).toEqual({ eid: 2, at: START, fame: 90000, worth: 1000, killer: { n: "Leon", g: "Reds", ip: 1400, w: "T8_MAIN_SWORD" }, victim: { n: "Victim2", g: "", ip: 1300 }, gear: ["T8_BAG"], group: 1 });
+    expect(body.kills[0]).toEqual({ eid: 2, at: START, fame: 90000, worth: 1000, killer: { n: "Leon", g: "Reds", ip: 1400, w: "T8_MAIN_SWORD", sure: true }, victim: { n: "Victim2", g: "", ip: 1300 }, gear: ["T8_BAG"], group: 1 });
   });
   it("can be changed and undone, and a character has one account", async () => {
     await link();

@@ -37,7 +37,7 @@ for (const k in SKIES) SKIES[k] = SKIES[k].map(CL);
 /** 0 = the time of day, 1 morning, 2 sunset, 3 night. */
 export function setTime(mode) {
   E.timeMode = mode;
-  const to = mode ? TIMES[mode] : liveHour() + E.ahead;
+  const to = mode ? TIMES[mode] : liveHour();
   let d = to - E.hour;
   while (d < -12) d += 24;
   while (d > 12) d -= 24;

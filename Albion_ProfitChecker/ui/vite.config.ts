@@ -93,11 +93,12 @@ function devApi(): Plugin {
       // reminders: in memory too. Messages to this browser are real (a new key per start); Discord is
       // only played: DEV_CHANNEL=1 connects the first code to a made-up channel, nothing is sent there
       const remindStore = import("./api/_lib/remindersStore.js").then((m) => m.memoryReminderStore());
+      const valueOf = Promise.all([import("./api/_lib/storedValue.js"), import("./api/_lib/itemValue.js")]).then(([m, { loadValues }]) => m.createValuer(loadValues));
       const trophyStore = import("./api/_lib/trophiesStore.js").then((m) => m.memoryTrophyStore());
       const devKeys = import("./api/_lib/webPush.js").then((m) => m.pushKeys(randomBytes(32).toString("base64url")));
       server.middlewares.use("/api/islands", async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");
-        const [{ handleIslands }, { getIslandPrices, sendResult }, { findPlayer, getPlayerTopKills }, { loadValues }, { loadItemList }, { createClient }, envJs] = await Promise.all([
+        const [{ handleIslands }, { sendResult }, { findPlayer, getPlayerFame, getPlayerTopKills }, { loadValues }, { loadItemList }, { createClient }, envJs] = await Promise.all([
           import("./api/_lib/islandsApi.js"),
           import("./api/_lib/aodp.js"),
           import("./api/_lib/gameinfo.js"),
@@ -128,8 +129,10 @@ function devApi(): Plugin {
             },
             now: () => new Date(),
             keys: await devKeys,
-            discord: async () => null,
+            // Discord only talks to the live site, so it is offered here only when played
+            discord: process.env.DEV_CHANNEL ? async () => null : null,
             lobby: "0",
+            live: true,
             post: async (_url: string, payload: unknown) => {
               console.log("dev Discord message", JSON.stringify(payload));
               return "ok";
@@ -157,6 +160,7 @@ function devApi(): Plugin {
               },
               now: () => new Date(),
               findPlayer,
+              playerFame: getPlayerFame,
               topKills: getPlayerTopKills,
               values: loadValues
             }
@@ -174,7 +178,7 @@ function devApi(): Plugin {
               return data?.user?.email_confirmed_at ? { id: data.user.id } : null;
             },
             now: () => new Date(),
-            prices: async (region: string) => (await getIslandPrices(region)).body.prices ?? null,
+            valueOf: await valueOf,
             trophiesOf: async (userId: string, region: string) => (await import("./api/_lib/trophies.js")).trophiesOf(await trophyStore, userId, region),
             itemList: loadItemList
           }

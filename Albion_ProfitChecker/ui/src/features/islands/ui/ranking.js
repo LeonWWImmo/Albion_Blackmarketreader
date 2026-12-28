@@ -1,4 +1,4 @@
-// The ranking: whose islands are worth most, and who may open one's own.
+// The ranking: who has the most stored on their islands, and who may open one's own.
 import { api, signedIn } from "../core/api.js";
 import { esc, fmt } from "../core/format.js";
 import { guild } from "../core/guild.js";
@@ -31,7 +31,7 @@ function listHTML() {
   const { rows, error } = state;
   if (error) return `<div class="sub8 wrn">${esc(error)}</div>`;
   if (!rows) return '<div class="sub8">Loading…</div>';
-  if (!rows.length) return '<div class="sub8">Nobody is in here yet.</div>';
+  if (!rows.length) return '<div class="sub8">Nobody is in here yet. Add a chest or silver to a house and be the first.</div>';
   const at = rows.findIndex((x) => x.me);
   const near = (i) => i < TOP || (at >= 0 && Math.abs(i - at) <= 1);
   const lines = [];
@@ -47,10 +47,10 @@ function draw() {
   const top = again ? $("#drawer").scrollTop : 0;
   const own = signedIn()
     ? `<div>${secI("Your name in the ranking")}<input class="inp" maxlength="24" placeholder="Your name" aria-label="Your name" value="${esc(S.shareName || "")}" data-change="setShareName(this.value)" data-enter=""></div>
-  <div>${secI("Who can open your island")}<div class="seg fill">${Object.entries(LOOK).map(([k, [label]]) => `<button class="${look() === k ? "on" : ""}" data-click="setLook('${k}')">${label}</button>`).join("")}</div><div class="sub8">${LOOK[look()][1]} Your name and value stay in the ranking. Chests are never shown.</div>${state.me && look() !== "private" ? '<button class="btn wide" data-click="copyMine(this)">Copy link to my island</button>' : ""}</div>`
+  <div>${secI("Who can open your island")}<div class="seg fill">${Object.entries(LOOK).map(([k, [label]]) => `<button class="${look() === k ? "on" : ""}" data-click="setLook('${k}')">${label}</button>`).join("")}</div><div class="sub8">${LOOK[look()][1]} Your name and the total stay in the ranking. What lies in your chests is never shown.</div>${state.me && look() !== "private" ? '<button class="btn wide" data-click="copyMine(this)">Copy link to my island</button>' : ""}</div>`
     : '<div><div class="sub8">Sign in to be in the ranking. Your plan is then also kept with your account.</div><a class="btn wide" href="/login?next=/islands">Sign in</a></div>';
   const scopes = guild.info ? `<div class="seg fill"><button class="${state.scope === "all" ? "on" : ""}" data-click="rankScope('all')">Everyone</button><button class="${state.scope === "guild" ? "on" : ""}" data-click="rankScope('guild')">${esc(guild.info.name)}</button></div>` : "";
-  openDr(`<div class="dr-h rkd"><div><div class="t">Ranking</div><div class="s">What the planned islands cost to build, all of a player's together.</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>${scopes}<div>${listHTML()}</div>${own}`);
+  openDr(`<div class="dr-h rkd"><div><div class="t">Ranking</div><div class="s">The items in all chests at today's prices, plus the silver in the houses and the bank.</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>${scopes}<div>${listHTML()}</div>${own}`);
   $("#drawer").scrollTop = top;
 }
 

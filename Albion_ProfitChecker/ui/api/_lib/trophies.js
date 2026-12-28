@@ -1,8 +1,11 @@
 // Battle trophies: the best kills of the character a player linked, read from Albion's killboard.
 //   GET  trophies        the player's character and kills; `due` when the killboard may be asked again,
 //                        ?fresh=1 asks it
-//   POST fighter-link    { region, name, who }: `who` is what the Island Reader says about the
-//                        character standing on its island, see shortCode()
+//   GET  fighter-find    ?name: the character on every server, to pick the right one from (open)
+//   POST fighter-link    { region, name, who? }: `who` is what the Island Reader says about the character
+//                        standing on its island, see shortCode(). It is optional: with it the link is
+//                        checked, and only a checked link takes a character over from another account
+//   POST fighter-verify  { region, who }: checks the link later, once the game is connected
 //   POST fighter-unlink  { region }
 //   GET  kills-top       ?region&range=week|all: the best kills of everybody, up to three each, the same for
 //                        all (CDN)
@@ -10,10 +13,10 @@
 // Kept cheap on purpose: one killboard request gives the best and the newest kills of a week, asked
 // at most every 10 minutes and only while the player is here, else once a day; at most KEEP kills stay.
 // deps { store (trophiesStore.js), userFromToken, now, cronSecret, findPlayer(region, name),
-//        topKills(region, id, range), values(region, ids), limiter? }
+//        playerFame(region, id), topKills(region, id, range), values(region, ids), limiter?, findLimiter? }
 import { createHash } from "node:crypto";
 import { unitValue } from "./itemValue.js";
-import { isRegionId } from "./regions.js";
+import { REGIONS, isRegionId } from "./regions.js";
 
 /** Trophies kept per character. */
 export const KEEP = 24;
@@ -54,7 +57,7 @@ const killView = (row, fighter) => ({
   at: Date.parse(row.at),
   fame: Number(row.fame),
   worth: Number(row.worth),
-  killer: { n: fighter.name, ...row.data.killer },
+  killer: { n: fighter.name, ...row.data.killer, ...(fighter.verified_at && { sure: true }) },
   victim: row.data.victim,
   gear: row.data.gear,
   group: row.data.group
@@ -62,7 +65,7 @@ const killView = (row, fighter) => ({
 const answerFor = (fighter, rows, now) =>
   fighter
     ? {
-        fighter: { name: fighter.name, guild: fighter.guild, checked: fighter.checked_at && Date.parse(fighter.checked_at) },
+        fighter: { name: fighter.name, guild: fighter.guild, sure: !!fighter.verified_at, checked: fighter.checked_at && Date.parse(fighter.checked_at) },
         kills: rows.map((r) => killView(r, fighter)),
         due: now - Date.parse(fighter.tried_at) >= AGAIN_MS
       }
@@ -158,7 +161,6 @@ const ACTIONS = {
     const { store, findPlayer } = deps;
     const name = String(body.name ?? "").trim();
     if (!NAME.test(name)) return fail(400, "Enter the name of your character as it is in game.");
-    if (!/^[0-9a-f]{12}$/.test(body.who ?? "")) return fail(400, "Connect the game first and step onto your island.");
     let found;
     try {
       found = await findPlayer(region, name);
@@ -166,12 +168,23 @@ const ACTIONS = {
       return fail(502, DOWN);
     }
     if (!found) return fail(404, `Albion's killboard does not know ${name} on this server. A new character shows up there after its first kill or death.`);
-    if (shortCode(found.name) !== body.who) return fail(403, `The game shows another character, not ${found.name}. Step onto the island with ${found.name}, or enter the name of the character you are playing.`);
+    const sure = shortCode(found.name) === body.who;
+    const had = await store.fighterBy(region, found.id);
+    const own = had?.user_id === user.id;
+    if (had && !own && !sure) return fail(409, `${found.name} is linked to another account. Is it yours? Connect the game and step onto your island with ${found.name}, then try again.`);
     const at = deps.now().toISOString();
-    await store.linkFighter({ user_id: user.id, region, player_id: found.id, name: found.name, guild: found.guildName ?? "", linked_at: at, tried_at: at, seen_at: at });
+    await store.linkFighter({ user_id: user.id, region, player_id: found.id, name: found.name, guild: found.guildName ?? "", linked_at: at, tried_at: at, seen_at: at, verified_at: sure ? at : own ? had.verified_at : null });
     let fighter = await store.fighterOf(user.id, region);
     fighter = await refresh(fighter, deps).catch(() => fighter);
     return ok(answerFor(fighter, await store.kills(region, fighter.player_id), deps.now().getTime()));
+  },
+
+  async "fighter-verify"({ user, region, body, deps: { store, now } }) {
+    const fighter = await store.fighterOf(user.id, region);
+    if (!fighter) return fail(404, "No character is linked.");
+    const sure = !!fighter.verified_at || shortCode(fighter.name) === body.who;
+    if (sure && !fighter.verified_at) await store.changeFighter(fighter, { verified_at: now().toISOString() });
+    return ok({ sure });
   },
 
   async "fighter-unlink"({ user, region, deps: { store } }) {
@@ -193,7 +206,22 @@ const ACTIONS = {
 };
 const OPEN = new Set(["kills-top"]);
 
-export const isTrophyAction = (action) => action === "kills-run" || Object.hasOwn(ACTIONS, action);
+/** The same name can be a different player on every server: guild and fame show which one it is. */
+async function findEverywhere(name, { findPlayer, playerFame }) {
+  const answers = await Promise.all(
+    REGIONS.map(async ({ id: region }) => {
+      try {
+        const p = await findPlayer(region, name);
+        return p && { region, name: p.name, guild: p.guildName ?? "", fame: await playerFame(region, p.id).catch(() => null) };
+      } catch {
+        return { region, down: true };
+      }
+    })
+  );
+  return { found: answers.filter((a) => a && !a.down), down: answers.filter((a) => a?.down).map((a) => a.region) };
+}
+
+export const isTrophyAction = (action) => action === "kills-run" || action === "fighter-find" || Object.hasOwn(ACTIONS, action);
 
 export async function handleTrophies(action, req, deps) {
   try {
@@ -201,6 +229,13 @@ export async function handleTrophies(action, req, deps) {
     if (action === "kills-run") {
       if (!deps.cronSecret || req.token !== deps.cronSecret) return fail(401, "not allowed");
       return ok(await runKills(deps));
+    }
+    if (action === "fighter-find") {
+      if (req.method !== "GET") return fail(405, "GET only");
+      const name = String(req.query?.name ?? "").trim();
+      if (!NAME.test(name)) return fail(400, "Enter the name of your character as it is in game.");
+      if (deps.findLimiter && !deps.findLimiter.take(req.client)) return fail(429, "Too many tries. Wait a few minutes and try again.");
+      return ok(await findEverywhere(name, deps));
     }
     if (!isTrophyAction(action)) return fail(404, "unknown action");
     const method = action.startsWith("fighter-") ? "POST" : "GET";
@@ -212,7 +247,7 @@ export async function handleTrophies(action, req, deps) {
     if (OPEN.has(action)) return await ACTIONS[action]({ region, query, deps });
     const user = req.token ? await deps.userFromToken(req.token) : null;
     if (!user) return fail(401, "Sign in to collect battle trophies.");
-    if (method === "POST" && deps.limiter && !deps.limiter.take(user.id)) return fail(429, "Too many tries. Wait a few minutes and try again.");
+    if (action === "fighter-link" && deps.limiter && !deps.limiter.take(user.id)) return fail(429, "Too many tries. Wait a few minutes and try again.");
     return await ACTIONS[action]({ user, region, query, body, deps });
   } catch (error) {
     console.error(`islands ${action}`, error);

@@ -1,6 +1,6 @@
-// What the server makes of the plans players send to /api/islands: the part others may see, what the
-// islands cost to build, and the guild's shared plan cut down to what the tool writes. Pure functions.
-import { ANIMALS, CITY_NAMES, ISLAND_FIRST, ISLAND_STD, LAB, PLOTS, SEEDS, STATIONS, islandCost, npcPrice } from "./islandData.js";
+// What the server makes of the plans players send to /api/islands: the part others may see and
+// the guild's shared plan cut down to what the tool writes. Pure functions.
+import { ANIMALS, CITY_NAMES, LAB, PLOTS, SEEDS, STATIONS } from "./islandData.js";
 
 const FARM_SPOTS = PLOTS.farm.at(-1);
 const SMALL_SPOTS = PLOTS.small.at(-1);
@@ -43,18 +43,6 @@ function islandsByCharacter(data) {
       return farm.some(Boolean) ? [{ c, lv: whole(d?.LV?.[c] ?? 6, 1, 6), farm, small: spots("small", SMALL_SPOTS) }] : [];
     })
   );
-}
-
-/** Silver it takes to build all islands of a plan; `prices`: item id -> [sells per city, ...]. */
-export function planValue(data, prices) {
-  const buy = (id) => {
-    const market = (prices[id]?.[0] ?? []).filter((x) => x > 0);
-    const offers = [npcPrice(id), market.length ? Math.min(...market) : null].filter((x) => x != null);
-    return offers.length ? Math.min(...offers) : null;
-  };
-  let sum = 0;
-  for (const islands of islandsByCharacter(data)) islands.forEach((isl, i) => (sum += islandCost(isl, isl.lv, buy, i ? ISLAND_STD : ISLAND_FIRST)));
-  return Math.round(sum);
 }
 
 /** What a visitor gets to see: the islands, no chests, silver or names of characters. */

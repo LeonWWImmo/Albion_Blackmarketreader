@@ -2235,36 +2235,36 @@
   background: none !important;
 }
 #islands .tools8 {
-  left: 16px;
+  left: calc((100% - 372px) / 2);
   bottom: 16px;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 5px;
   border-radius: 14px;
 }
-#islands .tools8 .tx8 {
-  height: 34px;
-  padding: 0 13px;
+#islands .tools8 .seg {
+  background: none;
+  padding: 0;
+}
+#islands .tools8 .seg button {
+  height: 36px;
+  padding: 0 18px;
   border-radius: 10px;
-  color: var(--text);
-  font-weight: 500;
 }
-#islands .tools8 .tx8:hover,
-#islands .tools8 .tx8.on {
+#islands .tools8 .ib {
+  width: 36px;
+  height: 36px;
+}
+#islands .tools8 .ib.on {
   background: rgba(255, 255, 255, 0.09);
-}
-#islands .tools8 hr {
-  width: 1px;
-  height: 18px;
-  border: 0;
-  background: var(--line2);
-  margin: 0 5px;
 }
 #islands #view8 {
   position: absolute;
-  left: 16px;
-  bottom: 74px;
+  left: calc((100% - 372px) / 2);
+  transform: translateX(-50%);
+  bottom: 78px;
   top: auto;
   width: 336px;
   padding: 18px;
@@ -2299,7 +2299,7 @@
 }
 #islands .vis8 {
   left: calc((100% - 372px) / 2);
-  bottom: 16px;
+  bottom: 74px;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -2330,9 +2330,6 @@
 #islands .btn.red8 {
   background: #c8443c !important;
   color: #fff !important;
-}
-#islands.visiting .tools8 .own {
-  display: none;
 }
 #islands.visiting #view-island {
   box-shadow: none;
@@ -3191,17 +3188,15 @@
   }
   #islands .tools8 {
     bottom: calc(46% + 12px);
-    left: 12px;
-  }
-  #islands .tools8 .zm,
-  #islands .tools8 hr {
-    display: none;
+    left: 50%;
   }
   #islands #view8 {
+    transform: none;
     left: 12px;
     right: 12px;
     width: auto;
-    bottom: calc(46% + 66px);
+    bottom: 12px;
+    z-index: 6;
   }
   #islands .vis8 {
     left: 12px;
@@ -3227,7 +3222,8 @@
   }
 }
 /* the question which of two plans stays: over everything until it is answered */
-#islands #which8 {
+#islands #which8,
+#islands #who9 {
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -3429,10 +3425,8 @@
 #islands .chn .inp {
   flex: 1;
 }
-#islands.sea #bView,
-#islands.sea #bSea,
-#islands.sea #bClear,
-#islands.sea .tools8 hr,
+#islands.sea .tools8,
+#islands.sea #view8,
 #islands.sea #heatBox {
   display: none !important;
 }
@@ -3508,12 +3502,6 @@
   background: var(--line2);
 }
 @media (max-width: 700px) {
-  #islands .tools8 #bView {
-    display: block;
-  }
-  #islands.sea .tools8 {
-    display: none;
-  }
   #islands .sl8 {
     padding: 5px 8px 6px;
     font-size: 11.5px;
@@ -3572,17 +3560,10 @@
     animation: none;
   }
 }
-#islands.cv #bView,
-#islands.cv #bSea,
-#islands.cv #bClear,
 #islands.cv #heatBox,
-#islands.nochest #bCv,
+#islands.nochest #mapView,
 #islands.cv .vis8 {
   display: none !important;
-}
-#islands.cv #bCv {
-  background: var(--fill);
-  color: var(--on-fill);
 }
 #islands .cc8,
 #islands .cn8 {
@@ -3984,9 +3965,6 @@
   }
   #islands .ph .search {
     width: 100%;
-  }
-  #islands.cv .tools8 hr {
-    display: none;
   }
 }
 
@@ -4649,14 +4627,6 @@
 #islands .tg9 + .btn.wide {
   margin-top: 12px;
 }
-#islands .st9 .inp {
-  width: 100%;
-  margin-top: 8px;
-}
-#islands .st9 + .add-msg,
-#islands .hld ~ div .btn.primary.wide {
-  margin-top: 16px;
-}
 #islands .tp9 {
   display: block;
   width: 100%;
@@ -4670,4 +4640,136 @@
 }
 #islands .exv-c .rb9 a {
   text-decoration: none;
+}
+
+/* ---- map settings, timers, the alarm, the name question ---- */
+#islands .vw9 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#islands .vw9 .btn {
+  flex: 1;
+}
+#islands .vw9 .ib {
+  width: 34px;
+  height: 34px;
+}
+#islands .tb9 {
+  display: block;
+}
+#islands .tb9 b {
+  display: block;
+  font-size: 26px;
+}
+#islands .tb9 span {
+  font-size: 13.5px;
+}
+#islands .tm9 {
+  min-height: 54px;
+}
+#islands .tm9 b i {
+  color: var(--dim);
+  font-style: normal;
+  font-weight: 400;
+}
+#islands .tm9 .tb8 {
+  margin-top: 6px;
+}
+#islands .tm9.go small {
+  color: var(--accent);
+}
+#islands .tm9 .btn {
+  height: 32px;
+}
+#islands #alarm9 {
+  position: fixed;
+  top: calc(var(--head) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 75;
+  width: min(460px, calc(100vw - 24px));
+  max-height: 60vh;
+  overflow: auto;
+  padding: 18px 20px;
+  background: #0f1917;
+  border: 2px solid var(--accent);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+#islands #alarm9.in {
+  animation: drop9 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes drop9 {
+  0% {
+    opacity: 0;
+    translate: 0 -40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #islands #alarm9.in {
+    animation: none;
+  }
+}
+#islands .al9-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+#islands .al9-h b {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#islands #alarm9 .ln {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  min-height: 60px;
+}
+#islands #alarm9 .ln img {
+  width: 44px;
+  height: 44px;
+}
+#islands #alarm9 .ln b {
+  font-size: 15.5px;
+}
+#islands #alarm9 .ln small {
+  white-space: normal;
+}
+#islands .wy9 {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+}
+#islands .wy9 li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#islands .wy9 .ms {
+  color: var(--accent);
+  font-size: 19px;
+}
+#islands .fd9 {
+  display: grid;
+  gap: 12px;
+}
+#islands .fd9 .sub8,
+#islands .fd9 > div:empty {
+  margin: 0;
+}
+#islands .fd9 > div:empty {
+  display: none;
+}
+#islands .wb9 {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+#islands .ok9 {
+  color: var(--accent);
+  font-size: 17px;
+  vertical-align: -3px;
 }

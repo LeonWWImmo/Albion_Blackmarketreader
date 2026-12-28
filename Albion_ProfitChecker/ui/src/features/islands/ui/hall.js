@@ -3,14 +3,15 @@
 import { api, signedIn } from "../core/api.js";
 import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
 import { inGuild, is3dOn, ui } from "../core/state.js";
-import { EXAMPLES, TIERS, linkFighter, loadTrophies, tierOf, trophies, unlinkFighter, watchTrophies } from "../core/trophies.js";
+import { EXAMPLES, TIERS, loadTrophies, tierOf, trophies, unlinkFighter, verifyFighter, watchTrophies } from "../core/trophies.js";
 import { register } from "./actions.js";
 import { redrawIns } from "./app.js";
 import { $, closeDr, inf, layer, later, more, openDr, secI, toast } from "./kit.js";
-import { onReader, readerSays } from "./live.js";
+import { REGION, onReader, readerSays } from "./live.js";
+import { finderHTML, watchFinder } from "./who.js";
 
-/** What is open: "mine" or "top"; the ranking's range and lists; the example on the island; the form. */
-const view = { tab: "mine", range: "week", top: {}, error: "", example: false, change: false, name: "", msg: "", busy: false };
+/** What is open: "mine" or "top"; the ranking's range and lists; the example on the island; whether another character is being linked. */
+const view = { tab: "mine", range: "week", top: {}, error: "", example: false, change: false };
 
 const best = (list) => [...list].sort((a, b) => b.fame - a.fame);
 const own = () => (ui.visit ? (ui.visit.d.hall ?? []) : view.example ? EXAMPLES : trophies.kills);
@@ -59,6 +60,8 @@ const sync3d = () => is3dOn() && ui.view.sync();
 
 // ---- the drawer
 
+/** Behind the name of a character the Island Reader saw on its own island. */
+const SURE = ' <span class="ms ok9" title="Confirmed with the game">check</span>';
 const tierDot = (tier) => `<i class="td9" style="background:${tier.color}"></i>`;
 function trophyCard(kill, i) {
   const tier = tierOf(kill);
@@ -73,23 +76,21 @@ const HELP = `<dl class="hw9">
   <dt>Do I have to do anything?</dt><dd>No. We look for new kills when you open Islands, every 10 minutes while you are here, and once a day otherwise.</dd>
   <dt>Which ones stay?</dt><dd>Your 24 best by kill fame. The best six hang on your island. Legendary starts at 1m fame, Gold at 250k, Silver at 75k.</dd>
   <dt>Who sees them?</dt><dd>Everyone in the ranking, like on Albion's killboard, and visitors of your island.</dd>
-  <dt>Why the game connection?</dt><dd>It proves that the character is yours. You need it only once, and again to link another one.</dd>
+  <dt>Do I need to connect the game?</dt><dd>No, the name is enough. With the Island Reader you can confirm once that the character is yours: then nobody else can link it, and it gets a check in the ranking.</dd>
 </dl>`;
 
-const step = (n, title, text, done, more = "") => `<li class="${done ? "ok" : ""}"><i>${done ? '<span class="ms">check</span>' : n}</i><div><b>${title}</b><span>${text}</span>${more}</div></li>`;
 function linkForm() {
   if (!signedIn()) return '<div><div class="sub8">Sign in to collect your kills. They are kept with your account.</div><a class="btn wide" href="/login?next=/islands">Sign in</a></div>';
-  const reader = readerSays();
-  const right = !reader.server || reader.server === ui.region;
-  return `<div>${secI(`${view.change ? "Link another character" : "Link your character"} ${inf("One character per server, the one you are playing right now. Linking another one replaces it and its trophies.")}`)}<ol class="st9">
-    ${step(1, "Name of your character", "As it is written in game.", !!view.name.trim(), `<input class="inp" id="ftName" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Name of your character" placeholder="Character name" value="${esc(view.name)}" data-input="fighterName(this.value)" data-enter="linkMe()">`)}
-    ${step(2, "Connect the game", reader.on ? "The Island Reader is connected." : "With the Island Reader, on the Windows PC you play on.", reader.on, reader.on ? "" : '<button class="btn" data-click="openReader()">Connect game</button>')}
-    ${step(3, "Step onto your island", !right ? "You are playing on another server than the one picked here." : reader.who ? "Your character is there." : "In game, with this character. Already there? Leave it once and come back.", right && !!reader.who)}
-  </ol>${view.msg ? `<div class="add-msg" role="status">${esc(view.msg)}</div>` : ""}<button class="btn primary wide" id="ftGo" data-click="linkMe()" ${right && reader.who && !view.busy ? "" : "disabled"}>${view.busy ? "Checking" : "Link character"}</button>${view.change ? '<button class="tl8" data-click="changeMe(false)">Keep the one I have</button>' : ""}</div>`;
+  return `<div>${secI(`${view.change ? "Link another character" : "Link your character"} ${inf("We look on all three servers. The same name can be another player there, so check the guild. One character per server.")}`)}<div class="fd9">${finderHTML()}</div>${view.change ? '<button class="tl8" data-click="changeMe(false)">Keep the one I have</button>' : ""}</div>`;
 }
 function fighterHTML() {
   const { fighter: f } = trophies;
-  return `<div class="nx"><div><b>${esc(f.name)}</b><small>${f.guild ? `${esc(f.guild)}, ` : ""}${f.checked ? `checked ${ago(f.checked)}` : "waiting for the killboard"}</small></div><button class="btn" data-click="changeMe(true)">Change</button></div>`;
+  const { on, server } = readerSays();
+  const facts = [REGION[ui.region], f.guild && esc(f.guild), f.checked ? `checked ${ago(f.checked)}` : "waiting for the killboard"].filter(Boolean).join(", ");
+  const confirm = f.sure
+    ? ""
+    : `<div class="rl9"><button class="tg8" data-click="openReader()"><span><b>Confirm that it is you</b><small>${on ? (server && server !== ui.region ? `The game says you play on ${REGION[server]}` : `Step onto your island with ${esc(f.name)}`) : "Optional, by connecting the game once"}</small></span><span class="ms">chevron_right</span></button>${inf("After that nobody else can link this character, and it gets a check in the ranking.")}</div>`;
+  return `<div class="nx"><div><b>${esc(f.name)}${f.sure ? SURE : ""}</b><small>${facts}</small></div><button class="btn" data-click="changeMe(true)">Change</button></div>${confirm}`;
 }
 function mineHTML() {
   if (ui.visit) return own().length ? counts(own()) + grid(own()) : '<div class="sub8">No trophies here yet.</div>';
@@ -106,7 +107,7 @@ function topHTML() {
   const range = `<div class="seg fill">${[["week", "Last 7 days"], ["all", "All time"]].map(([k, l]) => `<button class="${view.range === k ? "on" : ""}" data-click="topRange('${k}')">${l}</button>`).join("")}</div>`;
   if (!rows) return `${range}<div class="sub8 ${view.error ? "wrn" : ""}">${view.error ? esc(view.error) : "Loading"}</div>`;
   const me = trophies.fighter?.name;
-  const lines = rows.map((k, i) => `<button class="ln rk9 ${k.killer.n === me ? "me" : ""}" data-click="openKill(${+k.eid})"><span class="num rt">${i + 1}</span><span class="tx"><b>${tierDot(tierOf(k))}${esc(k.killer.n)}</b><small>beat ${esc(k.victim.n)}, ${day(k)}</small></span><b class="num">${fmt(k.fame)}</b><span class="ms">chevron_right</span></button>`);
+  const lines = rows.map((k, i) => `<button class="ln rk9 ${k.killer.n === me ? "me" : ""}" data-click="openKill(${+k.eid})"><span class="num rt">${i + 1}</span><span class="tx"><b>${tierDot(tierOf(k))}${esc(k.killer.n)}${k.killer.sure ? SURE : ""}</b><small>beat ${esc(k.victim.n)}, ${day(k)}</small></span><b class="num">${fmt(k.fame)}</b><span class="ms">chevron_right</span></button>`);
   return `${range}${rows.length ? `<div class="lst">${lines.join("")}</div>` : '<div class="sub8">Nobody is in here yet. Link your character and be the first.</div>'}<div class="sub8">Kills of players who linked their character, by kill fame, up to three each. Updated every half hour.</div>`;
 }
 
@@ -121,17 +122,16 @@ const open = () => !!$("#drawer.show .hld");
 /** Draws the open drawer again, also while a name is being typed. */
 function refresh() {
   if (!open()) return;
-  const typing = document.activeElement?.id === "ftName" ? document.activeElement.selectionStart : null;
+  const typing = document.activeElement?.id === "whoName" ? document.activeElement.selectionStart : null;
   drawHall();
   if (typing === null) return;
-  $("#ftName")?.focus();
-  $("#ftName")?.setSelectionRange(typing, typing);
+  $("#whoName")?.focus();
+  $("#whoName")?.setSelectionRange(typing, typing);
 }
 
 /** Opens the drawer; from a click on a picture on the island, that kill. */
 export function openHall(focus) {
   view.change = false;
-  view.msg = "";
   if (focus) view.tab = "mine";
   drawHall();
   if (focus) openKill(+focus);
@@ -178,6 +178,7 @@ function news(fresh) {
   if (!ui.root) return;
   if (trophies.fighter) view.example = false;
   refresh();
+  void confirmMe();
   if (ui.visit) return;
   redrawIns();
   sync3d();
@@ -188,32 +189,39 @@ function news(fresh) {
   later(() => toast(`<b>New trophy.</b> ${esc(top.victim.n)}, ${fmt(top.fame)} fame, your number ${rank}.${fresh.length > 1 ? ` And ${fresh.length - 1} more.` : ""}`, 7000), 900);
 }
 
+let tried = "";
+/** The game shows a character on its own island: when it is the linked one, that is settled. */
+async function confirmMe() {
+  const { who, server } = readerSays();
+  const { fighter } = trophies;
+  const key = `${ui.region}|${fighter?.name}|${who}`;
+  if (!fighter || fighter.sure || !who || server !== ui.region || tried === key) return;
+  tried = key;
+  try {
+    if (!(await verifyFighter(who)) || !ui.root) return;
+    refresh();
+    toast(`<b>Confirmed.</b> ${esc(fighter.name)} is yours.`, 6000);
+  } catch {
+    tried = ""; // the next word from the game tries again
+  }
+}
+/** Resolves once the server said who is linked (or did not answer). */
 export function startHall() {
   watchTrophies(news);
-  onReader(refresh);
-  void loadTrophies();
+  watchFinder((linked) => {
+    if (linked) Object.assign(view, { change: false, example: false });
+    refresh();
+  });
+  onReader(() => {
+    refresh();
+    void confirmMe();
+  });
+  return loadTrophies();
 }
 export function resetHall() {
-  Object.assign(view, { tab: "mine", range: "week", top: {}, error: "", example: false, change: false, name: "", msg: "", busy: false });
+  Object.assign(view, { tab: "mine", range: "week", top: {}, error: "", example: false, change: false });
+  tried = "";
   drawn.clear();
-}
-
-async function linkMe() {
-  const { who } = readerSays();
-  if (view.busy || !who) return;
-  Object.assign(view, { busy: true, msg: "" });
-  refresh();
-  try {
-    await linkFighter(view.name.trim(), who);
-    if (!ui.root) return;
-    Object.assign(view, { change: false, name: "", example: false });
-    toast(`<b>Linked.</b> ${esc(trophies.fighter.name)}'s best kills are yours to show.`, 6000);
-  } catch (error) {
-    view.msg = error.message;
-  } finally {
-    view.busy = false;
-  }
-  if (ui.root) refresh();
 }
 
 register({
@@ -239,14 +247,8 @@ register({
       toast("<b>Examples.</b> Click one to look closer. They are only on your screen.", 7000);
     } else refresh();
   },
-  fighterName(name) {
-    const tick = !name.trim() !== !view.name.trim();
-    view.name = name;
-    if (tick) refresh();
-  },
-  linkMe: () => void linkMe(),
   changeMe(on) {
-    Object.assign(view, { change: on, msg: "" });
+    view.change = on;
     refresh();
   },
   unlinkMe: () => {

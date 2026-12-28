@@ -3,7 +3,7 @@
 // against AODP and posted to the player's own Discord webhook, or without one to their private channel
 // on our Discord (discordChannels.js). An alert fires once, then waits until
 // the price has gone back before it can fire again. Routed through api/market.js (marketLive.js).
-import { LOBBY } from "./discordChannels.js";
+import { CHANNELS_LIVE } from "./discordChannels.js";
 import { checkWebhook, postWebhook } from "./guildDiscord.js";
 import { LIVE_LOCATIONS, LIVE_REGIONS, fetchRows } from "./marketLive.js";
 import { REGIONS } from "./regions.js";
@@ -241,7 +241,7 @@ export async function handleAlerts(action, req, deps) {
   const { store } = deps;
   const listing = async () => {
     const hook = await store.getAlertHook(user.id);
-    return { alerts: (await store.listAlerts(user.id)).map(alertView), hook: hook ? { name: hook.name ?? "Discord webhook", ...(hook.discordId && { ours: true }) } : null, limit: MAX_ALERTS, ...(LOBBY && { channels: true }) };
+    return { alerts: (await store.listAlerts(user.id)).map(alertView), hook: hook ? { name: hook.name ?? "Discord webhook", ...(hook.discordId && { ours: true }) } : null, limit: MAX_ALERTS, ...(CHANNELS_LIVE && { channels: true }) };
   };
 
   if (action === "alerts") return ok(await listing());

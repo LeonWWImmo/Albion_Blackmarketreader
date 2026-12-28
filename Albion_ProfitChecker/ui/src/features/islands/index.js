@@ -21,6 +21,7 @@ import { flushRemind, openRemind, resetRemind, startRemind } from "./ui/remind.j
 import { rgGo } from "./ui/regears.js";
 import { BAR, SHELL } from "./ui/shell.js";
 import { exitVisit, visitIsland } from "./ui/visit.js";
+import { applyWho, askWho, resetWho } from "./ui/who.js";
 
 const warn = (error) => console.warn("Islands:", error);
 
@@ -81,6 +82,7 @@ function answerWhich(side) {
 }
 register({ keepPlan: answerWhich });
 
+const LINKS = ["reminders", "visit", "join", "regear"];
 /** What the address asks for: the reminders, an island to visit, a guild invite, a regear to pick up. */
 function followLink(params) {
   const [visit, join, regear] = ["visit", "join", "regear"].map((k) => params.get(k));
@@ -95,12 +97,12 @@ function followLink(params) {
   }
 }
 
-/** Opens the page in `root` for one server; `bar` is its place in the site's header. */
-export function openIslands(root, bar, region) {
+/** Opens the page in `root` for one server; `bar` is its place in the site's header, `pickRegion` changes the server. */
+export function openIslands(root, bar, region, pickRegion) {
   const end = new AbortController();
   const { signal } = end;
   const params = new URLSearchParams(location.search);
-  Object.assign(ui, { root, bar });
+  Object.assign(ui, { root, bar, pickRegion });
   root.innerHTML = SHELL;
   bar.innerHTML = BAR;
   loadPlan(region);
@@ -115,6 +117,8 @@ export function openIslands(root, bar, region) {
   void start3d(signal);
   void startPrices(region, signal);
   addEventListener("pagehide", leave, { signal });
+  // a click on a message while this page is open (public/sw.js)
+  navigator.serviceWorker?.addEventListener("message", (e) => e.data?.show === "reminders" && openRemind(), { signal });
 
   function leave() {
     void sendGuild();
@@ -154,12 +158,16 @@ export function openIslands(root, bar, region) {
       }
       if (signal.aborted) return;
       startRemind();
-      startHall();
+      const hall = startHall();
       void loadIsles();
       if (first) {
         followLink(params);
         startReader();
       }
+      await hall;
+      if (signal.aborted) return;
+      await applyWho();
+      if (first && !signal.aborted && !LINKS.some((k) => params.has(k))) askWho();
     },
     close() {
       leave();
@@ -168,13 +176,14 @@ export function openIslands(root, bar, region) {
       resetRemind();
       resetTrophies();
       resetHall();
+      resetWho();
       stopTimers();
       stopSync();
       resetGuild();
       resetRank();
       resetIsles();
       ui.view?.dispose();
-      Object.assign(ui, { view: null, visit: null, lapse: 0, busy: false, trial: false, root: null, bar: null });
+      Object.assign(ui, { view: null, visit: null, busy: false, trial: false, root: null, bar: null });
       setPlan(null);
       choice = null;
       root.innerHTML = "";

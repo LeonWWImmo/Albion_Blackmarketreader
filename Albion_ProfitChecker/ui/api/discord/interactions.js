@@ -25,8 +25,6 @@ const GOLD_SIGNALS_CHANNEL = "1567578257170239508";
 const TESTER_CHANNEL = "1567453537372344360";
 // false: commands only answer in the tester channel (for trying out new ones)
 const COMMANDS_LIVE = true;
-// false: players' own channels only work for administrators (for trying them out)
-const CHANNELS_LIVE = false;
 const ADMINISTRATOR = 1n << 3n;
 const EPHEMERAL = 1 << 6;
 
@@ -102,14 +100,14 @@ async function runCommand(interaction) {
 
 /** The buttons, form and commands of a player's own channel; null when it answered Discord itself. */
 async function playerChannel(interaction) {
-  const admin = (BigInt(interaction.member.permissions ?? 0) & ADMINISTRATOR) !== 0n;
-  if (!CHANNELS_LIVE && !admin) return reply("Your own channel is still being tested, it's coming soon.");
-  const [{ handleChannelInteraction }, { reminderStoreOn }, { discordClient }, { liveGuildStore }] = await Promise.all([
+  const [{ CHANNELS_LIVE, handleChannelInteraction }, { reminderStoreOn }, { discordClient }, { liveGuildStore }] = await Promise.all([
     import("../_lib/discordChannels.js"),
     import("../_lib/remindersStore.js"),
     import("../_lib/discordApi.js"),
     import("../_lib/guildStore.js")
   ]);
+  const admin = (BigInt(interaction.member.permissions ?? 0) & ADMINISTRATOR) !== 0n;
+  if (!CHANNELS_LIVE && !admin) return reply("Your own channel is still being tested, it's coming soon.");
   const live = liveGuildStore();
   if (!live) return reply("This is not available right now.");
   return handleChannelInteraction(interaction, { store: reminderStoreOn(live.db), discord: discordClient(process.env.DISCORD_BOT_TOKEN), now: () => new Date() });

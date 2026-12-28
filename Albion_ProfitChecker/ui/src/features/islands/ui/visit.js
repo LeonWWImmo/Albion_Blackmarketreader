@@ -43,8 +43,6 @@ export function enterVisit(d) {
   showVisit(0);
   clearSel();
   S.heat = null;
-  ui.lapse = 0;
-  ui.view?.setSim(0);
   ui.view?.setHeat(null);
   renderHeat();
   ui.root.classList.add("visiting");

@@ -44,7 +44,9 @@ export const api = {
   island: (id) => call("island", { query: { id } }),
   /** The linked character and its kills; `fresh` lets the server ask the killboard. */
   trophies: (region, fresh) => call("trophies", { query: { region, ...(fresh && { fresh: 1 }) } }),
-  /** "link" or "unlink" the player's character. */
+  /** Who has this name on each server. */
+  findFighter: (name) => call("fighter-find", { query: { name }, open: true }),
+  /** "link", "verify" or "unlink" the player's character. */
   fighter: (action, body) => call(`fighter-${action}`, { body }),
   bestKills: (region, range) => call("kills-top", { query: { region, range }, open: true }),
   guild: (region) => call("guild", { query: { region } }),

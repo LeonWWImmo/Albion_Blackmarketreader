@@ -86,7 +86,7 @@ function frame(now) {
       E.hour = ((E.hourTo.to % 24) + 24) % 24;
       E.hourTo = null;
     }
-  } else if (!E.timeMode) E.hour = liveHour() + E.ahead;
+  } else if (!E.timeMode) E.hour = liveHour();
   if (now - E.lastTick > 250 || E.hourTo) applyTime(E.hour);
   if (E.fly) {
     const k = clamp((now - E.fly.t0) / E.fly.d, 0, 1),
@@ -369,10 +369,6 @@ export function mountIsland(view) {
     setHeat(mode) {
       E.heat = mode || null;
       sync();
-    },
-    setSim(hours) {
-      E.ahead = hours;
-      wake();
     },
     get timeMode() {
       return E.timeMode;

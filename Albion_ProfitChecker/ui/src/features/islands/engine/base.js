@@ -21,7 +21,6 @@ export const fresh = () => ({
   built: null,
   water: null,
   terrain: null,
-  ahead: 0,
   heat: null,
   ghost: null,
   bank: null,

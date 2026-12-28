@@ -2,16 +2,17 @@
 // (webPush.js) and their private channel on our Discord (discordChannels.js), page open or not. The
 // browser works out when what is ready and sends the list after every change of the plan.
 //   GET  remind         what is connected, for the Reminders tab
-//   POST remind-save    { region, discord, due: [{ at, city, who, what }] }
+//   POST remind-save    { region, discord, due: [{ at, city, who, what, img, again }] }
 //   POST remind-device  a browser's push subscription; { endpoint, off: true } takes it out
 //   POST remind-code    a one-time code for the button on Discord
 //   POST remind-test    a test message to everything that is connected
 //   POST remind-leave   deletes the Discord channel
 //   GET  remind-run     Vercel Cron (CRON_SECRET), every 5 minutes: sends what is due
 // deps { store (remindersStore.js), userFromToken, now, cronSecret, keys (webPush.js pushKeys) | null,
-//        discord (discordApi.js) | null, lobby?, push?, post?, limiter? }
+//        discord (discordApi.js) | null, lobby?, testers? (account ids that may use Discord before it
+//        is open to everyone), push?, post?, limiter? }
 import { randomInt } from "node:crypto";
-import { GUILD, INVITE, LOBBY, deleteChannel } from "./discordChannels.js";
+import { CHANNELS_LIVE, GUILD, INVITE, LOBBY, deleteChannel } from "./discordChannels.js";
 import { postWebhook } from "./guildDiscord.js";
 import { CITY_NAMES } from "./islandData.js";
 import { isRegionId, REGIONS } from "./regions.js";
@@ -19,6 +20,11 @@ import { readDevice, sendPush } from "./webPush.js";
 
 const SITE = "https://blackmarketreader.com";
 const ICON = `${SITE}/apple-touch-icon.png`;
+const PICTURE = `${SITE}/picture/islands/ready.jpg`;
+const ITEM = /^[A-Z0-9_]{2,60}(@[1-4])?$/;
+const itemIcon = (id) => `https://render.albiononline.com/v1/item/${id}.png?size=128`;
+/** A spot nobody harvested is told again a few times (core/due.js). */
+const AGAIN_MAX = 5;
 const REGION_NAME = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
 const CODE_MS = 15 * 60_000;
 /** No letters or digits that look alike. */
@@ -48,7 +54,8 @@ export function readDue(list, now) {
       const at = Math.round(Number(x?.at));
       const what = Array.isArray(x?.what) ? x.what.slice(0, WHAT_MAX).map((w) => plain(w, 60)).filter(Boolean) : [];
       if (!(at > now && at < now + FAR_MS) || !CITY_NAMES.includes(x.city) || !what.length) return [];
-      return [{ at, city: x.city, who: plain(x.who, 24), what }];
+      const again = Math.min(AGAIN_MAX, Math.floor(Number(x.again)));
+      return [{ at, city: x.city, who: plain(x.who, 24), what, ...(ITEM.test(x.img) && { img: x.img }), ...(again > 0 && { again }) }];
     })
     .sort((a, b) => a.at - b.at);
 }
@@ -56,36 +63,52 @@ const nextAt = (due) => (due.length ? new Date(due[0].at).toISOString() : null);
 
 const title = (events) => {
   const cities = [...new Set(events.map((e) => e.city))];
+  if (events.every((e) => e.again)) return `Still waiting: ${cities.length > 2 ? `${cities.length} islands` : cities.join(" and ")}`;
   return cities.length > 2 ? `${cities.length} islands are ready` : `${cities.join(" and ")} ${cities.length > 1 ? "islands are" : "island is"} ready`;
 };
 const place = (e) => (e.who ? `${e.city}, ${e.who}` : e.city);
 
 /** The message for a browser. */
-export const readyPush = (events) => ({
-  title: title(events),
-  body: events.slice(0, 4).map((e) => (events.length > 1 ? `${place(e)}: ` : "") + e.what.join(", ")).join("\n"),
-  url: "/islands"
-});
+export const readyPush = (events) => {
+  const img = events.find((e) => e.img)?.img;
+  return {
+    title: title(events),
+    body: events.slice(0, 4).map((e) => (events.length > 1 ? `${place(e)}: ` : "") + e.what.join(", ")).join("\n"),
+    ...(img && { icon: itemIcon(img) }),
+    image: "/picture/islands/ready.jpg",
+    // the same islands again replace the message that is still there, other islands get their own
+    tag: `islands-${[...new Set(events.map((e) => e.city))].sort().join("-")}`,
+    url: "/islands?reminders"
+  };
+};
 
 /** The message for the player's channel. The first line is what a phone shows. */
 export function readyMessage(events, region, discordId) {
-  const lines = events.slice(0, LINES_MAX).map((e) => `**${place(e)}**\n${e.what.join(", ")}`);
-  if (events.length > LINES_MAX) lines.push(`and ${events.length - LINES_MAX} more`);
+  const img = events.find((e) => e.img)?.img;
+  const rest = events.length - LINES_MAX;
   return {
     username: "Blackmarket Reader",
     avatar_url: ICON,
-    content: `<@${discordId}> ${title(events)}`,
+    content: `<@${discordId}> **${title(events)}**`,
     allowed_mentions: { users: [discordId] },
-    embeds: [{ title: "🌾 Ready on your islands", url: `${SITE}/islands`, color: 0x5cf0c8, description: lines.join("\n\n").slice(0, 4000), footer: { text: `${REGION_NAME[region]} · Turn reminders off with the bell in Islands` } }]
+    embeds: [
+      {
+        title: events.every((e) => e.again) ? "Not harvested yet" : "Time to harvest",
+        url: `${SITE}/islands?reminders`,
+        color: 0x5cf0c8,
+        fields: events.slice(0, LINES_MAX).map((e) => ({ name: place(e), value: e.what.map((w) => `- ${w}`).join("\n").slice(0, 1000), inline: events.length > 1 })),
+        ...(rest > 0 && { description: `And ${rest} more` }),
+        ...(img && { thumbnail: { url: itemIcon(img) } }),
+        image: { url: PICTURE },
+        footer: { text: `${REGION_NAME[region]} · Press Harvested on the site and the next round starts` }
+      }
+    ],
+    components: [{ type: 1, components: [{ type: 2, style: 5, label: "Open my islands", url: `${SITE}/islands?reminders` }] }]
   };
 }
 
-const testMessage = (discordId) => ({
-  username: "Blackmarket Reader",
-  avatar_url: ICON,
-  content: `<@${discordId}> This is how a reminder looks.`,
-  allowed_mentions: { users: [discordId] }
-});
+/** The test is a real message about made-up fields. */
+export const SAMPLE = [{ at: 0, city: "Lymhurst", who: "", what: ["9x Carrots", "3x Chicken pasture"], img: "T1_CARROT" }];
 
 /** Sends to the player's devices and channel, forgets the ones that are gone; how many got it and how many could later. */
 async function deliver(userId, { message, discordMessage }, deps) {
@@ -138,13 +161,13 @@ export async function runReminders(deps) {
 const newCode = () => Array.from({ length: 8 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
 
 const ACTIONS = {
-  async remind({ user, deps: { store, keys, discord, lobby = LOBBY } }) {
+  async remind({ user, deps: { store, keys, discord, lobby = LOBBY, live = CHANNELS_LIVE, testers = [] } }) {
     const [channel, devices] = await Promise.all([store.findChannel({ user_id: user.id }), store.listDevices(user.id)]);
     return ok({
       channel: channel && { name: channel.name, url: `https://discord.com/channels/${GUILD}/${channel.channel_id}` },
       devices: devices.length,
       pushKey: keys?.publicKey ?? null,
-      discord: !!discord && !!lobby,
+      ...(discord && lobby && (live || testers.includes(user.id)) ? { discord: true } : { discord: false, soon: !live }),
       invite: INVITE,
       lobby: lobby && `https://discord.com/channels/${GUILD}/${lobby}`
     });
@@ -179,7 +202,7 @@ const ACTIONS = {
   },
 
   async "remind-test"({ user, deps }) {
-    const got = await deliver(user.id, { message: { title: "Lymhurst island", body: "This is how a reminder looks.", url: "/islands" }, discordMessage: testMessage }, deps);
+    const got = await deliver(user.id, { message: { ...readyPush(SAMPLE), body: `${SAMPLE[0].what.join(", ")}\nA test. A real one looks just like this.` }, discordMessage: (id) => readyMessage(SAMPLE, "eu", id) }, deps);
     return got.ok ? ok({ sent: got.ok }) : fail(502, "Nothing could be sent. Check that a device or your Discord channel is connected.");
   },
 

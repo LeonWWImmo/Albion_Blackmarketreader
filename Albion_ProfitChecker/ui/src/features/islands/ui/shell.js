@@ -31,7 +31,7 @@ export const SHELL = `
 <div class="views">
   <section class="view" id="view-island">
     <div class="loader" id="loader"><div class="spin"></div><b>Building your island</b></div>
-    <div class="float tools8"><button class="tx8" id="bView" data-click="viewPop()">View</button><button class="tx8" id="bCv" data-click="toggleCv()">Chests</button><button class="tx8 own" id="bSea" data-click="openSea()">All islands</button><hr><button class="ib zm" data-click="zoom(1.35)" title="Zoom out"><span class="ms">remove</span></button><button class="ib zm" data-click="zoom(0.74)" title="Zoom in"><span class="ms">add</span></button><button class="ib zm" data-click="fitIsland()" title="Whole island"><span class="ms">fit_screen</span></button><button class="ib own" id="bClear" data-click="askClear(this)" data-pop title="Clear this island"><span class="ms">delete</span></button></div>
+    <div class="float tools8">${seg("mapView", [["normal", "Normal"], ["chests", "Chests"], ["silver", "Silver"]], "setMapView")}<button class="ib" id="bView" data-click="viewPop()" title="Map settings"><span class="ms">tune</span></button></div>
     <div class="float" id="view8"></div>
     <aside class="float ins"><div class="ins-b" id="ins"></div></aside>
   </section>

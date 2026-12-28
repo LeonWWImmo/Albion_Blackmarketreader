@@ -377,6 +377,13 @@ export async function findPlayer(region, name) {
   return p ? { id: String(p.Id), name: String(p.Name), guildName: p.GuildName || null } : null;
 }
 
+/** All fame a character ever earned (kills, PvE, gathering, crafting): tells characters of the same name on two servers apart. */
+export async function getPlayerFame(region, playerId) {
+  const raw = await fetchJson(`${HOSTS[region]}/players/${playerId}`);
+  const life = raw?.LifetimeStatistics ?? {};
+  return [raw?.KillFame, life.PvE?.Total, life.Gathering?.All?.Total, life.Crafting?.Total, life.FishingFame].reduce((sum, x) => sum + (Number(x) > 0 ? Number(x) : 0), 0);
+}
+
 /** Every kill of one fight, both sides. */
 export async function getBattleEvents(region, battleId) {
   return remembered(`battle:${region}:${battleId}`, async () => parseEvents(await fetchJson(`${HOSTS[region]}/events/battle/${battleId}?offset=0&limit=51`)));

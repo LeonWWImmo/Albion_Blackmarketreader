@@ -402,7 +402,6 @@ export function cvMap() {
 register({
   openCv,
   closeCv,
-  toggleCv: () => (S.cv ? closeCv() : openCv()),
   cvGo,
   cvBack,
   cvSide,

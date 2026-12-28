@@ -50,13 +50,13 @@ export function IslandsPage() {
   const waiting = asked !== null && asked !== region;
   useEffect(() => {
     if (!root.current || !bar.current || waiting) return;
-    const handle = openIslands(root.current, bar.current, region);
+    const handle = openIslands(root.current, bar.current, region, setRegion);
     setIslands(handle);
     return () => {
       setIslands(null);
       handle.close();
     };
-  }, [region, waiting]);
+  }, [region, waiting, setRegion]);
 
   useEffect(() => {
     if (islands && ready) void islands.setUser(token ? { id: userIdOf(token), token: () => freshToken(token) } : null);

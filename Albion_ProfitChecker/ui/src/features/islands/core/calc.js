@@ -3,7 +3,7 @@
 import { CRAFT_BASE, EMPTY_HOUSE, GATHER_BASE, HOUSE_LAB, ISLAND_FIRST, ISLAND_STD, LAB, LIVE, MERC, MOUNTS, PETS, PLOTS, SEEDS, TYPE_NAME, islandCost, placesFor, spotCost, stationOf } from "./data.js";
 import { conv, fmt, fmtInt, nm } from "./format.js";
 import { buyP, buyPrice, encPrice, feedFor, itemPrice, mk, priceVersion, sellP, thin } from "./market.js";
-import { LV, P, S, ST, TIMERS, fx, openSpots, simNow } from "./state.js";
+import { LV, P, S, ST, TIMERS, fx, openSpots } from "./state.js";
 
 const seedOf = (k) => SEEDS.find((x) => x.k === k);
 const liveOf = (k) => LIVE.find((x) => x.k === k);
@@ -159,7 +159,7 @@ export function timerOf(kind, i, city = S.city) {
   const start = (TIMERS[city] || {})[kind + i];
   const h = start == null ? null : cycleH(city, kind, i);
   if (!h) return null;
-  const left = start + h * 3600e3 - simNow();
+  const left = start + h * 3600e3 - Date.now();
   return { left, h, frac: Math.max(0, Math.min(1, 1 - left / (h * 3600e3))) };
 }
 
@@ -212,21 +212,22 @@ export function chestVal(c) {
   return Object.entries(c.items).reduce((a, [k, n]) => a + Math.max(0, n) * (itemPrice(k) || 0), 0);
 }
 
+/** What lies in a house or the bank: the items in its chests and the silver. */
 export function storeVal(s) {
-  return s.chests.reduce((a, c) => a + chestVal(c), 0) + (+s.silver || 0) + (+s.gold || 0) * (+S.goldP || 0);
+  return s.chests.reduce((a, c) => a + chestVal(c), 0) + (+s.silver || 0);
 }
 
-export function islandValue(city) {
-  const st = Object.values(ST[city] || {}),
-    build = buildCost(city);
-  let items = 0,
-    money = 0;
-  for (const s of st) {
-    items += s.chests.reduce((a, c) => a + chestVal(c), 0);
-    money += (+s.silver || 0) + (+s.gold || 0) * (+S.goldP || 0);
-  }
-  return { build, items, money, total: build + items + money };
+/** What is stored on an island, by place (the bank and the houses standing there): [{ key, items, silver, v }]. */
+export function storedIn(city) {
+  const houses = P[city].farm.slice(0, openSpots(city)).flatMap((p, i) => (p?.type === "house" ? [`farm${i}`] : []));
+  return ["bank", ...houses].map((key) => {
+    const s = ST[city]?.[key];
+    const v = s ? storeVal(s) : 0;
+    const silver = +s?.silver || 0;
+    return { key, silver, items: v - silver, v };
+  });
 }
+export const storedSum = (city) => storedIn(city).reduce((sum, x) => sum + x.v, 0);
 
 export function specNodes() {
   return {

@@ -11,18 +11,30 @@ self.addEventListener("push", (event) => {
     // unreadable: the browser still wants something shown
   }
   event.waitUntil(
-    self.registration.showNotification(message.title || "Blackmarket Reader", { body: message.body || "Something on your islands is ready.", icon: "/apple-touch-icon.png", data: { url: message.url || "/islands" } })
+    self.registration.showNotification(message.title || "Blackmarket Reader", {
+      body: message.body || "Something on your islands is ready.",
+      icon: message.icon || "/apple-touch-icon.png",
+      image: message.image,
+      tag: message.tag || "islands",
+      renotify: true, // the same islands again: ring once more
+      requireInteraction: true, // stays on screen until it is clicked or closed
+      vibrate: [250, 120, 250, 120, 500],
+      actions: [{ action: "open", title: "Open my islands" }],
+      data: { url: message.url || "/islands?reminders" }
+    })
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || "/islands", self.location.origin);
+  const target = new URL(event.notification.data?.url || "/islands?reminders", self.location.origin);
   if (target.origin !== self.location.origin) return;
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((open) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (open) => {
       const there = open.find((c) => new URL(c.url).pathname === target.pathname);
-      return there ? there.focus() : self.clients.openWindow(target.href);
+      if (!there) return self.clients.openWindow(target.href);
+      there.postMessage({ show: "reminders" });
+      return there.focus();
     })
   );
 });

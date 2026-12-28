@@ -9,9 +9,11 @@ import { closeSea, leaveSea, seaData, seaHTML } from "./sea.js";
 import { ghostTry } from "./spots.js";
 import { TAB_RENDER } from "./tables.js";
 import { renderBell, scheduleNotes } from "./remind.js";
+import { storedHTML } from "./stored.js";
 import { boardHTML } from "./today.js";
 import { renderHeat, renderNav, viewPop } from "./view.js";
 import { visitHTML } from "./visit.js";
+import { afterAsk, asking, closeAsk } from "./who.js";
 
 // ---- drawing
 
@@ -57,7 +59,8 @@ export function setTab(tab) {
   renderTab();
 }
 
-const panelHTML = () => (ui.visit ? visitHTML() : S.board ? boardHTML() : S.bank ? bankHTML() : S.merchant ? merchantHTML() : S.sel ? spotHTML() : islandHTML());
+const silverList = () => S.heat === "stored" && !S.sel && !PANELS.some((k) => S[k]);
+const panelHTML = () => (silverList() ? storedHTML() : ui.visit ? visitHTML() : S.board ? boardHTML() : S.bank ? bankHTML() : S.merchant ? merchantHTML() : S.sel ? spotHTML() : islandHTML());
 const FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
 let shown = "";
 
@@ -74,7 +77,7 @@ export function renderIns(force = false) {
     return;
   }
   if (typing && (S.sea || chests)) return;
-  const key = chests ? ["cv", cv.tab, cv.house, cv.open?.j, !!cv.draft, inGuild(), S.city].join() : JSON.stringify([S.sea, S.city, S.sel, PANELS.map((k) => S[k]), !!ui.visit]);
+  const key = chests ? ["cv", cv.tab, cv.house, cv.open?.j, !!cv.draft, inGuild(), S.city].join() : JSON.stringify([S.sea, S.city, S.sel, PANELS.map((k) => S[k]), !!ui.visit, silverList()]);
   const top = key === shown ? el.scrollTop : 0;
   shown = key;
   el.innerHTML = chests ? `${cvHead()}<div id="cvR">${cvBody()}</div>` : S.sea ? seaHTML() : panelHTML();
@@ -191,6 +194,7 @@ function onKey(e) {
     return;
   }
   if (e.key !== "Escape") return;
+  if (asking()) return closeAsk();
   const box = $(".exv.show");
   if (box) return box.classList.remove("show");
   if ($("#pop8.show")) return closePop();
@@ -251,6 +255,7 @@ export function firstDraw() {
   $("#view-island").classList.add("on");
   renderBell();
   renderIns();
+  if (S.heat === "stored") S.heat = null; // the page opens with the normal view
   if (S.heat) renderHeat();
   scheduleNotes();
 }
@@ -260,8 +265,9 @@ export const islandLoading = () => $("#loader")?.classList.remove("off");
 /** Hides the loading picture once the island stands. */
 export function islandReady() {
   $("#loader")?.classList.add("off");
-  if (ui.visit || localStorage.getItem(HINT_KEY)) return;
+  if (!ui.root || ui.visit || localStorage.getItem(HINT_KEY)) return;
   later(() => {
+    if (asking()) return afterAsk(islandReady); // one thing at a time
     localStorage.setItem(HINT_KEY, "1");
     ui.view?.wave();
     toast(`<b>${innerWidth <= 700 ? "Tap" : "Click"} any field, house or sign.</b> Zoom into a house to look inside.`, 7000);

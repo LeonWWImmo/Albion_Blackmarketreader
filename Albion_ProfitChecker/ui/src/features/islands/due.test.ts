@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module
-import { afterQuiet, together } from "./core/due.js";
+import { afterQuiet, repeats, rounds, together } from "./core/due.js";
 
 const at = (h: number, m = 0, day = 28) => new Date(2026, 11, day, h, m).getTime();
 
@@ -31,5 +31,24 @@ describe("one message for one round", () => {
       { at: at(12, 20), img: "d", what: ["Wheat"] }
     ]);
     expect(together([])).toEqual([]);
+  });
+});
+
+describe("a message nobody answered", () => {
+  it("comes again after 30 minutes, 1 and 2 hours, but not in the quiet hours", () => {
+    const e = { at: at(21, 30), city: "Lymhurst" };
+    expect(repeats(e, null).map((x: { at: number; again: number }) => [x.at, x.again])).toEqual([[at(22), 1], [at(22, 30), 2], [at(23, 30), 3]]);
+    expect(repeats(e, { from: 23, to: 8 })).toHaveLength(2);
+  });
+});
+
+describe("the timers of an island", () => {
+  it("put the same thing of one round on one line: ready, running, without a timer", () => {
+    const spot = (key: string, name: string, time: number | null) => ({ key, name, img: name[0], h: 22, at: time });
+    const list = [spot("farm0", "Carrots", at(12, 10)), spot("farm1", "Carrots", at(12)), spot("farm2", "Carrots", at(18)), spot("farm3", "Wheat", at(9)), spot("farm4", "Wheat", null), spot("farm5", "Wheat", null)];
+    const { ready, running, idle } = rounds(list, at(10));
+    expect(ready.map((g: any) => [g.name, g.keys])).toEqual([["Wheat", ["farm3"]]]);
+    expect(running.map((g: any) => [g.name, g.keys, g.at])).toEqual([["Carrots", ["farm1", "farm0"], at(12, 10)], ["Carrots", ["farm2"], at(18)]]);
+    expect(idle).toEqual([{ name: "Wheat", img: "W", keys: ["farm4", "farm5"], at: 0, h: 22 }]);
   });
 });

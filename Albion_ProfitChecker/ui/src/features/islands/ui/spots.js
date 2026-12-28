@@ -2,7 +2,7 @@
 import { LAB, STATIONS } from "../core/data.js";
 import { OPT, bestOf, focusGain, houseCalc, plotValue, spotName, timerOf } from "../core/calc.js";
 import { fmt } from "../core/format.js";
-import { P, S, TIMERS, clearTimer, is3dOn, openSpots, ui } from "../core/state.js";
+import { P, S, TIMERS, clearTimer, is3dOn, openSpots, ui, withCh } from "../core/state.js";
 import { clearSel, selectSpot, update } from "./app.js";
 import { parseAction, register, runAction } from "./actions.js";
 import { closePop, later, pop8, toast } from "./kit.js";
@@ -169,6 +169,22 @@ export function startAll(onlyReady) {
 }
 export const harvestAll = () => startAll(true);
 
+/** Starts the timers of these spots ("farm0,farm3") on any island of any character. */
+export function startSpots(ch, city, keys) {
+  if (ui.visit) return;
+  const here = ch === S.ch && city === S.city;
+  const list = keys.split(",");
+  if (here)
+    list.forEach((key, n) => {
+      const i = +key.replace(/\D/g, "");
+      if (timerOf("farm", i)?.left <= 0) later(() => harvested("farm", i), n * 160);
+    });
+  withCh(ch, () => {
+    for (const key of list) (TIMERS[city] ??= {})[key] = Date.now();
+  });
+  update();
+}
+
 /** Selects the next of these spots ("0,4,7") with every click. */
 export function cycleSpot(list) {
   const at = list.split(",");
@@ -203,4 +219,4 @@ export function ghostTry(btn) {
   }
 }
 
-register({ setType, setK, setPet, setMode, setTier, setLab, emptyHouse, setStation, removeSpot, askClear, clearIsland, autoFill, setFocus, focusBest, startTimer, startAll, harvestAll, cycleSpot });
+register({ setType, setK, setPet, setMode, setTier, setLab, emptyHouse, setStation, removeSpot, askClear, clearIsland, autoFill, setFocus, focusBest, startTimer, startAll, startSpots, harvestAll, cycleSpot });

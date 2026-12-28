@@ -1,5 +1,4 @@
--- Battle trophies of the Islands tool: which character a player linked (checked against the game with
--- the Island Reader) and that character's best kills, read from Albion's killboard. Kept small: one
+-- Battle trophies of the Islands tool: which character a player linked and that character's best kills, read from Albion's killboard. Kept small: one
 -- row per character, at most 24 kills each, only what a trophy shows.
 -- Server only (service role): RLS on, no policies. Safe to run twice.
 
@@ -12,6 +11,7 @@ create table if not exists public.island_fighters (
   name text not null,
   guild text not null default '',
   linked_at timestamptz not null default now(),
+  verified_at timestamptz,                            -- the Island Reader saw this character on its island; null: only claimed
   tried_at timestamptz not null,                      -- the killboard was last asked
   checked_at timestamptz,                             -- and last answered
   seen_at timestamptz not null default now(),         -- the player last opened their islands

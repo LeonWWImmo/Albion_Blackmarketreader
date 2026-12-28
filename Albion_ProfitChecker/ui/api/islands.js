@@ -3,9 +3,9 @@
 // its battle trophies (trophies, fighter-*, kills-*, api/_lib/trophies.js).
 // Env (Vercel): SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY; CRON_SECRET (remind-run, kills-run),
 // VAPID_PRIVATE_KEY (reminders to browsers) and DISCORD_BOT_TOKEN (deleting a player's channel).
-import { getIslandPrices, sendResult } from "./_lib/aodp.js";
+import { sendResult } from "./_lib/aodp.js";
 import { discordClient } from "./_lib/discordApi.js";
-import { findPlayer, getPlayerTopKills } from "./_lib/gameinfo.js";
+import { findPlayer, getPlayerFame, getPlayerTopKills } from "./_lib/gameinfo.js";
 import { userFromToken } from "./_lib/guildStore.js";
 import { handleIslands } from "./_lib/islandsApi.js";
 import { liveIslandsStore } from "./_lib/islandsStore.js";
@@ -15,15 +15,18 @@ import { clientAddress, createRateLimiter } from "./_lib/rateLimit.js";
 import { handleReminders } from "./_lib/reminders.js";
 import { reminderStoreOn } from "./_lib/remindersStore.js";
 import { handleTrophies, isTrophyAction, trophiesOf } from "./_lib/trophies.js";
+import { createValuer } from "./_lib/storedValue.js";
 import { trophyStoreOn } from "./_lib/trophiesStore.js";
 import { pushKeys } from "./_lib/webPush.js";
 
 const limiter = createRateLimiter({ limit: 90, windowMs: 60_000 });
 const writeLimiter = createRateLimiter({ limit: 60, windowMs: 60_000 });
 const remindLimiter = createRateLimiter({ limit: 30, windowMs: 60_000 });
+const valueOf = createValuer(loadValues);
 const vapid = pushKeys(process.env.VAPID_PRIVATE_KEY);
 /** Each try to link a character asks the killboard a few times. */
-const fighterLimiter = createRateLimiter({ limit: 6, windowMs: 10 * 60_000 });
+const fighterLimiter = createRateLimiter({ limit: 8, windowMs: 10 * 60_000 });
+const findLimiter = createRateLimiter({ limit: 12, windowMs: 10 * 60_000 });
 
 function readBody(raw) {
   const text = Buffer.isBuffer(raw) ? raw.toString("utf8") : raw;
@@ -51,6 +54,7 @@ export default async function handler(req, res) {
         cronSecret: process.env.CRON_SECRET,
         keys: vapid,
         discord: botToken ? discordClient(botToken) : null,
+        testers: String(process.env.PREMIUM_TESTERS ?? "").split(",").map((id) => id.trim()),
         limiter: remindLimiter
       }
     );
@@ -60,8 +64,8 @@ export default async function handler(req, res) {
   if (isTrophyAction(name)) {
     const answer = await handleTrophies(
       name,
-      { method: req.method, query, body: readBody(req.body), token: String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null },
-      { store: trophies, userFromToken: (token) => userFromToken(live.db, token), now: () => new Date(), cronSecret: process.env.CRON_SECRET, findPlayer, topKills: getPlayerTopKills, values: loadValues, limiter: fighterLimiter }
+      { method: req.method, query, body: readBody(req.body), token: String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null, client: clientAddress(req) },
+      { store: trophies, userFromToken: (token) => userFromToken(live.db, token), now: () => new Date(), cronSecret: process.env.CRON_SECRET, findPlayer, playerFame: getPlayerFame, topKills: getPlayerTopKills, values: loadValues, limiter: fighterLimiter, findLimiter }
     );
     return sendResult(res, answer, req);
   }
@@ -72,7 +76,7 @@ export default async function handler(req, res) {
       store: live?.store ?? null,
       userFromToken: (token) => userFromToken(live.db, token),
       now: () => new Date(),
-      prices: async (region) => (await getIslandPrices(region)).body.prices ?? null,
+      valueOf,
       trophiesOf: (userId, region) => trophiesOf(trophies, userId, region),
       itemList: loadItemList,
       limiter,

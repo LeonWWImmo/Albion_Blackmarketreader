@@ -14,6 +14,9 @@ export function trophyStoreOn(db) {
     async fighterOf(userId, region) {
       return must(await fighters().select("*").match({ user_id: userId, region }).maybeSingle());
     },
+    async fighterBy(region, playerId) {
+      return must(await fighters().select("*").match({ region, player_id: playerId }).maybeSingle());
+    },
     /** Links a character; it keeps its trophies when it moves to another account, the player's old one goes. */
     async linkFighter(row) {
       const { user_id, region, player_id } = row;
@@ -46,7 +49,7 @@ export function trophyStoreOn(db) {
     },
     /** The best kills of a server since `since` (or ever), each with its fighter and, when open to everyone, the island. */
     async bestKills(region, since, limit) {
-      let query = kills().select("*, fighter:island_fighters (user_id, name)").eq("region", region);
+      let query = kills().select("*, fighter:island_fighters (user_id, name, verified_at)").eq("region", region);
       if (since) query = query.gte("at", since);
       const rows = must(await query.order("fame", { ascending: false }).limit(limit));
       const users = [...new Set(rows.map((r) => r.fighter.user_id))];
@@ -70,6 +73,9 @@ export function memoryTrophyStore(islandOf = async () => null) {
   return {
     async fighterOf(userId, region) {
       return structuredClone(fighters.find((f) => f.user_id === userId && f.region === region) ?? null);
+    },
+    async fighterBy(region, playerId) {
+      return structuredClone(at({ region, player_id: playerId }) ?? null);
     },
     async linkFighter(row) {
       drop((f) => f.user_id === row.user_id && f.region === row.region && f.player_id !== row.player_id);

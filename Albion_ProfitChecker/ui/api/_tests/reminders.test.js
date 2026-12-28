@@ -2,7 +2,7 @@ import { createDecipheriv, createECDH, createHmac, createPublicKey, randomBytes,
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CHANNEL_COMMANDS, GUILD, handleChannelInteraction, lobbyMessage, plainCode } from "../_lib/discordChannels.js";
 import { handleAlerts, memoryAlertStore } from "../_lib/priceAlerts.js";
-import { handleReminders, readDue } from "../_lib/reminders.js";
+import { handleReminders, readDue, readyMessage, readyPush } from "../_lib/reminders.js";
 import { memoryReminderStore } from "../_lib/remindersStore.js";
 import { pushKeys, readDevice, sendPush } from "../_lib/webPush.js";
 
@@ -113,13 +113,41 @@ describe("reminders", () => {
     expect((await run()).body).toMatchObject({ due: 0 });
     time = START + 5 * MIN;
     expect((await run()).body).toEqual({ due: 1, sent: 2, failed: 0 });
-    expect(sent.find((s) => s.to.includes("fcm")).message).toEqual({ title: "Lymhurst and Martlock islands are ready", body: "Lymhurst: Carrots\nMartlock: Chickens", url: "/islands" });
+    expect(sent.find((s) => s.to.includes("fcm")).message).toEqual({ title: "Lymhurst and Martlock islands are ready", body: "Lymhurst: Carrots\nMartlock: Chickens", image: "/picture/islands/ready.jpg", tag: "islands-Lymhurst-Martlock", url: "/islands?reminders" });
     const ping = sent.find((s) => s.to === channel.webhook_url).message;
-    expect(ping.content).toBe("<@77> Lymhurst and Martlock islands are ready");
+    expect(ping.content).toBe("<@77> **Lymhurst and Martlock islands are ready**");
+    expect(ping.embeds[0].fields.map((f) => [f.name, f.value])).toEqual([["Lymhurst", "- Carrots"], ["Martlock", "- Chickens"]]);
+    expect(ping.components[0].components[0]).toMatchObject({ style: 5, url: "https://blackmarketreader.com/islands?reminders" });
     expect(ping.allowed_mentions).toEqual({ users: ["77"] });
     expect((await run()).body.due).toBe(0);
     time = START + 61 * MIN;
     expect((await run()).body.sent).toBe(2);
+  });
+  it("show the item, and say when something was not harvested yet", async () => {
+    const [plain, late] = readDue([{ ...event(5), img: "T1_CARROT" }, { ...event(35), img: "../x", again: 99 }], START);
+    expect(plain).toMatchObject({ img: "T1_CARROT" });
+    expect(late).toEqual({ ...event(35), again: 5 });
+    expect(readyPush([plain])).toMatchObject({ title: "Lymhurst island is ready", icon: expect.stringContaining("/T1_CARROT.png") });
+    expect(readyPush([late]).title).toBe("Still waiting: Lymhurst");
+    expect(readyPush([plain, late]).title).toBe("Lymhurst island is ready");
+    expect(readyMessage([late], "eu", "77").content).toBe("<@77> **Still waiting: Lymhurst**");
+  });
+  it("send a test that looks like a real one", async () => {
+    await call("remind-device", "ann", browser().body);
+    const channel = await connect();
+    expect((await call("remind-test", "ann", {})).status).toBe(200);
+    expect(sent.find((s) => s.to.includes("fcm")).message).toMatchObject({ title: "Lymhurst island is ready", image: expect.any(String) });
+    expect(sent.find((s) => s.to === channel.webhook_url).message.embeds[0].title).toBe("Time to harvest");
+  });
+  it("offer Discord to the testers before it is open", async () => {
+    deps.lobby = "1";
+    deps.live = false;
+    expect((await call("remind", "ann")).body).toMatchObject({ discord: false, soon: true });
+    deps.testers = ["ann"];
+    expect((await call("remind", "ann")).body.discord).toBe(true);
+    expect((await call("remind", "bo")).body.discord).toBe(false);
+    deps.live = true;
+    expect((await call("remind", "bo")).body.discord).toBe(true);
   });
   it("stay off Discord when switched off there", async () => {
     await connect();

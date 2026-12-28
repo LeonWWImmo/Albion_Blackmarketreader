@@ -1,7 +1,7 @@
 // Chests of the island shown (the player's own or the guild's): naming, filling from the game's
-// chest log, the bank with silver and gold.
+// chest log, the silver kept in a house or the bank.
 import { CHEST_IMG } from "../core/data.js";
-import { chestVal, islandValue, storeVal } from "../core/calc.js";
+import { chestVal, storeVal, storedSum } from "../core/calc.js";
 import { esc, fmt, icon } from "../core/format.js";
 import { canEdit, chestRef, editGuild } from "../core/guild.js";
 import { itemOf, itemPrice } from "../core/market.js";
@@ -56,7 +56,7 @@ const BANK_TIERS = [3e6, 10e6, 25e6, 60e6, 150e6];
 /** How much gold lies in front of the bank in the 3D view, 0 to 5. */
 export function bankTier() {
   if (ui.visit) return 0;
-  const v = islandValue(S.city).total;
+  const v = storedSum(S.city);
   return BANK_TIERS.filter((x) => v >= x).length;
 }
 
@@ -86,35 +86,33 @@ const countItems = (c) => Object.values(c.items).filter((n) => n > 0).length;
 
 export function chests8(key) {
   const s = storeOf(key);
-  const v = storeVal(s);
+  const v = storeVal(s) - (+s.silver || 0);
   const add = canChange() ? `<button class="ln fr" data-click="chestAt('${key}',-1)"><span class="pl"><span class="ms">add</span></span><span class="tx"><b>Add a chest</b></span></button>` : "";
   return `<div>${secI("Chests", "Click a chest in the room or here. Paste its log from the game to fill it.", v ? fmt(v) : "")}<div class="lst">${s.chests
     .map((c, j) => {
       const n = countItems(c);
       return line8(CHEST_IMG, esc(c.n), n ? `${n} item${n > 1 ? "s" : ""}` : "Empty", `<b class="num">${n ? fmt(chestVal(c)) : ""}</b>`, `chestAt('${key}',${j})`);
     })
-    .join("")}${add}</div></div>`;
+    .join("")}${add}</div></div>${ui.visit ? "" : silverRow(key, s.silver)}`;
 }
 
-const money = (label, field, value) => `<label><span>${label}</span><input type="number" min="0" value="${value || ""}" placeholder="0" data-change="setMoney('${field}',this.value)"></label>`;
+const silverRow = (key, value) => `<div>${secI("Silver", "The silver you keep in here. It counts in the ranking, like the items in the chests.")}<div class="money"><label><input type="number" min="0" aria-label="Silver in here" value="${value || ""}" placeholder="0" data-change="setSilver('${key}',this.value)"></label></div></div>`;
 export function bankHTML() {
   if (inGuild()) return spotHead("Bank", "Guild island") + chests8("bank");
-  const v = islandValue(S.city);
-  const s = storeOf("bank");
+  const all = storedSum(S.city);
+  const bank = storeVal(storeOf("bank"));
   return (
     spotHead("Bank", `${S.city} island`) +
     chests8("bank") +
-    `<div>${secI("Silver and gold")}<div class="money">${money("Silver", "silver", s.silver)}${money("Gold", "gold", s.gold)}</div></div>` +
-    `<div>${secI("Island value")}${facts([
-      ["Island and buildings", fmt(v.build)],
-      ["Items in chests", fmt(v.items)],
-      ["Silver and gold", fmt(v.money)],
-      ["Together", `<b>${fmt(v.total)}</b>`]
+    `<div>${secI("Stored on this island")}${facts([
+      ["In the bank", fmt(bank)],
+      ["In the houses", fmt(all - bank)],
+      ["Together", `<b>${fmt(all)}</b>`]
     ])}</div>`
   );
 }
-function setMoney(field, value) {
-  storeOf("bank")[field] = Math.max(0, +value || 0);
+function setSilver(key, value) {
+  storeOf(key).silver = Math.max(0, Math.floor(+value) || 0);
   update();
 }
 
@@ -227,7 +225,7 @@ register({
   addLog,
   cutChest,
   openChest,
-  setMoney,
+  setSilver,
   setItemPrice(k, price, key, j) {
     if (+price > 0) (S.px ??= {})[k] = +price;
     else if (S.px) delete S.px[k];
