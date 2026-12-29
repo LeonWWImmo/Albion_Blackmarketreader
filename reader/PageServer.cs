@@ -17,7 +17,7 @@ namespace IslandReader
     {
         const int MaxPages = 8;
         /// <summary>What a page has to understand; it asks for the newer program when this is too low.</summary>
-        const int Version = 3;
+        const int Version = 4;
         static readonly string[] Pages =
         {
             "https://blackmarketreader.com", "https://www.blackmarketreader.com",

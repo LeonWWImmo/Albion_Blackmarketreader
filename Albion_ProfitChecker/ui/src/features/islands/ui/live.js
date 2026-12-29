@@ -18,7 +18,9 @@ const ON = "bmr-islands-reader";
 const GOT = "bmr-islands-program";
 /** Programs before this one lose the island a moment after the player came to it. */
 const OLDEST = 3;
-const DOWNLOAD = "/download/blackmarketreader.exe";
+/** The first program that reads the player's silver. */
+const READS_MONEY = 4;
+export const DOWNLOAD = "/download/blackmarketreader.exe";
 const SOURCE = "https://github.com/LeonWWImmo/Albion_Blackmarketreader/tree/main/reader";
 export const REGION = { eu: "Europe", us: "America", asia: "Asia" };
 
@@ -29,6 +31,8 @@ export const REGION = { eu: "Europe", us: "America", asia: "Asia" };
  * player), "no" (the player said no), "old" (a program from before this page) or "on".
  */
 let state = "off";
+/** The program's version. */
+let version = 0;
 let socket = null;
 let wait = 0;
 let turn = 0;
@@ -80,12 +84,11 @@ const wrongServer = () => state === "on" && seen.server && seen.server !== ui.re
 /** Whether the player still has to connect the game, and can on this device. */
 export const canConnect = () => state !== "on" && inWindows();
 /** For other parts of the page: is the reader there, the server the player is on, and the code of the character on its own island. */
-export const readerSays = () => ({ on: state === "on", focus: state === "on" ? seen.focus : null, server: state === "on" ? seen.server : null, who: (state === "on" && seen.place?.who) || "" });
-let onChange = () => {};
+export const readerSays = () => ({ on: state === "on", blind: state === "on" && version < READS_MONEY, focus: state === "on" ? seen.focus : null, server: state === "on" ? seen.server : null, who: (state === "on" && seen.place?.who) || "" });
+const watching = new Set();
 /** Calls back when that may have changed. */
-export function onReader(fn) {
-  onChange = fn;
-}
+export const onReader = (fn) => void watching.add(fn);
+const onChange = () => watching.forEach((fn) => fn());
 
 function dial() {
   hangUp();
@@ -115,6 +118,7 @@ function dial() {
     } catch {
       return;
     }
+    if (fact.e === "app") version = +fact.v || 0;
     if (fact.e === "app") return void meet(!(fact.v >= OLDEST) ? "old" : fact.ask ? "asking" : "on");
     if (state === "old") return;
     if (fact.e === "ok") return void meet("on");

@@ -1,7 +1,7 @@
-// The models: animals, plants, houses, stations, ships.
+// The models: animals, plants, stations, ships, what stands in a house (houses.js has the houses).
 import * as T from "three";
 import { LAB } from "../core/data.js";
-import { CHIM, FIRES, FLAGS, GC, LANT, bake, ball, box, gBox, gCone, gCyl, glowMat, keep, mat, mesh, prism, rnd, softTex, winMat } from "./base.js";
+import { FIRES, FLAGS, GC, LANT, bake, ball, box, gCone, gCyl, glowMat, keep, mat, mesh, prism, rnd } from "./base.js";
 
 const CROP_SHAPE = { WHEAT: "tall", CORN: "tall", PUMPKIN: "big", CABBAGE: "round", POTATO: "root", TURNIP: "root", CARROT: "root", BEAN: "vine" };
 
@@ -34,8 +34,6 @@ export const aniKey = (id) => {
   const k = Object.keys(ANI).find((k) => id.includes(k));
   return ANI[k] || ANI.WOLF;
 };
-
-export const ROOF = ["#c9a253", "#c9a253", "#b35a40", "#b4533c", "#b4533c", "#a84a3a", "#963f36", "#7f3530"];
 
 export const JOBCOL = { gather: "#5f7f3a", craft: "#3f6fb0", merc: "#a83a32", fish: "#2f8a9a" };
 
@@ -535,135 +533,6 @@ export function chestBox(col) {
   g.add(piv);
   if (col) g.add(box(0.5, 0.34, 0.05, col, 0, 0.4, 0.55));
   return { g, piv, gold, open: 0, to: 0 };
-}
-
-function wallG(len, h, out, inn, ry, x, z) {
-  const g = new T.Group();
-  g.position.set(x, 0.8, z);
-  g.rotation.y = ry; /* +z of the group points outside */
-  const b = new T.Group();
-  b.add(box(len, h, 0.16, out, 0, h / 2, 0.08));
-  b.add(box(len, h, 0.12, inn, 0, h / 2, -0.06));
-  g.add(b);
-  const dec = new T.Group();
-  g.add(dec);
-  b.add(box(len - 0.1, 0.22, 0.1, "#6b4526", 0, 0.11, -0.16));
-  b.add(box(len - 0.1, 0.24, 0.12, "#5a3a26", 0, h - 0.12, -0.16));
-  for (const x of [-len * 0.26, len * 0.26]) {
-    b.add(box(0.2, h, 0.1, "#5a3a26", x, h / 2, -0.16));
-  }
-  b.add(box(1.5, 1.35, 0.08, "#5a3a26", 0, h * 0.56, -0.15));
-  b.add(box(1.24, 1.1, 0.1, mat("#fbe3ad", { emissive: "#8a6a2c" }), 0, h * 0.56, -0.16));
-  b.add(box(0.09, 1.1, 0.12, "#5a3a26", 0, h * 0.56, -0.17));
-  bake(b);
-  g.userData = { b, dec, n: new T.Vector3(Math.sin(ry), 0, Math.cos(ry)), c: 0, h };
-  return g;
-}
-
-export function house(p, s) {
-  const g = new T.Group(),
-    shell = new T.Group(),
-    t = p.t,
-    f = 0.86 + t * 0.02,
-    w = 9.4 * f,
-    d = 9 * f,
-    h1 = 2.9 * f,
-    h2 = 2.4 * f,
-    tim = "#5a3a26",
-    rc = ROOF[t - 1] || "#b4533c",
-    top = 0.8 + h1 + h2;
-  g.add(box(w + 0.7, 0.8, d + 0.7, "#8f8477", 0, 0.4, 0));
-  /* ground floor: four walls that can drop */
-  const W4 = [
-    wallG(w, h1, "#4d4f8e", "#d9cbb0", 0, 0, d / 2),
-    wallG(d, h1, "#4d4f8e", "#cfc0a4", Math.PI / 2, w / 2, 0),
-    wallG(w, h1, "#4d4f8e", "#d9cbb0", Math.PI, 0, -d / 2),
-    wallG(d, h1, "#4d4f8e", "#cfc0a4", -Math.PI / 2, -w / 2, 0)
-  ];
-  W4.forEach((x) => g.add(x));
-  const [F, Rt, , Lf] = W4;
-  F.userData.dec.add(box(1.5, 2.2, 0.14, "#4a2f1c", -w * 0.18, 1.1, 0.2));
-  F.userData.dec.add(mesh(gBox(1.1, 1.2, 0.12), winMat, w * 0.22, h1 * 0.55, 0.2, false));
-  for (const q of [Rt, Lf]) for (const x of [-d * 0.22, d * 0.22]) q.userData.dec.add(mesh(gBox(0.95, 1.1, 0.12), winMat, x, h1 * 0.55, 0.2, false));
-  const posts = [
-    [-1, -1, 2, 3],
-    [1, -1, 2, 1],
-    [-1, 1, 0, 3],
-    [1, 1, 0, 1]
-  ].map(([a, b, i, j]) => {
-    const q = new T.Group();
-    q.position.set(a * (w / 2 + 0.08), 0.8, b * (d / 2 + 0.08));
-    q.add(box(0.42, h1, 0.42, tim, 0, h1 / 2, 0));
-    q.userData = [i, j];
-    g.add(q);
-    return q;
-  });
-  g.add(mesh(gCyl(1.7 * f, 2 * f, 0.8, 10), mat("#a79a8c"), -w * 0.18, 0.4, d / 2 + 0.7));
-  /* everything above */
-  shell.add(box(w + 0.7, h2, d + 0.7, "#e9dccb", 0, 0.8 + h1 + h2 / 2, 0));
-  shell.add(box(w + 0.9, 0.4, d + 0.9, tim, 0, 0.8 + h1, 0));
-  shell.add(box(w + 0.8, 0.3, d + 0.8, tim, 0, top, 0));
-  for (const [a, b] of [
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1]
-  ])
-    shell.add(box(0.45, h2, 0.45, tim, a * (w / 2 + 0.2), 0.8 + h1 + h2 / 2, b * (d / 2 + 0.2)));
-  for (const sx of [-1, 1]) {
-    const br = box(0.3, h2 * 1.15, 0.2, tim, sx * w * 0.25, 0.8 + h1 + h2 / 2, d / 2 + 0.4);
-    br.rotation.z = sx * 0.55;
-    shell.add(br);
-  }
-  for (const x of [-w * 0.32, 0, w * 0.32]) shell.add(mesh(gBox(0.9, 1, 0.15), winMat, x, 0.8 + h1 + h2 * 0.5, d / 2 + 0.42, false));
-  for (const z of [-d * 0.22, d * 0.22]) shell.add(mesh(gBox(0.15, 1, 0.9), winMat, w / 2 + 0.42, 0.8 + h1 + h2 * 0.5, z, false));
-  const roof = mesh(gCone(1, 1, 4), mat(rc));
-  roof.rotation.y = Math.PI / 4;
-  roof.scale.set((w + 1.9) / 1.414, 5 * f, (d + 1.9) / 1.414);
-  roof.position.y = top + 2.5 * f;
-  shell.add(roof);
-  const dm = new T.Group();
-  dm.position.set(w * 0.12, top + 1.2, d / 2 - 0.5);
-  dm.add(box(2.2, 1.6, 2, "#e9dccb", 0, 0, 0));
-  dm.add(mesh(gBox(1, 0.8, 0.15), winMat, 0, 0, 1.02, false));
-  const dr = prism(2.8, 1.3, 2.6, rc);
-  dr.rotation.y = Math.PI / 2;
-  dr.position.y = 0.8;
-  dm.add(dr);
-  shell.add(dm);
-  shell.add(box(1.2, 3.4, 1.2, "#8f8578", w * 0.26, top + 2.6 * f, -d * 0.18));
-  shell.add(box(1.6, 0.6, 1.6, "#a59a8a", w * 0.26, top + 4.5 * f, -d * 0.18));
-  const sp = new T.Group();
-  sp.position.set(w * 0.26, top + 5.1 * f, -d * 0.18);
-  shell.add(sp);
-  CHIM.push(sp);
-  sp.userData.puffs = [];
-  for (let k = 0; k < 6; k++) {
-    const pf = new T.Sprite(new T.SpriteMaterial({ map: softTex, color: "#d9d4cc", transparent: true, depthWrite: false, opacity: 0 }));
-    pf.userData.ph = k / 6;
-    sp.add(pf);
-    sp.userData.puffs.push(pf);
-  }
-  if (t >= 7) {
-    const th = top + 0.6;
-    shell.add(mesh(gCyl(1.35, 1.35, h2 + 0.8, 8), mat("#e3d6ba"), -w / 2 + 0.2, th - h2 / 2, d / 2 - 0.4));
-    shell.add(mesh(gCone(1.8, 2.8, 8), mat(rc), -w / 2 + 0.2, th + 1.8, d / 2 - 0.4));
-  }
-  g.add(shell);
-  for (const z of [d / 2 - 0.6, d / 2 - 1.8]) g.add(mesh(gCyl(0.5, 0.45, 1.1, 8), mat("#7a5232"), w / 2 + 0.95, 0.55, z));
-  g.add(box(0.2, 2.6, 0.2, "#4a3a2a", w / 2 + 0.4, 1.3, d / 2 + 0.9));
-  const bulb = ball(0.26, mat("#ffe2a0", { emissive: "#ffb347" }), w / 2 + 0.4, 2.75, d / 2 + 0.9);
-  g.add(bulb);
-  const glow = new T.Sprite(glowMat());
-  glow.scale.set(5, 5, 1);
-  glow.position.copy(bulb.position);
-  g.add(glow);
-  LANT.push(glow);
-  bake(shell);
-  for (const x of W4) bake(x.userData.dec);
-  bake(g, [shell, ...W4, ...posts]);
-  Object.assign(g.userData, { shell, walls: W4, posts, w, d, k: 0, room: null });
-  return g;
 }
 
 export function dress(m, kind) {

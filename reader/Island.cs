@@ -1,6 +1,6 @@
 // Picks the facts about the player's own island out of the game's messages and forgets the rest.
 // What leaves this class is all the page ever gets: buildings, plants, animals, laborers and chests of
-// the island the player owns and stands on. No names of players, no chat, no positions of anybody.
+// the island the player owns and stands on, and the player's own focus, silver and gold. No names of players, no chat, no positions of anybody.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,7 +17,7 @@ namespace IslandReader
         // message numbers of the game
         internal const int OpJoin = 2;
         const int OpChangeZone = 41, OpHarvest = 73;
-        const int EvItemFirst = 30, EvItemLast = 36, EvPutItem = 26, EvDropItem = 27, EvObject = 45,
+        const int EvItemFirst = 30, EvItemLast = 36, EvMoney = 81, EvPutItem = 26, EvDropItem = 27, EvObject = 45,
             EvLaborer = 56, EvLaborerJob = 57, EvChest = 99, EvHouses = 192, EvGrowth = 200, EvTravelPoint = 213, EvTabs = 413;
 
         static readonly Regex Wanted = new Regex(
@@ -38,7 +38,9 @@ namespace IslandReader
         bool changed;
         /// <summary>A building was understood since the program started: the numbers of the messages are right.</summary>
         bool understood;
-        string houses, travelPoint, focus;
+        string houses, travelPoint, focus, money;
+        /// <summary>The number the player has in the messages, and the gold they came with.</summary>
+        long self, gold;
         readonly Dictionary<long, Thing> things = new Dictionary<long, Thing>();
         readonly Dictionary<long, string> growth = new Dictionary<long, string>();
         readonly Dictionary<long, string> laborers = new Dictionary<long, string>();
@@ -87,6 +89,7 @@ namespace IslandReader
             if (houses != null) yield return houses;
             if (travelPoint != null) yield return travelPoint;
             if (focus != null) yield return focus;
+            if (money != null) yield return money;
             foreach (var t in things) yield return ObjectFact(t.Key, t.Value);
             foreach (string line in growth.Values.Concat(laborers.Values).Concat(tabs.Values)) yield return line;
             foreach (Chest c in chests.Values) if (c.Last != null) yield return c.Last;
@@ -109,7 +112,8 @@ namespace IslandReader
         {
             bool was = map != null;
             if (was) Note("the island is over");
-            place = map = owner = houses = travelPoint = focus = null;
+            place = map = owner = houses = travelPoint = focus = money = null;
+            self = -1;
             mine = false;
             things.Clear();
             growth.Clear();
@@ -187,12 +191,23 @@ namespace IslandReader
             quiet = 0;
             Note(mine ? "on the own island" : "on another island");
             if (mine && m.Get(27) is double && m.Get(28) is double) focus = "{\"e\":\"focus\",\"now\":" + D(Math.Round((double)m.Get(27))) + ",\"max\":" + D(Math.Round((double)m.Get(28))) + "}";
+            self = m.Num(0, -1);
+            if (mine && m.Get(33) is long) Money(m.Num(33), gold = m.Num(34, 0));
             if (mine) foreach (string line in Known()) send(line);
             else
             {
                 send(Arrival());
                 things.Clear();
             }
+        }
+
+        /// <summary>The game counts money in ten thousandths.</summary>
+        bool Money(long silver, long goldNow)
+        {
+            string line = "{\"e\":\"money\",\"silver\":" + N(silver / 10000) + ",\"gold\":" + N(goldNow / 10000) + "}";
+            if (line == money) return false;
+            money = line;
+            return true;
         }
 
         void Tell(string line) { if (mine) send(line); }
@@ -220,6 +235,7 @@ namespace IslandReader
                 case EvLaborer: case EvLaborerJob: Laborer(id, m); break;
                 case EvTabs: Tabs(id, m); break;
                 case EvChest: Opened(id, m); break;
+                case EvMoney: if (mine && id == self && m.Get(1) is long && Money(m.Num(1), gold)) Tell(money); break;
                 case EvPutItem: Moved(id, Guid(m.Bytes(2)), (int)m.Num(1)); break;
                 case EvDropItem: Moved(id, null, 0); break;
             }

@@ -8,7 +8,7 @@ concerns **your own island**, and hands it to the open page on the same PC.
 
 Only while you stand on an island of yours: its level and city, buildings, plants and animals with their
 growing time, laborers and their jobs, what lies in the chests and bank tabs you open, the names of the other
-bank tabs, and your focus.
+bank tabs, and your focus, silver and gold.
 
 ## What it does not do
 

@@ -104,12 +104,13 @@ export function LegalPage() {
             <li>Laborers: which ones, their tier, the journal they work on and when they are back.</li>
             <li>Chests and bank tabs: the names of the tabs, and of those you open the items with their amounts.</li>
             <li>Your focus: how much you had when you got to the island, and how much you can have.</li>
+            <li>Your silver and gold: how much your character has while you are on the island. Only you see it: not the ranking, not visitors of your island.</li>
           </ul>
           <h3>What it does not pass on</h3>
           <ul>
             <li>Names: your character's name leaves the program only as a short code, so the page can keep several characters apart. The code is worked out from the name, so whoever knows the name can check it.</li>
             <li>To know which island is yours it compares the owner's name with yours, inside the program. Neither is kept or passed on.</li>
-            <li>Chat, other players, their positions, fights, trades and your silver: not read out.</li>
+            <li>Chat, other players, their positions, fights and trades: not read out.</li>
             <li>Islands of others and guild islands: nothing is read there.</li>
             <li>Your Albion login: not read out. The program does not open the game, its files or its memory.</li>
           </ul>

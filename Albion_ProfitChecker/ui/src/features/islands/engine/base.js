@@ -128,7 +128,7 @@ export const LANT = [];
 export const mat = (c, o) => (MC[c + (o ? JSON.stringify(o) : "")] ??= keep(new T.MeshLambertMaterial({ color: c, flatShading: true, ...o })));
 
 /** One material for everything baked: the colours lie in the shapes. */
-const PAINT = keep(new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+export const PAINT = keep(new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
 const plain = (m) => m === MC[`#${m.color?.getHexString()}`] || m === PAINT;
 
 /**

@@ -279,6 +279,22 @@ describe("the bank", () => {
   });
 });
 
+describe("silver", () => {
+  it("belongs to the character that has it, stays when the game is closed, and no visitor sees it", async () => {
+    arrive("ISLAND-PLAYER-FOREST-0001f", "first");
+    send({ e: "money", silver: 48230118, gold: 120 });
+    expect(reader.apply()).toBe(true);
+    expect(reader.apply()).toBe(false);
+    arrive("ISLAND-PLAYER-FOREST-0001b", "second");
+    send({ e: "money", silver: 5, gold: 0 });
+    reader.apply();
+    send({ e: "leave" });
+    expect(S.chars.map((c: any) => c.money)).toEqual([{ silver: 48230118, gold: 120, at: NOW }, { silver: 5, gold: 0, at: NOW }]);
+    const { publicPlan } = await load("../../../api/_lib/islandPlan.js");
+    expect(JSON.stringify(publicPlan(state.plan()))).not.toMatch(/money|48230118/);
+  });
+});
+
 describe("characters", () => {
   it("keep their own islands", () => {
     P.Lymhurst.farm[5] = { type: "farm", k: "BEAN" };

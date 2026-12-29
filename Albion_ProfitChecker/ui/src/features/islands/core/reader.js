@@ -1,11 +1,11 @@
 // What our Windows program (reader/ in the repo) tells about the player's
 // own island while they play, and how that becomes the plan: level, buildings, plants, animals,
-// laborers, harvest times and chests. The game only tells what is near the player, so an island fills
+// laborers, harvest times, chests and the character's silver. The game only tells what is near the player, so an island fills
 // up while they walk; what was not seen yet stays as it was planned.
 import { LAB, LIVE, MAPS, PETS, PSIZE, SEEDS, STATIONS } from "./data.js";
 import { OPT, bestOf } from "./calc.js";
 import { addNames } from "./market.js";
-import { LV, P, ST, TIMERS, blankCh, chars, S, ui, withCh } from "./state.js";
+import { LV, P, ST, TIMERS, blankCh, chOf, chars, S, ui, withCh } from "./state.js";
 
 const HOUR = 3600e3;
 const JOB_H = 22;
@@ -36,7 +36,7 @@ export function hangUp() {
   clear();
 }
 function clear() {
-  Object.assign(seen, { fresh: false, focus: null, server: null, place: null, houses: [], point: null, things: new Map(), grown: new Map(), jobs: new Map(), tabs: new Map(), chests: new Map(), harvested: new Set(), log: [], changed: false });
+  Object.assign(seen, { fresh: false, focus: null, money: null, server: null, place: null, houses: [], point: null, things: new Map(), grown: new Map(), jobs: new Map(), tabs: new Map(), chests: new Map(), harvested: new Set(), log: [], changed: false });
 }
 forget();
 
@@ -71,6 +71,8 @@ const TAKE = {
     seen.place = null;
   },
   focus: (f) => (seen.focus = { now: f.now, max: f.max }),
+  /** What the character has on it, not what lies in its chests. */
+  money: (f) => (seen.money = { silver: Math.max(0, +f.silver || 0), gold: Math.max(0, +f.gold || 0), at: Date.now() }),
   houses: (f) => (seen.houses = Array.from({ length: f.at.length >> 1 }, (_, i) => [f.at[2 * i], f.at[2 * i + 1]])),
   point: (f) => (seen.point = [f.x, f.z]),
   obj: (f) => seen.things.set(f.id, { type: String(f.type), x: f.x, z: f.z }),
@@ -311,7 +313,10 @@ export function apply() {
 function write() {
   if (!seen.place?.city) return false;
   const { city, level, who } = seen.place;
-  return withCh(characterFor(who), () => {
+  const owner = chOf(characterFor(who));
+  const paid = !!seen.money && seen.money.at !== owner.money?.at;
+  if (paid) owner.money = seen.money;
+  return withCh(owner.id, () => {
     const state = () => JSON.stringify([P[city], LV[city], TIMERS[city], ST[city]]);
     const before = state();
     LV[city] = level;
@@ -334,7 +339,7 @@ function write() {
       else if (start === null || (old && old.type !== spot.type)) delete timers[key];
     }
     putChests(city, addNames);
-    return state() !== before;
+    return paid || state() !== before;
   });
 }
 

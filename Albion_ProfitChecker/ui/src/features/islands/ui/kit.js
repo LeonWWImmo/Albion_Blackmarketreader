@@ -37,6 +37,32 @@ export function layer(id, className, parent = ui.root) {
   return el;
 }
 
+/**
+ * Lets the numbers in `root` run from where they were to where they are ([data-n], [data-as="short"] as 1.2M).
+ * `were` remembers them by their data-key; `wait`: ms until they start.
+ */
+export function runNumbers(root, were, wait = 0) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const el of root.querySelectorAll("[data-n]")) {
+    const { n, key, as } = el.dataset;
+    const to = +n;
+    const from = were.get(key) ?? 0;
+    const say = as === "short" ? fmt : fmtInt;
+    were.set(key, to);
+    if (calm || from === to) continue;
+    const start = performance.now() + wait;
+    const long = 1100;
+    const step = (now) => {
+      if (!el.isConnected) return;
+      const k = Math.min(1, Math.max(0, (now - start) / long));
+      el.textContent = say(from + (to - from) * (1 - (1 - k) ** 4));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = say(from);
+    requestAnimationFrame(step);
+  }
+}
+
 // ---- rows and boxes
 
 export const row = (img, name, sub, right, click = `openItem('${img}')`) =>

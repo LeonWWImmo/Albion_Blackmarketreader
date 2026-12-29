@@ -6,14 +6,15 @@ import { P, S, pos, unlocked } from "../core/state.js";
 import { islandReady, selectSpot } from "../ui/app.js";
 import { houseName } from "../ui/guild.js";
 import { heatOf } from "../ui/view.js";
-import { CHIM, E, GC, INN, LANT, PICK, SP, bake, box, freeTree, gBox, hitBox, keep, mat, mesh, prism, rnd } from "./base.js";
+import { CHIM, E, FLAGS, GC, INN, LANT, PICK, SP, bake, box, freeTree, gBox, hitBox, keep, mat, mesh, prism, rnd } from "./base.js";
 import { DS, flyHouse, flyTo } from "./camera.js";
 import { bankPile, popIn, rankStand } from "./effects.js";
 import { hallBuild } from "./hall.js";
+import { house } from "./houses.js";
 import { wake } from "./index.js";
 import { islesSync } from "./isles.js";
 import { mkLabel } from "./labels.js";
-import { ANI, aniKey, animal, fence, house, laborerFig, plant, station } from "./models.js";
+import { ANI, aniKey, animal, fence, laborerFig, plant, station } from "./models.js";
 import { dropRoom, treesBack } from "./rooms.js";
 import { buildWorld, hAt, wx, wz } from "./world.js";
 
@@ -53,7 +54,7 @@ function dropSpot(o) {
   o.lab.remove();
   PICK.splice(PICK.indexOf(o.hit), 1);
   o.g.traverse((x) => {
-    for (const list of [CHIM, LANT]) {
+    for (const list of [CHIM, FLAGS, LANT]) {
       const i = list.indexOf(x);
       if (i >= 0) list.splice(i, 1);
     }
@@ -264,7 +265,7 @@ export function spotModel(kind, i) {
   if (p.type === "house") {
     g.add(box(s, 2.4, s, "#9a8c80", 0, -1.1, 0));
     g.add(box(s - 1.4, 0.3, s - 1.4, "#86594a", 0, 0.2, 0));
-    const h = house(p, s);
+    const h = house(p);
     h.scale.setScalar(s / 13);
     g.add(h);
     u.house = h;

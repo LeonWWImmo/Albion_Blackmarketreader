@@ -38,4 +38,17 @@ export function closeStage(id) {
   before = null;
   onStage();
 }
+/** Fills a page: the room (a 3D scene, `load` opens it in the element) and on it what `draw` writes into .wd9. Resolves to the room, null without one. */
+export async function furnish(el, load) {
+  el.innerHTML = '<div class="room9" aria-hidden="true"></div><div class="wd9"></div>';
+  const host = el.firstChild;
+  let room = null;
+  try {
+    room = await load(host);
+  } catch (error) {
+    console.warn("Islands:", error);
+  }
+  if (!room) el.classList.add("flat");
+  return el.id ? room : null; // closed in the meantime
+}
 export const staged = () => !!$(".stg9:not(.off)");

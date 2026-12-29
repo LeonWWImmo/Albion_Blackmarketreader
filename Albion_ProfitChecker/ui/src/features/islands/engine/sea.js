@@ -7,7 +7,7 @@ import { flyRaw, flyTo, orbitAt, panelWidth, phone, resetCam } from "./camera.js
 import { LAND_LIMITS, wake } from "./index.js";
 import { aim, ray, showCard } from "./input.js";
 import { CL, sunLight } from "./light.js";
-import { ROOF } from "./models.js";
+import { ROOF } from "./houses.js";
 import { skyDome } from "./sky.js";
 import { groundColors, groundTypes, paintTerrain } from "./terrain.js";
 import { SHALLOW, depthByte, rasterField, seaDisc, waterOf } from "./world.js";
@@ -313,7 +313,7 @@ export function seaSet(d) {
       g.scale.setScalar(w);
       if (s.t === "house") {
         g.add(box(0.8, 0.62, 0.8, "#e6dac2", 0, 0.3, 0));
-        const r = prism(1, 0.5, 0.96, ROOF[(s.l || 6) - 1]);
+        const r = prism(1, 0.5, 0.96, ROOF[s.l] ?? ROOF[6]);
         r.position.y = 0.6;
         g.add(r);
       } else {

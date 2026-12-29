@@ -129,9 +129,17 @@ const CHECKS = [
     want: ["island mine", "focus 12346 of 30000"]
   },
   {
+    name: "the player's own silver and gold, and nobody else's",
+    lines(a, b) {
+      const money = (id, silver) => event(81, { 0: id, 1: silver });
+      return [a.say(home), b.say(join_(HOME, { 33: 48230118_0000, 34: 120_0000 })), b.say(money(5, 48230118_0000)), b.say(money(6, 99_0000)), b.say(money(5, 47000000_5000))];
+    },
+    want: ["island mine", "money 48230118 120", "money 47000000 120"]
+  },
+  {
     name: "somebody else's island: nothing is read",
     lines(a, b) {
-      return [a.say(zone(HOME, "ISLAND-PLAYER-FOREST-0001f", "Another")), b.say(join_(HOME)), b.say(thing(10, "T5_PLAYERHOUSE", 100, 90))];
+      return [a.say(zone(HOME, "ISLAND-PLAYER-FOREST-0001f", "Another")), b.say(join_(HOME, { 33: 10_0000 })), b.say(event(81, { 0: 5, 1: 20_0000 })), b.say(thing(10, "T5_PLAYERHOUSE", 100, 90))];
     },
     want: ["island other"]
   }
@@ -144,6 +152,7 @@ function short(line) {
   if (f.e === "obj") return `obj ${f.type}`;
   if (f.e === "chest") return `chest ${f.items.map(([i, n]) => `${i}x${n}`).join(" ")}`;
   if (f.e === "lab") return `lab ${Object.keys(f.t)} ${f.j}`;
+  if (f.e === "money") return `money ${f.silver} ${f.gold}`;
   if (f.e === "focus") return `focus ${f.now} of ${f.max}`;
   return f.e;
 }

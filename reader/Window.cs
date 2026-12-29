@@ -311,7 +311,7 @@ namespace IslandReader
             Fill(g, box, 14, Card);
             Outline(g, box, 14, Accent);
             Write(g, origin.Replace("https://", ""), box.X + 18, box.Y + 18, 16, Bright, true);
-            float y = Lines(g, "It gets the buildings, plants, animals, laborers and opened chests of your own island. No chat, no names, no other players.", Pad, 326, W - 2 * Pad, 15, Muted);
+            float y = Lines(g, "It gets the buildings, plants, animals, laborers and opened chests of your own island, and your silver. No chat, no names, no other players.", Pad, 326, W - 2 * Pad, 15, Muted);
             Lines(g, "It ends when you quit this program.", Pad, y + 12, W - 2 * Pad, 15, Muted);
             Button(g, "Allow", new RectangleF(Pad, 446, W - 2 * Pad, 50), true, () => Answer(true));
             Button(g, "Not now", new RectangleF(Pad, 508, W - 2 * Pad, 50), false, () => Answer(false));

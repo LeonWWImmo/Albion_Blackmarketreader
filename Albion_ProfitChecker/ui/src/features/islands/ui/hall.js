@@ -1,14 +1,14 @@
-// Battle trophies: a page of its own over the island with one kill large and the others below it, the
-// player's own or the best of everybody; linking a character; the pictures that hang on the island in 3D.
+// Battle trophies: a hall of honour over the island (engine/gallery.js) where the light falls on one kill and
+// the others hang beside it and in a list below, the player's own or the best of everybody; linking a character; the pictures that hang on the island in 3D.
 import { api, signedIn } from "../core/api.js";
 import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
 import { inGuild, is3dOn, ui } from "../core/state.js";
 import { EXAMPLES, TIERS, loadTrophies, tierOf, trophies, unlinkFighter, verifyFighter, watchTrophies, withOwn } from "../core/trophies.js";
 import { register } from "./actions.js";
 import { renderIns } from "./app.js";
-import { $, inf, later, more, toast } from "./kit.js";
+import { $, inf, later, more, runNumbers, toast } from "./kit.js";
 import { REGION, onReader, readerSays } from "./live.js";
-import { closeStage, openStage } from "./stage.js";
+import { closeStage, furnish, openStage } from "./stage.js";
 import { finderHTML, watchFinder } from "./who.js";
 
 /** What is open: "mine" or "top"; the kill shown large (its number); the ranking's range, lists and when they came; the example on the island; whether another character is being linked. */
@@ -67,15 +67,17 @@ const sync3d = () => is3dOn() && ui.view.sync();
 /** Behind the name of a character our program saw on its own island. */
 const SURE = ' <span class="ms ok9" title="Confirmed with the game">check</span>';
 const tierDot = (tier) => `<i class="td9" style="background:${tier.color}"></i>`;
-/** One kill as large as the page allows: who, how much, with what. */
-function heroHTML(kill, place) {
+/** What hangs over the plinth: the weapon it was done with. */
+const weaponImg = (kill) => (kill.killer.w ? `<img src="${icon(esc(kill.killer.w), 217)}" alt="">` : '<span class="ms">swords</span>');
+/** The kill the light falls on: who, how much, with what. */
+function heroHTML(kill, i, n) {
   const tier = tierOf(kill);
   const mine = view.tab === "mine";
   const you = mine && !ui.visit;
   const who = you ? "You beat" : `${esc(kill.killer.n)}${kill.killer.sure ? SURE : ""} beat`;
   const facts = [
-    [fmtInt(kill.fame), "Kill fame"],
-    [kill.worth ? fmt(kill.worth) : "–", "Silver destroyed"],
+    [`<span data-n="${+kill.fame}" data-key="fame">${fmtInt(kill.fame)}</span>`, "Kill fame"],
+    [kill.worth ? `<span data-n="${+kill.worth}" data-key="worth" data-as="short">${fmt(kill.worth)}</span>` : "–", "Silver destroyed"],
     [kill.group > 1 ? `${kill.group} players` : "Solo", "Fought"],
     [`${fmtInt(kill.killer.ip)}<i> vs ${fmtInt(kill.victim.ip)}</i>`, "Item power"]
   ];
@@ -83,12 +85,14 @@ function heroHTML(kill, place) {
     kill.eid > 0 ? `<a class="btn" href="https://albiononline.com/killboard/kill/${+kill.eid}" target="_blank" rel="noopener">Open on the killboard</a>` : "",
     kill.isle && !you && !ui.visit ? `<button class="btn" data-click="closeHall();visitIsland('${esc(kill.isle)}')">Visit ${esc(kill.killer.n)}'s island</button>` : ""
   ].join("");
-  const weapon = kill.killer.w ? `<img src="${icon(esc(kill.killer.w), 217)}" alt="">` : '<span class="ms">swords</span>';
+  const step = (by, name, sign, off) => `<button class="nx9 ${by < 0 ? "l" : "r"}" data-click="nextKill(${by})" aria-label="${name}" ${off ? "disabled" : ""}><span class="ms">${sign}</span></button>`;
   return `<section class="hr9" style="--tier:${tier.color}" data-eid="${+kill.eid}">
-    <div class="hr9-w">${weapon}</div>
-    <div class="hr9-t"><small>${tier.name}<i>${kill.eid < 0 ? "Example" : place}</i></small><p>${who}</p><h3>${esc(kill.victim.n)}</h3><p>${[kill.victim.g && esc(kill.victim.g), kill.eid < 0 ? "" : day(kill)].filter(Boolean).join(", ")}</p>
-      <dl>${facts.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join("")}</dl></div>
-    <div class="hr9-g"><small>What ${esc(kill.victim.n)} wore</small><div>${kill.gear.map((id) => `<img src="${icon(esc(id), 96)}" alt="" loading="lazy">`).join("")}</div>${links ? `<nav>${links}</nav>` : ""}</div>
+    ${n > 1 ? step(-1, "The one before", "arrow_back", !i) + step(1, "The next one", "arrow_forward", i === n - 1) : ""}
+    <div class="hr9-w">${weaponImg(kill)}</div>
+    <div class="hr9-t"><small>${tier.name}<i>${kill.eid < 0 ? "Example" : `#${i + 1} of ${n}`}</i></small><p>${who}</p><h3>${esc(kill.victim.n)}</h3><p>${[kill.victim.g && esc(kill.victim.g), kill.eid < 0 ? "" : day(kill)].filter(Boolean).join(", ")}</p></div>
+    <dl>${facts.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join("")}</dl>
+    <div class="hr9-g"><small>What ${esc(kill.victim.n)} wore</small><div>${kill.gear.map((id) => `<img src="${icon(esc(id), 96)}" alt="" loading="lazy">`).join("")}</div></div>
+    ${links ? `<nav>${links}</nav>` : ""}
   </section>`;
 }
 function trophyCard(kill, i) {
@@ -143,7 +147,7 @@ function patience() {
 }
 const hero = () => {
   const kill = shownKill();
-  return kill ? heroHTML(kill, `#${listed().indexOf(kill) + 1} of ${listed().length}`) : "";
+  return kill ? heroHTML(kill, listed().indexOf(kill), listed().length) : "";
 };
 function mineHTML() {
   if (ui.visit) return own().length ? hero() + counts(own()) + grid(own()) : '<div class="no9">No trophies here yet.</div>';
@@ -151,7 +155,7 @@ function mineHTML() {
   if (linking) return `<div class="no9" role="status"><b>Getting the kills of ${esc(linking)}</b>Straight from Albion's killboard<div class="red9"><b>One moment.</b> This can take up to a minute. You can close this, it goes on by itself.</div></div>`;
   if (signedIn() && !known) return `<div class="no9 ${error ? "wrn" : ""}">${error ? esc(error) : "Loading"}</div>`;
   if (fighter && !view.change)
-    return `${fighterHTML()}${kills.length ? hero() + counts(kills) + grid(kills) : `<div class="no9">${fighter.checked ? "No kills in the last two months." : "Waiting for Albion's killboard."}</div>`}<div class="red9" role="status">${patience()}</div>${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
+    return `${kills.length ? hero() : ""}${fighterHTML()}${kills.length ? counts(kills) + grid(kills) : `<div class="no9">${fighter.checked ? "No kills in the last two months." : "Waiting for Albion's killboard."}</div>`}<div class="red9" role="status">${patience()}</div>${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
   if (view.change) return linkForm();
   return `${hero()}${linkForm()}<div class="ex9"><span>Made-up kills, to show how it looks. Yours take their place.</span>${is3dOn() ? `<button class="tl8" data-click="hallExample(${!view.example})">${view.example ? "Take the examples down" : "Show them on my island"}</button>` : ""}</div>${grid(EXAMPLES)}${more("How it works", HELP)}`;
 }
@@ -164,22 +168,41 @@ function topHTML() {
   const now = shownKill();
   const lines = rows.map((k, i) => `<button class="ln tk9 ${k.killer.n === me ? "me" : ""} ${k === now ? "on" : ""}" style="--tier:${tierOf(k).color}" data-click="openKill(${+k.eid})"><span class="num rt">${i + 1}</span><img src="${icon(esc(k.killer.w || k.gear[0] || "T4_MAIN_SWORD"), 64)}" alt="" loading="lazy"><span class="tx"><b>${esc(k.killer.n)}${k.killer.sure ? SURE : ""}</b><small>beat ${esc(k.victim.n)}, ${day(k)}</small></span><b class="num">${fmt(k.fame)}</b></button>`);
   const none = view.range === "week" ? `Nobody has a kill in the last 7 days yet.<button class="btn" data-click="topRange('all')">Show all time</button>` : "Nobody is in here yet. Link your character under My trophies and be the first.";
-  return `${range}${rows.length ? `${hero()}<div class="tl9b">${lines.join("")}</div>` : `<div class="no9">${none}</div>`}<div class="ex9"><span>Kills of players who linked their character here, by kill fame.${me ? " Yours are in as soon as they are under My trophies." : ""}</span></div>`;
+  return `${rows.length ? `${hero()}${range}<div class="tl9b">${lines.join("")}</div>` : `${range}<div class="no9">${none}</div>`}<div class="ex9"><span>Kills of players who linked their character here, by kill fame.${me ? " Yours are in as soon as they are under My trophies." : ""}</span></div>`;
 }
 
-/** The kill that is large now: its entrance only plays when it changes. */
+/** The kill in the light now: its entrance only plays when it changes. */
 let stood = null;
+/** The hall in 3D (engine/gallery.js); null while it loads and without WebGL. */
+let room = null;
+const numbers = new Map();
+/** A weapon over its plinth; a click walks to it. */
+function hung(kill) {
+  const b = document.createElement("button");
+  b.className = "wp9";
+  b.tabIndex = -1; // the arrows and the list below do the same
+  b.dataset.click = `openKill(${+kill.eid})`;
+  b.innerHTML = weaponImg(kill);
+  return b;
+}
+/** Without a kill in the light (loading, linking another character) the niches are empty. */
+function walkTo() {
+  const list = $("#hall9 .hr9") ? listed() : [];
+  room?.show(list.map((k) => ({ key: String(k.eid), color: tierOf(k).color, node: () => hung(k) })), list.indexOf(shownKill()));
+}
 function drawHall() {
   const el = $("#hall9");
   if (!el) return;
   const { scrollTop } = el;
   const tabs = ui.visit ? "" : `<div class="seg" role="tablist">${[["mine", "My trophies"], ["top", "Best kills"]].map(([k, l]) => `<button role="tab" aria-selected="${view.tab === k}" class="${view.tab === k ? "on" : ""}" data-click="hallTab('${k}')">${l}</button>`).join("")}</div>`;
-  el.innerHTML = `<button class="cl9" data-click="closeHall()" aria-label="Close"><span class="ms">close</span></button>
+  el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeHall()" aria-label="Close"><span class="ms">close</span></button>
     <div class="hl9"><header><div><h2>Battle trophies</h2><small>${ui.visit ? `The best kills of ${esc(ui.visit.d.n)}` : "Straight from Albion's killboard"}</small></div>${tabs}</header>${ui.visit || view.tab === "mine" ? mineHTML() : topHTML()}</div>`;
   const large = $("#hall9 .hr9");
   el.style.setProperty("--tier", large?.style.getPropertyValue("--tier") || "transparent");
   large?.classList.toggle("in", large.dataset.eid !== stood);
+  if (large && large.dataset.eid !== stood) runNumbers(large, numbers, el.classList.contains("enter") ? 1500 : 200);
   stood = large?.dataset.eid ?? null;
+  walkTo();
   el.scrollTop = scrollTop;
 }
 const open = () => !!$("#hall9");
@@ -198,11 +221,23 @@ export function openHall(focus) {
   Object.assign(view, { change: false, eid: focus ? +focus : null });
   if (focus) view.tab = "mine";
   stood = null;
-  if (!open()) openStage("hall9", "Battle trophies", { full: true });
+  if (!open()) {
+    numbers.clear();
+    const el = openStage("hall9", "Battle trophies", { full: true });
+    el.classList.add("enter");
+    later(() => el.classList.remove("enter"), 3200);
+    void furnish(el, async (host) => (await import("../engine/gallery.js")).openGallery(host)).then((made) => {
+      room = made;
+      walkTo();
+    });
+  }
   drawHall();
   if (view.tab === "top") void loadTop();
 }
-export const closeHall = () => closeStage("hall9");
+export function closeHall() {
+  room = null;
+  closeStage("hall9");
+}
 /** Loads the ranking, again when the one there is old. A quiet week shows all time instead of an empty page. */
 async function loadTop() {
   const { range } = view;
@@ -278,6 +313,11 @@ async function confirmMe() {
     tried = ""; // the next word from the game tries again
   }
 }
+/** The program said something new. */
+function heard() {
+  refresh();
+  void confirmMe();
+}
 /** Resolves once the server said who is linked (or did not answer). */
 export function startHall() {
   watchTrophies(news);
@@ -288,13 +328,11 @@ export function startHall() {
     }
     refresh();
   });
-  onReader(() => {
-    refresh();
-    void confirmMe();
-  });
+  onReader(heard);
   return loadTrophies();
 }
 export function resetHall() {
+  room = null;
   Object.assign(view, structuredClone(FRESH));
   tried = "";
   drawn.clear();
@@ -304,6 +342,7 @@ register({
   openHall: () => openHall(),
   closeHall,
   openKill,
+  nextKill: (by) => void stepKill(by),
   hallTab(tab) {
     Object.assign(view, { tab, eid: null });
     drawHall();
