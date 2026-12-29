@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import type { Plugin, Rollup } from "vite";
-import { packDays, packDeals, readRows, type Packed } from "./src/features/dashboard/pack";
+import { packDays, packDeals, packItems, readRows, type Packed } from "./src/features/dashboard/pack";
 import { REGIONS, blackMarketResultsFiles } from "./src/shared/region/regions";
 
 const PUBLIC = new URL("public/", import.meta.url);
@@ -11,13 +11,15 @@ const read = (file: string) => readFile(new URL(file, PUBLIC), "utf8");
 
 /**
  * public/data/flipper-<region>.json (deals, the last month's average, the prices' time) and
- * flipper-days-<region>.json (a year of averages, loaded with the chart), from the daily data.
+ * flipper-days-<region>.json (a year of averages, loaded with the chart), from the daily data; and
+ * flipper-items.json (every item's name, loaded with live prices).
  */
 async function writeData() {
   const index = JSON.parse(await read("data/items-index.json")) as [string, string, string][];
   const slugs = new Map(index.map(([id, , slug]) => [id, slug]));
   const history = JSON.parse(await read("avg-profit-history.json"));
   const pictures = new Set(await readdir(new URL("itemicons/deals/", PUBLIC)).catch(() => []));
+  await writeFile(new URL("data/flipper-items.json", PUBLIC), JSON.stringify(packItems(slugs)));
   await Promise.all(
     REGIONS.map(async ({ id }) => {
       const files = await Promise.all(blackMarketResultsFiles(id).map(read));

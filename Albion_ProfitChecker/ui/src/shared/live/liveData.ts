@@ -36,6 +36,8 @@ export type LiveStatus =
 export const BLACK_MARKET = "Black Market";
 /** A live price older than this counts as missing: AODP keeps orders long after they are gone. */
 export const LIVE_MAX_AGE_MIN = 24 * 60;
+/** The job runs every 30 minutes; a little later the next snapshot is there. */
+const NEXT_AFTER_MIN = 32;
 /** A loaded snapshot is used this long before it is asked for again (a new one comes every 30 min). */
 const KEEP_MS = 5 * 60_000;
 
@@ -217,8 +219,9 @@ const denied = (status: LiveStatus) => status.kind === "guest" || status.kind ==
  * The tool's price mode (remembered per tool) and, outside daily, the snapshot. `active` is the
  * mode that applies: daily while the snapshot is not there (signed out, no premium, loading).
  * Without access the switch stays on daily and the status says why (sign in / premium).
+ * `refresh`: an open page fetches the next snapshot by itself (not for tools with prices typed by hand).
  */
-export function useLiveMode(tool: string, region: string) {
+export function useLiveMode(tool: string, region: string, { refresh = false } = {}) {
   const [mode, setModeState] = useState<LiveMode>(() => storedMode(tool));
   const [status, setStatus] = useState<LiveStatus>({ kind: "off" });
   // the latest click: an older click's answer must not move the switch
@@ -285,5 +288,20 @@ export function useLiveMode(tool: string, region: string) {
   );
 
   const snap = status.kind === "ok" ? status.snap : null;
+  const pricesAt = snap?.pricesAt;
+  useEffect(() => {
+    if (!refresh || !pricesAt || mode === "daily") return;
+    let alive = true;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || nowMinute() - Date.parse(pricesAt) / 60000 <= NEXT_AFTER_MIN) return;
+      // what is on screen stays until there is something newer
+      void loadLive(region).then((next) => alive && next.kind === "ok" && next.snap.pricesAt !== pricesAt && setStatus(next));
+    }, 60_000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [refresh, pricesAt, mode, region]);
+
   return { mode, setMode, status, snap, active: snap ? mode : ("daily" as LiveMode) };
 }

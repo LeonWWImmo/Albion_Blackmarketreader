@@ -1,6 +1,6 @@
 // Premium subscription (Stripe), client side: the status, checkout and portal come from /api/billing (the
 // server decides; nothing here unlocks anything). Premium data itself is guarded by the database.
-import { createAuthService, type AuthService } from "@shared/auth/authService";
+import type { AuthService } from "@shared/auth/authService";
 
 export * from "./visible";
 
@@ -18,14 +18,18 @@ export type PremiumStatus = {
   manage: boolean;
 };
 
-let auth: AuthService | null = null;
+let auth: Promise<AuthService> | null = null;
 
 /** The confirmed sign-in's access token for our own APIs, or null. */
 export async function accessToken(): Promise<string | null> {
   const cfg = window.env;
   if (!cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) return null;
-  auth ??= createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY });
-  const session = await auth.getSession().catch(() => null);
+  const config = { supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY };
+  // the sign-in code is large: only loaded when somebody asks for premium data
+  auth ??= import("@shared/auth/authService").then(({ createAuthService }) => createAuthService(config));
+  const session = await auth.then((service) => service.getSession()).catch(() => {
+    return null;
+  });
   return session?.user?.email_confirmed_at ? session.access_token : null;
 }
 

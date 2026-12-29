@@ -54,10 +54,10 @@ const FEATURES: Feature[] = [
   },
   {
     key: "craft",
-    title: "Live crafting",
-    line: "All four calculators on live prices, each price marked live or daily.",
-    points: ["Crafting and BM Crafter", "Refining and Food & Potion", "Live, or live filled with daily"],
-    where: "Calculators",
+    title: "Live prices",
+    line: "All four calculators and the Blackmarket Flipper on live prices, each price marked live or daily.",
+    points: ["Crafting, BM Crafter, Refining and Food & Potion", "Blackmarket Flipper: the deals as they stand now", "Live, or live filled with daily"],
+    where: "Calculators, Blackmarket Flipper",
     hue: "255, 214, 130"
   },
   {

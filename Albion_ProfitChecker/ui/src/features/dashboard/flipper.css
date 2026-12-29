@@ -1,19 +1,9 @@
 /* The Blackmarket Flipper (/dashboard): the bar with view, order and filters, and under it one framed
    board with the six cities. The header above is the one of every tool (toolNav.css).
 
-   City colours: every city is one hue on the same scale. Lightness and saturation are equal for all of
-   them, only --h (and --c for Fort Sterling, which is silver) differs, so no city shouts and the six
-   read as one set. --tone draws the crest, the pot and the best profit; --wash and --lit are the
+   City colours (shared/theme/cityColors.css): --tone draws the crest, the pot and the best profit; --wash and --lit are the
    panel's ground, closed and open. The open city is on <body> too (DashboardPage): its hue lights the
    page's ground, which runs through under the closed side rail. */
-[data-city] { --c: 1; }
-[data-city="Lymhurst"] { --h: 152; }
-[data-city="Martlock"] { --h: 250; }
-[data-city="Fort Sterling"] { --h: 240; --c: 0.16; }
-[data-city="Thetford"] { --h: 312; }
-[data-city="Bridgewatch"] { --h: 72; }
-[data-city="Caerleon"] { --h: 24; }
-
 .fl,
 .fl-sheet,
 .fl-detail,
@@ -30,10 +20,10 @@
 }
 .fl,
 [data-city] {
-  --tone: oklch(0.78 calc(0.1 * var(--c, 0)) var(--h, 240));
-  --wash: oklch(0.195 calc(0.014 * var(--c, 0)) var(--h, 240));
-  --wash-up: oklch(0.225 calc(0.02 * var(--c, 0)) var(--h, 240));
-  --lit: oklch(0.238 calc(0.024 * var(--c, 0)) var(--h, 240));
+  --tone: oklch(0.78 calc(0.1 * var(--city-c, 0)) var(--city-h, 240));
+  --wash: oklch(0.195 calc(0.014 * var(--city-c, 0)) var(--city-h, 240));
+  --wash-up: oklch(0.225 calc(0.02 * var(--city-c, 0)) var(--city-h, 240));
+  --lit: oklch(0.238 calc(0.024 * var(--city-c, 0)) var(--city-h, 240));
 }
 .fl {
   position: relative;
@@ -73,7 +63,7 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-color: oklch(0.158 calc(0.018 * var(--c, 0)) var(--h, 240));
+  background-color: oklch(0.158 calc(0.018 * var(--city-c, 0)) var(--city-h, 240));
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.5s ease, background-color 0s 0.5s;
@@ -82,7 +72,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-color: oklch(0.5 calc(0.09 * var(--c, 0)) var(--h, 240));
+  background-color: oklch(0.5 calc(0.09 * var(--city-c, 0)) var(--city-h, 240));
   -webkit-mask-image: radial-gradient(ellipse 75% 65% at 8% 14%, rgba(0, 0, 0, 0.34), transparent 70%), radial-gradient(ellipse 60% 60% at 96% 92%, rgba(0, 0, 0, 0.2), transparent 70%);
   mask-image: radial-gradient(ellipse 75% 65% at 8% 14%, rgba(0, 0, 0, 0.34), transparent 70%), radial-gradient(ellipse 60% 60% at 96% 92%, rgba(0, 0, 0, 0.2), transparent 70%);
   transition: background-color 0s 0.5s;
@@ -93,9 +83,6 @@
 }
 [data-city] .fl-glow::before {
   transition: background-color 0.5s ease;
-}
-body[data-city] {
-  --rail-ground: oklch(0.18 calc(0.018 * var(--c)) var(--h));
 }
 
 /* ---------- the bar ---------- */
@@ -231,6 +218,47 @@ body[data-city] {
 }
 .fl-filters .fl-reset:hover {
   text-decoration-color: currentColor;
+}
+
+/* ---------- live prices: the switch of the other tools (LiveModeSwitch), on one line ---------- */
+.fl-bar .lv-switch {
+  gap: 4px 10px;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 3px 12px 3px 12px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.fl-bar .lv-title {
+  flex-basis: auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.fl-bar .lv-seg {
+  margin-right: -9px;
+  padding: 2px;
+  border: 0;
+  border-radius: 8px;
+}
+.fl .lv-seg button {
+  padding: 3px 9px;
+  font-size: 12.5px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.fl-bar .lv-status:empty {
+  display: none;
+}
+.fl-bar .lv-status {
+  margin-left: 9px;
+}
+.fl-facts dd small {
+  margin-left: 8px;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 /* ---------- average profit ---------- */
@@ -1056,11 +1084,11 @@ body[data-city] {
   }
 }
 
-/* two lines: view, order and average profit, then the filters */
-@media (min-width: 641px) and (max-width: 1500px) {
+/* two lines: view, order and live prices, then the filters and the average profit */
+@media (min-width: 641px) {
+  /* as wide as a line without the average profit: never beside what stands above */
   .fl-filters {
-    order: 3;
-    width: 100%;
+    flex: 1 1 calc(100% - 230px);
   }
 }
 @media (min-width: 641px) and (max-width: 900px) {
@@ -1142,6 +1170,24 @@ body[data-city] {
   }
   .fl-bar > .fl-pick:nth-child(2) button {
     flex: 1;
+  }
+  .fl-bar .lv-switch {
+    order: 2;
+    width: 100%;
+    padding: 8px 12px 10px;
+  }
+  .fl-bar .lv-seg {
+    width: 100%;
+    margin: 0;
+  }
+  .fl .lv-seg button {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+  .fl-bar .lv-status {
+    margin-left: 0;
   }
   .fl-filters {
     flex-direction: column;

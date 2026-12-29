@@ -12,6 +12,8 @@ export const TIER_NAMES: Record<string, string> = { 4: "Adept's", 5: "Expert's",
 export type PackedRow = number[];
 /** name, the end of its page's address in the Price Checker ("" when it has none), rows */
 export type PackedKind = [string, string, ...PackedRow[]];
+/** public/data/flipper-items.json: kind -> name, end of its page's address */
+export type PackedItems = Record<string, [string, string]>;
 export type PackedDays = {
   /** the last day; the lists end with it */
   to: string;
@@ -43,6 +45,25 @@ export function readRows(text: string): unknown[] {
   return start < 0 || end <= start ? [] : (JSON.parse(text.slice(start, end + 1)) as unknown[]);
 }
 
+/** Every tier's page is "<tier name>-<kind>": the end of that address, "" for an item that breaks the rule. */
+function slugEnd(tier: string, slug = ""): string {
+  const prefix = `${TIER_NAMES[tier]?.toLowerCase().replace("'", "")}-`;
+  return slug.startsWith(prefix) ? slug.slice(prefix.length) : "";
+}
+
+/** Every kind of item with a tier from 4 to 8, from the Price Checker's list. */
+export function packItems(slugs: Map<string, string>): PackedItems {
+  const items: PackedItems = {};
+  for (const [id, slug] of slugs) {
+    const [, tier, kind] = id.match(/^T([4-8])_([^@]+)$/) ?? [];
+    if (!kind) continue;
+    const end = slugEnd(tier, slug);
+    const entry = (items[kind] ??= [itemName(id), end]);
+    if (entry[1] !== end) entry[1] = "";
+  }
+  return items;
+}
+
 export function packDeals(rows: unknown[], slugs: Map<string, string>): Pick<Packed, "span" | "kinds"> {
   const kinds: Record<string, PackedKind> = {};
   const seen = new Set<string>();
@@ -56,10 +77,7 @@ export function packDeals(rows: unknown[], slugs: Map<string, string>): Pick<Pac
     seen.add(`${city}|${id}`);
     const [buy, sell, sold] = [row[2], row[3], row[4]].map((value) => Number(value) || 0);
     if (row[6]) span = String(row[6]);
-    const slug = slugs.get(id.split("@")[0]) ?? "";
-    const prefix = `${TIER_NAMES[tier]?.toLowerCase().replace("'", "")}-`;
-    // every tier's page is "<tier name>-<kind>"; an item that breaks the rule gets no link
-    const end = slug.startsWith(prefix) ? slug.slice(prefix.length) : "";
+    const end = slugEnd(tier, slugs.get(id.split("@")[0]));
     const entry = (kinds[kind] ??= [itemName(id), end]);
     if (entry[1] !== end) entry[1] = "";
     const level = Number(tier) * 10 + Number(enchant);

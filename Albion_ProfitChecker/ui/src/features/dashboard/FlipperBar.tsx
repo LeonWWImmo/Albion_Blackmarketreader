@@ -35,6 +35,8 @@ type BarProps = {
   onFilters: (change: Partial<FilterText>) => void;
   /** set when a filter or the search hides deals */
   onReset: (() => void) | null;
+  /** the switch between daily and live prices */
+  live: ReactNode;
   /** the average profit, at the end of the line */
   children: ReactNode;
 };
@@ -58,7 +60,7 @@ function Tiers({ value, onChange }: { value: string[]; onChange: (tiers: string[
   );
 }
 
-export function FlipperBar({ byCity, onView, sort, onSort, filters, onFilters, onReset, children }: BarProps) {
+export function FlipperBar({ byCity, onView, sort, onSort, filters, onFilters, onReset, live, children }: BarProps) {
   return (
     <div className="fl-bar">
       <Pick label="View" value={byCity ? "city" : "all"} options={[["city", "By city"], ["all", "All cities"]]} onPick={(view) => onView(view === "city")} />
@@ -67,6 +69,7 @@ export function FlipperBar({ byCity, onView, sort, onSort, filters, onFilters, o
           What stands on top: the most silver per item, the most profit for the silver you spend, or what the Black Market buys the most of. Deals whose price is probably not real come last.
         </InfoTip>
       </Pick>
+      {live}
       <ResponsiveFilters accent="#d7dde5">
         <div className="fl-filters">
           <Tiers value={filters.tiers} onChange={(tiers) => onFilters({ tiers })} />

@@ -1,8 +1,9 @@
 // The Blackmarket Flipper's numbers: reading the packed deals, filters, order, what lies in the pot and
 // the average profit per day. No React here (deals.test.ts).
 import { itemIcon } from "@shared/assets/assets";
+import type { PriceSource } from "@shared/live/liveData";
 import type { RegionId } from "@shared/region/regions";
-import { CITIES, TIER_NAMES, type City, type Packed, type PackedDays, type PackedRow } from "./pack";
+import { CITIES, TIER_NAMES, type City, type Packed, type PackedDays, type PackedItems, type PackedRow } from "./pack";
 
 export { CITIES, type City };
 export type Sort = "silver" | "percent" | "sold";
@@ -33,8 +34,10 @@ export type Deal = {
   page: string | null;
   /** we have a small picture of it (scripts/flipper-icons.mjs) */
   picture: boolean;
-  /** the Black Market price is 20 times the city's or more: probably not real */
+  /** the Black Market price is many times the city's: probably not real */
   suspect: boolean;
+  /** on live prices (liveDeals.ts): where both prices come from and when the live ones were seen (minutes since 1970) */
+  from?: { buy: PriceSource; sell: PriceSource; buyAt: number | null; sellAt: number | null };
 };
 
 export type Filters = {
@@ -48,6 +51,34 @@ export type Filters = {
 
 const lower = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
 
+type DealParts = Pick<Deal, "name" | "enchant" | "city" | "buy" | "sell" | "sold" | "picture"> & {
+  /** the id without tier and enchantment */
+  kind: string;
+  /** the end of its page's address in the Price Checker, "" when it has none */
+  slug: string;
+  tier: number;
+  /** a Black Market price this many times the city's is probably not real */
+  suspectFrom?: number;
+};
+
+export function makeDeal({ kind, slug, tier, suspectFrom = 20, ...deal }: DealParts): Deal {
+  const { name, enchant, city, buy, sell } = deal;
+  const id = `T${tier}_${kind}${enchant ? `@${enchant}` : ""}`;
+  const tierName = TIER_NAMES[tier] ?? "";
+  return {
+    ...deal,
+    key: `${city}|${id}`,
+    id,
+    fullName: `${tierName} ${name}`.trim(),
+    tier: `T${tier}`,
+    level: `${tier}.${enchant}`,
+    gain: sell - buy,
+    percent: buy > 0 ? (sell / buy - 1) * 100 : 0,
+    page: slug ? `/prices/${tierName.toLowerCase().replace("'", "")}-${slug}${enchant ? `?e=${enchant}` : ""}` : null,
+    suspect: buy > 0 && sell >= suspectFrom * buy
+  };
+}
+
 /** The deals of a packed file (pack.ts). */
 export function unpack({ kinds, bare }: Pick<Packed, "kinds" | "bare">): Deal[] {
   const without = new Set(bare);
@@ -55,31 +86,10 @@ export function unpack({ kinds, bare }: Pick<Packed, "kinds" | "bare">): Deal[] 
     (rows as PackedRow[]).flatMap(([level, sell, sold, ...places]) => {
       const tier = Math.floor(level / 10);
       const enchant = level % 10;
-      const id = `T${tier}_${kind}${enchant ? `@${enchant}` : ""}`;
-      const tierName = TIER_NAMES[tier] ?? "";
-      const page = slug && `/prices/${tierName.toLowerCase().replace("'", "")}-${slug}${enchant ? `?e=${enchant}` : ""}`;
-      return Array.from({ length: places.length / 2 }, (_, i): Deal => {
-        const city = CITIES[places[2 * i]];
-        const buy = places[2 * i + 1];
-        return {
-          key: `${city}|${id}`,
-          id,
-          name,
-          fullName: `${tierName} ${name}`.trim(),
-          tier: `T${tier}`,
-          enchant,
-          level: `${tier}.${enchant}`,
-          city,
-          buy,
-          sell,
-          gain: sell - buy,
-          percent: buy > 0 ? (sell / buy - 1) * 100 : 0,
-          sold,
-          page: page || null,
-          picture: !without.has(id),
-          suspect: buy > 0 && sell >= 20 * buy
-        };
-      });
+      const picture = !without.has(`T${tier}_${kind}${enchant ? `@${enchant}` : ""}`);
+      return Array.from({ length: places.length / 2 }, (_, i) =>
+        makeDeal({ kind, name, slug, tier, enchant, city: CITIES[places[2 * i]], buy: places[2 * i + 1], sell, sold, picture })
+      );
     })
   );
 }
@@ -110,6 +120,9 @@ export async function loadToday(region: RegionId): Promise<Today> {
 
 /** A year of average profits, for the chart. */
 export const loadYear = (region: RegionId) => getJson<PackedDays>(`/data/flipper-days-${region}.json`);
+
+/** Names and pages of every item, for live deals that are not in the daily list. */
+export const loadItems = () => getJson<PackedItems>("/data/flipper-items.json");
 
 /** What a player types into a number field: "100.000", "100,000", "1,5" (null: empty or no number). */
 export function parseAmount(raw: string): number | null {

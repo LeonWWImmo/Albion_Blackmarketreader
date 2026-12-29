@@ -11,6 +11,7 @@ import { loadLive, type LiveSnapshot, type LiveStatus } from "@shared/live/liveD
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
+import { useRailCity } from "@shared/theme/useRailCity";
 import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
@@ -232,6 +233,7 @@ export function EnchantFlipperPage() {
   const { meta, layers } = useToolAccount(pathname, "enchant-flipper", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : teaser && teaser !== "failed" ? teaser.pricesAt : null);
 
   const [opts, setOpts] = useSessionState<Settings>("ef-settings-2", DEFAULTS);
+  useRailCity(opts.buyCity);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);

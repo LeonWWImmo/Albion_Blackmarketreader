@@ -105,7 +105,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
       <nav className="tool-rail-list" aria-label="Tools">
         {mark ? (
           <span
-            className={`tool-rail-mark${active.premium ? " is-premium" : ""}`}
+            className={`tool-rail-mark${active.to === "/premium" ? " is-premium" : ""}`}
             style={{ height: mark.height, transform: `translateY(${mark.top}px)` }}
             aria-hidden="true"
           />
@@ -121,7 +121,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
               ) : null}
               <Link
                 ref={on ? activeLink : undefined}
-                className={`tool-rail-link${on ? " active" : ""}${tab.premium ? " is-premium" : ""}`}
+                className={`tool-rail-link${on ? " active" : ""}`}
                 to={tab.to}
                 reloadDocument={!on && leavesDashboard(pathname)}
                 aria-current={on ? "page" : undefined}

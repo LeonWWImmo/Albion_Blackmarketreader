@@ -10,6 +10,7 @@ import { isGuest } from "@shared/auth/guestMode";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
+import { useRailCity } from "@shared/theme/useRailCity";
 import { loadLive, type LiveStatus } from "@shared/live/liveData";
 import { MobileNavBurger, ToolTitle, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
@@ -66,6 +67,7 @@ export function FocusPlannerPage() {
 
   const [budget, setBudget] = useSessionState("fp-budget", 10000);
   const [where, setWhere] = useSessionState<string>("fp-city", ALL);
+  useRailCity(where);
   const [dataMode, setDataMode] = useSessionState<DataMode>("fp-data", "fill");
   const [matFrom, setMatFrom] = useSessionState<MatFrom>("fp-mat-from", "cheapest");
   const [sell, setSell] = useSessionState<SellMode>("fp-sell", "order");

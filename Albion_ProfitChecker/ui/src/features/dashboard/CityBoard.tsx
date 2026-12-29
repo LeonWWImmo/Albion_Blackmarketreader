@@ -1,8 +1,10 @@
 // The six cities side by side, one of them open with its deals (or every deal in one list).
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
 import { Link } from "react-router-dom";
+import type { PriceSource } from "@shared/live/liveData";
 import type { RegionId } from "@shared/region/regions";
 import { InfoTip } from "@shared/ui/InfoTip";
+import { seenAgo } from "./liveDeals";
 import { CITIES, dealIcon, percent, short, signed, silver, silverInPot, spareIcons, type City, type Deal, type Sort } from "./deals";
 
 const BATCH = 60;
@@ -78,22 +80,39 @@ export function DealDetail({ deal, region, span, onToast }: { deal: Deal; region
       onToast("Copying is blocked in this browser");
     }
   };
-  const facts: [string, string, string?][] = [
-    [`Buy in ${deal.city}`, silver(deal.buy), `The average price in ${deal.city} over the last ${days} days. Look at the live price in game before you buy.`],
-    ["Black Market pays", silver(deal.sell), `What the Black Market paid on average over the last ${days} days. Its price moves all day.`],
-    ["Profit per item", signed(deal.gain)],
-    ["Profit", percent(deal.percent)],
-    ["Sold a day", pieces(deal.sold), "Pieces of this item the Black Market buys a day, on average, from all players together."],
-    ["Silver a day, if all are yours", short(deal.gain * deal.sold)]
+  const { from } = deal;
+  const facts: { label: string; value: string; tip?: string; seen?: number | null; source?: PriceSource }[] = [
+    {
+      label: `Buy in ${deal.city}`,
+      value: silver(deal.buy),
+      source: from?.buy,
+      seen: from?.buyAt,
+      tip: from?.buy === "live"
+        ? `The cheapest sell order in ${deal.city} when a player last looked at that market.`
+        : `The average price in ${deal.city} over the last ${days} days. Look at the live price in game before you buy.`
+    },
+    {
+      label: "Black Market pays",
+      value: silver(deal.sell),
+      source: from?.sell,
+      seen: from?.sellAt,
+      tip: from?.sell === "live"
+        ? "The Black Market's best buy order when a player last looked at it. Someone can be faster than you."
+        : `What the Black Market paid on average over the last ${days} days. Its price moves all day.`
+    },
+    { label: "Profit per item", value: signed(deal.gain), tip: "Before the sales tax: 4% of the sale with Albion's own Premium, 8% without." },
+    { label: "Profit", value: percent(deal.percent) },
+    { label: "Sold a day", value: pieces(deal.sold), tip: "Pieces of this item the Black Market buys a day, on average, from all players together." },
+    { label: "Silver a day, if all are yours", value: short(deal.gain * deal.sold) }
   ];
   return (
     <div className="fl-detail">
       {deal.suspect ? <p className="fl-warn">This profit looks unrealistic. The Black Market price is probably not real, check it in game before you buy.</p> : null}
       <dl className="fl-facts">
-        {facts.map(([label, value, tip]) => (
+        {facts.map(({ label, value, tip, seen, source }) => (
           <div key={label}>
             <dt>{label}{tip ? <InfoTip label={`About ${label}`}>{tip}</InfoTip> : null}</dt>
-            <dd>{value}</dd>
+            <dd data-src={source}>{value}{seen ? <small>{seenAgo(seen)}</small> : null}</dd>
           </div>
         ))}
       </dl>
@@ -101,7 +120,7 @@ export function DealDetail({ deal, region, span, onToast }: { deal: Deal; region
         {deal.page ? <Link to={deal.page}>Check the price</Link> : null}
         <Link to={`/crafting-calculator?${craft}`}>Craft it instead</Link>
         <button type="button" onClick={() => void copy()}>Copy name</button>
-        <span className="fl-id">{deal.id}, average of {days} days</span>
+        <span className="fl-id">{deal.id}{from ? "" : `, average of ${days} days`}</span>
       </div>
     </div>
   );
@@ -136,7 +155,7 @@ const COLUMNS = (
     </span>
     <span>
       Profit
-      <InfoTip label="About the profit">The Black Market&rsquo;s price minus the city&rsquo;s, per item, and what that is in percent of the city&rsquo;s price.</InfoTip>
+      <InfoTip label="About the profit">The Black Market&rsquo;s price minus the city&rsquo;s, per item, and what that is in percent of the city&rsquo;s price. Before the sales tax.</InfoTip>
     </span>
   </div>
 );
@@ -181,12 +200,12 @@ function DealList({ deals, sort, region, span, phone, openKey, onOpen, onToast, 
                 </span>
                 <small>
                   {withCity ? <span className="fl-from"><Crest city={deal.city} />{deal.city}</span> : null}
-                  <span className="fl-route">{silver(deal.buy)} <span aria-label="sells for">→</span> {silver(deal.sell)}</span>
+                  <span className="fl-route"><span data-src={deal.from?.buy}>{silver(deal.buy)}</span> <span aria-label="sells for">→</span> <span data-src={deal.from?.sell}>{silver(deal.sell)}</span></span>
                   <span className="fl-soldnote">{pieces(deal.sold)} sold a day</span>
                 </small>
               </span>
-              <span className="fl-num fl-buy">{silver(deal.buy)}</span>
-              <span className="fl-num fl-sell">{silver(deal.sell)}</span>
+              <span className="fl-num fl-buy" data-src={deal.from?.buy}>{silver(deal.buy)}</span>
+              <span className="fl-num fl-sell" data-src={deal.from?.sell}>{silver(deal.sell)}</span>
               <span className="fl-num fl-sold">{pieces(deal.sold)}</span>
               <span className="fl-gain">
                 <strong>{mainNumber(deal, sort)}</strong>

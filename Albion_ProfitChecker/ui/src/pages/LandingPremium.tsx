@@ -12,7 +12,7 @@ const TOOLS = [
   { key: "guild", title: "Guild Pro", line: "The ZvZ report in your Discord after every big fight.", path: "/guild" },
   { key: "city", title: "City Crafter", line: "Buy, craft and sell in one city. No transport.", path: "/city-crafter" },
   { key: "focus", title: "Focus Planner", line: "Where your daily focus earns the most silver.", path: "/focus-planner" },
-  { key: "craft", title: "Live crafting", line: "All four calculators on live prices.", path: "/crafting-calculator" }
+  { key: "craft", title: "Live prices", line: "All four calculators and the Blackmarket Flipper on live prices.", path: "/crafting-calculator" }
 ];
 
 export function LandingPremium() {

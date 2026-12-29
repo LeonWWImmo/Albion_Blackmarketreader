@@ -1,7 +1,17 @@
+@import "../theme/cityColors.css";
+
+/* the wash fades from city to city */
+@property --rail-wash {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 /* The side rail (ToolRail.tsx). Closed: a strip of icons. Under the pointer, or when the keyboard is in
    it: open over the page, the names slide in. Pinned (from 1440px): open beside the page. Closed or
-   pinned it has no ground of its own: the page's runs through under it. Open over the page it stands on
-   --rail-ground. Its width is --rail-w, which the page keeps free. Phones (768px and down) have no rail but MobileNavBurger. */
+   pinned it has no ground of its own: the page's runs through under it, with a wash of the city's colour
+   (--rail-h, --rail-c: cityColors.css) that fades out towards the page. Open over the page it stands on
+   that city's dark ground. Its width is --rail-w, which the page keeps free. Phones (768px and down) have no rail but MobileNavBurger. */
 
 .tool-rail {
   display: none;
@@ -21,7 +31,9 @@
   }
 
   .tool-rail {
-    --accent-rgb: var(--fx-accent-rgb, 92, 240, 200);
+    /* without a city: the site's teal */
+    --tone: oklch(0.84 calc(0.125 * var(--rail-c, 1.1)) var(--rail-h, 172));
+    background: linear-gradient(90deg, var(--rail-wash), transparent);
     --gold-rgb: 224, 178, 82;
     /* logo, 16 rows and 5 group gaps fill the window's height, so a laptop needs no scrolling */
     --row: clamp(28px, calc((100vh - 80px) / 19.4), 42px);
@@ -34,7 +46,10 @@
     width: 64px;
     overflow: hidden;
     font: 500 14px/1 Inter, system-ui, sans-serif;
-    transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
+    transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease, --rail-wash 0.5s ease;
+  }
+  :is(:root[data-faction], body[data-city]) .tool-rail {
+    --rail-wash: oklch(0.5 calc(0.1 * var(--rail-c)) var(--rail-h) / 0.3);
   }
   .tool-rail *,
   .tool-rail *::before {
@@ -47,10 +62,10 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--rail-ground, #0b0e13);
+    background: oklch(0.175 calc(0.02 * var(--rail-c, 0)) var(--rail-h, 240));
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease, background 0.5s ease;
   }
   .tool-rail.is-open::before,
   .tool-rail:has(:focus-visible)::before {
@@ -126,7 +141,7 @@
   .tool-rail-home:focus-visible,
   .tool-rail-link:focus-visible,
   .tool-rail-pin:focus-visible {
-    outline: 2px solid rgba(var(--accent-rgb), 0.8);
+    outline: 2px solid var(--tone);
     outline-offset: -2px;
   }
   .tool-rail-link:hover,
@@ -160,7 +175,7 @@
     overflow: visible;
   }
   .tool-rail-link.active .tool-rail-icon svg {
-    color: rgb(var(--accent-rgb));
+    color: var(--tone);
   }
 
   /* ---------- the names ---------- */
@@ -265,8 +280,8 @@
     left: 8px;
     right: 8px;
     border-radius: 10px;
-    background: rgba(var(--accent-rgb), 0.12);
-    transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.4, 1), background 0.25s ease;
+    background: color-mix(in oklab, var(--tone) 14%, transparent);
+    transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.4, 1), background 0.5s ease;
   }
   .tool-rail-mark::before {
     content: "";
@@ -276,8 +291,8 @@
     bottom: 22%;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: rgb(var(--accent-rgb));
-    transition: background 0.25s ease;
+    background: var(--tone);
+    transition: background 0.5s ease;
   }
 
   /* ---------- premium: gold ---------- */
@@ -292,8 +307,8 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .tool-rail-link.is-premium.active .tool-rail-icon svg,
-  .tool-rail-link[href="/premium"] {
+  .tool-rail-link[href="/premium"],
+  .tool-rail-link[href="/premium"].active .tool-rail-icon svg {
     color: rgb(var(--gold-rgb));
   }
   .tool-rail-link[href="/premium"]:hover,

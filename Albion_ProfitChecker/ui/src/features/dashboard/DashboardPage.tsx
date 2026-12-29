@@ -5,10 +5,14 @@ import { buildGuestProfile, enterGuest, exitGuest, isGuest } from "@shared/auth/
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
 import { PHONE_QUERY, useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { useSessionState } from "@shared/hooks/useSessionState";
+import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
+import { useLiveMode } from "@shared/live/liveData";
+import { premiumVisible } from "@shared/premium/visible";
 import { parseRegion, type RegionId } from "@shared/region/regions";
 import { RegionService } from "@shared/region/regionService";
 import { crestPicture } from "@shared/theme/factions";
 import { hasChosenFaction, markFactionChosen, useFactionTheme } from "@shared/theme/useFactionTheme";
+import { useRailCity } from "@shared/theme/useRailCity";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { BottomSheet } from "@shared/ui/BottomSheet";
@@ -24,7 +28,9 @@ import "./dashboard.css";
 import "./flipper.css";
 import { CityBoard, Crest, DealDetail, DealIcon } from "./CityBoard";
 import { AverageProfit, FlipperBar, type FilterText } from "./FlipperBar";
-import { filterDeals, loadToday, parseAmount, sortDeals, type City, type Deal, type Sort, type Today } from "./deals";
+import { filterDeals, loadItems, loadToday, parseAmount, sortDeals, type City, type Deal, type Sort, type Today } from "./deals";
+import { LEAST_PERCENT, liveDeals } from "./liveDeals";
+import type { PackedItems } from "./pack";
 
 // what most visits never open is loaded when it is opened
 const AccountPanel = lazy(() => import("./AccountPanel").then((m) => ({ default: m.AccountPanel })));
@@ -287,17 +293,34 @@ export function DashboardPage() {
       });
     return () => { current = false; };
   }, [region, showToast]);
-  const deals = today?.deals ?? NO_DEALS;
+  const daily = today?.deals ?? NO_DEALS;
+
+  // premium: the same deals on live prices; daily until the snapshot and the items' names are there
+  const live = useLiveMode("flipper", region, { refresh: true });
+  const [items, setItems] = useState<PackedItems | null>(null);
+  const wantsLive = live.active !== "daily";
+  useEffect(() => {
+    if (!wantsLive || items) return;
+    let here = true;
+    // without the names there are only live prices for the items of the daily list
+    loadItems().catch((): PackedItems => ({})).then((loaded) => here && setItems(loaded));
+    return () => { here = false; };
+  }, [wantsLive, items]);
+  const deals = useMemo(
+    () => (live.snap && live.active !== "daily" && items ? liveDeals(daily, items, live.snap, live.active) : daily),
+    [daily, items, live.snap, live.active]
+  );
+  const showsLive = deals !== daily;
   const loading = !failed && today?.region !== region;
 
   const passing = useMemo(
     () => ({
       tiers: filters.tiers,
-      minPercent: Math.max(0, parseAmount(filters.minPercent) ?? 0),
+      minPercent: Math.max(0, parseAmount(filters.minPercent) ?? (showsLive ? LEAST_PERCENT : 0)),
       maxCost: parseAmount(filters.maxCost) || null,
       minSold: Math.max(0, parseAmount(filters.minSold) ?? 0)
     }),
-    [filters]
+    [filters, showsLive]
   );
   const suggestions = useMemo(
     () => [...new Set(filterDeals(deals, { ...passing, search: "" }).map((deal) => deal.name))].sort((a, b) => a.localeCompare(b)),
@@ -311,19 +334,16 @@ export function DashboardPage() {
   };
 
   const openCity = byCity ? city : null;
-  // the open city colours the ground of the whole page, under the rail too (flipper.css)
-  useEffect(() => {
-    if (!openCity) return;
-    document.body.dataset.city = openCity;
-    return () => { delete document.body.dataset.city; };
-  }, [openCity]);
+  // the open city colours the ground of the whole page (flipper.css) and the rail
+  useRailCity(openCity);
 
   function onDeal(deal: Deal | null) {
     setOpenKey(deal?.key ?? null);
     if (deal) setSheetDeal(deal);
   }
 
-  const stamp = useMemo(() => formatUpdated(today?.at ?? null), [today]);
+  const pricesAt = (showsLive && live.snap?.pricesAt) || today?.at || null;
+  const stamp = useMemo(() => formatUpdated(pricesAt), [pricesAt]);
 
   async function onRegionConfirm(next: Region) {
     setShowRegionModal(false);
@@ -424,6 +444,7 @@ export function DashboardPage() {
           filters={filters}
           onFilters={(change) => setFilters((now) => ({ ...now, ...change }))}
           onReset={filtered ? resetFilters : null}
+          live={premiumVisible() ? <LiveModeSwitch mode={live.mode} setMode={live.setMode} status={live.status} /> : null}
         >
           <AverageProfit region={region} city={openCity} month={today?.days ?? null} deals={shown} phone={isPhone} />
         </FlipperBar>
@@ -447,7 +468,7 @@ export function DashboardPage() {
                 <button type="button" onClick={resetFilters}>Reset filters</button>
               </>
             ) : (
-              <p>{failed ? "The deals did not load. Please reload the page." : "No deals today."}</p>
+              <p>{failed && !showsLive ? "The deals did not load. Please reload the page." : showsLive ? "No live deals right now." : "No deals today."}</p>
             )
           }
         />

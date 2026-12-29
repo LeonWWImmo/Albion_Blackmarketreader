@@ -11,6 +11,7 @@ import { loadLive, type LiveStatus } from "@shared/live/liveData";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
+import { useRailCity } from "@shared/theme/useRailCity";
 import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
@@ -152,6 +153,7 @@ export function CityFlipperPage() {
   const { meta, layers } = useToolAccount(pathname, "city-flipper", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : previewAt);
 
   const [opts, setOpts] = useSessionState<Settings>("cf-settings-2", DEFAULTS);
+  useRailCity(opts.from);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);

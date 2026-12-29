@@ -13,6 +13,8 @@ Keep them short and player-friendly (not technical), and without emoji.
 - The Blackmarket Flipper has a new look: all six cities side by side, each in its own color. Click a city and its deals open, the best one on top. Every city shows how many deals it has and how much silver is in the pot a day.
 - Blackmarket Flipper: the page takes the color of the city you open, every filter has a short explanation, and it loads up to six times less data, which you feel most on a phone.
 - Blackmarket Flipper, more to filter: pick several tiers at once, set how many of an item have to sell a day, and sort by it. The filters work while you type, the average profit moved next to them, and a click on a deal leads to its price or to crafting it yourself.
+- Premium, live prices in the Blackmarket Flipper: switch from the daily deals to the deals as they stand now, fresh every 30 minutes. Every price is marked live or daily and says when it was last seen.
+- The bar on the left wears your city: the one you picked in the tool, else the crest of your account.
 - New navigation: every tool now sits in a bar on the left. Move over it to see the names, or keep it open on a big screen. The top of the page is one clean line again.
 - Search sits at the top of every tool now, press / to jump into it. In tools without a list of their own it finds the price of any item.
 - Switching the server has a new look: pick your globe, also right in the Blackmarket Flipper.
