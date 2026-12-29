@@ -1,6 +1,6 @@
 // "Live + daily" (api/_lib/dailyFill.js): the gaps of a live snapshot filled with the daily data.
 import { describe, expect, it } from "vitest";
-import { dailyFromFiles, fillSnapshot, isDailyAt } from "../_lib/dailyFill.js";
+import { dailyFromFiles, fillSnapshot, isDailyAt, withSales } from "../_lib/dailyFill.js";
 import { DAILY_REGIONS } from "../_lib/dailyPrices.js";
 import { REGION_IDS } from "../_lib/regions.js";
 
@@ -48,6 +48,18 @@ describe("fillSnapshot", () => {
     const before = structuredClone(prices);
     expect(fill(prices, {}, daily({ T4_BAG: { Lymhurst: 1200 } }), { live: false }).T4_BAG[LYM][0]).toBe(1200);
     expect(prices).toEqual(before);
+  });
+
+  it("without sales in the snapshot the Black Market's come from the daily data, else the snapshot's stay", () => {
+    const files = { ...daily({ T4_BAG: { Lymhurst: 1000 } }), sales: new Map([["T4_BAG", [12, 2000]]]) };
+    const bare = { locations, prices: { T4_BAG: [0, [1000, NOW, 0, 0], 0, 0] }, volume: {} };
+    const filled = fillSnapshot(bare, files, { maxAgeH: 24, now: NOW });
+    expect(filled.volume.T4_BAG).toEqual([[12, 2000], 0, 0, 0]);
+    expect(filled.prices.T4_BAG[BM][2]).toBe(2000);
+    expect(withSales(bare, files).prices).toBe(bare.prices);
+    const own = { ...bare, volume: { T5_BAG: [[3, 10], 0, 0, 0] } };
+    expect(withSales(own, files)).toBe(own);
+    expect(withSales(bare, null)).toBe(bare);
   });
 
   it("keeps the qualities of a fresh listing", () => {

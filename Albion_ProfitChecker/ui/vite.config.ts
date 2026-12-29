@@ -243,13 +243,15 @@ function devApi(): Plugin {
       });
 
       // live market (premium): production gets its snapshot from the GitHub job. Locally the first
-      // visit per region takes one from AODP (prices first, ~15 s, 4 requests at a time; the sales
-      // volume follows in the background) and keeps it in node_modules/.cache for 30 minutes, so a
-      // restart of the dev server does not ask again.
+      // visit per region takes one from AODP (prices first, ~15 s, 4 requests at a time) and keeps it in
+      // node_modules/.cache for 30 minutes, so a restart of the dev server does not ask again. The sales
+      // volume follows in the background: whenever it is missing (a restart in between, AODP busy) or
+      // older than 6 hours, like the job does it.
       const marketStore = import("./api/_lib/marketLive.js").then((m) => m.createMemoryMarketStore());
       const cacheFile = (region: string) => path.join(rootDir, `node_modules/.cache/bmr-market-${region}.json`);
       const alertStore = import("./api/_lib/priceAlerts.js").then(async (m) => m.memoryAlertStore(await remindStore));
       const marketFetching = new Map<string, Promise<void>>();
+      const volumeAsked = new Map<string, number>();
       // one AODP client for the dev server: every local fetch shares its limits (api/_lib/aodpClient.js)
       const devAodp = import("./api/_lib/aodpClient.js").then((m) => m.createAodpClient());
       server.middlewares.use("/api/market", async (req, res) => {
@@ -272,7 +274,10 @@ function devApi(): Plugin {
             row = await store.read(region);
           }
           const stale = !row?.pricesAt || Date.now() - Date.parse(row.pricesAt) > 30 * 60000;
-          if (stale && !marketFetching.has(region)) {
+          const noVolume = !row?.volumeAt || Date.now() - Date.parse(row.volumeAt) > 6 * 3600000;
+          // a failed try waits 5 minutes: AODP's limits
+          const askVolume = noVolume && Date.now() - (volumeAsked.get(region) ?? 0) > 5 * 60000;
+          if ((stale && !marketFetching.has(region)) || askVolume) {
             const extra: string[] = [];
             for (const file of ["raw-materials-cities-eu.json", "food-prices-eu.json", "potion-prices-eu.json", "consumable-ingredient-prices-eu.json"]) {
               const data = JSON.parse(await readFile(path.join(rootDir, "public/data", file), "utf8").catch(() => "{}"));
@@ -288,18 +293,23 @@ function devApi(): Plugin {
               await writeFile(cacheFile(region), JSON.stringify(await store.read(region)));
             };
             const at = new Date().toISOString();
-            const job = market
-              .fetchLive(region, ids, "prices", { client: aodp })
-              .then((prices) => store.write(region, { prices, pricesAt: at }))
-              .then(save)
-              .finally(() => marketFetching.delete(region));
-            marketFetching.set(region, job);
-            // the volume changes slowly: after the prices, without holding up the page
-            void job
-              .then(() => market.fetchLive(region, ids, "volume", { client: aodp }))
-              .then((volume) => store.write(region, { volume, volumeAt: new Date().toISOString() }))
-              .then(save)
-              .catch((err) => console.warn("dev live market volume", err instanceof Error ? err.message : err));
+            if (stale && !marketFetching.has(region)) {
+              const job = market
+                .fetchLive(region, ids, "prices", { client: aodp })
+                .then((prices) => store.write(region, { prices, pricesAt: at }))
+                .then(save)
+                .finally(() => marketFetching.delete(region));
+              marketFetching.set(region, job);
+            }
+            // after the prices, without holding up the page
+            if (askVolume) {
+              volumeAsked.set(region, Date.now());
+              void Promise.resolve(marketFetching.get(region))
+                .then(() => market.fetchLive(region, ids, "volume", { client: aodp }))
+                .then((volume) => store.write(region, { volume, volumeAt: new Date().toISOString() }))
+                .then(save)
+                .catch((err) => console.warn("dev live market volume", err instanceof Error ? err.message : err));
+            }
           }
           if (!row?.prices) await marketFetching.get(region)?.catch((err) => console.warn("dev live market", err instanceof Error ? err.message : err));
         }
