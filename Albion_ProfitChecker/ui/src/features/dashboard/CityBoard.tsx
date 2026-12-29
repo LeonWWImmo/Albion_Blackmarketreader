@@ -117,8 +117,9 @@ export function DealDetail({ deal, region, span, onToast }: { deal: Deal; region
         ))}
       </dl>
       <div className="fl-ways">
-        {deal.page ? <Link to={deal.page}>Check the price</Link> : null}
-        <Link to={`/crafting-calculator?${craft}`}>Craft it instead</Link>
+        {/* fresh pages: this one has its own fonts and styles */}
+        {deal.page ? <Link to={deal.page} reloadDocument>Check the price</Link> : null}
+        <Link to={`/crafting-calculator?${craft}`} reloadDocument>Craft it instead</Link>
         <button type="button" onClick={() => void copy()}>Copy name</button>
         <span className="fl-id">{deal.id}{from ? "" : `, average of ${days} days`}</span>
       </div>
@@ -134,6 +135,8 @@ type ListProps = {
   span: string;
   loading: boolean;
   phone: boolean;
+  /** what the player chose to see: only another choice starts the list at its top again, new prices do not */
+  choice: string;
   /** the open deal's key */
   openKey: string | null;
   onOpen: (deal: Deal | null) => void;
@@ -160,17 +163,16 @@ const COLUMNS = (
   </div>
 );
 
-function DealList({ deals, sort, region, span, phone, openKey, onOpen, onToast, empty, withCity }: ListProps) {
+function DealList({ deals, sort, region, span, phone, choice, openKey, onOpen, onToast, empty, withCity }: ListProps) {
   const start = phone ? PHONE_START : BATCH;
   const [count, setCount] = useState(start);
   const scroller = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  // another list starts at its top again
   useEffect(() => {
     setCount(start);
     scroller.current?.scrollTo({ top: 0 });
-  }, [deals, start]);
+  }, [choice, start]);
 
   useEffect(() => {
     if (phone || !end.current || count >= deals.length) return;

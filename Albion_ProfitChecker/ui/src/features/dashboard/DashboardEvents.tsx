@@ -45,7 +45,7 @@ export function DashboardEvents({ festivities }: { festivities: FestivitiesState
           <span className="dash-event-kicker">Today&rsquo;s crafting bonus</span>
           <div className="dash-event-chips">
             {craftBonuses.map((bonus) => (
-              <Link key={bonus.name} to={toolFor(bonus)} className={`dash-event-chip ${bonus.percent >= 20 ? "is-rare" : ""}`}>
+              <Link key={bonus.name} to={toolFor(bonus)} reloadDocument className={`dash-event-chip ${bonus.percent >= 20 ? "is-rare" : ""}`}>
                 <strong>+{bonus.percent}%</strong> {bonus.label}
                 <span aria-hidden="true">&rsaquo;</span>
               </Link>

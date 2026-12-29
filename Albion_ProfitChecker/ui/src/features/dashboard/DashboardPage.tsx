@@ -88,6 +88,8 @@ export function DashboardPage() {
   // Faction colours follow the account crest; the picker only asks once.
   useFactionTheme(user.avatar);
   const [showStylePicker, setShowStylePicker] = useState(() => !hasChosenFaction());
+  // a sign-in is still being checked: a crest picked now would be lost to the account's own
+  const [checking, setChecking] = useState(mayBeSignedIn);
 
   const [region, setRegion] = useState<Region>(() => readStoredRegion() ?? "us");
   // Every visit starts with all cities closed.
@@ -177,12 +179,13 @@ export function DashboardPage() {
     const cfg = window.env;
     if (!mayBeSignedIn() || !cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) {
       enterGuest();
+      setChecking(false);
       if (needsRegionChoice(null)) setShowRegionModal(true);
       return;
     }
     const config = { supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY };
     let here = true;
-    import("@shared/auth/authService").then(({ createAuthService }) => here && setAuthService(createAuthService(config))).catch(() => undefined);
+    import("@shared/auth/authService").then(({ createAuthService }) => here && setAuthService(createAuthService(config))).catch(() => here && setChecking(false));
     return () => { here = false; };
   }, []);
 
@@ -249,7 +252,7 @@ export function DashboardPage() {
       if (storedRegion && storedRegion !== profile.region) {
         await authService.updateUserMetadata({ region: storedRegion }).catch(() => undefined);
       }
-    })();
+    })().finally(() => setChecking(false));
   }, [authService, regionService]);
 
   useEffect(() => {
@@ -293,25 +296,27 @@ export function DashboardPage() {
       });
     return () => { current = false; };
   }, [region, showToast]);
+  const loading = !failed && today?.region !== region;
   const daily = today?.deals ?? NO_DEALS;
 
   // premium: the same deals on live prices; daily until the snapshot and the items' names are there
   const live = useLiveMode("flipper", region, { refresh: true });
   const [items, setItems] = useState<PackedItems | null>(null);
   const wantsLive = live.active !== "daily";
+  const named = Boolean(items && Object.keys(items).length);
   useEffect(() => {
-    if (!wantsLive || items) return;
+    if (!wantsLive || named) return;
     let here = true;
-    // without the names there are only live prices for the items of the daily list
+    // without the names there are live prices only for the items of the daily list; the next snapshot tries again
     loadItems().catch((): PackedItems => ({})).then((loaded) => here && setItems(loaded));
     return () => { here = false; };
-  }, [wantsLive, items]);
-  const deals = useMemo(
-    () => (live.snap && live.active !== "daily" && items ? liveDeals(daily, items, live.snap, live.active) : daily),
-    [daily, items, live.snap, live.active]
-  );
+  }, [wantsLive, named, live.snap]);
+  const deals = useMemo(() => {
+    if (!live.snap || live.active === "daily" || !items || live.snap.region !== region) return daily;
+    // while another server loads, the old one's daily prices must not fill the gaps
+    return liveDeals(today?.region === region ? daily : NO_DEALS, items, live.snap, live.active);
+  }, [daily, today, region, items, live.snap, live.active]);
   const showsLive = deals !== daily;
-  const loading = !failed && today?.region !== region;
 
   const passing = useMemo(
     () => ({
@@ -337,6 +342,8 @@ export function DashboardPage() {
   // the open city colours the ground of the whole page (flipper.css) and the rail
   useRailCity(openCity);
 
+  // its prices as they are now
+  const sheet = useMemo(() => sheetDeal && (deals.find((deal) => deal.key === sheetDeal.key) ?? sheetDeal), [deals, sheetDeal]);
   function onDeal(deal: Deal | null) {
     setOpenKey(deal?.key ?? null);
     if (deal) setSheetDeal(deal);
@@ -357,7 +364,7 @@ export function DashboardPage() {
     if (!isGuest()) await authService?.updateUserMetadata({ avatar: normalized }).catch(() => undefined);
     localStorage.setItem("avatar", normalized);
     profileChannelRef.current?.postMessage({ type: "avatar", value: normalized });
-    setUser({ ...user, avatar: normalized });
+    setUser((prev) => ({ ...prev, avatar: normalized }));
     showToast("Avatar updated");
   }
 
@@ -458,6 +465,7 @@ export function DashboardPage() {
           span={today?.span ?? "14d"}
           phone={isPhone}
           loading={loading}
+          choice={JSON.stringify([region, sort, filters, searchTerm, live.active])}
           openKey={openKey}
           onOpen={onDeal}
           onToast={showToast}
@@ -474,7 +482,7 @@ export function DashboardPage() {
         />
         <CommunityTile />
 
-        {showStylePicker && !showRegionModal ? (
+        {showStylePicker && !showRegionModal && !checking ? (
           <Suspense fallback={null}>
             <StylePicker
               onPick={(faction) => {
@@ -493,16 +501,16 @@ export function DashboardPage() {
 
       <ToolGuideLink slug="dashboard" authService={authService} />
 
-      {isPhone && sheetDeal ? (
-        <BottomSheet open={openKey !== null} onClose={() => setOpenKey(null)} label={sheetDeal.name} accent="#d7dde5">
+      {isPhone && sheet ? (
+        <BottomSheet open={openKey !== null} onClose={() => setOpenKey(null)} label={sheet.name} accent="#d7dde5">
           <div className="fl-sheet">
-            <DealIcon deal={sheetDeal} size={72} eager />
+            <DealIcon deal={sheet} size={72} eager />
             <span>
-              <strong>{sheetDeal.name} <em data-enchant={sheetDeal.enchant}>{sheetDeal.level}</em></strong>
-              <small><Crest city={sheetDeal.city} />{sheetDeal.city}</small>
+              <strong>{sheet.name} <em data-enchant={sheet.enchant}>{sheet.level}</em></strong>
+              <small><Crest city={sheet.city} />{sheet.city}</small>
             </span>
           </div>
-          <DealDetail deal={sheetDeal} region={region} span={today?.span ?? "14d"} onToast={showToast} />
+          <DealDetail deal={sheet} region={region} span={today?.span ?? "14d"} onToast={showToast} />
         </BottomSheet>
       ) : null}
     </div>

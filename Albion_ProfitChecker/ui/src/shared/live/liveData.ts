@@ -292,16 +292,26 @@ export function useLiveMode(tool: string, region: string, { refresh = false } = 
   useEffect(() => {
     if (!refresh || !pricesAt || mode === "daily") return;
     let alive = true;
+    let guests = 0;
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "visible" || nowMinute() - Date.parse(pricesAt) / 60000 <= NEXT_AFTER_MIN) return;
       // what is on screen stays until there is something newer
-      void loadLive(region).then((next) => alive && next.kind === "ok" && next.snap.pricesAt !== pricesAt && setStatus(next));
+      void loadLive(region).then((next) => {
+        if (!alive) return;
+        if (next.kind === "ok" && next.snap.pricesAt !== pricesAt) setStatus(next);
+        // premium ended, or signed out (once can be a session that failed to load)
+        guests = next.kind === "guest" ? guests + 1 : 0;
+        if (next.kind !== "locked" && guests < 2) return;
+        setStatus(next);
+        setModeState("daily");
+        if (next.kind === "locked") remember("daily");
+      });
     }, 60_000);
     return () => {
       alive = false;
       window.clearInterval(timer);
     };
-  }, [refresh, pricesAt, mode, region]);
+  }, [refresh, pricesAt, mode, region, remember]);
 
   return { mode, setMode, status, snap, active: snap ? mode : ("daily" as LiveMode) };
 }

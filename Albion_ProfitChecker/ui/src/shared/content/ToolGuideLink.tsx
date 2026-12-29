@@ -21,7 +21,7 @@ export function ToolGuideLink({ slug, authService }: { slug: ToolSlug; authServi
   return (
     <div className="tool-guide-link-bar">
       <div className="tool-guide-link-wrap">
-        <Link className="tool-guide-link" to={`/guides/${guide.slug}`}>
+        <Link className="tool-guide-link" to={`/guides/${guide.slug}`} reloadDocument={slug === "dashboard"}>
           <span className="tool-guide-link-tag">Guide</span>
           <span className="tool-guide-link-text">
             <strong>{guide.h1}</strong>

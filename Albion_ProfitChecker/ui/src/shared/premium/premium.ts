@@ -27,9 +27,10 @@ export async function accessToken(): Promise<string | null> {
   const config = { supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY };
   // the sign-in code is large: only loaded when somebody asks for premium data
   auth ??= import("@shared/auth/authService").then(({ createAuthService }) => createAuthService(config));
-  const session = await auth.then((service) => service.getSession()).catch(() => {
-    return null;
-  });
+  const service = await auth.catch(() => null);
+  // it did not load: the next call tries again
+  if (!service) auth = null;
+  const session = await service?.getSession().catch(() => null);
   return session?.user?.email_confirmed_at ? session.access_token : null;
 }
 
