@@ -1,5 +1,5 @@
 // Battle trophies: the best kills of the character a player linked, read from Albion's killboard.
-//   GET  trophies        the player's character and kills; `due` when the killboard may be asked again,
+//   GET  trophies        the player's character and kills; `due` when the killboard may be asked again (`next`: in how many ms),
 //                        ?fresh=1 asks it
 //   GET  fighter-find    ?name: the character on every server, to pick the right one from (open)
 //   POST fighter-link    { region, name, who? }: `who` is what our Windows program says about the character
@@ -13,7 +13,7 @@
 //                        all (CDN)
 //   GET  kills-run       Vercel Cron (CRON_SECRET), every 6 hours: characters not asked for a day
 // Kept cheap on purpose: one killboard request gives the best and the newest kills of a week, asked
-// at most every 10 minutes and only while the player is here, else once a day; at most KEEP kills stay.
+// at most every 10 minutes (every minute until it answered once) and only while the player is here, else once a day; at most KEEP kills stay.
 // deps { store (trophiesStore.js), userFromToken, now, cronSecret, findPlayer(region, name),
 //        playerFame(region, id), topKills(region, id, range), values(region, ids), limiter?, findLimiter? }
 import { createHash } from "node:crypto";
@@ -23,6 +23,8 @@ import { REGIONS, isRegionId } from "./regions.js";
 /** Trophies kept per character. */
 export const KEEP = 24;
 const AGAIN_MS = 10 * 60_000;
+/** A character whose kills never came yet (the killboard did not answer) is asked for sooner. */
+const FIRST_AGAIN_MS = 60_000;
 const DAY_MS = 86_400_000;
 const RUN_AFTER_MS = 20 * 3600_000;
 /** The job leaves out characters whose player was not here for this long; opening the page brings them back. */
@@ -68,12 +70,15 @@ const killView = (row, fighter) => ({
   gear: row.data.gear,
   group: row.data.group
 });
+/** How long until the killboard may be asked for this character again. */
+const waitFor = (fighter, now) => Math.max(0, Date.parse(fighter.tried_at) + (fighter.checked_at ? AGAIN_MS : FIRST_AGAIN_MS) - now);
 const answerFor = (fighter, rows, now) =>
   fighter
     ? {
         fighter: { name: fighter.name, guild: fighter.guild, sure: !!fighter.verified_at, checked: fighter.checked_at && Date.parse(fighter.checked_at) },
         kills: rows.map((r) => killView(r, fighter)),
-        due: now - Date.parse(fighter.tried_at) >= AGAIN_MS
+        due: !waitFor(fighter, now),
+        next: waitFor(fighter, now)
       }
     : { fighter: null, kills: [], due: false };
 
@@ -156,7 +161,7 @@ const ACTIONS = {
     const { store } = deps;
     const now = deps.now().getTime();
     let fighter = await store.fighterOf(user.id, region);
-    if (fighter && query.fresh && now - Date.parse(fighter.tried_at) >= AGAIN_MS) {
+    if (fighter && query.fresh && !waitFor(fighter, now)) {
       const mine = await claim(fighter, deps, { seen_at: new Date(now).toISOString() });
       if (mine) fighter = await refresh(mine, deps).catch(() => mine);
     }

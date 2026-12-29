@@ -1,8 +1,14 @@
-// A player's own private channel on our Discord: the button in the public channel asks for the
-// one-time code from the site, makes the channel and links it to the account (player_channels).
-// Reminders and price alerts arrive there through the channel's webhook. Its owner lets friends in
-// with /invite, takes them out with /uninvite and removes it with /close. Everybody on the server
-// team (administrators) sees every channel, which Discord does not let us change: the site says so.
+// Private channels on our Discord, made with codes from the site that go into the form behind the
+// buttons of the public channel:
+// - a player's own (player_channels): reminders and price alerts arrive there through its webhook.
+// - a guild island's (guild_channels, api/_lib/guildChannel.js): its leader makes it with a one-time
+//   code; the channel then has a code of its own that lets the guild in, as often as it is used,
+//   until the leader or an officer makes a new one on the site. Regears are posted there.
+// The owner lets people in with /invite, takes them out with /uninvite (out of a guild's channel for
+// good: the code does not work for them any more) and removes the channel with /close. The server team
+// (administrators) sees every channel, which Discord does not let us change: the site says so.
+import { randomInt } from "node:crypto";
+
 export const GUILD = "1459317201776677174";
 export const INVITE = "https://discord.gg/HF2Ctg73m5";
 /** The channel with the button (tools/discord/channelsetup.mjs), hidden until it is opened there and with CHANNELS_LIVE. */
@@ -13,10 +19,15 @@ export const CHANNELS_LIVE = false;
 const BOT_ROLE = "1566807491222839437";
 const SITE = "https://blackmarketreader.com";
 const CATEGORY = "🔔 MY CHANNELS";
+const GUILD_CATEGORY = "🛡️ GUILD CHANNELS";
 /** Discord allows 50 channels in a category and 500 on a server; the rest stays free for our own. */
 const PER_CATEGORY = 50;
 const SERVER_MAX = 480;
 const UNKNOWN_CHANNEL = 10003;
+/** Discord's limit of people and roles with their own rights in one channel. */
+const OVERWRITES_MAX = 1000;
+/** Codes: no letters or digits that look alike. */
+const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 const EPHEMERAL = 1 << 6;
 const VIEW = 1n << 10n;
@@ -30,51 +41,62 @@ const NO_PINGS = { parse: [] };
 const PLAYER = [{ type: 6, name: "player", description: "Who?", required: true }];
 /** Registered by tools/discord/channelsetup.mjs, for administrators only until it is open to everyone. */
 export const CHANNEL_COMMANDS = [
-  { name: "invite", description: "Let a friend into your private channel", type: 1, options: PLAYER },
-  { name: "uninvite", description: "Take somebody out of your private channel", type: 1, options: PLAYER },
-  { name: "close", description: "Delete your private channel and stop its pings", type: 1 }
+  { name: "invite", description: "Let somebody into your channel", type: 1, options: PLAYER },
+  { name: "uninvite", description: "Take somebody out of your channel", type: 1, options: PLAYER },
+  { name: "close", description: "Delete your channel and stop its pings", type: 1 }
 ];
 
 const row = (...components) => ({ type: 1, components });
 const button = (custom_id, label, style) => ({ type: 2, custom_id, label, style });
 const say = (content, ...components) => ({ type: 4, data: { content, components, flags: EPHEMERAL, allowed_mentions: NO_PINGS } });
 
-/** The message with the button in the public channel. */
+/** The message with the buttons in the public channel. */
 export const lobbyMessage = () => ({
   content: [
     "## 🔔  Your own channel",
     "Get pinged when something on your islands is ready or an item hits your price. The channel is private: only you, the friends you invite and the server team see it.",
     `**1.** Open [Islands](<${SITE}/islands?reminders>), go to Messages, click Discord and copy your code.`,
-    "**2.** Click the button below and paste it. That's all."
+    "**2.** Click **Create my channel** and paste it. That's all.",
+    "## 🛡️  A channel for your guild",
+    "A private channel for your whole guild, with its regears.",
+    "**Got a code from your guild?** Click **Enter a guild code** and paste it: you are in.",
+    `**Leading a guild?** Open your guild island on [Islands](<${SITE}/islands?guild>), click Discord channel, and paste the code from there the same way.`
   ].join("\n"),
-  components: [row(button("channel:new", "Create my channel", 1))],
+  components: [row(button("channel:new", "Create my channel", 1), button("channel:guild", "Enter a guild code", 2))],
   allowed_mentions: NO_PINGS
 });
 
-const askCode = () => ({
+const askCode = (title, label) => ({
   type: 9,
   data: {
     custom_id: "channel:code",
-    title: "Create my channel",
-    components: [row({ type: 4, custom_id: "code", label: "Your code from the Reminders tab", style: 1, min_length: 8, max_length: 12, placeholder: "ABCD-2345", required: true })]
+    title,
+    components: [row({ type: 4, custom_id: "code", label, style: 1, min_length: 8, max_length: 12, placeholder: "ABCD-2345", required: true })]
   }
 });
 
 /** "abcd 2345" -> "ABCD2345": how codes are stored. */
 export const plainCode = (text) => String(text ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+export const newCode = () => Array.from({ length: 8 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
+/** "ABCD2345" -> "ABCD-2345": how players see them. */
+export const showCode = (code) => `${code.slice(0, 4)}-${code.slice(4)}`;
 
 const channelName = (user) => {
   const name = String(user.username ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 60);
   return `🔔-${name || "my-channel"}`;
 };
+const guildChannelName = (guild) => {
+  const name = guild.toLowerCase().replace(/\s+/g, "-").replace(/[^\p{L}\p{N}_-]/gu, "").slice(0, 60);
+  return `🛡️-${name || "guild"}`;
+};
 
 /** The category for one more channel: the first with room, else a new one. */
-async function categoryFor(discord, channels) {
-  const mine = channels.filter((c) => c.type === CATEGORY_TYPE && c.name.startsWith(CATEGORY));
+async function categoryFor(discord, channels, title) {
+  const mine = channels.filter((c) => c.type === CATEGORY_TYPE && c.name.startsWith(title));
   const free = mine.find((cat) => channels.filter((c) => c.parent_id === cat.id).length < PER_CATEGORY);
   if (free) return free.id;
   const made = await discord("POST", `/guilds/${GUILD}/channels`, {
-    name: mine.length ? `${CATEGORY} ${mine.length + 1}` : CATEGORY,
+    name: mine.length ? `${title} ${mine.length + 1}` : title,
     type: CATEGORY_TYPE,
     permission_overwrites: [{ id: GUILD, type: ROLE, allow: "0", deny: String(VIEW) }, { id: BOT_ROLE, type: ROLE, allow: TALK, deny: "0" }]
   });
@@ -90,39 +112,55 @@ export async function deleteChannel(discord, channelId) {
   }
 }
 
-/** Makes the channel for a code. Answers with the text the player reads. */
-export async function createChannel(code, user, { store, discord, now }) {
-  const found = await store.findCode(plainCode(code));
-  if (!found || Date.parse(found.expires_at) <= now().getTime()) return "This code is not valid any more. Get a new one in the Reminders tab on the site.";
-  const old = (await store.findChannel({ discord_id: user.id })) ?? (await store.findChannel({ user_id: found.user_id }));
-  if (old) return old.discord_id === user.id ? `You have a channel already: <#${old.channel_id}>. Use /close there first to start over.` : "This site account has a channel already. Disconnect it in the Reminders tab first.";
+/** Makes a channel only `ownerId` sees, with its webhook. `keep` puts it in the books; when that fails the channel goes again. */
+async function openChannel(discord, { category, name, topic, ownerId }, keep) {
   const channels = await discord("GET", `/guilds/${GUILD}/channels`);
-  if (channels.length >= SERVER_MAX) return "All channels are taken right now. Tell us in the support channel and we make room.";
+  if (channels.length >= SERVER_MAX) return null;
   const channel = await discord("POST", `/guilds/${GUILD}/channels`, {
-    name: channelName(user),
+    name,
     type: TEXT,
-    parent_id: await categoryFor(discord, channels),
-    topic: "Your reminders and price alerts. /invite lets a friend in, /uninvite takes them out, /close deletes this channel.",
+    parent_id: await categoryFor(discord, channels, category),
+    topic,
     permission_overwrites: [
       { id: GUILD, type: ROLE, allow: "0", deny: String(VIEW) },
       { id: BOT_ROLE, type: ROLE, allow: TALK, deny: "0" },
-      { id: user.id, type: MEMBER, allow: TALK, deny: "0" }
+      { id: ownerId, type: MEMBER, allow: TALK, deny: "0" }
     ]
   });
   try {
     const hook = await discord("POST", `/channels/${channel.id}/webhooks`, { name: "Blackmarket Reader" });
-    const added = await store.addChannel({
-      user_id: found.user_id,
-      discord_id: user.id,
-      channel_id: channel.id,
-      webhook_url: `https://discord.com/api/webhooks/${hook.id}/${hook.token}`,
-      name: channel.name ?? channelName(user)
-    });
-    if (!added) throw new Error("this player has a channel already");
+    if (!(await keep({ channel_id: channel.id, webhook_url: `https://discord.com/api/webhooks/${hook.id}/${hook.token}`, name: channel.name ?? name }))) throw new Error("there is a channel already");
   } catch (error) {
     await deleteChannel(discord, channel.id).catch(() => {});
     throw error;
   }
+  return channel;
+}
+const FULL = "All channels are taken right now. Tell us in the support channel and we make room.";
+const over = (found, now) => Date.parse(found.expires_at) <= now().getTime();
+
+/** What a code from the site does: a channel for the player, one for a guild, or the way into a guild's. Answers with the text the player reads. */
+async function useCode(text, user, deps) {
+  const { store, now } = deps;
+  const code = plainCode(text);
+  const own = await store.findCode(code);
+  if (own && !over(own, now)) return createChannel(own, user, deps);
+  const guild = await store.findGuildCode(code);
+  if (guild && !over(guild, now)) return createGuildChannel(guild, user, deps);
+  const channel = await store.findGuildChannel({ code });
+  if (channel) return joinGuild(channel, user, deps);
+  return "This code is not valid any more. Get a new one on the site, or from your guild.";
+}
+
+async function createChannel(found, user, { store, discord }) {
+  const old = (await store.findChannel({ discord_id: user.id })) ?? (await store.findChannel({ user_id: found.user_id }));
+  if (old) return old.discord_id === user.id ? `You have a channel already: <#${old.channel_id}>. Use /close there first to start over.` : "This site account has a channel already. Disconnect it in the Reminders tab first.";
+  const channel = await openChannel(
+    discord,
+    { category: CATEGORY, name: channelName(user), topic: "Your reminders and price alerts. /invite lets a friend in, /uninvite takes them out, /close deletes this channel.", ownerId: user.id },
+    (made) => store.addChannel({ user_id: found.user_id, discord_id: user.id, ...made })
+  );
+  if (!channel) return FULL;
   // linked now: a greeting that fails must not undo it
   await store.removeCode(found.user_id).catch(() => {});
   await discord("POST", `/channels/${channel.id}/messages`, {
@@ -136,6 +174,51 @@ export async function createChannel(code, user, { store, discord, now }) {
     allowed_mentions: { users: [user.id] }
   }).catch(() => {});
   return `Your channel is ready: <#${channel.id}>`;
+}
+
+async function createGuildChannel(found, user, { store, discord }) {
+  const old = await store.findGuildChannel({ guild_id: found.guild_id });
+  if (old) return "Your guild has a channel already. Its code is on the guild island on the site.";
+  const code = newCode();
+  const channel = await openChannel(
+    discord,
+    { category: GUILD_CATEGORY, name: guildChannelName(found.name), topic: "Your guild's channel. The code on the guild island lets people in, /uninvite takes them out.", ownerId: user.id },
+    (made) => store.addGuildChannel({ guild_id: found.guild_id, owner_discord: user.id, code, ...made })
+  );
+  if (!channel) return FULL;
+  await store.removeGuildCode(found.guild_id).catch(() => {});
+  await discord("POST", `/channels/${channel.id}/messages`, {
+    content: [
+      `## Your guild's channel is ready, <@${user.id}>`,
+      `**Let your guild in:** copy the ready-made invitation from your guild island on the site and send it to them: <${SITE}/islands?guild>`,
+      "- **/invite** lets one person in without the code",
+      "- **/uninvite** takes somebody out, the code does not work for them any more",
+      "- **/close** deletes this channel",
+      "-# Private: only the people you let in and the server team see it."
+    ].join("\n"),
+    allowed_mentions: { users: [user.id] }
+  }).catch(() => {});
+  return `Your guild's channel is ready: <#${channel.id}>`;
+}
+
+/** Lets somebody with the guild's code in, unless the owner took them out before. */
+async function joinGuild(channel, user, { store, discord }) {
+  let now;
+  try {
+    now = await discord("GET", `/channels/${channel.channel_id}`);
+  } catch (error) {
+    if (error.code !== UNKNOWN_CHANNEL) throw error;
+    await store.removeGuildChannel(channel.channel_id);
+    return "This channel does not exist any more. Your guild leader can make a new one.";
+  }
+  const rights = now.permission_overwrites ?? [];
+  const mine = rights.find((o) => o.id === user.id);
+  if (mine && BigInt(mine.deny) & VIEW) return "You were taken out of this channel. Only its owner can let you in again, with /invite.";
+  if (mine && BigInt(mine.allow) & VIEW) return `You are in already: <#${channel.channel_id}>`;
+  if (rights.length >= OVERWRITES_MAX) return "This channel is full.";
+  await discord("PUT", `/channels/${channel.channel_id}/permissions/${user.id}`, { type: MEMBER, allow: TALK, deny: "0" });
+  await discord("POST", `/channels/${channel.channel_id}/messages`, { content: `<@${user.id}> joined.`, allowed_mentions: { users: [user.id] } }).catch(() => {});
+  return `You are in: <#${channel.channel_id}>`;
 }
 
 /**
@@ -152,21 +235,27 @@ async function answerLater(interaction, discord, work) {
   return null;
 }
 
-async function letIn(interaction, channel, { discord }) {
+/** /invite and /uninvite. `owner`: the Discord account the channel belongs to. */
+async function letIn(interaction, { channel_id: channelId, owner, guild }, { discord }) {
   const id = interaction.data.options?.find((o) => o.name === "player")?.value;
   const { users, members } = interaction.data.resolved ?? {};
   if (!users?.[id]) return say("Pick a player.");
   if (interaction.data.name === "uninvite") {
-    if (id === channel.discord_id) return say("This is your own channel. /close deletes it.");
-    await discord("DELETE", `/channels/${channel.channel_id}/permissions/${id}`).catch((error) => {
+    if (id === owner) return say("This is your own channel. /close deletes it.");
+    if (guild) {
+      // shut out by name: they still know the code
+      await discord("PUT", `/channels/${channelId}/permissions/${id}`, { type: MEMBER, allow: "0", deny: String(VIEW) });
+      return say(`<@${id}> can no longer see this channel, also not with the code. /invite lets them in again.`);
+    }
+    await discord("DELETE", `/channels/${channelId}/permissions/${id}`).catch((error) => {
       if (error.status !== 404) throw error;
     });
     return say(`<@${id}> can no longer see this channel.`);
   }
   if (users[id].bot) return say("Bots can't be invited.");
   if (!members?.[id]) return say(`<@${id}> is not on this server yet. Send them ${INVITE}, then invite them again.`);
-  if (id === channel.discord_id) return say("You are in already.");
-  await discord("PUT", `/channels/${channel.channel_id}/permissions/${id}`, { type: MEMBER, allow: TALK, deny: "0" });
+  if (id === owner) return say("You are in already.");
+  await discord("PUT", `/channels/${channelId}/permissions/${id}`, { type: MEMBER, allow: TALK, deny: "0" });
   // seen by everyone in the channel, and the friend finds it through the ping
   return { type: 4, data: { content: `<@${id}> was invited to this channel.`, allowed_mentions: { users: [id] } } };
 }
@@ -178,19 +267,24 @@ export async function handleChannelInteraction(interaction, deps) {
   const id = interaction.data.custom_id;
   if (id === "channel:new") {
     const old = await store.findChannel({ discord_id: user.id });
-    return old ? say(`You have a channel already: <#${old.channel_id}>`) : askCode();
+    return old ? say(`You have a channel already: <#${old.channel_id}>`) : askCode("Create my channel", "Your code from the Reminders tab");
   }
+  if (id === "channel:guild") return askCode("Enter a guild code", "The code of your guild");
   if (id === "channel:code") {
     const code = interaction.data.components?.[0]?.components?.[0]?.value;
-    return answerLater(interaction, discord, () => createChannel(code, user, deps));
+    return answerLater(interaction, discord, () => useCode(code, user, deps));
   }
-  const channel = await store.findChannel({ channel_id: interaction.channel_id });
-  if (!channel || channel.discord_id !== user.id) return say(channel ? "Only the owner of this channel can do that." : "Use this in your own private channel.");
+  const here = { channel_id: interaction.channel_id };
+  const own = await store.findChannel(here);
+  const guild = own ? null : await store.findGuildChannel(here);
+  if (!own && !guild) return say("Use this in your own private channel or your guild's.");
+  const channel = { ...here, guild: !!guild, owner: own ? own.discord_id : guild.owner_discord };
+  if (channel.owner !== user.id) return say("Only the owner of this channel can do that.");
   if (id === "channel:close") {
     await deleteChannel(discord, channel.channel_id); // first: when Discord fails, /close still works
-    await store.removeChannel(channel.channel_id);
+    await (guild ? store.removeGuildChannel(channel.channel_id) : store.removeChannel(channel.channel_id));
     return say("Your channel is deleted.");
   }
-  if (interaction.data.name === "close") return say("Delete this channel with everything in it? Your reminders and price alerts stop coming to Discord.", row(button("channel:close", "Delete it", 4)));
+  if (interaction.data.name === "close") return say(`Delete this channel with everything in it? ${guild ? "It is gone for the whole guild." : "Your reminders and price alerts stop coming to Discord."}`, row(button("channel:close", "Delete it", 4)));
   return letIn(interaction, channel, deps);
 }

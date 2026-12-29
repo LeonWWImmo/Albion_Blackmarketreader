@@ -22,7 +22,7 @@ const tabs = TABS.map((t) => (t ? `<button data-v="${t[0]}" data-click="openTab(
 /** What the tool puts into the site's header: its tabs, the game connection, reminders, settings. */
 export const BAR = `<nav class="isl-tabs" id="tabs9" aria-label="Islands">${tabs}</nav>
 <div class="isl-acts">
-  <button class="lb9" id="liveBtn" data-click="openReader()"><i></i><span>Connect game</span></button>
+  <span class="lw9"><button class="lb9" id="liveBtn" data-click="openReader()"><i></i><span>Connect game</span></button></span>
   <button class="ib9" id="bellBtn" data-click="openRemind()" title="Reminders"><span class="material-symbols-outlined">notifications</span></button>
   <button class="ib9" data-click="openSettings(this)" data-pop title="Settings"><span class="material-symbols-outlined">tune</span></button>
 </div>`;

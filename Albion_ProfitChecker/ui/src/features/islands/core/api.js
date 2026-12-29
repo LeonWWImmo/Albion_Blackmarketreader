@@ -54,5 +54,8 @@ export const api = {
   /** What the reminders are connected to; and to change it: "save", "device", "code", "test", "leave". */
   reminders: () => call("remind"),
   remind: (action, body) => call(`remind-${action}`, { body }),
+  /** The guild's Discord channel; and to change it: "code", "renew", "tell", "leave". */
+  channel: (region) => call("channel", { query: { region } }),
+  channelDo: (action, body) => call(`channel-${action}`, { body }),
   guildSave: (body) => call("guild-save", { body })
 };

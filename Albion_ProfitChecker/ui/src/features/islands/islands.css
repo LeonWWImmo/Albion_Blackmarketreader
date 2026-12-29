@@ -4258,6 +4258,94 @@
 .isl-acts .lb9.on > i {
   background: #4ade80;
 }
+/* the arrow at "Connect game" while the island is empty (ui/demo.js) */
+.isl-acts .lw9 {
+  position: relative;
+  display: flex;
+}
+#point9 {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: calc(100% - 26px);
+  z-index: 5;
+}
+#point9 button {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  color: #fff;
+  text-align: right;
+  text-shadow: 0 1px 3px rgba(4, 18, 34, 0.9), 0 0 18px rgba(4, 18, 34, 0.8);
+}
+#point9 span {
+  width: 190px;
+  font: 500 14.5px/1.35 Inter, system-ui, sans-serif;
+}
+#point9 b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+#point9 svg {
+  flex: none;
+  order: 1;
+  width: 78px;
+  height: 84px;
+  fill: none;
+  stroke: #5cf0c8;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 6px rgba(4, 18, 34, 0.7));
+  animation: point9 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes point9 {
+  from {
+    transform: translate(-5px, 11px);
+  }
+  to {
+    transform: none;
+  }
+}
+/* the tabs lie under the button there: beside it */
+@media (max-width: 1379px) {
+  #point9 {
+    top: 50%;
+    right: calc(100% + 12px);
+    translate: 0 -50%;
+  }
+  #point9 button {
+    align-items: center;
+    gap: 10px;
+  }
+  #point9 span {
+    width: max-content;
+    font-size: 0;
+  }
+  #point9 b {
+    margin: 0;
+    font-size: 18px;
+  }
+  #point9 svg {
+    width: 34px;
+    height: 37px;
+    rotate: 48deg;
+    animation: none;
+  }
+}
+@media (max-width: 768px) {
+  #point9 {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #point9 svg {
+    animation: none;
+  }
+}
 .isl-acts .ib9 {
   position: relative;
   display: grid;
@@ -5206,6 +5294,103 @@
 #islands .hp9 b {
   color: var(--text);
   font-weight: 550;
+}
+/* the browser's own question, as it looks there */
+#islands .ask9 {
+  display: grid;
+  gap: 14px;
+  width: min(330px, 100%);
+  margin-top: 26px;
+  padding: 18px 20px 16px;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 400 14px/1.45 system-ui, sans-serif;
+  text-align: left;
+}
+#islands .ask9 > b {
+  font-size: 15px;
+  font-weight: 650;
+}
+#islands .ask9 > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#islands .ask9 svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #444;
+  stroke-width: 1.7;
+}
+#islands .ask9 > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#islands .ask9 i {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #eceff3;
+  color: #9aa3ad;
+  font-style: normal;
+  font-weight: 550;
+}
+#islands .ask9 i.yes {
+  background: #0f8a68;
+  color: #fff;
+  outline: 3px solid rgba(var(--a), 0.55);
+  outline-offset: 3px;
+}
+#islands .fix9 {
+  display: grid;
+  gap: 12px;
+  width: min(520px, 100%);
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: fix;
+  font-size: 16.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+#islands .fix9 li {
+  position: relative;
+  padding-left: 42px;
+  counter-increment: fix;
+}
+#islands .fix9 li::before {
+  content: counter(fix);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #04130e;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 27px;
+  text-align: center;
+}
+#islands .fix9 b {
+  font-weight: 650;
+}
+/* a note that must not be overlooked */
+#islands .red9 {
+  color: var(--neg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+#islands .red9 b {
+  font-weight: 600;
+}
+#islands .gch9 {
+  display: grid;
+  gap: 10px;
 }
 #islands .fc9 {
   display: grid;

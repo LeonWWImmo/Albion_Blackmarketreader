@@ -147,6 +147,28 @@ function devApi(): Plugin {
           sendResult(res, answer, req);
           return;
         }
+        // the guild's Discord channel, played like the player's own
+        const guildChannel = await import("./api/_lib/guildChannel.js");
+        const userOf = async (token: string) => {
+          const { data } = await auth.getUser(token);
+          return data?.user?.email_confirmed_at ? { id: data.user.id } : null;
+        };
+        const devDiscord = process.env.DEV_CHANNEL ? async () => null : null;
+        if (guildChannel.isChannelAction(action)) {
+          const store = await remindStore;
+          const islands = await islandsStore;
+          const token = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null;
+          const post = async (_url: string, payload: unknown) => {
+            console.log("dev Discord message", JSON.stringify(payload));
+            return "ok";
+          };
+          const answer = await guildChannel.handleGuildChannel(action, { method: req.method, query: Object.fromEntries(url.searchParams), body, token }, { store, islands, userFromToken: userOf, now: () => new Date(), discord: devDiscord, lobby: "0", live: true, post });
+          const user = action === "channel-code" && answer.status === 200 && token ? await userOf(token) : null;
+          const found = user && (await islands.guildOf(user.id, (body as { region: string }).region));
+          if (found) setTimeout(() => void store.addGuildChannel({ guild_id: found.guild.id, owner_discord: "1", channel_id: "2", webhook_url: "dev", name: "🛡️-tester", code: "ABCD2345" }), 4000);
+          sendResult(res, answer, req);
+          return;
+        }
         // battle trophies: Albion's real killboard, kept in memory
         const trophies = await import("./api/_lib/trophies.js");
         if (trophies.isTrophyAction(action)) {
@@ -181,7 +203,8 @@ function devApi(): Plugin {
             now: () => new Date(),
             valueOf: await valueOf,
             trophiesOf: async (userId: string, region: string) => (await import("./api/_lib/trophies.js")).trophiesOf(await trophyStore, userId, region),
-            itemList: loadItemList
+            itemList: loadItemList,
+            closeChannel: async (guildId: string) => guildChannel.closeGuildChannel(guildId, { store: await remindStore, discord: devDiscord })
           }
         );
         sendResult(res, result, req);

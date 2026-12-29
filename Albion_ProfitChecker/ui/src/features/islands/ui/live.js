@@ -21,8 +21,9 @@ export const REGION = { eu: "Europe", us: "America", asia: "Asia" };
 
 /**
  * "off", "hunting" (the guide is open and waits for the program), "looking" (connected before: tries by itself),
- * "found" (it answered), "asking" (it asks the player), "no" (the player said no), "old" (a program from
- * before this page) or "on".
+ * "browser" (the program is there, and the browser asks whether this page may reach it), "shut" (that question was
+ * closed without an answer), "blocked" (the player said no to it), "found" (it answered), "asking" (it asks the
+ * player), "no" (the player said no), "old" (a program from before this page) or "on".
  */
 let state = "off";
 let socket = null;
@@ -32,11 +33,43 @@ let turn = 0;
 let arrived = false;
 let due = false;
 
+/** Chrome and Edge ask before a page may talk to programs on the same PC, once the program is there. The answer they keep. */
+let perm = null;
+const MAY = "loopback-network";
+/** A program on this PC answers at once: a connection that takes longer than this waits for the browser's question. */
+const ASKS_AFTER_MS = 700;
+async function watchBrowser() {
+  if (perm) return;
+  try {
+    perm = await navigator.permissions.query({ name: MAY });
+    perm.onchange = answered;
+  } catch {
+    perm = null; // a browser without this question
+  }
+}
+/** The player answered the browser, in its question or later in its settings. */
+function answered() {
+  if (!ui.root || !["browser", "shut", "blocked"].includes(state)) return;
+  if (perm.state === "granted") later(() => ["browser", "shut", "blocked"].includes(state) && dial(), 300); // the old connection may be dead by now
+  else if (perm.state === "denied") blocked();
+  else if (state === "blocked") {
+    state = "shut";
+    show();
+  }
+}
+function blocked() {
+  hangUp();
+  state = "blocked";
+  show();
+}
+
 const inWindows = () => /Windows/.test(navigator.userAgent);
 const remembered = () => localStorage.getItem(ON) === "1";
 const got = () => localStorage.getItem(GOT) === "1";
 const wrongServer = () => state === "on" && seen.server && seen.server !== ui.region;
 
+/** Whether the player still has to connect the game, and can on this device. */
+export const canConnect = () => state !== "on" && inWindows();
 /** For other parts of the page: is the reader there, the server the player is on, and the code of the character on its own island. */
 export const readerSays = () => ({ on: state === "on", server: state === "on" ? seen.server : null, who: (state === "on" && seen.place?.who) || "" });
 let onChange = () => {};
@@ -48,7 +81,13 @@ export function onReader(fn) {
 function dial() {
   hangUp();
   if (state !== "old") state = $("#con9") ? "hunting" : "looking";
+  void watchBrowser();
   const ws = (socket = new WebSocket(ADDRESS));
+  later(() => {
+    if (ws !== socket || ws.readyState !== WebSocket.CONNECTING || perm?.state !== "prompt") return;
+    state = "browser";
+    show();
+  }, ASKS_AFTER_MS);
   ws.onopen = () => {
     if (ws !== socket) return;
     if (state !== "old") state = "found";
@@ -82,7 +121,9 @@ function dial() {
     if (ws !== socket) return;
     socket = null;
     if (state === "on") forget();
-    if (state !== "no") {
+    if (perm?.state === "denied") state = "blocked";
+    else if (state === "browser" && perm?.state === "prompt") state = "shut"; // asking again by itself would only annoy, and the browser blocks after a few times
+    else if (state !== "no") {
       if (state !== "old") state = $("#con9") && got() ? "hunting" : remembered() ? "looking" : "off";
       if (state !== "off") again();
     }
@@ -157,6 +198,8 @@ function goThere() {
 // ---- what the page says about it
 
 function status() {
+  if (state === "browser") return ["warn", "Your browser asks you something", "Click Allow, then this page can reach our program."];
+  if (state === "shut" || state === "blocked") return ["warn", "Your browser did not let this page through", "Click for the way out."];
   if (state === "asking") return ["warn", "Waiting for your yes", "Blackmarketreader.com on this PC asks whether this page may read along."];
   if (state === "old") return ["warn", "Your program is an old one", "Download the new one."];
   if (state !== "on") return ["", "Not connected", ""];
@@ -199,10 +242,12 @@ const STEPS = ["Download", "Start", "Allow", "Albion", "Your island"];
 /** The step the player is at; 5 = everything runs. */
 function at() {
   if (state === "on") return seen.changed ? 0 : !seen.server || wrongServer() ? 3 : seen.place?.city ? 5 : 4;
-  if (state === "asking" || state === "no") return 2;
+  if (["browser", "shut", "blocked", "asking", "no"].includes(state)) return 2;
   return state !== "old" && got() ? 1 : 0;
 }
 const get = (label, className = "btn primary") => `<a class="${className}" href="${DOWNLOAD}" download data-click="gotReader()">${label}</a>`;
+/** The browser's question, drawn as it looks, so everybody knows which one is meant. */
+const browserAsks = () => `<div class="ask9" aria-hidden="true"><b>${esc(location.host)} wants to</b><span><svg viewBox="0 0 24 24"><polyline points="12,17 21,17 21,5 3,5 3,17 12,17 12,21 9,21 15,21"/></svg>Access other apps and services on this device</span><div><i class="yes">Allow</i><i>Block</i></div></div>`;
 const waiting = (text) => `<div class="wt9"><i></i>${text}</div>`;
 
 /** The step on screen: its title, what to do, and the button for it. */
@@ -221,6 +266,14 @@ function stepHTML(n) {
       `${waiting("Waiting for it")}<details class="hp9"><summary>Windows shows a warning?</summary><ul><li><b>“Windows protected your PC”:</b> the program is new and not signed yet. Click More info, then Run anyway.</li><li><b>“Do you want to allow this app to make changes?”</b> Windows lets only administrators listen to the network. Click Yes.</li><li><b>Your browser asks about apps on your device:</b> that is this program. Click Allow.</li></ul></details>${get("Download it again", "tl9")}`
     );
   if (n === 2) {
+    if (state === "browser") return say("Click Allow in your browser", "At the top left your browser asks this. Without your yes this page cannot reach our program.", `${browserAsks()}${waiting("Waiting for your click")}<button class="tl9" data-click="connectReader()">I don't see the question</button>`);
+    if (state === "shut") return say("Almost there", "The question from your browser was closed. Bring it back and click Allow.", `${browserAsks()}<button class="btn primary" data-click="connectReader()">Ask me again</button>`);
+    if (state === "blocked")
+      return say(
+        "Your browser blocks our program",
+        "You clicked Block, that happens. Two clicks fix it:",
+        `<ol class="fix9"><li>Click the icon left of <b>${esc(location.host)}</b>, at the very top in the address bar.</li><li>Switch on <b>Apps on device</b>. This page notices by itself.</li></ol><button class="btn primary" data-click="retryBrowser()">${stuck ? "Still blocked. Try again" : "Try again"}</button><details class="hp9"><summary>I can't find it</summary><ul><li>Click the same icon, then <b>Site settings</b>. Find <b>Apps on device</b> in the list and pick <b>Allow</b>.</li><li>Not there either? Click <b>Reset permissions</b> on that page, come back here and click Try again. Your browser asks once more.</li></ul></details>`
+      );
     if (state === "no") return say("You said no", "Then nothing is read. Changed your mind?", '<button class="btn primary" data-click="connectReader()">Ask me again</button>');
     return say("Click Allow in the program", "It asks whether this page may read along. Its window is in front, or behind your browser.", waiting("Waiting for your yes"));
   }
@@ -245,6 +298,8 @@ function stepHTML(n) {
   );
 }
 
+/** The player tried again and it is still blocked. */
+let stuck = false;
 let drawn = "";
 function drawGuide() {
   const el = $("#con9");
@@ -289,16 +344,17 @@ export function openReader() {
       <div class="ft9"><span>Only listens. Never touches the game.</span><a href="/legal#reader" target="_blank" rel="noopener">What exactly is read</a><a href="${SOURCE}" target="_blank" rel="noopener">Source code</a><button id="cutRd" data-click="cutReader()">Disconnect</button></div>
     </div>`;
   drawGuide();
-  if (state !== "on" && state !== "asking" && inWindows() && got()) dial();
+  if (!["on", "asking", "browser"].includes(state) && inWindows() && got()) dial();
   $("#con9 .stp9 :is(.btn, summary)")?.focus({ preventScroll: true });
 }
 export function closeReader() {
   if (!$("#con9")) return;
   closeStage("con9");
-  if (state === "hunting" || state === "old" || state === "no") {
+  if (["hunting", "old", "no", "browser", "shut", "blocked"].includes(state)) {
+    const quiet = ["browser", "shut", "blocked"].includes(state); // the browser said no or asks: not again behind the player's back
     hangUp();
-    state = remembered() ? "looking" : "off";
-    if (remembered()) again();
+    state = remembered() && !quiet ? "looking" : "off";
+    if (state === "looking") again();
     show();
   }
 }
@@ -320,6 +376,15 @@ register({
   openReader,
   closeReader,
   connectReader: dial,
+  /** After the player changed the browser's settings; it asks again or lets the page through. */
+  retryBrowser() {
+    if (perm?.state !== "denied") {
+      stuck = false;
+      return dial();
+    }
+    stuck = true;
+    show();
+  },
   /** Downloaded, or there already: from now on the guide looks for it. */
   gotReader() {
     localStorage.setItem(GOT, "1");

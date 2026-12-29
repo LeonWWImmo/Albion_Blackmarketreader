@@ -11,8 +11,7 @@
 // deps { store (remindersStore.js), userFromToken, now, cronSecret, keys (webPush.js pushKeys) | null,
 //        discord (discordApi.js) | null, lobby?, testers? (account ids that may use Discord before it
 //        is open to everyone), push?, post?, limiter? }
-import { randomInt } from "node:crypto";
-import { CHANNELS_LIVE, GUILD, INVITE, LOBBY, deleteChannel } from "./discordChannels.js";
+import { CHANNELS_LIVE, GUILD, INVITE, LOBBY, deleteChannel, newCode, showCode } from "./discordChannels.js";
 import { postWebhook } from "./guildDiscord.js";
 import { CITY_NAMES } from "./islandData.js";
 import { isRegionId, REGIONS } from "./regions.js";
@@ -26,9 +25,7 @@ const itemIcon = (id) => `https://render.albiononline.com/v1/item/${id}.png?size
 /** A spot nobody harvested is told again a few times (core/due.js). */
 const AGAIN_MAX = 5;
 const REGION_NAME = Object.fromEntries(REGIONS.map((r) => [r.id, r.name]));
-const CODE_MS = 15 * 60_000;
-/** No letters or digits that look alike. */
-const CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const CODE_MS = 15 * 60_000;
 const DUE_MAX = 300;
 const WHAT_MAX = 16;
 const FAR_MS = 60 * 86_400_000;
@@ -45,7 +42,7 @@ const fail = (status, error) => ({ status, body: { error }, maxAge: 0 });
 const ok = (body) => ({ status: 200, body, maxAge: 0 });
 /** A short text without line breaks, Discord's formatting or mentions. */
 // eslint-disable-next-line no-control-regex
-const plain = (value, max) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e*_`~|<>@#[\]\\]/g, "").trim().slice(0, max) : "");
+export const plain = (value, max) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e*_`~|<>@#[\]\\]/g, "").trim().slice(0, max) : "");
 
 const same = (a, b) => a.at === b.at && a.city === b.city && a.who === b.who;
 /**
@@ -185,18 +182,23 @@ export async function runReminders(deps) {
   }
 }
 
-const newCode = () => Array.from({ length: 8 }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
+/** What the site needs to offer Discord: whether this player can use it already, and the ways there. */
+export const discordOffer = (user, { discord, lobby = LOBBY, live = CHANNELS_LIVE, testers = [] }) => ({
+  ...(discord && lobby && (live || testers.includes(user.id)) ? { discord: true } : { discord: false, soon: !live }),
+  invite: INVITE,
+  lobby: lobby && channelUrl(lobby)
+});
+export const channelUrl = (id) => `https://discord.com/channels/${GUILD}/${id}`;
 
 const ACTIONS = {
-  async remind({ user, deps: { store, keys, discord, lobby = LOBBY, live = CHANNELS_LIVE, testers = [] } }) {
+  async remind({ user, deps }) {
+    const { store, keys } = deps;
     const [channel, devices] = await Promise.all([store.findChannel({ user_id: user.id }), store.listDevices(user.id)]);
     return ok({
-      channel: channel && { name: channel.name, url: `https://discord.com/channels/${GUILD}/${channel.channel_id}` },
+      channel: channel && { name: channel.name, url: channelUrl(channel.channel_id) },
       devices: devices.length,
       pushKey: keys?.publicKey ?? null,
-      ...(discord && lobby && (live || testers.includes(user.id)) ? { discord: true } : { discord: false, soon: !live }),
-      invite: INVITE,
-      lobby: lobby && `https://discord.com/channels/${GUILD}/${lobby}`
+      ...discordOffer(user, deps)
     });
   },
 
@@ -237,7 +239,7 @@ const ACTIONS = {
     const code = newCode();
     const until = now().getTime() + CODE_MS;
     await store.saveCode({ user_id: user.id, code, expires_at: new Date(until).toISOString() });
-    return ok({ code: `${code.slice(0, 4)}-${code.slice(4)}`, until });
+    return ok({ code: showCode(code), until });
   },
 
   async "remind-test"({ user, deps }) {

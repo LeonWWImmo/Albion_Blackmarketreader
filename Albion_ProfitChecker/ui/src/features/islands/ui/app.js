@@ -11,7 +11,7 @@ import { ghostTry } from "./spots.js";
 import { TAB_RENDER } from "./tables.js";
 import { renderBell, scheduleNotes } from "./remind.js";
 import { storedHTML } from "./stored.js";
-import { renderDemo } from "./demo.js";
+import { renderDemo, renderPointer } from "./demo.js";
 import { closeReader } from "./live.js";
 import { boardHTML } from "./today.js";
 import { renderHeat, renderNav, viewPop } from "./view.js";
@@ -59,6 +59,7 @@ export function setTab(tab) {
   S.tab = tab;
   $$(".view").forEach((v) => v.classList.toggle("on", v.id === `view-${tab}`));
   ui.view?.wake();
+  renderPointer();
   renderTab();
 }
 

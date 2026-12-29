@@ -3,11 +3,18 @@
 import { ui } from "../core/state.js";
 import { $, layer } from "./kit.js";
 
+let onStage = () => {};
+/** Calls back when a stage opened or closed. */
+export function watchStage(fn) {
+  onStage = fn;
+}
+
 /** Opens an empty stage and returns it. */
 export function openStage(id, label) {
   const el = layer(id, "stg9");
   for (const [k, v] of [["role", "dialog"], ["aria-modal", "true"], ["aria-label", label]]) el.setAttribute(k, v);
   ui.view?.drift(true);
+  onStage();
   return el;
 }
 /** Fades it out; the island turns back. */
@@ -19,5 +26,6 @@ export function closeStage(id) {
   el.inert = true;
   setTimeout(() => el.remove(), 320);
   if (!staged()) ui.view?.drift(false);
+  onStage();
 }
 export const staged = () => !!$(".stg9:not(.off)");

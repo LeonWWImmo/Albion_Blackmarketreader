@@ -4,8 +4,9 @@ import { api, signedIn } from "./api.js";
 import { ui } from "./state.js";
 
 const LOOK_AGAIN_MS = 10 * 60_000;
-const NONE = { fighter: null, kills: [], error: "", known: false };
-/** known: the server answered once. */
+const AGAIN_MIN_MS = 15_000;
+const NONE = { fighter: null, kills: [], error: "", known: false, linking: "", next: 0 };
+/** known: the server answered once; linking: the name whose kills are being fetched; next: when the killboard is asked again. */
 export const trophies = { ...NONE };
 
 /** A trophy's rank by the kill's fame, the highest first. */
@@ -51,7 +52,7 @@ export function watchTrophies(news) {
 function take(answer, tell) {
   const had = new Set(trophies.kills.map((k) => k.eid));
   const fresh = tell && trophies.known ? answer.kills.filter((k) => !had.has(k.eid)) : [];
-  Object.assign(trophies, { fighter: answer.fighter, kills: answer.kills, error: "", known: true });
+  Object.assign(trophies, { fighter: answer.fighter, kills: answer.kills, error: "", known: true, linking: "", next: Date.now() + (answer.next ?? 0) });
   onNews(fresh);
 }
 
@@ -80,8 +81,8 @@ export async function loadTrophies() {
   if (trophies.fighter) again();
   else if (!trophies.known) again(Math.min(LOOK_AGAIN_MS, RETRY_MS * 2 ** misses++)); // the first look failed
 }
-/** While the page is in sight: a look every ten minutes. */
-function again(ms = LOOK_AGAIN_MS + 5000) {
+/** While the page is in sight: a look every ten minutes, or sooner while the first kills are not there yet. */
+function again(ms = Math.min(LOOK_AGAIN_MS, Math.max(AGAIN_MIN_MS, trophies.next - Date.now())) + 5000) {
   timer = setTimeout(() => (document.hidden ? again(ms) : void loadTrophies()), ms);
 }
 
@@ -97,9 +98,20 @@ async function change(action, body) {
 }
 /** `who`: what our program on the PC says, or nothing. False when the page went on meanwhile. */
 export async function linkFighter(name, who) {
-  const here = await change("link", { name, who });
-  if (here) again();
-  return here;
+  const mine = round;
+  trophies.linking = name;
+  onNews([]);
+  try {
+    const here = await change("link", { name, who });
+    if (here) again();
+    return here;
+  } catch (error) {
+    if (mine === round) {
+      trophies.linking = "";
+      onNews([]);
+    }
+    throw error;
+  }
 }
 /** Our program sees a character on its own island: is it the linked one? True when it just got confirmed. */
 export async function verifyFighter(who) {

@@ -61,6 +61,11 @@ export function LegalPage() {
               invite and our server team. Turning a reminder off or deleting the channel removes this.
             </li>
             <li>
+              A guild's private channel on our Discord, only if the leader of a guild island makes one: the Discord user
+              id of whoever made it. Who joins with the guild's code is kept by Discord, not by us. The channel is seen by
+              the people let in and our server team. Deleting the channel or the guild island removes this.
+            </li>
+            <li>
               Islands battle trophies, only if you link a character: its name, guild and its best kills from Albion's
               public killboard. Everyone sees them in the ranking of the best kills, and visitors see them on your island.
               Unlinking the character deletes this.
@@ -73,7 +78,7 @@ export function LegalPage() {
             <li>
               Service providers: Supabase (accounts and database), Vercel (hosting, anonymous visitor statistics),
               Resend (sends the account emails, such as password reset links){showPremium ? ", Stripe (Premium payments, see Premium below)" : ""} and,
-              only if you connect a webhook or your own channel there, Discord.
+              only if you connect a webhook or a channel there, Discord.
             </li>
             <li>Retention: kept only as long as needed for account operation or legal duties.</li>
             <li>Rights: you can request access, correction, or deletion of your data.</li>
