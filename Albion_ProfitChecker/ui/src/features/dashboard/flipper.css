@@ -957,6 +957,11 @@
 
 /* ---------- less room ---------- */
 /* no room for five columns: the prices go under the name */
+@container (max-width: 660px) {
+  .fl-bar .fl-average {
+    display: none;
+  }
+}
 @container (max-width: 700px) {
   .fl-cols {
     display: none;
@@ -1084,20 +1089,285 @@
   }
 }
 
-/* two lines: view, order and live prices, then the filters and the average profit */
+/* ---------- the bar on a desktop: one line, and shorter the less room there is ---------- */
+.fl-sort {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.fl-sort span {
+  padding-left: 12px;
+}
+.fl-sort select {
+  height: 100%;
+  padding: 0 30px 0 7px;
+  border: 0;
+  border-radius: 10px;
+  outline: 0;
+  appearance: none;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.fl-sort option {
+  background: #14181d;
+  color: #fff;
+}
+.fl-sort::after {
+  content: "";
+  position: absolute;
+  right: 13px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid var(--soft);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.fl-sort:hover {
+  background: rgba(255, 255, 255, 0.085);
+}
+.fl-sort:has(:focus-visible) {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+/* the filters: the one light button of the line, nobody has to look for it */
+.fl-open {
+  position: relative;
+  display: flex;
+  height: 38px;
+  border-radius: 10px;
+  background: #e8ecf1;
+  color: #10141a;
+}
+.fl .fl-open-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.fl-open:hover {
+  background: #fff;
+}
+.fl-open-btn b {
+  min-width: 19px;
+  height: 19px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #10141a;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+}
+.fl .fl-open-clear {
+  width: 30px;
+  margin-left: -8px;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 19px;
+  line-height: 1;
+}
+.fl .fl-open-clear:hover {
+  background: rgba(16, 20, 26, 0.12);
+}
+.fl-open-pop {
+  right: auto;
+  left: 0;
+  display: grid;
+  gap: 18px;
+  width: 372px;
+  padding: 20px;
+  color: var(--ink);
+}
+.fl-open-pop label {
+  display: grid;
+  grid-template-columns: 1fr 132px;
+  align-items: center;
+  gap: 6px 16px;
+  cursor: text;
+}
+.fl-open-pop strong {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fl-open-pop small {
+  grid-column: 1 / -1;
+  color: var(--soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.fl-open-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--soft);
+  font-size: 13.5px;
+}
+.fl-open-field:focus-within {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.fl-open-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: right;
+}
+.fl .fl-open-field input:focus-visible {
+  outline: 0;
+}
+.fl-open-field input::placeholder {
+  color: #7e8794;
+}
+.fl-open-field i {
+  font-style: normal;
+}
+/* only where the line has no room for them */
+.fl-open-tiers {
+  display: none;
+  gap: 8px;
+}
+.fl-open-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.fl .fl-open-foot button {
+  height: 38px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.fl .fl-open-foot .fl-reset {
+  padding: 0 4px;
+  color: var(--ink);
+}
+.fl .fl-open-foot .fl-reset:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.fl .fl-open-foot .fl-open-done {
+  padding: 0 18px;
+  background: #e8ecf1;
+  color: #10141a;
+}
+.fl .fl-open-foot .fl-open-done:hover {
+  background: #fff;
+}
+.fl-average-btn em {
+  font-style: normal;
+}
 @media (min-width: 641px) {
-  /* as wide as a line without the average profit: never beside what stands above */
-  .fl-filters {
-    flex: 1 1 calc(100% - 230px);
+  .fl-bar {
+    container-type: inline-size;
+    flex-wrap: nowrap;
+  }
+  .fl-bar > * {
+    flex: none;
+  }
+  .fl-bar .lv-switch {
+    flex-wrap: nowrap;
+  }
+  /* when the prices are from stands in the header; what the switch needs, or that it loads, in a note under it */
+  .fl-bar .lv-status[data-status="ok"] {
+    display: none;
+  }
+  .fl-bar .lv-status:not(:empty) {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(245, 201, 106, 0.45);
+    border-radius: 10px;
+    background: #1b1811;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
+  }
+  .fl-bar .lv-status:is([data-status="guest"], [data-status="locked"], [data-status="error"]) {
+    animation: fl-note 12s forwards;
+  }
+  .fl-bar .lv-status:hover {
+    animation-play-state: paused;
   }
 }
-@media (min-width: 641px) and (max-width: 900px) {
-  .fl-amount input {
-    width: 32px;
+@keyframes fl-note {
+  0%, 96% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@container (max-width: 1390px) {
+  .fl-bar .fl-average-btn svg,
+  .fl-bar > .fl-pick .itip {
+    display: none;
   }
 }
-@media (max-width: 740px) {
-  .fl .fl-average-btn svg {
+@container (max-width: 1300px) {
+  .fl-bar .lv-badge,
+  .fl-bar .lv-title .itip,
+  .fl-bar .fl-average-btn em,
+  .fl-bar .fl-open-clear {
+    display: none;
+  }
+  .fl .fl-bar > .fl-pick button {
+    padding: 0 8px;
+  }
+}
+@container (max-width: 1100px) {
+  .fl-bar > .fl-pick:nth-child(3) {
+    display: none;
+  }
+  .fl-open-tiers {
+    display: grid;
+  }
+}
+@container (max-width: 930px) {
+  .fl-bar .fl-average-btn span {
+    display: none;
+  }
+}
+@container (max-width: 860px) {
+  .fl-sort span,
+  .fl-bar .lv-title {
+    display: none;
+  }
+  .fl-sort select {
+    padding-left: 12px;
+  }
+}
+@container (max-width: 660px) {
+  .fl-bar .fl-average {
+    display: none;
+  }
+}
+@container (max-width: 700px) {
+  .fl-open-btn svg {
     display: none;
   }
 }

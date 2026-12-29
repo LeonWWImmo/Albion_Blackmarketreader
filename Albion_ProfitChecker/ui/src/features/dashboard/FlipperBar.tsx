@@ -1,12 +1,14 @@
-// The line between the header and the cities: view, order, filters and the average profit.
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+// The line between the header and the cities: view, order, tiers, filters, live prices and the average
+// profit. One line on every desktop width: what does not fit gets shorter (flipper.css), the number
+// filters stand explained behind the Filters button. Phones: all filters in a sheet (ResponsiveFilters).
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent as KeyPress, type ReactNode, type RefObject } from "react";
 import type { RegionId } from "@shared/region/regions";
 import { BottomSheet } from "@shared/ui/BottomSheet";
 import { InfoTip } from "@shared/ui/InfoTip";
 import { ResponsiveFilters } from "@shared/ui/ResponsiveFilters";
 import { TIERS, profitDays, type City, type Deal, type Sort } from "./deals";
 import type { PackedDays } from "./pack";
-import { Pick, W, line } from "./parts";
+import { Pick as Choice, W, line } from "./parts";
 
 const MarketPanel = lazy(() => import("./MarketPanel"));
 
@@ -23,6 +25,24 @@ function Amount({ label, value, onChange, empty, unit, children }: { label: stri
   );
 }
 
+/** Something opened from the bar closes with Escape and with a click beside it. */
+function useCloses(root: RefObject<HTMLElement>, open: boolean, close: () => void) {
+  const latest = useRef(close);
+  latest.current = close;
+  useEffect(() => {
+    if (!open) return;
+    const onEvent = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !root.current?.contains(event.target as Node)) latest.current();
+    };
+    document.addEventListener("pointerdown", onEvent);
+    document.addEventListener("keydown", onEvent);
+    return () => {
+      document.removeEventListener("pointerdown", onEvent);
+      document.removeEventListener("keydown", onEvent);
+    };
+  }, [root, open]);
+}
+
 /** The filter fields as typed. */
 export type FilterText = { tiers: string[]; minPercent: string; maxCost: string; minSold: string };
 
@@ -33,6 +53,9 @@ type BarProps = {
   onSort: (sort: Sort) => void;
   filters: FilterText;
   onFilters: (change: Partial<FilterText>) => void;
+  /** deals that pass the filters */
+  count: number;
+  phone: boolean;
   /** set when a filter or the search hides deals */
   onReset: (() => void) | null;
   /** the switch between daily and live prices */
@@ -60,28 +83,103 @@ function Tiers({ value, onChange }: { value: string[]; onChange: (tiers: string[
   );
 }
 
-export function FlipperBar({ byCity, onView, sort, onSort, filters, onFilters, onReset, live, children }: BarProps) {
+const SORTS: readonly (readonly [Sort, string])[] = [["silver", "Silver"], ["percent", "Profit %"], ["sold", "Sold a day"]];
+
+type NumberKey = "minPercent" | "maxCost" | "minSold";
+const NUMBERS: { key: NumberKey; label: string; empty: string; unit?: string; about: string }[] = [
+  { key: "minPercent", label: "Min profit", unit: "%", empty: "30", about: "Hides deals that earn less than this, in percent of what the item costs you in the city." },
+  { key: "maxCost", label: "Max cost", empty: "Any", about: "The most silver you want to pay for one item in the city." },
+  { key: "minSold", label: "Min sold", unit: "/day", empty: "Any", about: "Hides items the Black Market buys less often than this a day, on average. A high number sells faster." }
+];
+
+/** The number filters, each with its explanation, behind one button that counts what is set. */
+function FilterButton({ filters, onFilters, onReset, count }: Pick<BarProps, "filters" | "onFilters" | "onReset" | "count">) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useCloses(root, open, () => setOpen(false));
+  const set = NUMBERS.filter(({ key }) => filters[key]).length;
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  // the same key press must not click the button that gets the focus
+  const onEnter = (event: KeyPress) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    close();
+  };
+  return (
+    <div className={`fl-open${set || onReset ? " is-set" : ""}`} ref={root}>
+      <button ref={button} type="button" className="fl-open-btn" aria-expanded={open} onClick={() => setOpen((now) => !now)}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 4.5h18l-7 8.25V19l-4 2v-8.25L3 4.5Z" />
+        </svg>
+        Filters
+        {set ? <b aria-label={`${set} set`}>{set}</b> : null}
+      </button>
+      {onReset ? <button type="button" className="fl-open-clear" aria-label="Reset filters" title="Reset filters" onClick={onReset}>×</button> : null}
+      {open ? (
+        <div className="fl-pop fl-open-pop" role="dialog" aria-label="Filters">
+          <div className="fl-open-tiers">
+            <strong>Tiers</strong>
+            <Tiers value={filters.tiers} onChange={(tiers) => onFilters({ tiers })} />
+          </div>
+          {NUMBERS.map(({ key, label, empty, unit, about }, place) => (
+            <label key={key}>
+              <strong>{label}</strong>
+              <span className="fl-open-field">
+                <input inputMode="decimal" autoComplete="off" autoFocus={!place} value={filters[key]} placeholder={empty} onChange={(event) => onFilters({ [key]: event.target.value })} onKeyDown={onEnter} />
+                {unit ? <i aria-hidden="true">{unit}</i> : null}
+              </span>
+              <small>{about}</small>
+            </label>
+          ))}
+          <div className="fl-open-foot">
+            <button type="button" className="fl-reset" disabled={!onReset} onClick={() => onReset?.()}>Reset all</button>
+            <button type="button" className="fl-open-done" onClick={close}>Show {count.toLocaleString("en-US")} {count === 1 ? "deal" : "deals"}</button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function FlipperBar({ byCity, onView, sort, onSort, filters, onFilters, onReset, count, phone, live, children }: BarProps) {
+  const view = <Choice label="View" value={byCity ? "city" : "all"} options={[["city", "By city"], ["all", "All cities"]]} onPick={(next) => onView(next === "city")} />;
+  if (!phone)
+    return (
+      <div className="fl-bar">
+        {view}
+        <label className="fl-sort" title="What stands on top: the most silver per item, the most profit for the silver you spend, or what the Black Market buys the most of.">
+          <span>Sort by</span>
+          <select value={sort} onChange={(event) => onSort(event.target.value as Sort)}>
+            {SORTS.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+          </select>
+        </label>
+        <Tiers value={filters.tiers} onChange={(tiers) => onFilters({ tiers })} />
+        <FilterButton filters={filters} onFilters={onFilters} onReset={onReset} count={count} />
+        {live}
+        {children}
+      </div>
+    );
   return (
     <div className="fl-bar">
-      <Pick label="View" value={byCity ? "city" : "all"} options={[["city", "By city"], ["all", "All cities"]]} onPick={(view) => onView(view === "city")} />
-      <Pick label="Sort by" value={sort} options={[["silver", "Silver"], ["percent", "Profit %"], ["sold", "Sold a day"]]} onPick={onSort}>
+      {view}
+      <Choice label="Sort by" value={sort} options={SORTS} onPick={onSort}>
         <InfoTip label="About the order">
           What stands on top: the most silver per item, the most profit for the silver you spend, or what the Black Market buys the most of. Deals whose price is probably not real come last.
         </InfoTip>
-      </Pick>
+      </Choice>
       {live}
       <ResponsiveFilters accent="#d7dde5">
         <div className="fl-filters">
           <Tiers value={filters.tiers} onChange={(tiers) => onFilters({ tiers })} />
-          <Amount label="Min profit" unit="%" empty="30" value={filters.minPercent} onChange={(minPercent) => onFilters({ minPercent })}>
-            Hides deals that earn less than this, in percent of what the item costs you in the city.
-          </Amount>
-          <Amount label="Max cost" empty="Any" value={filters.maxCost} onChange={(maxCost) => onFilters({ maxCost })}>
-            The most silver you want to pay for one item in the city.
-          </Amount>
-          <Amount label="Min sold" unit="/day" empty="Any" value={filters.minSold} onChange={(minSold) => onFilters({ minSold })}>
-            Hides items the Black Market buys less often than this a day, on average. A high number sells faster.
-          </Amount>
+          {NUMBERS.map(({ key, label, empty, unit, about }) => (
+            <Amount key={key} label={label} unit={unit} empty={empty} value={filters[key]} onChange={(value) => onFilters({ [key]: value })}>
+              {about}
+            </Amount>
+          ))}
           {onReset ? <button type="button" className="fl-reset" onClick={onReset}>Reset</button> : null}
         </div>
       </ResponsiveFilters>
@@ -107,18 +205,7 @@ export function AverageProfit({ region, city, month, deals, phone }: AverageProp
   const root = useRef<HTMLDivElement>(null);
   const days = useMemo(() => (month ? profitDays(month, city, "1M") : []), [month, city]);
 
-  useEffect(() => {
-    if (!open || phone) return;
-    const close = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open, phone]);
+  useCloses(root, open && !phone, () => setOpen(false));
 
   const average = days.reduce((sum, day) => sum + day.value, 0) / (days.length || 1);
   const body = (
@@ -129,7 +216,7 @@ export function AverageProfit({ region, city, month, deals, phone }: AverageProp
   return (
     <div className="fl-average" ref={root}>
       <button type="button" className={`fl-average-btn${open ? " is-on" : ""}`} aria-expanded={open} title="Average of the last month" onClick={() => setOpen((now) => !now)}>
-        <span>Average profit</span>
+        <span>Average<em> profit</em></span>
         {days.length > 1 ? (
           <>
             <svg viewBox={`0 0 ${W} 40`} preserveAspectRatio="none" aria-hidden="true"><path d={line(days, 30, 40, 4).path} /></svg>

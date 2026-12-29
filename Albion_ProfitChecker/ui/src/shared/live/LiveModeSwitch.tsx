@@ -30,7 +30,7 @@ export function LiveModeSwitch({ mode, setMode, status }: { mode: LiveMode; setM
           </button>
         ))}
       </div>
-      <span className="lv-status">
+      <span className="lv-status" data-status={status.kind}>
         {status.kind === "loading" ? "Loading live prices…" : null}
         {status.kind === "ok" ? (
           <>

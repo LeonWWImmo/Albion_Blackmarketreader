@@ -460,6 +460,8 @@ export function DashboardPage() {
           filters={filters}
           onFilters={(change) => setFilters((now) => ({ ...now, ...change }))}
           onReset={filtered ? resetFilters : null}
+          count={shown.length}
+          phone={isPhone}
           live={premiumVisible() ? <LiveModeSwitch mode={live.mode} setMode={live.setMode} status={live.status} /> : null}
         >
           <AverageProfit region={region} city={openCity} month={today?.days ?? null} deals={shown} phone={isPhone} />
