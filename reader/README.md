@@ -7,7 +7,8 @@ concerns **your own island**, and hands it to the open page on the same PC.
 ## What it reads
 
 Only while you stand on an island of yours: its level and city, buildings, plants and animals with their
-growing time, laborers and their jobs, and what lies in the chests and bank tabs you open.
+growing time, laborers and their jobs, what lies in the chests and bank tabs you open, the names of the other
+bank tabs, and your focus.
 
 ## What it does not do
 
@@ -21,6 +22,10 @@ growing time, laborers and their jobs, and what lies in the chests and bank tabs
   blackmarketreader.com (and `localhost` for trying it out) is accepted, and only after you clicked Allow.
 
 Signed in, the page keeps your island plan with your account, as it does without this program.
+
+On every start it writes `%LocalAppData%\BlackmarketReader\last-run.txt` anew: when an island came and went, and which
+kinds of messages came (numbers and field kinds, never their content). It stays on the PC and helps when something
+was not read.
 
 ## Good to know
 
@@ -41,6 +46,7 @@ No SDK needed, it uses the C# compiler that is part of Windows:
 ```powershell
 .\build.ps1          # the program -> ..\Albion_ProfitChecker\ui\public\download\blackmarketreader.exe
 .\build.ps1 -Test    # a build that plays a recording instead of listening -> out\reader-test.exe
+node check.mjs       # after that: made-up recordings, what the program has to read out of them
 ```
 
 | File | What |
@@ -48,6 +54,7 @@ No SDK needed, it uses the C# compiler that is part of Windows:
 | `Capture.cs` | listens to UDP from Albion's servers (ports 5055, 5056) |
 | `Photon.cs` | takes the game's messages apart |
 | `Island.cs` | picks the facts about the player's own island |
+| `Notes.cs` | writes `last-run.txt` |
 | `PageServer.cs` | hands them to the page (WebSocket on 127.0.0.1) |
 | `Window.cs` | window, tray icon, the question |
 | `Program.cs` | start and end, the firewall rule |

@@ -4,7 +4,7 @@
 param([switch]$Test)
 $ErrorActionPreference = "Stop"
 $csc = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-$sources = "Photon.cs", "Island.cs", "Capture.cs", "PageServer.cs", "Window.cs", "Program.cs", "Replay.cs" | ForEach-Object { Join-Path $PSScriptRoot $_ }
+$sources = "Photon.cs", "Notes.cs", "Island.cs", "Capture.cs", "PageServer.cs", "Window.cs", "Program.cs", "Replay.cs" | ForEach-Object { Join-Path $PSScriptRoot $_ }
 $public = Join-Path $PSScriptRoot "..\Albion_ProfitChecker\ui\public"
 $common = "/nologo", "/optimize+", "/warn:4", "/warnaserror+", "/codepage:65001", "/win32icon:$public\favicon.ico", "/resource:$public\picture\islands\ready.jpg,island.jpg", "/resource:$public\apple-touch-icon.png,logo.png", "/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll"
 if ($Test) {

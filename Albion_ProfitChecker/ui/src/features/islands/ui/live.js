@@ -2,11 +2,12 @@
 // repo, a WebSocket on 127.0.0.1), what the page says about it, and the guide that sets it up.
 import { api } from "../core/api.js";
 import { esc } from "../core/format.js";
-import { apply, characterFor, dropUnseen, forget, needsItems, progress, seen, setItems, take } from "../core/reader.js";
+import { apply, characterFor, dropUnseen, forget, hangUp as islandOver, lastPlace, needsItems, progress, seen, setItems, take, waiting as unwritten } from "../core/reader.js";
 import { S, save, setCh, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { redraw, renderIns, switchCity } from "./app.js";
 import { fillChestPrices } from "./chests.js";
+import { isDemo } from "./demo.js";
 import { $, later, toast } from "./kit.js";
 import { closeStage, openStage } from "./stage.js";
 
@@ -15,6 +16,8 @@ const ADDRESS = "ws://127.0.0.1:47655/";
 const ON = "bmr-islands-reader";
 /** Set once it was downloaded: the guide goes on with starting it. */
 const GOT = "bmr-islands-program";
+/** Programs before this one lose the island a moment after the player came to it. */
+const OLDEST = 3;
 const DOWNLOAD = "/download/blackmarketreader.exe";
 const SOURCE = "https://github.com/LeonWWImmo/Albion_Blackmarketreader/tree/main/reader";
 export const REGION = { eu: "Europe", us: "America", asia: "Asia" };
@@ -32,6 +35,12 @@ let turn = 0;
 /** An island the player just came to: the page goes there too, once. */
 let arrived = false;
 let due = false;
+/** The player wants to see the real island instead of the demo. */
+let real = false;
+/** What was read waits while something else than the player's own islands is on screen: the reading goes on. */
+const held = () => !!ui.visit || ui.busy || (isDemo() && !real);
+/** Something is read behind a demo: the button on the map says so. */
+export const readBehind = () => state === "on" && isDemo() && !!seen.place?.city && !wrongServer();
 
 /** Chrome and Edge ask before a page may talk to programs on the same PC, once the program is there. The answer they keep. */
 let perm = null;
@@ -71,7 +80,7 @@ const wrongServer = () => state === "on" && seen.server && seen.server !== ui.re
 /** Whether the player still has to connect the game, and can on this device. */
 export const canConnect = () => state !== "on" && inWindows();
 /** For other parts of the page: is the reader there, the server the player is on, and the code of the character on its own island. */
-export const readerSays = () => ({ on: state === "on", server: state === "on" ? seen.server : null, who: (state === "on" && seen.place?.who) || "" });
+export const readerSays = () => ({ on: state === "on", focus: state === "on" ? seen.focus : null, server: state === "on" ? seen.server : null, who: (state === "on" && seen.place?.who) || "" });
 let onChange = () => {};
 /** Calls back when that may have changed. */
 export function onReader(fn) {
@@ -106,7 +115,8 @@ function dial() {
     } catch {
       return;
     }
-    if (fact.e === "app") return void meet(fact.ask ? "asking" : "on");
+    if (fact.e === "app") return void meet(!(fact.v >= OLDEST) ? "old" : fact.ask ? "asking" : "on");
+    if (state === "old") return;
     if (fact.e === "ok") return void meet("on");
     if (fact.e === "no") return void meet("no");
     if (state !== "on") return;
@@ -120,7 +130,7 @@ function dial() {
   ws.onclose = () => {
     if (ws !== socket) return;
     socket = null;
-    if (state === "on") forget();
+    if (state === "on") islandOver();
     if (perm?.state === "denied") state = "blocked";
     else if (state === "browser" && perm?.state === "prompt") state = "shut"; // asking again by itself would only annoy, and the browser blocks after a few times
     else if (state !== "no") {
@@ -163,10 +173,10 @@ function hangUp() {
 async function work() {
   due = false;
   if (!ui.root) return;
-  if (seen.place?.city && !wrongServer()) {
-    if (ui.visit || ui.busy) {
-      due = true;
-      return void later(work, 1500); // the plan waits while another island is on screen
+  if (unwritten() || (real && lastPlace())) {
+    if (held()) {
+      show();
+      return whenFree();
     }
     if (needsItems()) {
       try {
@@ -175,20 +185,36 @@ async function work() {
         due = true;
         return void later(work, 20000);
       }
-      if (!ui.root || ui.visit) return void work();
+      if (!ui.root || held()) return void work();
     }
-    if (arrived) goThere();
+    if (arrived || real) goThere(lastPlace());
+    real = false;
     if (apply()) {
       save();
       redraw();
-      if (seen.chests.size) void fillChestPrices();
+      void fillChestPrices();
     }
   }
   show();
 }
-function goThere() {
+let looking = false;
+/** Goes on once the player's own islands are on screen again. */
+function whenFree() {
+  if (looking) return;
+  looking = true;
+  later(() => {
+    looking = false;
+    if (held()) whenFree();
+    else void work();
+  }, 800);
+}
+/** On the way out: what waits behind a demo gets into the plan, it is the player's real island. */
+export function settleReader() {
+  if (!unwritten() || ui.visit || needsItems()) return;
+  if (apply()) save();
+}
+function goThere({ city, who }) {
   arrived = false;
-  const { city, who } = seen.place;
   const id = characterFor(who);
   if (id === S.ch && city === S.city && !S.sea) return;
   setCh(id);
@@ -209,6 +235,7 @@ function status() {
   if (!seen.place) return ["on", "Albion found", "Go to your island. Already there? Leave it once and come back."];
   if (seen.place.guild) return ["", "On a guild island", "Only your own islands are read for now."];
   if (seen.place.other) return ["", "On somebody else's island", "Nothing is read here."];
+  if (readBehind()) return ["on", `Reading your real ${seen.place.city} island`, "In the background, while you look at the demo."];
   return ["on", `Reading your ${seen.place.city} island`, "Walk around: the game only shows what is near you."];
 }
 
@@ -221,7 +248,7 @@ export function liveStrip() {
 const many = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 function counts() {
   const p = progress();
-  return [`${p.houses} of ${many(p.housesAll, "house")}`, many(p.farms, "farm"), many(p.opened, "chest")].join(", ");
+  return [`${p.houses} of ${many(p.housesAll, "house")}`, many(p.farms, "farm"), p.boxesRead < p.boxes ? `${p.boxesRead} of ${p.boxes} chests opened` : many(p.opened, "chest")].join(", ");
 }
 
 function show() {
@@ -294,7 +321,7 @@ function stepHTML(n) {
   return say(
     `This is your ${seen.place.city} island`,
     "Walk around and open your chests: the game only shows what is near you.",
-    `<div class="fc9">${facts.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>${seen.log.length ? `<div class="lg9" role="status">${esc(seen.log[0].text)}</div>` : ""}<button class="btn primary" data-click="closeReader()">Show me</button>${drop}`
+    `<div class="fc9">${facts.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>${seen.log.length ? `<div class="lg9" role="status">${esc(seen.log[0].text)}</div>` : ""}<button class="btn primary" data-click="showReal()">Show me</button>${drop}`
   );
 }
 
@@ -368,12 +395,19 @@ export function startReader() {
 export function stopReader() {
   hangUp();
   state = "off";
-  due = arrived = false;
+  due = arrived = real = looking = false;
   forget();
 }
 
 register({
   openReader,
+  /** From the demo to the real island: the one being read, or the guide that connects the game. */
+  showReal() {
+    if (!lastPlace()) return openReader();
+    real = true;
+    closeReader();
+    void work();
+  },
   closeReader,
   connectReader: dial,
   /** After the player changed the browser's settings; it asks again or lets the page through. */

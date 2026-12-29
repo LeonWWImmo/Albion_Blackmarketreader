@@ -5,7 +5,8 @@ import { PLOTS, stationOf, unlockLevel } from "../core/data.js";
 import { dur, fmt } from "../core/format.js";
 import { P, S, ui, unlocked } from "../core/state.js";
 import { deselect, openMerchant, selectSpot } from "../ui/app.js";
-import { openBank, roomChest } from "../ui/chests.js";
+import { openBank } from "../ui/bank.js";
+import { roomChest } from "../ui/chests.js";
 import { goGuild, houseName } from "../ui/guild.js";
 import { openHall } from "../ui/hall.js";
 import { openRank } from "../ui/ranking.js";
@@ -25,7 +26,7 @@ export const POI_CLICK = {
   GUILD: goGuild,
   MATE: (id) => void visitIsland(id),
   FARMING_MERCHANT: openMerchant,
-  BANK_ISLAND: openBank,
+  BANK_ISLAND: () => openBank(),
   BOARD: openBoard
 };
 

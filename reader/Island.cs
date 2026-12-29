@@ -15,9 +15,10 @@ namespace IslandReader
     {
         const string Prefix = "@ISLAND@";
         // message numbers of the game
-        const int OpJoin = 2, OpChangeZone = 41, OpHarvest = 73;
+        internal const int OpJoin = 2;
+        const int OpChangeZone = 41, OpHarvest = 73;
         const int EvItemFirst = 30, EvItemLast = 36, EvPutItem = 26, EvDropItem = 27, EvObject = 45,
-            EvLaborer = 56, EvChest = 99, EvHouses = 192, EvGrowth = 200, EvTravelPoint = 213, EvTabs = 413;
+            EvLaborer = 56, EvLaborerJob = 57, EvChest = 99, EvHouses = 192, EvGrowth = 200, EvTravelPoint = 213, EvTabs = 413;
 
         static readonly Regex Wanted = new Regex(
             @"^(T\d_PLAYERHOUSE\w*|T1_(FARMHOUSE|HERBGARDEN|PASTURE|KENNEL|MILL)|T\d_(BUTCHER|COOK|ALCHEMIST|STABLE|SMELTER|CARPENTERSWORKSHOP|TANNERY|WEAVINGMILL)|T\d_FARM_\w+|T\d_LABOURER_\w+|\w*FURNITUREITEM\w*_CHEST\w*|\w*BANK_ISLAND|FARMING_MERCHANT)$");
@@ -31,21 +32,32 @@ namespace IslandReader
 
         readonly Action<string> send;
         string server;
-        string map, owner, me;
+        string place, map, owner, me;
         bool mine;
         int quiet;
         bool changed;
-        string houses, travelPoint;
+        /// <summary>A building was understood since the program started: the numbers of the messages are right.</summary>
+        bool understood;
+        string houses, travelPoint, focus;
         readonly Dictionary<long, Thing> things = new Dictionary<long, Thing>();
         readonly Dictionary<long, string> growth = new Dictionary<long, string>();
         readonly Dictionary<long, string> laborers = new Dictionary<long, string>();
+        readonly Dictionary<long, string> journals = new Dictionary<long, string>();
+        readonly Dictionary<long, SortedDictionary<int, long>> jobs = new Dictionary<long, SortedDictionary<int, long>>();
         readonly Dictionary<long, string> tabs = new Dictionary<long, string>();
         readonly Dictionary<long, Item> items = new Dictionary<long, Item>();
         readonly Dictionary<string, Chest> chests = new Dictionary<string, Chest>();
         readonly Dictionary<long, long> harvests = new Dictionary<long, long>();
 
-        /// <summary>`output` gets every fact as one line of JSON.</summary>
-        public Island(Action<string> output) { send = output; }
+        readonly Notes notes;
+
+        /// <summary>`output` gets every fact as one line of JSON; `diary` may be null.</summary>
+        public Island(Action<string> output, Notes diary = null)
+        {
+            send = output;
+            notes = diary;
+        }
+        void Note(string text) { if (notes != null) notes.Add(text); }
 
         /// <summary>For the window: "" (no game yet), "game", "mine", "other", or "changed" (a game update renumbered the messages).</summary>
         public string State { get { return changed ? "changed" : map != null && me != null ? (mine ? "mine" : "other") : server != null ? "game" : ""; } }
@@ -57,6 +69,7 @@ namespace IslandReader
         {
             if (name == server) return;
             server = name;
+            Note("server " + name);
             Leave();
             send(Hello());
         }
@@ -73,6 +86,7 @@ namespace IslandReader
             if (!mine) yield break;
             if (houses != null) yield return houses;
             if (travelPoint != null) yield return travelPoint;
+            if (focus != null) yield return focus;
             foreach (var t in things) yield return ObjectFact(t.Key, t.Value);
             foreach (string line in growth.Values.Concat(laborers.Values).Concat(tabs.Values)) yield return line;
             foreach (Chest c in chests.Values) if (c.Last != null) yield return c.Last;
@@ -94,11 +108,14 @@ namespace IslandReader
         void Leave()
         {
             bool was = map != null;
-            map = owner = houses = travelPoint = null;
+            if (was) Note("the island is over");
+            place = map = owner = houses = travelPoint = focus = null;
             mine = false;
             things.Clear();
             growth.Clear();
             laborers.Clear();
+            jobs.Clear();
+            journals.Clear();
             tabs.Clear();
             items.Clear();
             chests.Clear();
@@ -116,6 +133,7 @@ namespace IslandReader
                 else if (m.Code == OpHarvest && map != null) Harvested(m);
             }
             if (map == null) return;
+            if (mine && notes != null) notes.Kind(m);
             if (m.Kind == Kind.Request && m.Code == OpHarvest) harvests[m.Num(255, -1)] = m.Num(0, -1);
             if (m.Kind == Kind.Event) Event(m);
             if (mine && things.Count == 0 && m.Kind == Kind.Event && ++quiet == Silence) Renumbered();
@@ -135,30 +153,40 @@ namespace IslandReader
         }
         void Renumbered()
         {
-            if (changed) return;
+            if (changed || understood) return;
             changed = true;
+            Note("the messages have other numbers");
             send(Changed);
         }
 
         void ChangeZone(Message m)
         {
+            string to = m.Text(0);
+            if (map != null && to == place)
+            {
+                Note("told again to go where the player is");
+                return;
+            }
             Leave();
-            string place = m.Text(0);
-            if (place == null || !place.StartsWith(Prefix) || m.Text(1) == null) return;
+            if (to == null || !to.StartsWith(Prefix) || m.Text(1) == null) return;
             me = null; // comes with the join that follows
+            place = to;
+            Note("on the way to an island");
             map = m.Text(1);
             owner = m.Text(2);
         }
 
         void Join(Message m)
         {
-            string place = m.Text(8), name = m.Text(2);
-            if (map != null && (place == null || !place.StartsWith(Prefix))) Leave();
+            string at = m.Text(8), name = m.Text(2);
+            if (map != null && (at == null || !at.StartsWith(Prefix))) Leave();
             if (string.IsNullOrEmpty(name)) return;
             me = name;
             if (map == null) return;
             mine = name == owner && map.StartsWith("ISLAND-PLAYER");
             quiet = 0;
+            Note(mine ? "on the own island" : "on another island");
+            if (mine && m.Get(27) is double && m.Get(28) is double) focus = "{\"e\":\"focus\",\"now\":" + D(Math.Round((double)m.Get(27))) + ",\"max\":" + D(Math.Round((double)m.Get(28))) + "}";
             if (mine) foreach (string line in Known()) send(line);
             else
             {
@@ -189,7 +217,7 @@ namespace IslandReader
                     if (!things.ContainsKey(id)) break;
                     Tell(growth[id] = "{\"e\":\"grow\",\"id\":" + N(id) + ",\"at\":" + N(Millis(m.Num(5))) + ",\"done\":" + N(m.Num(4) / 10) + "}");
                     break;
-                case EvLaborer: Laborer(id, m); break;
+                case EvLaborer: case EvLaborerJob: Laborer(id, m); break;
                 case EvTabs: Tabs(id, m); break;
                 case EvChest: Opened(id, m); break;
                 case EvPutItem: Moved(id, Guid(m.Bytes(2)), (int)m.Num(1)); break;
@@ -208,6 +236,7 @@ namespace IslandReader
             // something new on the same place took the old one's: replanted, grown up, rebuilt
             foreach (long gone in things.Where(t => t.Key != id && t.Value.X == thing.X && t.Value.Z == thing.Z && Growing.IsMatch(t.Value.Type) == Growing.IsMatch(type)).Select(t => t.Key).ToList()) Remove(gone);
             things[id] = thing;
+            if (mine) understood = true;
             Tell(ObjectFact(id, thing));
         }
 
@@ -216,6 +245,8 @@ namespace IslandReader
             things.Remove(id);
             growth.Remove(id);
             laborers.Remove(id);
+            jobs.Remove(id);
+            journals.Remove(id);
             Tell("{\"e\":\"gone\",\"id\":" + N(id) + "}");
         }
 
@@ -242,8 +273,16 @@ namespace IslandReader
         void Laborer(long id, Message m)
         {
             if (!things.ContainsKey(id)) return;
-            var times = m.P.Where(p => p.Value is long && Millis((long)p.Value) > 0).OrderBy(p => p.Key).Select(p => "\"" + p.Key + "\":" + N(Millis((long)p.Value)));
+            SortedDictionary<int, long> known;
+            if (!jobs.TryGetValue(id, out known)) jobs[id] = known = new SortedDictionary<int, long>();
+            // what the laborer says and what its job says come as two messages: one does not wipe out the other
+            int from = m.Code == EvLaborerJob ? 1000 : 0;
+            foreach (int old in known.Keys.Where(k => k / 1000 * 1000 == from).ToList()) known.Remove(old);
+            foreach (var p in m.P) if (p.Value is long && Millis((long)p.Value) > 0) known[from + p.Key] = Millis((long)p.Value);
+            var times = known.Select(p => "\"" + p.Key + "\":" + N(p.Value));
             string journal = m.P.Values.OfType<string>().FirstOrDefault(s => Journal.IsMatch(s));
+            if (journal != null || from == 0) journals[id] = journal;
+            else journals.TryGetValue(id, out journal);
             Tell(laborers[id] = "{\"e\":\"lab\",\"id\":" + N(id) + ",\"t\":{" + string.Join(",", times) + "},\"j\":" + Json(journal) + "}");
         }
 
@@ -318,6 +357,7 @@ namespace IslandReader
             const long y1970 = 621355968000000000, y2015 = 635556672000000000, y2050 = 646602048000000000;
             return ticks > y2015 && ticks < y2050 ? (ticks - y1970) / 10000 : 0;
         }
+        internal static bool IsTime(long ticks) { return Millis(ticks) > 0; }
         static string Guid(byte[] b) { return b != null && b.Length == 16 ? Hex(b, 0, 8) : null; }
         static string Hex(byte[] b, int at, int n) { return BitConverter.ToString(b, at, n).Replace("-", "").ToLowerInvariant(); }
         static string N(long v) { return v.ToString(CultureInfo.InvariantCulture); }

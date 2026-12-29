@@ -4,7 +4,7 @@ import { P, S, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { update } from "./app.js";
 import { $, layer } from "./kit.js";
-import { canConnect } from "./live.js";
+import { canConnect, readBehind } from "./live.js";
 import { staged } from "./stage.js";
 
 /** Whether the island on screen still has test spots. */
@@ -28,8 +28,9 @@ export function renderDemo() {
   if (!view) return;
   const show = !S.sea && !S.cv && !S.sel && S.heat !== "stored" && isDemo();
   if (!show) return void $("#demo9")?.remove();
-  if ($("#demo9")) return;
-  layer("demo9", "", view).innerHTML = `<button class="dm9" data-click="openReader()"><img src="/apple-touch-icon.png" alt=""><span><small>This is only a demo</small><b>Show my real Albion island</b></span><span class="ms">arrow_forward</span></button>`;
+  const text = readBehind() ? "This is a demo. Your real island is being read" : "This is only a demo";
+  if ($("#demo9 small")?.textContent === text) return;
+  layer("demo9", "", view).innerHTML = `<button class="dm9" data-click="showReal()"><img src="/apple-touch-icon.png" alt=""><span><small>${text}</small><b>Show my real Albion island</b></span><span class="ms">arrow_forward</span></button>`;
 }
 
 register({

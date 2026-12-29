@@ -16,8 +16,8 @@ export const TIMERS = {};
 /** Chests and silver by city and place ("farm3" = the house there, "bank"). */
 export const ST = {};
 
-/** Shared by the parts of the page, never stored: the 3D view, whose island is open, a choice only tried out (hover). */
-export const ui = { view: null, visit: null, busy: false, trial: false, region: "eu", root: null, bar: null, pickRegion: () => {} };
+/** Shared by the parts of the page, never stored: the 3D view, whose island is open, whether a page lies over it, a choice only tried out (hover). */
+export const ui = { view: null, visit: null, busy: false, covered: false, trial: false, region: "eu", root: null, bar: null, pickRegion: () => {} };
 
 /** The chest view: search text, tab, house, chest, new regear, message, collected stops. */
 export const cv = { q: "", tab: "chests", house: null, open: null, draft: null, msg: "", done: {} };
@@ -32,7 +32,6 @@ const FRESH = {
   sellMode: "order",
   sel: null,
   board: false,
-  bank: false,
   merchant: false,
   sea: false,
   cv: false,

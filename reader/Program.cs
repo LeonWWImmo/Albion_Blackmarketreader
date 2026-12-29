@@ -70,7 +70,11 @@ namespace IslandReader
 
         internal static void Start(int port, Func<string, bool> known, Func<string, bool> mayRead)
         {
+#if TEST
             island = new Island(line => pages.Send(line));
+#else
+            island = new Island(line => pages.Send(line), new Notes(Notes.File_));
+#endif
             pages = new PageServer(port, Gate, known, mayRead, () => island.Known().ToList());
         }
 
@@ -78,8 +82,21 @@ namespace IslandReader
         {
             lock (Gate)
             {
-                island.Server(region);
-                foreach (Message m in stream.Packet(b, start, length)) island.Take(m);
+                Take(island, stream.Packet(b, start, length), region);
+            }
+        }
+
+        /// <summary>
+        /// A single packet from another of Albion's servers does not mean the player went there (the game may ask them for
+        /// news): only coming into the world does.
+        /// </summary>
+        internal static void Take(Island island, List<Message> messages, string region)
+        {
+            if (island.Region == null) island.Server(region);
+            foreach (Message m in messages)
+            {
+                if (m.Kind == Kind.Response && m.Code == Island.OpJoin && m.Result == 0) island.Server(region);
+                if (region == island.Region) island.Take(m);
             }
         }
     }

@@ -1,4 +1,4 @@
-// Only in the test build: plays a recording ("t": time, "d": in or out, "x": the packet as hex, one JSON
+// Only in the test build: plays a recording ("t": time, "d": in or out, "r": the server, eu when left out, "x": the packet as hex, one JSON
 // object a line) instead of listening, without a window and without administrator rights.
 //   reader-test.exe <recording> [--speed 20] [--port 47655] [--print] [--wait]
 //   reader-test.exe --shoot <folder>      pictures of the window
@@ -15,7 +15,7 @@ namespace IslandReader
 {
     static class Replay
     {
-        static readonly Regex Line = new Regex("^\\{\"t\": ?([0-9.]+), ?\"d\": ?\"(in|out)\".*\"x\": ?\"([0-9a-f]+)\"");
+        static readonly Regex Line = new Regex("^\\{\"t\": ?([0-9.]+), ?\"d\": ?\"(in|out)\"(?:, ?\"r\": ?\"([a-z]+)\")?.*\"x\": ?\"([0-9a-f]+)\"");
 
         public static int Run(string[] args)
         {
@@ -25,14 +25,14 @@ namespace IslandReader
             if (Array.IndexOf(args, "--print") >= 0)
             {
                 var island = new Island(Console.WriteLine);
-                Play(args[0], 0, (stream, b) => { island.Server("eu"); foreach (Message m in stream.Packet(b, 0, b.Length)) island.Take(m); });
+                Play(args[0], 0, (stream, b, region) => Program.Take(island, stream.Packet(b, 0, b.Length), region));
                 Console.WriteLine("--- known");
                 foreach (string s in island.Known()) Console.WriteLine(s);
                 return 0;
             }
             Program.Start(int.Parse(Option(args, "--port", "47655")), origin => true, origin => true);
             Console.WriteLine("ready");
-            Play(args[0], speed, (stream, b) => Program.Packet(stream, b, 0, b.Length, "eu"));
+            Play(args[0], speed, (stream, b, region) => Program.Packet(stream, b, 0, b.Length, region));
             Console.WriteLine("done");
             if (Array.IndexOf(args, "--wait") >= 0) Thread.Sleep(Timeout.Infinite);
             return 0;
@@ -73,7 +73,7 @@ namespace IslandReader
             return at >= 0 ? args[at + 1] : otherwise;
         }
 
-        static void Play(string file, double speed, Action<PhotonStream, byte[]> packet)
+        static void Play(string file, double speed, Action<PhotonStream, byte[], string> packet)
         {
             var streams = new Dictionary<string, PhotonStream> { { "in", new PhotonStream() }, { "out", new PhotonStream() } };
             double first = 0;
@@ -86,10 +86,10 @@ namespace IslandReader
                 if (first == 0) first = t;
                 double early = speed > 0 ? (t - first) * 1000 / speed - clock.ElapsedMilliseconds : 0;
                 if (early > 15) Thread.Sleep((int)early);
-                string x = m.Groups[3].Value;
+                string x = m.Groups[4].Value;
                 var b = new byte[x.Length / 2];
                 for (int i = 0; i < b.Length; i++) b[i] = Convert.ToByte(x.Substring(i * 2, 2), 16);
-                packet(streams[m.Groups[2].Value], b);
+                packet(streams[m.Groups[2].Value], b, m.Groups[3].Success ? m.Groups[3].Value : "eu");
             }
         }
     }

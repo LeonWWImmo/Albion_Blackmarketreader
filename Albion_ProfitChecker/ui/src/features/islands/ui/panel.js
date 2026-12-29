@@ -9,7 +9,7 @@ import { clearSel, update } from "./app.js";
 import { chests8 } from "./chests.js";
 import { buyCell, closePop, facts, inf, line8, link8, more, opts8, pop8, row, secI, sellCell, spotHead } from "./kit.js";
 import { isDemo } from "./demo.js";
-import { liveStrip } from "./live.js";
+import { liveStrip, readerSays } from "./live.js";
 import { myRank } from "./ranking.js";
 import { FOCUS_A_DAY, laborers } from "./spots.js";
 import { trophies } from "../core/trophies.js";
@@ -54,10 +54,11 @@ function spotList(rows, spots) {
 
 function focusBar(used) {
   const max = S.premium ? FOCUS_A_DAY : 0;
+  const { focus } = readerSays();
   if (!used && !max) return "";
   const over = used > max;
   const tip = `You get ${fmtInt(max)} focus a day${S.premium ? " with premium" : ""}. Over the limit, the last spots run without focus.`;
-  return `<div class="foc"><div><span class="tp" tabindex="0" data-tip="${tip}">Focus</span><span class="${over ? "wrn" : ""}">${fmtInt(used)} of ${fmtInt(max)}</span></div><i><em style="width:${max ? Math.min(100, (used / max) * 100) : 0}%"></em></i>${over && max ? '<button class="tl8" data-click="focusBest()">Use it where it pays most</button>' : ""}</div>`;
+  return `<div class="foc"><div><span class="tp" tabindex="0" data-tip="${tip}">Focus</span><span class="${over ? "wrn" : ""}">${fmtInt(used)} of ${fmtInt(max)}</span></div><i><em style="width:${max ? Math.min(100, (used / max) * 100) : 0}%"></em></i>${focus ? `<small>In the game you had ${fmtInt(focus.now)} of ${fmtInt(focus.max)} when you got here</small>` : ""}${over && max ? '<button class="tl8" data-click="focusBest()">Use it where it pays most</button>' : ""}</div>`;
 }
 
 /** The next harvest, or what is ready now. */

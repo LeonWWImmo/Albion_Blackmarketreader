@@ -102,7 +102,8 @@ export function LegalPage() {
             <li>Buildings: farms, pastures, kennels, houses and crafting stations, with their tier and place.</li>
             <li>Plants and animals: which ones, and since when they grow. What you harvest.</li>
             <li>Laborers: which ones, their tier, the journal they work on and when they are back.</li>
-            <li>Chests and bank tabs you open: the tab's name, and the items with their amounts.</li>
+            <li>Chests and bank tabs: the names of the tabs, and of those you open the items with their amounts.</li>
+            <li>Your focus: how much you had when you got to the island, and how much you can have.</li>
           </ul>
           <h3>What it does not pass on</h3>
           <ul>
@@ -123,8 +124,9 @@ export function LegalPage() {
           <ul>
             <li>It asks for administrator rights, because Windows lets nobody else listen to the network.</li>
             <li>While it runs there is a firewall rule named "Blackmarketreader.com", so Windows lets the game's packets through to it. The rule is removed when you quit.</li>
-            <li>It keeps one small file with the pages you allowed: %LocalAppData%\BlackmarketReader\allowed-pages.txt. Delete it to be asked again.</li>
-            <li>Nothing is installed and it does not start with Windows. To remove it, quit it and delete the program and that file.</li>
+            <li>It keeps two small files in %LocalAppData%\BlackmarketReader. allowed-pages.txt holds the pages you allowed; delete it to be asked again.</li>
+            <li>last-run.txt helps to find a mistake: when an island was read and left, and which kinds of messages came (their numbers and how they are built, never what they said). It is written anew on every start and stays on your PC, unless you send it to us yourself.</li>
+            <li>Nothing is installed and it does not start with Windows. To remove it, quit it and delete the program and that folder.</li>
           </ul>
           <h3>Is it allowed?</h3>
           <p>

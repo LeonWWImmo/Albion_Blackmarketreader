@@ -3,7 +3,7 @@
 // work on this list; it is the same for a player's own island and for the guild's.
 import { MAPS, marketId } from "./data.js";
 import { esc } from "./format.js";
-import { idByName, itemOf, itemPrice } from "./market.js";
+import { cityRows, idByName, itemOf, itemPrice } from "./market.js";
 import { labOf } from "./calc.js";
 import { P, ST, inGuild, openSpots } from "./state.js";
 
@@ -51,6 +51,45 @@ export function placesOf(city, regears = []) {
 export function chestAt(list, key, j) {
   const h = list.find((x) => x.key === key);
   return h?.chests[j] ? [h, h.chests[j]] : null;
+}
+
+// ---- what is stored, by kind and by city
+
+const KINDS = [
+  ["journals", "Journals", /_JOURNAL_/],
+  ["farming", "Seeds, animals", /_SEED$|_FARM_|_(EGG|MILK|BUTTER|MEAT|BREAD|FLOUR)$/],
+  ["gear", "Gear", /_(MAIN|2H|OFF|HEAD|ARMOR|SHOES|CAPE|CAPEITEM|BAG|MOUNT|BACKPACK|TOOL)(_|$|@)/],
+  ["food", "Food, potions", /_(MEAL|POTION)_/],
+  ["mats", "Materials", /_(WOOD|ORE|HIDE|FIBER|ROCK|PLANKS|METALBAR|LEATHER|CLOTH|STONEBLOCK|RUNE|SOUL|RELIC|SHARD|ESSENCE|ARTEFACT|ALCHEMY|SKILLBOOK|FISH)(_|$|@)|^QUESTITEM_TOKEN/]
+];
+/** The kinds among these items, the most valuable first: { k, name, v, ids }. */
+export function kindsOf(items) {
+  const out = new Map();
+  for (const x of items) {
+    const [k, name] = KINDS.find(([, , is]) => is.test(x.id)) ?? ["other", "Other"];
+    if (!out.has(k)) out.set(k, { k, name, v: 0, ids: new Set() });
+    out.get(k).v += x.n * x.p;
+    out.get(k).ids.add(x.id);
+  }
+  return [...out.values()].sort((a, b) => b.v - a.v);
+}
+/** What the cheapest sell order of an item asks per city, the highest first: [city, price]. One far above all others is no price. */
+export function itemCity(id) {
+  const rows = cityRows(id).flatMap(([city, sell]) => (sell ? [[city, sell]] : []));
+  const low = Math.min(...rows.map(([, p]) => p));
+  return rows.filter(([, p]) => p <= 3 * low).sort((a, b) => b[1] - a[1]);
+}
+/** What all of these items would bring in one city, the best city first: { city, v, n (items with a price there) }. */
+export function sellAll(items) {
+  const out = new Map();
+  for (const x of items)
+    for (const [city, p] of itemCity(x.id)) {
+      const c = out.get(city) ?? { city, v: 0, n: 0 };
+      c.v += p * x.n;
+      c.n++;
+      out.set(city, c);
+    }
+  return [...out.values()].sort((a, b) => b.v - a.v);
 }
 
 // ---- search

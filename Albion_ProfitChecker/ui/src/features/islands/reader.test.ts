@@ -224,6 +224,61 @@ describe("chests", () => {
   });
 });
 
+describe("while something else is on screen", () => {
+  it("islands read in the meantime wait, and all of them get into the plan", () => {
+    arrive();
+    on(0, "T5_PLAYERHOUSE");
+    expect(reader.waiting()).toBe(true);
+    send({ e: "leave" });
+    arrive("ISLAND-PLAYER-MOUNTAIN-0001c");
+    on(1, "T4_PLAYERHOUSE", 0, 0, "Fort Sterling");
+    send({ e: "leave" });
+    expect(reader.lastPlace().city).toBe("Fort Sterling");
+    expect(P.Lymhurst.farm[0]).toBeNull();
+    expect(reader.apply()).toBe(true);
+    expect([P.Lymhurst.farm[0]?.t, P["Fort Sterling"].farm[1]?.t, LV["Fort Sterling"]]).toEqual([5, 4, 3]);
+    expect(reader.waiting()).toBe(false);
+    expect(reader.apply()).toBe(false);
+  });
+
+  it("the end of the connection loses nothing", () => {
+    arrive();
+    on(0, "T5_PLAYERHOUSE");
+    reader.hangUp();
+    expect(reader.seen.place).toBeNull();
+    expect(reader.apply()).toBe(true);
+    expect(P.Lymhurst.farm[0]?.t).toBe(5);
+  });
+
+  it("an island of another server is not written into this one", () => {
+    send({ e: "hello", v: 1, server: "us" }, { e: "island", mine: true, map: "ISLAND-PLAYER-FOREST-0001f", who: "aa11" });
+    on(0, "T5_PLAYERHOUSE");
+    send({ e: "leave" });
+    expect(reader.waiting()).toBe(false);
+    expect(reader.apply()).toBe(false);
+    expect(P.Lymhurst.farm[0]).toBeNull();
+  });
+});
+
+describe("the bank", () => {
+  it("shows every tab, also the ones not opened yet, and when the others were read", () => {
+    arrive();
+    send({ e: "obj", id: 900, type: "FOREST_GREEN_T1_BANK_ISLAND", x: 173, z: 98 });
+    send({ e: "tabs", id: 900, tabs: [["t1", "@BUILDINGS_T1_BANK"], ["t2", "Loot"], ["t3", "Runes"]] });
+    send({ e: "chest", id: 900, tab: "t2", items: [[1, 1]] });
+    reader.apply();
+    expect(ST.Lymhurst.bank.chests.map((c: any) => [c.n, c.at ?? null])).toEqual([["Bank", null], ["Loot", NOW], ["Runes", null]]);
+  });
+  it("tells how many chests in the houses are left to open", () => {
+    arrive();
+    on(0, "T5_PLAYERHOUSE");
+    const [a] = [on(0, "T5_FURNITUREITEM_CHEST", 3, 5), on(0, "T5_FURNITUREITEM_CHEST", 5, 5)];
+    send({ e: "chest", id: a, tab: "x", items: [] }, { e: "focus", now: 12000, max: 30000 });
+    expect(reader.progress()).toMatchObject({ boxes: 2, boxesRead: 1 });
+    expect(reader.seen.focus).toEqual({ now: 12000, max: 30000 });
+  });
+});
+
 describe("characters", () => {
   it("keep their own islands", () => {
     P.Lymhurst.farm[5] = { type: "farm", k: "BEAN" };
