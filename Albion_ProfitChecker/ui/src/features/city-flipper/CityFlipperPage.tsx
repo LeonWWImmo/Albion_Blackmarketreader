@@ -2,12 +2,13 @@
 // from the live snapshot every 30 minutes, its gaps filled with the daily data (core/flips.ts). Built like the City Crafter: pick the city
 // you buy in, then each item's best route from there. The free daily Black Market deals stay on the
 // dashboard (the Blackmarket Flipper).
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { baseName } from "@shared/albion/itemNames";
 import { hasSales, loadLive, refreshDue, type LiveStatus } from "@shared/live/liveData";
+import { CITY_FLIPPER_LOOKS, looksVisible, useLook } from "@shared/looks/looks";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
@@ -23,6 +24,10 @@ import "../city-crafter/cityCrafter.css";
 import "./cityFlipper.css";
 import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
 import { ItemSearch } from "../price-checker/ui/ItemSearch";
+
+// another look of this tool, to compare (shared/looks/looks.ts): not for players yet
+const Journey = lazy(() => import("./journey/Journey"));
+const LookSwitch = lazy(() => import("@shared/looks/LookSwitch"));
 
 const PAGE = 40;
 /** The job runs every 30 minutes; a little later the next snapshot is there. */
@@ -152,6 +157,9 @@ export function CityFlipperPage() {
   const visible = premiumVisible();
   const { pathname } = useLocation();
   const [region, setRegion] = useRegion();
+  const [look, setLook] = useLook("city-flipper", CITY_FLIPPER_LOOKS);
+  const isJourney = look === "journey";
+  const main = useRef<HTMLElement>(null);
   // the free preview's time; with premium the snapshot's own (both: when the live prices were taken)
   const [previewAt, setPreviewAt] = useState<string | null>(null);
   const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
@@ -252,6 +260,10 @@ export function CityFlipperPage() {
   const sinceMin = pricesAt ? now - pricesAt / 60000 : 0;
   const sellCities = (snap?.locations ?? BUY_CITIES).filter((m) => m !== BLACK_MARKET && m !== opts.from);
 
+  const openList = () => main.current?.scrollIntoView({ behavior: "smooth" });
+  // buying where it was to be sold: sell anywhere instead of an empty list
+  const pickFrom = (from: string) => setOpts((o) => ({ ...o, from, to: o.to === from ? "ALL" : o.to }));
+
   return (
     <div className="cc-root cf-root">
       <header className="bm-header">
@@ -271,8 +283,31 @@ export function CityFlipperPage() {
         </div>
       </header>
 
-      <main className="cc-main">
-        {market && pricesAt ? (
+      {isJourney && market ? (
+        <Suspense fallback={<div className="jy" />}>
+          <Journey
+            flips={routes}
+            region={region}
+            nameOf={nameOf}
+            now={now}
+            to={opts.to}
+            onTo={(to) => setOpts((o) => ({ ...o, to, from: o.from === to ? "ALL" : o.from }))}
+            from={opts.from}
+            onFrom={pickFrom}
+            perDay={new Map(cities.map((c) => [c.city, c.perDay]))}
+            onList={openList}
+          />
+        </Suspense>
+      ) : null}
+      {looksVisible() ? (
+        <Suspense fallback={null}>
+          <LookSwitch look={look} onLook={setLook} choice={CITY_FLIPPER_LOOKS} />
+        </Suspense>
+      ) : null}
+      {isJourney && (live.kind === "guest" || live.kind === "locked") ? <Teaser region={region} guest={live.kind === "guest"} nameOf={nameOf} onTime={setPreviewAt} journey /> : null}
+
+      <main className="cc-main" ref={main}>
+        {isJourney && market ? null : market && pricesAt ? (
           <section className="cc-hero cf-hero">
             <div className="cf-hero-main">
               <span className="cc-kicker">✦ Premium · City Flipper</span>
@@ -298,7 +333,7 @@ export function CityFlipperPage() {
           <PlainHero />
         )}
 
-        {live.kind === "guest" || live.kind === "locked" ? <Teaser region={region} guest={live.kind === "guest"} nameOf={nameOf} onTime={setPreviewAt} /> : null}
+        {!isJourney && (live.kind === "guest" || live.kind === "locked") ? <Teaser region={region} guest={live.kind === "guest"} nameOf={nameOf} onTime={setPreviewAt} /> : null}
         {live.kind === "loading" || (snap && !market) ? <p className="cc-note">Loading the market…</p> : null}
         {live.kind === "error" || live.kind === "off" ? (
           <p className="cc-note">
@@ -318,11 +353,7 @@ export function CityFlipperPage() {
                   type="button"
                   className={`cf-city${c.city === opts.from ? " is-on" : ""}`}
                   aria-pressed={c.city === opts.from}
-                  onClick={() => {
-                    const from = c.city === opts.from ? "ALL" : c.city;
-                    // buying where it was to be sold: sell anywhere instead of an empty list
-                    setOpts((o) => ({ ...o, from, to: o.to === from ? "ALL" : o.to }));
-                  }}
+                  onClick={() => pickFrom(c.city === opts.from ? "ALL" : c.city)}
                   style={{ "--fill": best > 0 ? `${Math.round((c.perDay / best) * 100)}%` : "0%" } as CSSProperties}
                   title={`${POTENTIAL} The 10 best items from here. With other flippers it is less.`}
                 >
@@ -629,7 +660,7 @@ type FlipTeaser = { city: string; pricesAt: string; cities: Array<{ city: string
  * Without premium: what each city's flips could make today and Lymhurst's best three flips, worked
  * out on the server. The rest never reaches the browser, so there is nothing to unlock here.
  */
-function Teaser({ region, guest, nameOf, onTime }: { region: string; guest: boolean; nameOf: (id: string) => string; onTime: (at: string | null) => void }) {
+function Teaser({ region, guest, nameOf, onTime, journey }: { region: string; guest: boolean; nameOf: (id: string) => string; onTime: (at: string | null) => void; journey?: boolean }) {
   const [data, setData] = useState<FlipTeaser | null>(null);
   const [failed, setFailed] = useState(false);
   const now = useMemo(nowMinute, [data]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -670,6 +701,25 @@ function Teaser({ region, guest, nameOf, onTime }: { region: string; guest: bool
   const best = Math.max(0, ...data.cities.map((c) => c.perDay));
   const here = data.cities.find((c) => c.city === data.city);
   const more = Math.max(0, (here?.count ?? 0) - data.top.length);
+
+  if (journey)
+    return (
+      <Suspense fallback={<div className="jy" />}>
+        <Journey
+          flips={data.top}
+          region={region}
+          nameOf={nameOf}
+          now={now}
+          to={BLACK_MARKET}
+          onTo={() => undefined}
+          from="ALL"
+          onFrom={() => undefined}
+          perDay={new Map(data.cities.map((c) => [c.city, c.perDay]))}
+          onList={() => undefined}
+          locked={{ href, title: more > 0 ? `${more} more flips out of ${data.city}, and every other city` : "Every flip between all 8 markets", cta: guest ? TRIAL_CTA_GUEST : TRIAL_CTA }}
+        />
+      </Suspense>
+    );
 
   return (
     <>

@@ -1,0 +1,682 @@
+/* Journey: the sea is the page, the island lies in it, paper lies on top. */
+body[data-look="journey"] {
+  --lk-ground: #68babd;
+  --lk-panel: #68babd;
+  --lk-ink: #10292e;
+  --jy-soft: #4d666b;
+  --jy-red: #cf2f27;
+}
+body[data-look="journey"].with-rail .bm-header :is(.bm-pill, .tool-search, .mnav-burger) {
+  background: rgba(255, 255, 255, 0.42);
+}
+:root body[data-look="journey"][data-look] .cc-root {
+  background: var(--lk-ground);
+  box-shadow: calc(-1 * var(--rail-w, 0px)) 0 var(--lk-ground);
+  color: var(--lk-ink);
+}
+.jy {
+  position: relative;
+  height: calc(100svh - 72px);
+  min-height: 660px;
+  color: var(--lk-ink);
+  font: 500 15px/1.4 "Schibsted Look", Inter, sans-serif;
+}
+.jy-sea canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.jy-sea,
+.jy-tags {
+  position: absolute;
+  inset: -72px 0 0 calc(-1 * var(--rail-w, 0px));
+  display: block;
+  width: calc(100% + var(--rail-w, 0px));
+  height: calc(100% + 72px);
+}
+.jy-tags {
+  overflow: hidden;
+  pointer-events: none;
+}
+.jy button,
+.jy select,
+.jy input {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.jy button {
+  padding: 0;
+  cursor: pointer;
+}
+.jy :focus-visible {
+  outline: 2.5px solid var(--lk-ink);
+  outline-offset: 2px;
+}
+.jy h2,
+.jy h3,
+.jy p {
+  margin: 0;
+}
+
+/* ---------- the cities ---------- */
+.jy .jy-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 6px 9px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 18px -6px rgba(11, 43, 51, 0.5);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+  will-change: transform;
+}
+.jy-tag img {
+  height: 27px;
+}
+.jy-tag b {
+  font-weight: inherit;
+}
+.jy-tag small {
+  display: block;
+  color: var(--jy-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jy-tag::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 15px;
+  background: #fff;
+}
+.jy-tag[data-below]::after {
+  top: auto;
+  bottom: 100%;
+}
+.jy .jy-tag.is-out {
+  background: rgba(255, 255, 255, 0.66);
+  color: var(--jy-soft);
+}
+.jy-tag.is-out img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.jy .jy-tag.is-end {
+  z-index: 1;
+  background: var(--lk-ink);
+  color: #fff;
+}
+.jy-tag.is-end::after {
+  background: var(--lk-ink);
+}
+.jy-tag.is-end small {
+  color: #b9cfd2;
+}
+.jy-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #1f8f8a;
+  color: #fff;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* ---------- the sum ---------- */
+.jy-sum {
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  width: 340px;
+  pointer-events: none;
+}
+.jy-sum h2 {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.jy-sum > b {
+  display: block;
+  margin: 16px 0 6px -3px;
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+.jy-sum p {
+  font-size: 17px;
+}
+
+/* ---------- what you take along ---------- */
+.jy-set {
+  position: absolute;
+  left: 24px;
+  bottom: 74px;
+  display: grid;
+  gap: 14px;
+  width: 292px;
+}
+.jy-set span {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jy-purse {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.jy .jy-purse input {
+  width: 134px;
+  padding: 0;
+  border-bottom: 2px solid rgba(16, 41, 46, 0.25);
+  outline: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-align: right;
+}
+.jy .jy-purse input:focus {
+  border-color: var(--lk-ink);
+}
+.jy input[type="range"] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  cursor: grab;
+}
+.jy input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--lk-ink) var(--at), rgba(16, 41, 46, 0.2) 0);
+}
+.jy input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--lk-ink) var(--at), rgba(16, 41, 46, 0.2) 0);
+}
+.jy input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--lk-ink);
+  box-shadow: 0 2px 8px rgba(12, 42, 48, 0.33);
+}
+.jy input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: var(--lk-ink);
+}
+.jy-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.jy-seg {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+}
+.jy .jy-seg button {
+  flex: 1;
+  height: 38px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.46);
+  font-weight: 650;
+}
+.jy .jy-seg button.is-on {
+  background: var(--lk-ink);
+  color: #fff;
+}
+.jy .itip > .itip-btn {
+  border: 1px solid rgba(16, 41, 46, 0.4);
+  color: var(--lk-ink);
+  font: italic 700 10px/1 Georgia, "Times New Roman", serif;
+}
+.jy-pair > :last-child .itip-text {
+  left: -40px;
+}
+.jy-to {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 14px;
+}
+.jy .jy-to select {
+  display: block;
+  width: 100%;
+  height: 38px;
+  margin-top: 6px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.46);
+  font-weight: 650;
+  cursor: pointer;
+}
+.jy .jy-to button {
+  height: 38px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- the packing list ---------- */
+.jy-list {
+  position: absolute;
+  top: 6px;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  width: 358px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 60px -30px rgba(11, 43, 51, 0.66);
+}
+.jy-list header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 20px 22px 10px;
+}
+.jy-list h2 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.jy-list header span,
+.jy-list small,
+.jy-list footer span,
+.jy-list dt {
+  color: var(--jy-soft);
+}
+.jy-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 0 22px;
+  scrollbar-width: thin;
+}
+.jy-scroll > p {
+  padding: 18px 0;
+}
+.jy-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 0 6px;
+  font-size: 16px;
+  font-weight: 750;
+}
+.jy-list h3 img {
+  height: 24px;
+}
+.jy-list h3 span {
+  margin-left: auto;
+  color: var(--jy-soft);
+  font-weight: 550;
+}
+.jy-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 0 11px;
+  border-top: 1px solid rgba(16, 41, 46, 0.1);
+}
+.jy .jy-tick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 56px;
+}
+.jy-tick .cut {
+  width: 46px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.2));
+}
+.jy-tick .cut.is-framed {
+  border-radius: 8px;
+}
+.jy-tick svg {
+  position: absolute;
+  right: -3px;
+  bottom: 5px;
+  width: 19px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(16, 41, 46, 0.35);
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jy-tick:hover svg {
+  stroke: rgba(16, 41, 46, 0.4);
+}
+.is-done .jy-tick svg {
+  background: #1c7a4c;
+  box-shadow: none;
+  stroke: #fff;
+}
+.jy .jy-what {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+}
+.jy-what b {
+  display: block;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.jy-what small {
+  font-size: 13.5px;
+}
+.jy-what em {
+  font-style: normal;
+  font-weight: 750;
+}
+.jy-item.is-done :is(.cut, .jy-what) {
+  opacity: 0.45;
+}
+.jy-item.is-done b {
+  text-decoration: line-through;
+}
+.jy-item dl {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 2px 0 12px;
+}
+.jy-item dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.jy-item dd {
+  margin: 0;
+  font-weight: 650;
+}
+.jy-list footer {
+  padding: 13px 22px 20px;
+  border-top: 1px solid rgba(16, 41, 46, 0.1);
+}
+.jy-list footer p {
+  display: flex;
+  justify-content: space-between;
+}
+.jy .jy-list footer button,
+.jy-lock a {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 50px;
+  margin-top: 11px;
+  border-radius: 12px;
+  background: var(--jy-red);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.jy-list footer button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.jy-lock {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: #eef4f4;
+}
+.jy-lock b {
+  font-size: 16px;
+}
+.jy-lock p {
+  margin-top: 5px;
+}
+.jy-lock ~ footer button {
+  background: var(--lk-ink);
+}
+
+/* ---------- the page under it: filters and every flip, on paper ---------- */
+[data-look="journey"] .cc-main {
+  --cc-gold: var(--lk-ink);
+  --cc-gold-hi: var(--lk-ink);
+  --cc-gold-rgb: 16, 41, 46;
+  --cc-green: #1c7a4c;
+  --cc-line: rgba(16, 41, 46, 0.13);
+  --cc-card: #fff;
+  --cc-muted: #4d666b;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 36px max(24px, calc((100% - 1320px) / 2)) 96px;
+  background: #eef4f4;
+  font-family: "Schibsted Look", Inter, sans-serif;
+  scroll-margin-top: 72px;
+}
+[data-look="journey"] .cc-main :is(.cc-field > span, .cc-row-head, .cc-shop-head) {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-look="journey"] .cc-main :is(.cc-seg, .cc-field input, .cf-select) {
+  border-color: transparent;
+  background: #eef4f4;
+}
+[data-look="journey"] .cc-main :is(.cc-seg button, .cc-seg-pick).is-on {
+  background: var(--lk-ink);
+  color: #fff;
+}
+[data-look="journey"] .cc-main .cc-chip {
+  color: color-mix(in srgb, var(--chip) 52%, #10292e);
+}
+[data-look="journey"] .cc-main :is(.cf-age.is-ok, .cc-age.is-daily) {
+  color: #8a6100;
+}
+[data-look="journey"] .cc-main :is(.cf-age.is-old) {
+  color: #b3362b;
+}
+[data-look="journey"] .cc-main :is(.cc-detail li.is-total span, .cc-detail li.is-total b, .cf-label b) {
+  color: var(--lk-ink);
+}
+[data-look="journey"] .cc-main .itip > .itip-btn {
+  border-color: rgba(16, 41, 46, 0.35);
+  color: var(--lk-ink);
+}
+[data-look="journey"] .cc-main .cc-live {
+  border-color: transparent;
+  background: #dcefe4;
+}
+[data-look="journey"] .cc-main .cc-live i {
+  box-shadow: none;
+}
+[data-look="journey"] .cc-main .cc-fine {
+  color: var(--jy-soft);
+}
+[data-look="journey"] .cc-main .cc-daily {
+  font-family: inherit;
+}
+/* it would lie on the packing list */
+[data-look="journey"] .rk-community-tile {
+  position: static;
+  width: fit-content;
+  margin: 28px auto 84px;
+}
+[data-look="journey"] .cc-main .cc-more {
+  color: var(--lk-ink);
+}
+.jy-note {
+  position: absolute;
+  inset: 40% 0 auto;
+  margin: 0;
+  color: var(--lk-ink);
+  font-size: 18px;
+  text-align: center;
+}
+
+@media (max-height: 820px) and (min-width: 1151px) {
+  .jy-sum > b {
+    margin-top: 6px;
+    font-size: 56px;
+  }
+  .jy-sum h2 {
+    font-size: 30px;
+  }
+  .jy-sum p {
+    font-size: 15.5px;
+  }
+  .jy-set {
+    gap: 9px;
+    bottom: 66px;
+  }
+}
+@media (max-width: 1150px) {
+  .jy {
+    --map: clamp(420px, 68vw, 640px);
+    height: auto;
+    min-height: 0;
+    padding: 6px 0 0;
+    background: linear-gradient(transparent calc(var(--map) + 140px), #fff 0);
+  }
+  .jy-sea,
+  .jy-tags {
+    inset: 128px 0 auto;
+    width: 100%;
+    height: var(--map);
+  }
+  .jy .jy-tag {
+    gap: 5px;
+    padding: 3px 8px 3px 5px;
+    border-radius: 9px;
+    font-size: 12.5px;
+  }
+  .jy-tag img {
+    height: 18px;
+  }
+  .jy-tag::after {
+    height: 9px;
+  }
+  .jy-mark {
+    width: 17px;
+    height: 17px;
+    font-size: 11px;
+  }
+  .jy-sum {
+    position: static;
+    width: auto;
+    padding: 0 16px;
+  }
+  .jy-sum h2 {
+    font-size: 25px;
+  }
+  .jy-sum > b {
+    margin: 3px 0;
+    font-size: 48px;
+  }
+  .jy-sum p {
+    font-size: 15px;
+  }
+  .jy-set {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin-top: calc(var(--map) - 44px);
+    padding: 20px 16px 10px;
+    border-radius: 22px 22px 0 0;
+    background: #fff;
+  }
+  .jy .jy-seg button,
+  .jy .jy-to select {
+    height: 44px;
+    background: #eef4f4;
+  }
+  .jy-list {
+    position: relative;
+    inset: auto;
+    width: auto;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .jy-list header {
+    padding: 14px 16px 4px;
+  }
+  .jy-scroll {
+    overflow: visible;
+    padding: 0 16px;
+  }
+  .jy-list footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 16px;
+    background: #fff;
+  }
+  .jy-list footer p {
+    display: block;
+    line-height: 1.25;
+  }
+  .jy-list footer p > * {
+    display: block;
+  }
+  [data-look="journey"] .look-switch {
+    bottom: 76px;
+  }
+  .jy .jy-list footer button {
+    width: auto;
+    height: 44px;
+    margin: 0;
+    padding: 0 20px;
+  }
+  [data-look="journey"] .cc-main {
+    padding: 24px 12px 90px;
+  }
+  /* the crest says which city, so the seven fit beside each other */
+  .jy-tag b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .jy-tag small {
+    color: inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}

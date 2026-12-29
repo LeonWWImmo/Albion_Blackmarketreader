@@ -1,0 +1,560 @@
+/* An opened deal: scales in a quiet hall. */
+.sg {
+  --k: #1d2422;
+  --m: #55605c;
+  --good: #1f6b4a;
+  --bad: #b3362b;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  grid-template-columns: 286px minmax(0, 1fr) 350px;
+  outline: 0;
+  background: radial-gradient(120% 90% at 50% 18%, #e9edea, #cdd5d1 58%, #aab5b0);
+  color: var(--k);
+  font: 500 15px/1.4 "Figtree Look", Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+  animation: sg-in 0.22s ease-out;
+}
+@keyframes sg-in {
+  from {
+    opacity: 0;
+  }
+}
+.sg button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sg :focus-visible {
+  outline: 2.5px solid var(--k);
+  outline-offset: 2px;
+}
+.sg h1,
+.sg h2,
+.sg-keep strong,
+.sg-sum input,
+.sg-count b,
+.sg-tape text {
+  font-family: "Marcellus Look", serif;
+  font-weight: 400;
+}
+.sg h1,
+.sg h2,
+.sg p {
+  margin: 0;
+}
+.sg h2 {
+  font-size: 23px;
+  line-height: 1.15;
+}
+
+/* ---------- the list ---------- */
+.sg-list {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #f6f7f5;
+  box-shadow: 12px 0 40px -20px rgba(11, 26, 20, 0.34);
+}
+.sg-list header {
+  padding: 24px 20px 14px;
+}
+.sg-list header p {
+  margin-top: 5px;
+  color: var(--m);
+  font-size: 13.5px;
+}
+.sg-list > div {
+  flex: 1;
+  overflow: auto;
+  padding-bottom: 60px;
+  scrollbar-width: thin;
+}
+.sg-list > div button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 7px 20px;
+  line-height: 1.25;
+  text-align: left;
+}
+.sg-list > div button:focus-visible {
+  outline-offset: -3px;
+}
+.sg-list > div button:hover {
+  background: #e8ebe8;
+}
+.sg-list .cut {
+  width: 44px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
+}
+.sg-list b {
+  display: block;
+  font-weight: 650;
+}
+.sg-list small {
+  color: var(--m);
+  font-size: 13.5px;
+}
+.sg-list em {
+  font-style: normal;
+  font-weight: 700;
+}
+.sg-list .is-bought {
+  opacity: 0.5;
+}
+.sg-list > div button.is-on {
+  background: var(--k);
+  color: #fff;
+  opacity: 1;
+}
+.sg-list .is-on small {
+  color: #bdc8c3;
+}
+.sg-list > div .sg-list-more {
+  display: block;
+  padding: 14px;
+  font-weight: 650;
+  text-align: center;
+}
+
+/* ---------- the scales ---------- */
+.sg-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.sg-title,
+.sg-keep {
+  position: absolute;
+  top: 26px;
+  z-index: 1;
+  pointer-events: none;
+}
+.sg-title {
+  left: 36px;
+  max-width: 46%;
+}
+.sg-title h1 {
+  font-size: clamp(25px, 2.5vw, 38px);
+  line-height: 1.05;
+}
+.sg-title p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  color: var(--m);
+  font-size: 16px;
+}
+.sg-title img {
+  height: 20px;
+}
+.sg-keep {
+  right: 36px;
+  max-width: 50%;
+  text-align: right;
+}
+.sg-keep strong {
+  display: block;
+  color: var(--good);
+  font-size: clamp(38px, 4.2vw, 62px);
+  line-height: 1;
+}
+.sg-keep.is-bad strong {
+  color: var(--bad);
+}
+.sg-keep p {
+  margin-top: 4px;
+  color: var(--m);
+  font-size: 16px;
+}
+.sg-keep b {
+  color: var(--k);
+}
+.sc-frame {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.sc-frame svg {
+  display: block;
+}
+.sg-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px 26px;
+  padding: 0 36px 66px;
+}
+.sg-prices {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-end;
+  gap: 34px;
+}
+.sg-sum {
+  display: grid;
+  color: var(--m);
+  cursor: text;
+}
+.sg-sum input {
+  width: 190px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid rgba(29, 36, 34, 0.3);
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--k);
+  font-size: 32px;
+}
+.sg-sum input:focus {
+  border-color: var(--k);
+  outline: 0;
+}
+.sg .sg-undo {
+  height: 42px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sg-tape {
+  position: relative;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: linear-gradient(#e6e9e5, #fff 22%, #fff 78%, #dfe4e0);
+  box-shadow: inset 0 3px 8px rgba(34, 51, 44, 0.33), 0 1px 0 #fff;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.sg-tape:active {
+  cursor: grabbing;
+}
+.sg-tape::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 42px;
+  margin-left: -1.5px;
+  background: var(--bad);
+}
+.sg-tape svg {
+  display: block;
+  stroke: var(--k);
+}
+.sg-tape text {
+  fill: var(--k);
+  stroke: none;
+  font-size: 17px;
+}
+.sg-tape-good {
+  fill: var(--good);
+  stroke: none;
+  opacity: 0.13;
+}
+.sg-tape-limit {
+  stroke: var(--good);
+  stroke-width: 2.5;
+}
+.sg-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sg .sg-count button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #d9dfdb);
+  box-shadow: 0 4px 10px -3px rgba(26, 42, 36, 0.5), inset 0 1px 0 #fff;
+  font-size: 23px;
+  line-height: 1;
+}
+.sg-count button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sg-count b {
+  min-width: 58px;
+  font-size: 30px;
+  line-height: 0.95;
+  text-align: center;
+}
+.sg-count small {
+  display: block;
+  color: var(--m);
+  font: 500 13px/1.2 "Figtree Look", sans-serif;
+}
+.sg-tax {
+  display: grid;
+  gap: 5px;
+}
+.sg .sg-tax button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sg .sg-tax button.is-on {
+  background: var(--k);
+  color: #fff;
+}
+
+/* ---------- cities and facts ---------- */
+.sg-side {
+  z-index: 1;
+  overflow: auto;
+  padding: 24px 24px 74px;
+  background: rgba(246, 247, 245, 0.72);
+  scrollbar-width: thin;
+}
+.sg-go {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 26px;
+}
+.sg .sg-go button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: rgba(29, 36, 34, 0.09);
+}
+.sg .sg-go button:hover {
+  background: rgba(29, 36, 34, 0.17);
+}
+.sg .sg-go button:first-child {
+  flex: 1;
+  background: var(--k);
+  color: #fff;
+  font-weight: 650;
+}
+.sg .sg-go button.is-on:first-child {
+  background: var(--good);
+}
+.sg-go svg {
+  width: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sg-cities {
+  display: grid;
+  margin: 12px 0 22px;
+}
+.sg-cities > * {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  padding: 7px 0;
+  text-align: left;
+}
+.sg-cities i {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  width: var(--part);
+  height: 9px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--lk-city, #d0a24a) 88%, #000);
+  transition: width 0.3s;
+}
+.sg-cities button:not(.is-on) i {
+  opacity: 0.45;
+}
+.sg-cities button:hover i {
+  opacity: 1;
+}
+.sg-cities .is-on span,
+.sg-cities b {
+  font-weight: 700;
+}
+/* the details of every look (CityBoard's DealDetail), in this one's colours */
+.sg .fl-detail {
+  --ink: var(--k);
+  --soft: var(--m);
+  padding: 20px 0 0;
+  border-top: 1px solid rgba(29, 36, 34, 0.16);
+  color: var(--k);
+  font-family: inherit;
+}
+.sg .fl-facts {
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+}
+.sg .fl-facts dt {
+  font-size: 13.5px;
+}
+.sg .fl-facts dd {
+  font-size: 17px;
+}
+.sg .fl-warn {
+  background: rgba(179, 54, 43, 0.12);
+  color: #7c2018;
+  font-size: 14px;
+}
+.sg .fl-detail .fl-ways :is(a, button) {
+  height: 40px;
+  padding: 0 14px;
+  background: rgba(29, 36, 34, 0.09);
+  color: var(--k);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sg .fl-detail .fl-ways :is(a, button):hover {
+  background: rgba(29, 36, 34, 0.17);
+}
+.sg .fl-detail .itip > .itip-btn {
+  border: 1px solid rgba(29, 36, 34, 0.35);
+  color: var(--m);
+  font: italic 700 10px/1 Georgia, "Times New Roman", serif;
+}
+.sg .fl-id {
+  width: 100%;
+  margin: 4px 0 0;
+}
+
+@media (max-width: 1320px) and (min-width: 861px) {
+  .sg {
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+  .sg-list {
+    display: none;
+  }
+}
+@media (max-width: 1500px) and (min-width: 861px) {
+  .sg-controls {
+    grid-template-columns: auto 1fr;
+    gap: 10px 20px;
+    padding-inline: 26px;
+  }
+  .sg-tape {
+    grid-column: 1 / -1;
+  }
+  .sg-tax {
+    grid-auto-flow: column;
+    justify-content: end;
+  }
+  .sg-title {
+    left: 26px;
+  }
+  .sg-keep {
+    right: 26px;
+  }
+}
+@media (max-height: 780px) and (min-width: 861px) {
+  .sg-tape,
+  .sg-tape svg {
+    height: 58px;
+  }
+  .sg-tape text {
+    transform: translateY(-6px);
+  }
+  .sg-sum input {
+    height: 34px;
+    font-size: 26px;
+  }
+}
+@media (max-width: 860px) {
+  .sg {
+    display: block;
+    overflow: auto;
+  }
+  .sg-list {
+    display: none;
+  }
+  .sg-go {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+  .sg-main {
+    display: block;
+    padding-top: 78px;
+  }
+  .sg-side {
+    overflow: visible;
+    padding: 22px 18px 80px;
+    background: #f1f3f0;
+  }
+  .sg-go {
+    position: fixed;
+    inset: 12px 14px auto;
+    margin: 0;
+  }
+  .sg .sg-go button:not(:first-child) {
+    background: #f6f7f5;
+  }
+  .sg-title,
+  .sg-keep {
+    position: static;
+    max-width: none;
+    margin: 0 18px;
+    text-align: left;
+  }
+  .sg-keep {
+    margin-top: 8px;
+  }
+  .sg-title h1 {
+    font-size: 25px;
+  }
+  .sg-keep strong {
+    font-size: 44px;
+  }
+  .sc-frame {
+    height: 316px;
+    margin-top: 12px;
+  }
+  .sg-controls {
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    padding: 0 18px 22px;
+  }
+  .sg-prices {
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+  .sg-sum {
+    flex: 1;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .sg-sum input {
+    width: 100%;
+    min-width: 130px;
+    font-size: 28px;
+  }
+  .sg-tape {
+    grid-column: 1 / -1;
+  }
+  .sg .sg-tax button {
+    padding: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg {
+    animation: none;
+  }
+}

@@ -163,7 +163,7 @@ const COLUMNS = (
   </div>
 );
 
-function DealList({ deals, sort, region, span, phone, choice, openKey, onOpen, onToast, empty, withCity }: ListProps) {
+export function DealList({ deals, sort, region, span, phone, choice, openKey, onOpen, onToast, empty, withCity }: ListProps) {
   const start = phone ? PHONE_START : BATCH;
   const [count, setCount] = useState(start);
   const scroller = useRef<HTMLDivElement>(null);
@@ -228,7 +228,7 @@ function DealList({ deals, sort, region, span, phone, choice, openKey, onOpen, o
   );
 }
 
-type BoardProps = Omit<ListProps, "deals" | "withCity"> & {
+export type BoardProps = Omit<ListProps, "deals" | "withCity"> & {
   /** every deal that passes the filters, in order */
   deals: Deal[];
   /** the cities side by side, else every deal in one list */

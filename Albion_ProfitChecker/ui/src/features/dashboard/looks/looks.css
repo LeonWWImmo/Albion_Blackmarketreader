@@ -1,0 +1,131 @@
+/* The Blackmarket Flipper's page and filter line in another look (header and rail: shared/looks/frame.css).
+   The popovers and sheets of the filters keep their dark ground: they lie over every look. */
+[data-city="Lymhurst"] { --lk-city: #7cb668; }
+[data-city="Martlock"] { --lk-city: #6ba5de; }
+[data-city="Fort Sterling"] { --lk-city: #aebbc7; }
+[data-city="Thetford"] { --lk-city: #b78ee0; }
+[data-city="Bridgewatch"] { --lk-city: #f3b04c; }
+[data-city="Caerleon"] { --lk-city: #ee7061; }
+
+:root body.dashboard-body[data-look][data-look] {
+  background: var(--lk-ground);
+  transition: background-color 0.45s;
+}
+[data-look] :is(.static-bg, .fl-glow) {
+  display: none;
+}
+
+/* ---------- page and filter line ---------- */
+[data-look] .fl {
+  --ink: var(--lk-ink);
+  --soft: var(--lk-soft);
+  --line: var(--lk-line);
+  --raise: var(--lk-field);
+  height: auto;
+  min-height: calc(100svh - 72px);
+  padding-bottom: 76px;
+  font-family: var(--lk-font);
+}
+[data-look] .fl-bar {
+  position: sticky;
+  top: 72px;
+  padding: 8px 0 12px;
+}
+[data-look] .fl-bar > .fl-pick button {
+  font-weight: 600;
+}
+.fl[class] .fl-bar .fl-average-btn strong,
+[data-look] .fl .fl-sort select,
+[data-look] .fl .fl-bar > .fl-pick button:hover {
+  color: var(--lk-ink);
+}
+[data-look] .fl .fl-bar > .fl-pick button.is-on {
+  background: var(--lk-ink);
+  color: var(--lk-panel);
+}
+[data-look] .fl-sort:hover {
+  background: var(--lk-line);
+}
+[data-look] .fl-open {
+  background: var(--lk-ink);
+  color: var(--lk-panel);
+}
+[data-look] .fl-open:hover {
+  background: color-mix(in srgb, var(--lk-ink) 84%, var(--lk-panel));
+}
+[data-look] .fl-open-btn b {
+  background: var(--lk-panel);
+  color: var(--lk-ink);
+}
+[data-look] .fl-average-btn path {
+  stroke: var(--lk-ink);
+}
+[data-look] :is(.fl-bar > .fl-pick, .lv-title) .itip > .itip-btn {
+  border-color: var(--lk-line);
+  background: none;
+  color: var(--lk-soft);
+}
+[data-look] .fl-bar .lv-switch {
+  border-color: transparent;
+  background: var(--lk-field);
+}
+[data-look] .fl-bar .lv-title {
+  color: var(--lk-ink);
+}
+[data-look] .fl-bar .lv-seg {
+  background: none;
+}
+[data-look] .fl .lv-seg button {
+  color: var(--lk-soft);
+}
+[data-look] .fl .lv-seg button.is-on {
+  background: var(--lk-ink);
+  box-shadow: none;
+  color: var(--lk-panel);
+}
+[data-look] .fl-pop {
+  --ink: #eef1f5;
+  --soft: #a3abb7;
+  --line: rgba(255, 255, 255, 0.09);
+  --raise: rgba(255, 255, 255, 0.055);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+[data-look] [data-src="daily"]::after {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  opacity: 0.55;
+}
+[data-look] [data-src="live"]::after {
+  background: #14a05c;
+  box-shadow: none;
+}
+[data-look] .fl-none {
+  color: var(--lk-ink);
+  font-size: 17px;
+}
+[data-look] .fl .fl-none button {
+  background: var(--lk-ink);
+  color: var(--lk-panel);
+}
+[data-look] .fl > .rk-community-tile {
+  color: var(--lk-ink);
+}
+[data-look] :is(.wl-tile, .ps-card, .pk) {
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  [data-look] .fl-bar {
+    top: 60px;
+  }
+}
+@media (max-width: 640px) {
+  [data-look] .fl-bar {
+    position: static;
+  }
+  [data-look] .resp-filters-fab {
+    bottom: 58px;
+  }
+  [data-look="wall"] .resp-filters-fab {
+    bottom: 124px;
+  }
+}

@@ -1,0 +1,45 @@
+.look-switch {
+  position: fixed;
+  left: calc(50% + var(--rail-w, 0px) / 2);
+  bottom: 14px;
+  z-index: 1300;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 13px;
+  background: #101215;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transform: translateX(-50%);
+}
+.look-switch button {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #b9c0ca;
+  font: 600 13px/1 Inter, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.look-switch button:hover {
+  color: #fff;
+}
+.look-switch button.is-on {
+  background: #fff;
+  color: #101215;
+}
+.look-switch button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .look-switch {
+    bottom: 8px;
+  }
+  .look-switch button {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+}

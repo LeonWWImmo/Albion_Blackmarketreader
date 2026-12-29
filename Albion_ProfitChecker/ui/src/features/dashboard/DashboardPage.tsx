@@ -8,6 +8,7 @@ import { PHONE_QUERY, useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { useSessionState } from "@shared/hooks/useSessionState";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { useLiveMode } from "@shared/live/liveData";
+import { FLIPPER_LOOKS, looksVisible, useLook } from "@shared/looks/looks";
 import { premiumVisible } from "@shared/premium/visible";
 import { parseRegion, type RegionId } from "@shared/region/regions";
 import { RegionService } from "@shared/region/regionService";
@@ -27,7 +28,7 @@ import { needsRegionChoice } from "@shared/region/regionChoice";
 import { useSeo } from "../../shared/seo/useSeo";
 import "./dashboard.css";
 import "./flipper.css";
-import { CityBoard, Crest, DealDetail, DealIcon } from "./CityBoard";
+import { CityBoard, Crest, DealDetail, DealIcon, type BoardProps } from "./CityBoard";
 import { AverageProfit, FlipperBar, type FilterText } from "./FlipperBar";
 import { filterDeals, loadItems, loadToday, parseAmount, sortDeals, type City, type Deal, type Sort, type Today } from "./deals";
 import { LEAST_PERCENT, liveDeals } from "./liveDeals";
@@ -37,6 +38,9 @@ import type { PackedItems } from "./pack";
 const AccountPanel = lazy(() => import("./AccountPanel").then((m) => ({ default: m.AccountPanel })));
 const RegionPicker = lazy(() => import("@shared/ui/RegionPicker").then((m) => ({ default: m.RegionPicker })));
 const RegionSwitchDialog = lazy(() => import("@shared/ui/RegionSwitchDialog").then((m) => ({ default: m.RegionSwitchDialog })));
+// other looks of this tool, to compare (shared/looks/looks.ts): not for players yet
+const LookBoard = lazy(() => import("./looks/LookBoard"));
+const LookSwitch = lazy(() => import("@shared/looks/LookSwitch"));
 const StylePicker = lazy(() => import("@shared/theme/StylePicker").then((m) => ({ default: m.StylePicker })));
 
 type Region = RegionId;
@@ -93,6 +97,7 @@ export function DashboardPage() {
   const [checking, setChecking] = useState(mayBeSignedIn);
 
   const [region, setRegion] = useState<Region>(() => readStoredRegion() ?? "us");
+  const [look, setLook] = useLook("flipper", FLIPPER_LOOKS);
   // Every visit starts with all cities closed.
   const [city, setCity] = useState<City | null>(null);
   const [byCity, setByCity] = useState(true);
@@ -361,6 +366,30 @@ export function DashboardPage() {
   const pricesAt = (showsLive && live.snap?.pricesAt) || today?.at || null;
   const stamp = useMemo(() => formatUpdated(pricesAt), [pricesAt]);
 
+  const board: BoardProps = {
+    deals: shown,
+    byCity,
+    city: openCity,
+    onCity: setCity,
+    sort,
+    region,
+    span: today?.span ?? "14d",
+    phone: isPhone,
+    loading,
+    choice: JSON.stringify([region, sort, filters, searchTerm, live.active]),
+    openKey,
+    onOpen: onDeal,
+    onToast: showToast,
+    empty: loading ? null : filtered ? (
+      <>
+        <p>{shown.length ? "No deal here, but in other cities." : "No deal matches your filters."}</p>
+        <button type="button" onClick={resetFilters}>Reset filters</button>
+      </>
+    ) : (
+      <p>{failed && !showsLive ? "The deals did not load. Please reload the page." : showsLive ? "No live deals right now." : "No deals today."}</p>
+    )
+  };
+
   async function onRegionConfirm(next: Region) {
     setShowRegionModal(false);
     regionService?.setRegion(next);
@@ -466,31 +495,18 @@ export function DashboardPage() {
         >
           <AverageProfit region={region} city={openCity} month={today?.days ?? null} deals={shown} phone={isPhone} />
         </FlipperBar>
-        <CityBoard
-          deals={shown}
-          byCity={byCity}
-          city={openCity}
-          onCity={setCity}
-          sort={sort}
-          region={region}
-          span={today?.span ?? "14d"}
-          phone={isPhone}
-          loading={loading}
-          choice={JSON.stringify([region, sort, filters, searchTerm, live.active])}
-          openKey={openKey}
-          onOpen={onDeal}
-          onToast={showToast}
-          empty={
-            loading ? null : filtered ? (
-              <>
-                <p>{shown.length ? "No deal here, but in other cities." : "No deal matches your filters."}</p>
-                <button type="button" onClick={resetFilters}>Reset filters</button>
-              </>
-            ) : (
-              <p>{failed && !showsLive ? "The deals did not load. Please reload the page." : showsLive ? "No live deals right now." : "No deals today."}</p>
-            )
-          }
-        />
+        {look === "classic" ? (
+          <CityBoard {...board} />
+        ) : (
+          <Suspense fallback={null}>
+            <LookBoard look={look} {...board} every={deals} onView={setByCity} />
+          </Suspense>
+        )}
+        {looksVisible() ? (
+          <Suspense fallback={null}>
+            <LookSwitch look={look} onLook={setLook} choice={FLIPPER_LOOKS} />
+          </Suspense>
+        ) : null}
         <CommunityTile />
 
         {showStylePicker && !showRegionModal && !checking ? (
@@ -512,7 +528,7 @@ export function DashboardPage() {
 
       <ToolGuideLink slug="dashboard" authService={authService} />
 
-      {isPhone && sheet ? (
+      {isPhone && sheet && look === "classic" ? (
         <BottomSheet open={openKey !== null} onClose={() => setOpenKey(null)} label={sheet.name} accent="#d7dde5">
           <div className="fl-sheet">
             <DealIcon deal={sheet} size={72} eager />

@@ -1,0 +1,475 @@
+/* Landscape: the city's sky behind everything, its ground under the list. LandBoard sets the colours. */
+body[data-look="land"] {
+  --lk-ground: #13304f;
+  --lk-panel: #2b67ab;
+  --lk-ink: #fff;
+  --lk-font: "Urbanist Look", Inter, sans-serif;
+}
+/* the scene runs on under the side rail */
+[data-look="land"] .dash-page {
+  margin-left: calc(-1 * var(--rail-w, 0px));
+  padding-left: var(--rail-w, 0px);
+}
+body[data-look="land"] {
+  --lk-field: color-mix(in srgb, var(--lk-ink) 13%, transparent);
+}
+[data-look="land"].with-rail .bm-header::before,
+[data-look="land"] .tool-rail::after {
+  transition: opacity 0.25s ease, background-color 0.5s;
+}
+/* sky above and ground below: the side rail stands on its own glass */
+@media (min-width: 769px) {
+  body[data-look="land"] .tool-rail {
+    --lk-ink: #fff;
+    --lk-soft: rgba(255, 255, 255, 0.78);
+    --lk-field: rgba(255, 255, 255, 0.13);
+    --lk-line: rgba(255, 255, 255, 0.2);
+    background: color-mix(in srgb, var(--lk-ground) 84%, transparent);
+    transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease, background-color 0.5s;
+  }
+  [data-look="land"] .tool-rail::before {
+    background: var(--lk-ground);
+  }
+  [data-look="land"] .tool-rail::after {
+    display: none;
+  }
+}
+/* the tabs of the scene pick the city */
+:is([data-look="land"], [data-look="poster"]) .fl-bar > .fl-pick[aria-label="View"] {
+  display: none;
+}
+[data-look="land"] .fl-bar {
+  position: relative;
+  top: 0;
+}
+.ld {
+  --foot: 262px;
+}
+.ld-scene {
+  position: absolute;
+  top: -72px;
+  left: calc(-1 * var(--rail-w, 0px));
+  right: 0;
+  height: 100svh;
+  min-height: 700px;
+  overflow: hidden;
+}
+.ld-scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ld-scene g[data-move] {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pk {
+  transition: opacity 0.35s;
+}
+.pk.is-far {
+  opacity: 0.26;
+}
+.pk image {
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.27));
+}
+.pk text {
+  fill: var(--lk-ink);
+  font: 650 17px "Urbanist Look", sans-serif;
+}
+.pk.is-on text {
+  font-size: 21px;
+  font-weight: 800;
+}
+.pk:hover .pk-item {
+  transform: translateY(-6px);
+}
+.pk-item {
+  transition: transform 0.2s;
+}
+.ld-scene svg:not(.is-still) .pk-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ld-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: var(--w);
+}
+.ld-scene svg:not(.is-still) .pk-item {
+  animation: ld-land 0.5s backwards;
+  animation-delay: calc(var(--w) + 450ms);
+}
+@keyframes ld-grow {
+  from {
+    transform: scaleY(0.02);
+  }
+}
+@keyframes ld-land {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+/* ---------- over the scene ---------- */
+.ld-hero {
+  position: relative;
+  width: fit-content;
+  padding: 10px 0 0 6px;
+  pointer-events: none;
+}
+.ld-hero .itip {
+  pointer-events: auto;
+}
+.ld-hero h2,
+.ld-pick h3 {
+  margin: 0;
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.ld-hero > b {
+  display: block;
+  min-height: 1em;
+  margin-left: -4px;
+  font-size: 108px;
+  font-weight: 250;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.ld-hero p {
+  margin: 0;
+  font-size: 19px;
+}
+.ld-pick {
+  position: absolute;
+  top: 74px;
+  right: 30px;
+  width: 270px;
+  text-align: right;
+}
+.ld-pick strong {
+  display: block;
+  font-size: 54px;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.ld-pick dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 18px;
+  margin: 6px 0 0;
+  font-size: 17px;
+}
+.ld-pick dd {
+  margin: 0;
+  font-weight: 700;
+}
+.fl .ld-pick button {
+  height: 44px;
+  margin-top: 14px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: var(--lk-ink);
+  color: var(--lk-panel);
+  font-size: 16px;
+  font-weight: 700;
+}
+.ld-pick.is-empty {
+  padding: 0;
+}
+.ld-foot {
+  position: absolute;
+  top: calc(max(100svh, 700px) - 72px - var(--foot));
+  left: 24px;
+  right: 24px;
+  height: var(--foot);
+  color: #fff;
+}
+.ld-foot input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+}
+.fl .ld-foot :focus-visible {
+  outline-color: #fff;
+}
+.ld-foot input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, #fff var(--at), rgba(255, 255, 255, 0.32) 0);
+}
+.ld-foot input::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(90deg, #fff var(--at), rgba(255, 255, 255, 0.32) 0);
+}
+.ld-foot input::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -14px;
+  border-radius: 50%;
+  background: #fff;
+}
+.ld-foot input::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.ld-foot p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 17px;
+}
+.ld-foot p button {
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-underline-offset: 4px;
+}
+.ld-foot b {
+  font-weight: 750;
+}
+.ld-foot nav {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+.fl .ld-foot nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 16px;
+  border-radius: 32px;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 0.3s;
+}
+.fl .ld-foot nav button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.fl .ld-foot nav button.is-on {
+  background: rgba(255, 255, 255, 0.17);
+}
+.ld-foot img {
+  width: 30px;
+  height: 34px;
+  object-fit: contain;
+}
+.ld-foot nav i {
+  display: none;
+}
+.ld-foot nav b {
+  display: block;
+  font-size: 16px;
+}
+.ld-foot small {
+  font-size: 14.5px;
+  opacity: 0.78;
+}
+
+/* ---------- the list on the ground ---------- */
+.ld-list {
+  --lk-ink: #fff;
+  --lk-soft: rgba(255, 255, 255, 0.72);
+  --ink: #fff;
+  --soft: rgba(255, 255, 255, 0.72);
+  --lit: var(--lk-ground);
+  --tone: #fff;
+  position: absolute;
+  top: calc(max(100svh, 700px) - 72px);
+  left: 0;
+  right: 0;
+  padding: 26px 24px 90px;
+  background: var(--lk-ground);
+  color: #fff;
+  scroll-margin-top: 72px;
+}
+.ld-list > h2 {
+  max-width: 1180px;
+  margin: 0 auto 14px;
+  padding: 0 14px;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.fl .ld-list .fl-city {
+  max-width: 1180px;
+  margin: 0 auto;
+  background: none;
+}
+.ld-list .fl-scroll {
+  padding: 0;
+  overflow: visible;
+}
+.ld-list .fl-cols {
+  position: static;
+  font-size: 14px;
+}
+.ld-list .fl-name {
+  font-size: 17px;
+}
+.ld-list :is(.fl-num, .fl-gain strong) {
+  color: #fff;
+  font-size: 17px;
+}
+.fl .ld-list .fl-more {
+  display: flex;
+  margin: 14px auto 0;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 16px;
+}
+[data-look="land"] :is(.fl > .rk-community-tile, .tool-guide-link-bar) {
+  display: none;
+}
+
+@media (max-width: 1240px) and (min-width: 641px) {
+  .ld-hero > b {
+    font-size: 78px;
+  }
+  .ld-pick {
+    width: 230px;
+  }
+  .ld-pick strong {
+    font-size: 42px;
+  }
+  .fl .ld-foot nav button {
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .ld-foot small,
+  .ld-foot img {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .ld-scene {
+    top: -60px;
+  }
+}
+@media (max-width: 640px) {
+  [data-look="land"] .fl {
+    min-height: 100svh;
+  }
+  .ld-scene {
+    top: -112px;
+    height: max(100svh, 1060px);
+  }
+  .ld {
+    --foot: 204px;
+  }
+  .ld-hero {
+    padding: 2px 0 0;
+  }
+  .ld-hero h2 {
+    font-size: 21px;
+  }
+  .ld-hero > b {
+    font-size: 60px;
+    margin-left: -2px;
+  }
+  .ld-hero p {
+    font-size: 15.5px;
+  }
+  .ld-pick {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 12px;
+    width: auto;
+    margin-top: 10px;
+    text-align: left;
+  }
+  .ld-pick h3 {
+    font-size: 19px;
+  }
+  .ld-pick strong {
+    font-size: 26px;
+    font-weight: 500;
+  }
+  .ld-pick dl {
+    grid-template: auto auto / auto auto auto;
+    grid-auto-flow: column;
+    gap: 0 14px;
+    margin: 0;
+    font-size: 14px;
+  }
+  .ld-pick dd {
+    font-size: 16px;
+  }
+  .fl .ld-pick button {
+    height: 38px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 0;
+  }
+  .ld-pick button::before {
+    content: "Open";
+    font-size: 15px;
+  }
+  .ld-foot {
+    top: calc(max(100svh, 1060px) - 112px - var(--foot));
+    left: 14px;
+    right: 14px;
+  }
+  .ld-foot p {
+    flex-wrap: wrap;
+    font-size: 15px;
+  }
+  .ld-foot nav {
+    gap: 2px;
+    margin-top: 12px;
+  }
+  .fl .ld-foot nav button {
+    justify-content: center;
+    height: 56px;
+    padding: 0;
+  }
+  .ld-foot nav span {
+    display: none;
+  }
+  .ld-foot nav i {
+    display: block;
+    font-style: normal;
+    font-weight: 750;
+  }
+  .ld-foot img {
+    display: block;
+  }
+  .pk text {
+    font-size: 14px;
+  }
+  .pk.is-on text {
+    font-size: 16px;
+  }
+  .ld-list {
+    top: calc(max(100svh, 1060px) - 112px);
+    padding: 22px 12px 90px;
+  }
+  .ld-list > h2 {
+    padding: 0 4px;
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-scene svg :is(.pk-grow, .pk-item) {
+    animation: none !important;
+  }
+  .ld-scene g[data-move],
+  .pk-item {
+    transition: none;
+  }
+}

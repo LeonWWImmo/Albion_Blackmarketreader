@@ -1,0 +1,8 @@
+/* The looks' own fonts (all under the SIL Open Font License); each loads only when its look is on. */
+@font-face { font-family: "Archivo Look"; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Urbanist Look"; src: url("/fonts/urbanist.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Grenze Look"; src: url("/fonts/grenze-gotisch.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Instrument Look"; src: url("/fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Marcellus Look"; src: url("/fonts/marcellus.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Figtree Look"; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Schibsted Look"; src: url("/fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
