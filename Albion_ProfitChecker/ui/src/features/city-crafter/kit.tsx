@@ -81,7 +81,7 @@ export const loadRecipes = () =>
     }));
 
 const dailyOnce = new Map<string, Promise<DailyPrices | null>>();
-const DAILY_FILES = ["crafting-results", "materials-cities", "artefacts"];
+const DAILY_FILES = ["crafting-results", "materials-cities", "artefacts", "bm-crafter"];
 const dailyPaths = (region: string) => DAILY_FILES.map((file) => `/data/${file}-${region}.json`);
 /** Changes when a region's daily files do: an effect with loadDaily depends on it. */
 export const useDailyVersion = (region: string) => useDataVersion(...dailyPaths(region));
@@ -92,7 +92,7 @@ export function loadDaily(region: string): Promise<DailyPrices | null> {
   const hit = dailyOnce.get(key);
   if (hit) return hit;
   const load = Promise.all(dailyPaths(region).map((path) => fetchData(path).then((res) => (res.ok ? res.json() : {}))))
-    .then(([results, materials, artefacts]) => dailyFromFiles(results, materials, artefacts))
+    .then(([results, materials, artefacts, blackMarket]) => dailyFromFiles(results, materials, artefacts, blackMarket))
     .catch(() => {
       dailyOnce.delete(key);
       return null;

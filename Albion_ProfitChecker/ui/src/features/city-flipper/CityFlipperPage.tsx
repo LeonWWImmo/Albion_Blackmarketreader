@@ -17,7 +17,7 @@ import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
 import { CREST, DATA_MODES, ENCHANT_COLOR, INFO, Label, NumberField, Seg, short, silver, useDaily, type DataMode } from "../city-crafter/kit";
 import { ageLabel, BLACK_MARKET, bestPerItem, autoAgeH, cityPotential, computeRoutes, SALES_TAX, SETUP_FEE, type Flip, type FlipOptions, type LiveSnapshot } from "./core/flips";
-import { fillSnapshot, isDailyAt } from "../../../api/_lib/dailyFill.js";
+import { fillSnapshot, isDailyAt, withSales } from "../../../api/_lib/dailyFill.js";
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "./cityFlipper.css";
@@ -217,11 +217,11 @@ export function CityFlipperPage() {
   }, [snap, refresh]);
 
   // the prices the page works with: live, live with its gaps filled by the daily data, or daily only
-  const daily = useDaily(region, Boolean(snap) && dataMode !== "live");
+  const daily = useDaily(region, snap !== null && (dataMode !== "live" || !hasSales(snap)));
   const autoAge = dataMode !== "live" || !snap ? 24 : autoAgeH(snap, now);
   const maxAgeH = picks.maxAgeH || autoAge;
   const market = useMemo(() => {
-    if (!snap || dataMode === "live") return snap;
+    if (!snap || dataMode === "live") return snap && withSales(snap, daily);
     return daily === undefined ? null : fillSnapshot(snap, daily, { maxAgeH, now, live: dataMode === "fill" });
   }, [snap, daily, dataMode, maxAgeH, now]);
   // a filled market has settled the ages already
@@ -289,7 +289,7 @@ export function CityFlipperPage() {
               </p>
               <div className="cf-odo-row" title={`${POTENTIAL} The 10 best items of each city. With other flippers it is less.`}>
                 {shownTotal > 0 || !flips.length ? <Odometer value={shownTotal} /> : <span className="cf-odo">–</span>}
-                <span className="cf-unit">{shownTotal > 0 || !flips.length ? "potential silver / day" : snap && !hasSales(snap) ? "sales numbers on their way" : "no sales known for these flips"}</span>
+                <span className="cf-unit">{shownTotal > 0 || !flips.length ? "potential silver / day" : "no sales known for these flips"}</span>
               </div>
             </div>
             <NextPrices pricesAt={pricesAt} />

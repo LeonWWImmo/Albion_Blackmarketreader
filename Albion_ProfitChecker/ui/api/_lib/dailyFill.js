@@ -16,8 +16,11 @@ const CAP = 1.5;
 /** Did this price come from the daily data? */
 export const isDailyAt = (at) => at % 1 !== 0;
 
-/** public/data crafting-results-*, materials-cities-* and artefacts-* in one map: id -> city -> price. */
-export function dailyFromFiles(results, materials, artefacts) {
+/**
+ * public/data crafting-results-*, materials-cities-* and artefacts-* in one map: id -> city -> price;
+ * `sales`: what the Black Market buys of an item a day and its average price (bm-crafter-*).
+ */
+export function dailyFromFiles(results, materials, artefacts, blackMarket = {}) {
   const prices = new Map();
   for (const file of [results, materials]) {
     for (const row of file.items ?? []) if (row.itemId && row.prices) prices.set(row.itemId, { ...(prices.get(row.itemId) ?? {}), ...row.prices });
@@ -27,15 +30,29 @@ export function dailyFromFiles(results, materials, artefacts) {
     prices.set(row.itemId, { ...(prices.get(row.itemId) ?? {}), [row.city]: Number(row.price) });
   }
   const stamps = [results, materials, artefacts].map((f) => Date.parse(f.generatedAt ?? "")).filter(Number.isFinite);
-  return { at: Math.round((stamps.length ? Math.min(...stamps) : Date.now()) / 60000), prices };
+  const sales = new Map();
+  for (const [id, price, sold] of blackMarket.items ?? []) if (id && price > 0 && sold > 0) sales.set(id, [sold, price]);
+  return { at: Math.round((stamps.length ? Math.min(...stamps) : Date.now()) / 60000), prices, sales };
 }
 
 /**
- * The snapshot with its gaps filled. `maxAgeH`: a live price older than this counts as missing;
+ * A snapshot that came without its sales a day (they are stored apart from the prices) gets the Black
+ * Market's from the daily data; any other stays as it is.
+ */
+export function withSales(snap, daily) {
+  if (!daily?.sales?.size || Object.values(snap.volume ?? {}).some(Boolean)) return snap;
+  const volume = {};
+  for (const [id, cell] of daily.sales) volume[id] = snap.locations.map((market) => (market === BLACK_MARKET ? cell : 0));
+  return { ...snap, volume };
+}
+
+/**
+ * The snapshot with its gaps filled, its sales a day too (withSales). `maxAgeH`: a live price older than this counts as missing;
  * `live: false`: only the daily data. `daily` null: the files did not load, only the averages fill.
  * Ages are settled here, so the maths after it needs no age filter.
  */
-export function fillSnapshot(snap, daily, { maxAgeH, now, live = true }) {
+export function fillSnapshot(given, daily, { maxAgeH, now, live = true }) {
+  const snap = withSales(given, daily);
   const oldest = live ? now - maxAgeH * 60 : Infinity;
   const at = Math.floor(daily?.at ?? now) + 0.5;
   const prices = {};

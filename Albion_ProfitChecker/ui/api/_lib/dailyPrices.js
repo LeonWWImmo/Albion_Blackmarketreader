@@ -7,9 +7,9 @@ import { dailyFromFiles } from "./dailyFill.js";
 // the asked server's files are read
 const require = createRequire(import.meta.url);
 const FILES = {
-  eu: () => [require("../../public/data/crafting-results-eu.json"), require("../../public/data/materials-cities-eu.json"), require("../../public/data/artefacts-eu.json")],
-  us: () => [require("../../public/data/crafting-results-us.json"), require("../../public/data/materials-cities-us.json"), require("../../public/data/artefacts-us.json")],
-  asia: () => [require("../../public/data/crafting-results-asia.json"), require("../../public/data/materials-cities-asia.json"), require("../../public/data/artefacts-asia.json")]
+  eu: () => [require("../../public/data/crafting-results-eu.json"), require("../../public/data/materials-cities-eu.json"), require("../../public/data/artefacts-eu.json"), require("../../public/data/bm-crafter-eu.json")],
+  us: () => [require("../../public/data/crafting-results-us.json"), require("../../public/data/materials-cities-us.json"), require("../../public/data/artefacts-us.json"), require("../../public/data/bm-crafter-us.json")],
+  asia: () => [require("../../public/data/crafting-results-asia.json"), require("../../public/data/materials-cities-asia.json"), require("../../public/data/artefacts-asia.json"), require("../../public/data/bm-crafter-asia.json")]
 };
 export const DAILY_REGIONS = Object.keys(FILES);
 
