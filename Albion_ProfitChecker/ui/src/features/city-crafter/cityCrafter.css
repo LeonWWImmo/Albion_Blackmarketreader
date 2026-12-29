@@ -12,7 +12,7 @@
   background:
     radial-gradient(60% 40% at 50% 0%, rgba(var(--cc-gold-rgb), 0.1), transparent 70%),
     #05070a;
-  /* the same ground under the side rail */
+  /* without a city: the same ground under the side rail (with one: factionTheme.css) */
   box-shadow: calc(-1 * var(--rail-w, 0px)) 0 #05070a;
   color: #e6edf3;
 }

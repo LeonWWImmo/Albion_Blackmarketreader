@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useDataVersion } from "@shared/data/dataVersion";
 import type { MarketRegion } from "../domain";
 import { BmCrafterDataService, type BmCrafterDataBundle } from "../data";
 
@@ -25,6 +26,8 @@ export function useBmCrafterData(
   });
   const [reloadTick, setReloadTick] = useState(0);
 
+  const version = useDataVersion(...["bm-crafter", "materials", "materials-cities", "artefacts"].map((file) => `/data/${file}-${region}.json`));
+
   useEffect(() => {
     let cancelled = false;
     setState((prev) => ({ ...prev, loading: true, error: null }));
@@ -42,7 +45,7 @@ export function useBmCrafterData(
     return () => {
       cancelled = true;
     };
-  }, [region, options.cacheBust, reloadTick]);
+  }, [region, options.cacheBust, reloadTick, version]);
 
   const reload = useCallback(() => setReloadTick((v) => v + 1), []);
 

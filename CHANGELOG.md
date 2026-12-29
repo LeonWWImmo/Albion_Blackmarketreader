@@ -14,7 +14,8 @@ Keep them short and player-friendly (not technical), and without emoji.
 - Blackmarket Flipper: the page takes the color of the city you open, every filter has a short explanation, and it loads up to six times less data, which you feel most on a phone.
 - Blackmarket Flipper, more to filter: pick several tiers at once, set how many of an item have to sell a day, and sort by it. The filters work while you type, the average profit moved next to them, and a click on a deal leads to its price or to crafting it yourself.
 - Premium, live prices in the Blackmarket Flipper: switch from the daily deals to the deals as they stand now, fresh every 30 minutes. Every price is marked live or daily and says when it was last seen.
-- The bar on the left wears your city: the one you picked in the tool, else the crest of your account.
+- The bar on the left and the whole page wear your city: the one you picked in the tool, else the crest of your account.
+- New prices show up by themselves: come back to a page you left open and it has the newest ones, and one reload is always enough. What did not change is not loaded again.
 - New navigation: every tool now sits in a bar on the left. Move over it to see the names, or keep it open on a big screen. The top of the page is one clean line again.
 - Search sits at the top of every tool now, press / to jump into it. In tools without a list of their own it finds the price of any item.
 - Switching the server has a new look: pick your globe, also right in the Blackmarket Flipper.
@@ -32,7 +33,7 @@ Keep them short and player-friendly (not technical), and without emoji.
 - New server: Asia. Pick Asia on your first visit or switch at the top of any tool: every tool, the Gold Tracker and the guild tools now work with Asia prices. Asia gets its own daily update channel and role on our Discord.
 - Premium: try it 3 days for free. New accounts start with a free trial, cancel before it ends and you pay nothing. You get an email a day before it ends.
 - New: Blackmarket Reader Premium, 4.99 a month, cancel any time. Every free tool stays free - Premium adds live prices and new tools on top. All of it on the new Premium page.
-- Premium, City Flipper: every item in every city and the Black Market on live prices, fresh every 30 minutes. City to city flips and Black Market deals with price age and sales per day.
+- Premium, City Flipper: every item in every city and the Black Market on live prices, fresh every 30 minutes. City to city flips and Black Market deals with price age and sales per day. The potential per day counts no more pieces than your buy city trades, and on servers with few fresh prices the list opens to the last 24 hours.
 - Premium, Enchant Flipper: buy gear, put runes, souls or relics in and sell it one step higher - in the same city or where it pays more.
 - Premium, City Crafter: buy, craft and sell in one city, nothing to carry. Every craft ranked by profit a day. Without Premium you still see the top 3 crafts of Lymhurst.
 - Premium, Focus Planner: type your focus and get the day's plan - what to craft, where and how often, ranked by silver per focus point.

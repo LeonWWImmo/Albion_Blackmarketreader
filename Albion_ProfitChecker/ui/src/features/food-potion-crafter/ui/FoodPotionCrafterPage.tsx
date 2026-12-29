@@ -1,3 +1,4 @@
+import { fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { itemIcon, assetUrl, onItemIconError } from "@shared/assets/assets";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
@@ -422,13 +423,14 @@ export function FoodPotionCrafterPage() {
     localStorage.setItem(PRICE_STORAGE_KEY, JSON.stringify(manualPrices));
   }, [manualPrices]);
 
+  const version = useDataVersion(ingredientPricesPath(region), outputPricesPath("food", region), outputPricesPath("potion", region));
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const [ingredientPayload, foodPayload, potionPayload] = await Promise.all([
-        fetch(ingredientPricesPath(region)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        fetch(outputPricesPath("food", region)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        fetch(outputPricesPath("potion", region)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetchData(ingredientPricesPath(region)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetchData(outputPricesPath("food", region)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetchData(outputPricesPath("potion", region)).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
       if (cancelled) return;
       const foodSnap = buildConsumablePriceSnapshot(ingredientPayload, foodPayload, buyCity, sellCity);
@@ -440,7 +442,7 @@ export function FoodPotionCrafterPage() {
     return () => {
       cancelled = true;
     };
-  }, [region, buyCity, sellCity]);
+  }, [region, buyCity, sellCity, version]);
 
   // premium: live prices from the 30-minute snapshot over the daily ones (Daily / Live / Live + fill).
   // Which city a price is for, as buildConsumablePriceSnapshot does it: ingredients at the buy city,

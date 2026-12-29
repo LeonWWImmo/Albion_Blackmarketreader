@@ -1,3 +1,4 @@
+import { fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { assetUrl } from "@shared/assets/assets";
 import { createAuthService, type AuthService } from "@shared/auth/authService";
@@ -497,14 +498,15 @@ export function RefiningCalculatorPage() {
     localStorage.setItem(MANUAL_OVERRIDE_STORAGE_KEY, JSON.stringify(manualOverrides));
   }, [manualOverrides]);
 
+  const version = useDataVersion(`/data/materials-cities-${region}.json`, `/data/raw-materials-cities-${region}.json`);
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const refinedResponse = await fetch(`/data/materials-cities-${region}.json`);
+        const refinedResponse = await fetchData(`/data/materials-cities-${region}.json`);
         if (!refinedResponse.ok) return;
         const refinedPayload = await refinedResponse.json();
-        const rawPayload = await fetch(`/data/raw-materials-cities-${region}.json`)
+        const rawPayload = await fetchData(`/data/raw-materials-cities-${region}.json`)
           .then((response) => (response.ok ? response.json() : null))
           .catch(() => null);
         if (cancelled) return;
@@ -524,7 +526,7 @@ export function RefiningCalculatorPage() {
     return () => {
       cancelled = true;
     };
-  }, [region, selectedBuyCity, selectedSellCity]);
+  }, [region, selectedBuyCity, selectedSellCity, version]);
 
   const displayedPriceByItemId = useMemo<Record<string, string>>(() => {
     const merged: Record<string, string> = {};

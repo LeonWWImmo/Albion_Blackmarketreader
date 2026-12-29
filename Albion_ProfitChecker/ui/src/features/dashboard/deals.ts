@@ -1,5 +1,6 @@
 // The Blackmarket Flipper's numbers: reading the packed deals, filters, order, what lies in the pot and
 // the average profit per day. No React here (deals.test.ts).
+import { fetchData } from "@shared/data/dataVersion";
 import { itemIcon } from "@shared/assets/assets";
 import type { PriceSource } from "@shared/live/liveData";
 import type { RegionId } from "@shared/region/regions";
@@ -102,7 +103,7 @@ declare global {
 }
 
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+  const response = await fetchData(url);
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return (await response.json()) as T;
 }

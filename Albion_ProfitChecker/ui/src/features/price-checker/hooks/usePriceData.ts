@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { assetUrl } from "@shared/assets/assets";
 import type { Region } from "@shared/types";
 import { buildItemIndex, type ItemIndex, type ItemRow } from "../core/items";
@@ -39,6 +39,8 @@ export function useItemIndex(): { index: ItemIndex | null; failed: boolean } {
 
 export type Loaded<T> = { data: T | null; status: "idle" | "loading" | "ready" | "error"; retry: () => void };
 
+const STALE_MS = 30 * 60_000;
+
 /** GETs a JSON url; a new url drops the old answer, so another item or region never shows stale numbers. */
 function useJson<T>(url: string | null): Loaded<T> {
   const [state, setState] = useState<{ url: string | null; data: T | null; status: Loaded<T>["status"] }>({ url: null, data: null, status: "idle" });
@@ -61,6 +63,16 @@ function useJson<T>(url: string | null): Loaded<T> {
         return error;
       });
     return () => controller.abort();
+  }, [url, attempt]);
+  // back on the page after half an hour: the orders are asked for again, the old ones stay until then
+  const loadedAt = useRef(Date.now());
+  useEffect(() => {
+    loadedAt.current = Date.now();
+    const back = () => {
+      if (url && document.visibilityState === "visible" && Date.now() - loadedAt.current > STALE_MS) setAttempt((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
   }, [url, attempt]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   return { data: state.url === url ? state.data : null, status: state.url === url ? state.status : url ? "loading" : "idle", retry };

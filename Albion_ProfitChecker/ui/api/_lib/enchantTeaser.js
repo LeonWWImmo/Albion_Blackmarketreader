@@ -11,6 +11,8 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const counts = require("../../src/features/enchant-flipper/core/enchantCounts.json");
 
+import { autoAgeH } from "./flipTeaser.js";
+
 export const ENCHANT_TEASER_CITY = "Lymhurst";
 export const ENCHANT_TEASER_ROWS = 3;
 /** The Enchant Flipper's standard settings (EnchantFlipperPage.tsx DEFAULTS). */
@@ -122,8 +124,7 @@ export function teaserEnchant(snap, base, buyAt, sellAt, from, to, opts, nowMinu
 }
 
 /** enchant.ts enchantFlips with the standard settings, no search, sorted by silver a day. */
-export function teaserEnchants(snap, nowMinute) {
-  const opts = ENCHANT_SETTINGS;
+export function teaserEnchants(snap, nowMinute, opts = ENCHANT_SETTINGS) {
   const pick = (a, b) => b.perDay - a.perDay || b.profit - a.profit;
   const buyCities = snap.locations.map((_, i) => i).filter((i) => snap.locations[i] !== BLACK_MARKET);
   const minSold = Object.keys(snap.volume ?? {}).length ? opts.minSold : 0;
@@ -147,10 +148,10 @@ export function teaserEnchants(snap, nowMinute) {
 }
 
 /** enchant.ts ladderOf: each level's price, material, enchant cost and profit. */
-export function teaserLadder(snap, flip, nowMinute) {
+export function teaserLadder(snap, flip, nowMinute, maxAgeH = ENCHANT_SETTINGS.maxAgeH) {
   const buyAt = snap.locations.indexOf(flip.buyCity);
   const sellAt = snap.locations.indexOf(flip.sellCity);
-  const oldest = nowMinute - ENCHANT_SETTINGS.maxAgeH * 60;
+  const oldest = nowMinute - maxAgeH * 60;
   const fee = feeOf(ENCHANT_SETTINGS.albionPremium, flip.instant);
   const count = enchantCount(flip.base);
   let enchantCost = 0;
@@ -173,15 +174,16 @@ export function teaserLadder(snap, flip, nowMinute) {
  * (no suspect prices) and the ladder of the best one.
  */
 export function enchantTeaser(snap, nowMinute = Math.round(Date.now() / 60000)) {
-  const all = teaserEnchants(snap, nowMinute);
+  const settings = { ...ENCHANT_SETTINGS, maxAgeH: autoAgeH(snap, nowMinute) };
+  const all = teaserEnchants(snap, nowMinute, settings);
   const here = all.filter((f) => f.buyCity === ENCHANT_TEASER_CITY && !f.suspect);
   const top = here.slice(0, ENCHANT_TEASER_ROWS);
   return {
     city: ENCHANT_TEASER_CITY,
-    settings: ENCHANT_SETTINGS,
+    settings,
     total: all.length,
     count: here.length,
     top,
-    ladder: top.length ? teaserLadder(snap, top[0], nowMinute) : null
+    ladder: top.length ? teaserLadder(snap, top[0], nowMinute, settings.maxAgeH) : null
   };
 }

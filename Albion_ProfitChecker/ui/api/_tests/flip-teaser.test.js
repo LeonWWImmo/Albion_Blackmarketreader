@@ -2,9 +2,9 @@
 // (src/features/city-flipper/core/flips.ts with the standard settings), and only hand out the top 3
 // out of Lymhurst.
 import { describe, expect, it } from "vitest";
-import { FLIP_CITIES, FLIP_SETTINGS, FLIP_TEASER_CITY, flipTeaser, teaserRoute } from "../_lib/flipTeaser.js";
+import { autoAgeH, FLIP_CITIES, FLIP_SETTINGS, FLIP_TEASER_CITY, flipTeaser, teaserRoute } from "../_lib/flipTeaser.js";
 import { clearLiveCache, createMemoryMarketStore, handleMarket, LIVE_LOCATIONS } from "../_lib/marketLive.js";
-import { bestPerItem, computeRoutes, routeFor } from "../../src/features/city-flipper/core/flips";
+import { autoAgeH as pageAgeH, bestPerItem, cityPotential, computeRoutes, routeFor } from "../../src/features/city-flipper/core/flips";
 
 const NOW = 29_000_000;
 const BM = "Black Market";
@@ -28,7 +28,7 @@ const snap = snapOf(
     T4_CAPE: { Lymhurst: [2000, 0], Bridgewatch: [1800, 0], [BM]: [0, 3000] }
   },
   {
-    T4_BAG: { [BM]: [30, 1500] },
+    T4_BAG: { [BM]: [30, 1500], Martlock: [12, 950] },
     "T5_BAG@1": { [BM]: [12, 7000] },
     T6_2H_BOW: { [BM]: [3, 24000] },
     T7_HEAD_PLATE_SET1: { [BM]: [50, 41000] },
@@ -52,19 +52,26 @@ describe("flipTeaser", () => {
 
   it("has the page's city cards and its best Lymhurst flips", () => {
     const routes = computeRoutes(snap, pageOpts, NOW, (id) => id).filter((r) => r.to === FLIP_SETTINGS.to);
-    const page = FLIP_CITIES.map((city) => {
-      const daily = bestPerItem(routes.filter((r) => r.from === city && !r.suspect), "silver")
-        .map((f) => f.profit * (f.sold ?? 0))
-        .sort((a, b) => b - a)
-        .slice(0, 10);
-      return { city, perDay: daily.reduce((sum, d) => sum + d, 0) };
-    });
+    const page = FLIP_CITIES.map((city) => ({ city, ...cityPotential(routes, city) }));
     const teaser = flipTeaser(snap, NOW);
-    expect(teaser.cities.map(({ city, perDay }) => ({ city, perDay }))).toEqual(page);
+    expect(teaser.cities).toEqual(page.map((c) => ({ ...c, perDay: Math.round(c.perDay) })));
     const best = bestPerItem(routes.filter((r) => r.from === FLIP_TEASER_CITY && !r.suspect), "silver").slice(0, 3);
     expect(teaser.top.map((f) => [f.id, f.from, f.to, f.profit])).toEqual(best.map((f) => [f.id, f.from, f.to, f.profit]));
     // the suspect sword and the cape nobody buys are not in it
     expect(teaser.top.map((f) => f.id)).toEqual(["T6_2H_BOW", "T5_BAG@1", "T4_BAG"]);
+  });
+});
+
+describe("a server with few fresh prices", () => {
+  it("opens to 24 hours, on the page and in the preview", () => {
+    const old = structuredClone(snap);
+    for (const cells of Object.values(old.prices)) for (const cell of cells) if (cell) cell[1] = cell[3] = NOW - 10 * 60;
+    expect(autoAgeH(old, NOW)).toBe(24);
+    expect(pageAgeH(old, NOW)).toBe(24);
+    expect(autoAgeH(snap, NOW)).toBe(6);
+    const teaser = flipTeaser(old, NOW);
+    expect(teaser.settings.maxAgeH).toBe(24);
+    expect(teaser.top.length).toBe(3);
   });
 });
 

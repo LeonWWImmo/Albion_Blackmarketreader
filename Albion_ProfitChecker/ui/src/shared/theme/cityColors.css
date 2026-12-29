@@ -11,7 +11,7 @@
 [data-city="Caerleon"] { --city-h: 24; }
 [data-city="Brecilien"] { --city-h: 195; }
 
-/* The side rail (toolRail.css) wears the city the tool has picked, else the account's crest. */
+/* The side rail (toolRail.css) and the page's ground (factionTheme.css) wear the city the tool has picked, else the account's crest. */
 :root[data-faction] { --rail-c: 1; }
 :root[data-faction="lymhurst"] { --rail-h: 152; }
 :root[data-faction="martlock"] { --rail-h: 250; }

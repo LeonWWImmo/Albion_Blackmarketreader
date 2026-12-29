@@ -1,4 +1,5 @@
 import { fetchJson } from "@shared/api/apiClient";
+import { dataUrl } from "@shared/data/dataVersion";
 import type { MarketRegion } from "../domain";
 import type { BmCrafterDataBundle, DataKind, LoadJsonOptions } from "./types";
 import { buildDataPaths } from "./paths";
@@ -16,7 +17,7 @@ async function fetchWithFallback<T = unknown>(args: FetchWithFallbackArgs): Prom
 
   for (let i = 0; i < paths.length; i += 1) {
     const path = paths[i];
-    const url = options?.cacheBust ? `${path}${path.includes("?") ? "&" : "?"}v=${Date.now()}` : path;
+    const url = options?.cacheBust ? `${path}${path.includes("?") ? "&" : "?"}v=${Date.now()}` : dataUrl(path);
     try {
       return await fetchJson<T>(url, {
         retries: 0,

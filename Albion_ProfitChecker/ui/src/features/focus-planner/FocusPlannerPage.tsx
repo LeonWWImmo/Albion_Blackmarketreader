@@ -11,7 +11,7 @@ import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { useRailCity } from "@shared/theme/useRailCity";
-import { loadLive, type LiveStatus } from "@shared/live/liveData";
+import { hasSales, isNewer, loadLive, refreshDue, type LiveStatus } from "@shared/live/liveData";
 import { MobileNavBurger, ToolTitle, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
 import { iconUrl } from "../price-checker/core/items";
@@ -20,7 +20,7 @@ import { CRAFT_CITIES, type CityCraftRow, type MatFrom, type SellMode } from "..
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "../city-crafter/core/quality";
 import { CraftDetail } from "../city-crafter/CraftDetail";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, signedIn, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
+import { Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
 import { computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
 import { SpecsModal } from "../crafting-calculator/specs/SpecsModal";
 import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs";
@@ -121,19 +121,35 @@ export function FocusPlannerPage() {
     };
   }, [region, visible]);
 
+  // another server's daily prices must not fill this one's gaps while its own load
+  useEffect(() => setDaily(null), [region, dataMode]);
+  const dailyVersion = useDailyVersion(region);
   useEffect(() => {
-    // another server's daily prices must not fill this one's gaps while its own load
-    setDaily(null);
     if (!visible || dataMode === "live") return;
     let alive = true;
-    void signedIn().then((yes) => yes && alive && loadDaily(region).then((data) => alive && setDaily(data)));
+    void signedIn().then((yes) => yes && alive && loadDaily(region).then((data) => alive && data && setDaily(data)));
     return () => {
       alive = false;
     };
-  }, [region, visible, dataMode]);
+  }, [region, visible, dataMode, dailyVersion]);
 
   const snap = live.kind === "ok" ? live.snap : null;
   const now = useMemo(() => nowMinute(), [snap]); // eslint-disable-line react-hooks/exhaustive-deps
+  // as in the City Crafter: the next snapshot once it is due, while the tab is in view
+  useEffect(() => {
+    if (!snap) return;
+    let alive = true;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || !refreshDue(snap)) return;
+      void loadLive(region).then((status) => {
+        if (alive && status.kind === "ok" && isNewer(status.snap, snap)) setLive(status);
+      });
+    }, 60000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [snap, region]);
   const book: PriceBook | null = useMemo(() => {
     if (!snap) return null;
     const liveOnly = liveBook(snap, now);
@@ -292,7 +308,9 @@ export function FocusPlannerPage() {
 
             <section className="cc-results" aria-label="Today's plan">
               <PlanTable lines={plan.lines} plan open={open} setOpen={setOpen} sell={sell} now={now} usageFee={usageFee} />
-              {!plan.lines.length ? <p className="cc-note">Nothing fits: more focus, more tiers or a lower sold-per-day floor.</p> : null}
+              {!plan.lines.length ? (
+                <p className="cc-note">{snap && !hasSales(snap) ? NO_SALES : "Nothing fits: more focus, more tiers or a lower sold-per-day floor."}</p>
+              ) : null}
             </section>
 
             <section className="cc-results" aria-label="More crafts">

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import type { AuthService } from "@shared/auth/authService";
 import { buildGuestProfile, enterGuest, exitGuest, isGuest } from "@shared/auth/guestMode";
+import { useDataVersion } from "@shared/data/dataVersion";
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
 import { PHONE_QUERY, useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { useSessionState } from "@shared/hooks/useSessionState";
@@ -283,24 +284,32 @@ export function DashboardPage() {
     };
   }, []);
 
+  // newer deals while the page is open: they replace the old ones, a failed try leaves those
+  const version = useDataVersion(`/data/flipper-${region}.json`);
+  const loadedRegion = useRef<string | null>(null);
   useEffect(() => {
     let current = true;
     setFailed(false);
     loadToday(region)
-      .then((loaded) => current && setToday({ ...loaded, region }))
-      .catch(() => {
+      .then((loaded) => {
         if (!current) return;
+        loadedRegion.current = region;
+        setToday({ ...loaded, region });
+      })
+      .catch(() => {
+        if (!current || loadedRegion.current === region) return;
+        loadedRegion.current = null;
         setToday(null);
         setFailed(true);
         showToast("Loading failed. Please try again.");
       });
     return () => { current = false; };
-  }, [region, showToast]);
+  }, [region, version, showToast]);
   const loading = !failed && today?.region !== region;
   const daily = today?.deals ?? NO_DEALS;
 
   // premium: the same deals on live prices; daily until the snapshot and the items' names are there
-  const live = useLiveMode("flipper", region, { refresh: true });
+  const live = useLiveMode("flipper", region);
   const [items, setItems] = useState<PackedItems | null>(null);
   const wantsLive = live.active !== "daily";
   const named = Boolean(items && Object.keys(items).length);

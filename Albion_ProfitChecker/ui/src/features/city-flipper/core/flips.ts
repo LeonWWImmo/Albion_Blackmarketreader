@@ -50,6 +50,8 @@ export type Flip = {
   profitPct: number;
   /** sold per day at the target, null when unknown */
   sold: number | null;
+  /** pieces a day one could move: what the target sells, but never more than the city you buy in trades (at least the one listed); null when unknown */
+  pieces: number | null;
   /** so far above the cost that the price is probably not real */
   suspect: boolean;
 };
@@ -102,6 +104,7 @@ export function routeFor(
   const fee = (opts.albionPremium ? SALES_TAX.premium : SALES_TAX.normal) + (instant ? 0 : SETUP_FEE);
   const profit = Math.round(sell * (1 - fee) - buy);
   const volume = snap.volume[id]?.[toAt];
+  const supply = snap.volume[id]?.[fromAt];
   return {
     id,
     from,
@@ -114,6 +117,7 @@ export function routeFor(
     profit,
     profitPct: (profit / buy) * 100,
     sold: volume ? volume[0] : null,
+    pieces: volume ? Math.min(volume[0], Math.max(1, supply ? supply[0] : 0)) : null,
     suspect: sell >= 5 * buy
   };
 }
@@ -159,6 +163,38 @@ export function bestPerItem(routes: readonly Flip[], sort: FlipOptions["sort"]):
     if (!hit || pick(r, hit) < 0) best.set(r.id, r);
   }
   return [...best.values()].sort(pick);
+}
+
+/**
+ * What the flips out of one city could make a day: profit × pieces of its 10 best items (no suspect
+ * prices), and how many items flip there.
+ */
+export function cityPotential(routes: readonly Flip[], city: string): { perDay: number; count: number } {
+  const top = bestPerItem(routes.filter((r) => r.from === city && !r.suspect), "silver");
+  const daily = top.map((f) => f.profit * (f.pieces ?? 0)).sort((a, b) => b - a).slice(0, 10);
+  return { perDay: daily.reduce((sum, perDay) => sum + perDay, 0), count: top.length };
+}
+
+/** Below this share of prices from the last 6 hours, the filter opens to 24 hours. */
+const FEW_FRESH = 0.2;
+
+/**
+ * How old prices may be when the player has not said: 6 hours, but 24 on a server where few players
+ * send prices (Asia had 1 % of the Black Market's within 6 hours: hardly a flip was left).
+ */
+export function autoAgeH(snap: { locations: string[]; prices: Record<string, ReadonlyArray<0 | readonly number[]>> }, nowMinute: number): number {
+  const bm = snap.locations.indexOf(BLACK_MARKET);
+  let all = 0;
+  let fresh = 0;
+  for (const id of Object.keys(snap.prices)) {
+    snap.prices[id].forEach((cell, i) => {
+      const at = cell ? (i === bm ? cell[3] : cell[1]) : 0;
+      if (!at) return;
+      all += 1;
+      if (nowMinute - at <= 6 * 60) fresh += 1;
+    });
+  }
+  return all && fresh / all < FEW_FRESH ? 24 : 6;
 }
 
 /** "now", "12m", "3h", "2d" */

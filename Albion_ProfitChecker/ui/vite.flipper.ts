@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import type { Plugin, Rollup } from "vite";
+import { writeVersions } from "./vite.dataVersions";
 import { packDays, packDeals, packItems, readRows, type Packed } from "./src/features/dashboard/pack";
 import { REGIONS, blackMarketResultsFiles } from "./src/shared/region/regions";
 
@@ -52,7 +53,7 @@ function headTags(bundle: Rollup.OutputBundle): string {
   walk(page.fileName);
   const regions = REGIONS.map(({ id }) => id).join("|");
   // the same server as RegionService: the stored one, else "us"
-  const deals = `(()=>{let r;try{r=localStorage.getItem("region")}catch{}if(!/^(${regions})$/.test(r))r="us";const data=fetch("/data/flipper-"+r+".json").then(a=>a.json());data.catch(()=>{});window.__flipper={region:r,data}})()`;
+  const deals = `(()=>{let r;try{r=localStorage.getItem("region")}catch{}if(!/^(${regions})$/.test(r))r="us";const f="data/flipper-"+r+".json",v=(window.__data||{})[f];const data=fetch("/"+f+(v?"?v="+v:"")).then(a=>a.json());data.catch(()=>{});window.__flipper={region:r,data}})()`;
   return [
     `<script>${deals}</script>`,
     `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font.fileName}">`,
@@ -78,6 +79,7 @@ export function flipper(): Plugin {
       if (building) this.emitFile({ type: "asset", name: "inter-flipper.woff2", source: await readFile(FONT) });
       try {
         await writeData();
+        await writeVersions();
       } catch (error) {
         // the dev server also starts without the daily data
         if (building) throw error;

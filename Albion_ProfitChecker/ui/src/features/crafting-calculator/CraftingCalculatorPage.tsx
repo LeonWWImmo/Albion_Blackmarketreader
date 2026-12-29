@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { blackMarketResultsFiles, parseRegion, type RegionId } from "@shared/region/regions";
 import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { useSearchParams } from "react-router-dom";
@@ -357,7 +358,7 @@ async function loadResultsByRegion(region: MarketRegion): Promise<ResultItem[]> 
   const all: ResultItem[] = [];
 
   try {
-    const response = await fetch(`/data/crafting-results-${region}.json`);
+    const response = await fetchData(`/data/crafting-results-${region}.json`);
     if (response.ok) {
       const payload = await response.json();
       const items = Array.isArray(payload?.items) ? payload.items : [];
@@ -378,7 +379,7 @@ async function loadResultsByRegion(region: MarketRegion): Promise<ResultItem[]> 
 
   for (const file of files) {
     try {
-      const response = await fetch(`/${file}`);
+      const response = await fetchData(`/${file}`);
       if (!response.ok) continue;
       const raw = await response.text();
       const start = raw.indexOf("[");
@@ -908,10 +909,15 @@ export function CraftingCalculatorPage() {
     localStorage.setItem("sellCity", sellCity);
   }, [sellCity]);
 
+  // newer daily files while the page is open are loaded too; prices typed by hand stay
+  const materialsVersion = useDataVersion(`/data/materials-cities-${region}.json`);
+  const resultsVersion = useDataVersion(`/data/crafting-results-${region}.json`, ...blackMarketResultsFiles(region));
+  const bmVersion = useDataVersion(`/data/bm-crafter-${region}.json`);
+  const artefactsVersion = useDataVersion(`/data/artefacts-${region}.json`);
   useEffect(() => {
     (async () => {
       try {
-        const response = await fetch(`/data/materials-cities-${region}.json`);
+        const response = await fetchData(`/data/materials-cities-${region}.json`);
         if (!response.ok) {
           setMaterialPriceMap(new Map());
           return;
@@ -927,7 +933,7 @@ export function CraftingCalculatorPage() {
         setMaterialPriceMap(new Map());
       }
     })();
-  }, [region]);
+  }, [region, materialsVersion]);
 
   useEffect(() => {
     (async () => {
@@ -938,7 +944,7 @@ export function CraftingCalculatorPage() {
         setResultsItems([]);
       }
     })();
-  }, [region]);
+  }, [region, resultsVersion]);
 
   // Black Market sell prices (same source as Dashboard / BM Crafter). Items are
   // [itemId, bmPrice, soldPerDay] tuples keyed by full item id.
@@ -946,7 +952,7 @@ export function CraftingCalculatorPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/data/bm-crafter-${region}.json`);
+        const res = await fetchData(`/data/bm-crafter-${region}.json`);
         const payload = res.ok ? await res.json() : null;
         if (cancelled) return;
         const items = Array.isArray(payload?.items) ? payload.items : [];
@@ -963,7 +969,7 @@ export function CraftingCalculatorPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [region]);
+  }, [region, bmVersion]);
 
   // Real data-refresh timestamp for the active region (from the crafting-results workflow output).
   const [craftingUpdatedIso, setCraftingUpdatedIso] = useState<string | null>(null);
@@ -971,7 +977,7 @@ export function CraftingCalculatorPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/data/crafting-results-${region}.json`);
+        const res = await fetchData(`/data/crafting-results-${region}.json`);
         const payload = res.ok ? await res.json() : null;
         if (cancelled) return;
         const stamp = payload && typeof payload.generatedAt === "string" ? payload.generatedAt : null;
@@ -981,13 +987,13 @@ export function CraftingCalculatorPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [region]);
+  }, [region, resultsVersion]);
   const craftingUpdated = useMemo(() => formatUpdated(craftingUpdatedIso), [craftingUpdatedIso]);
 
   useEffect(() => {
     (async () => {
       try {
-        const response = await fetch(`/data/artefacts-${region}.json`);
+        const response = await fetchData(`/data/artefacts-${region}.json`);
         if (!response.ok) {
           setArtefactPriceMap(new Map());
           return;
@@ -1011,7 +1017,7 @@ export function CraftingCalculatorPage() {
         setArtefactPriceMap(new Map());
       }
     })();
-  }, [region]);
+  }, [region, artefactsVersion]);
 
   useEffect(() => {
     if (!selectedItem) {

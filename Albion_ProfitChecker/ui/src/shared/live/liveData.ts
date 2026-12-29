@@ -41,6 +41,21 @@ const NEXT_AFTER_MIN = 32;
 /** A loaded snapshot is used this long before it is asked for again (a new one comes every 30 min). */
 const KEEP_MS = 5 * 60_000;
 
+/** Are the sales a day there? They are stored apart from the prices and can still be missing. */
+export function hasSales(snap: Pick<LiveSnapshot, "volume">): boolean {
+  for (const id in snap.volume) if (snap.volume[id]) return true;
+  return false;
+}
+
+/** Ask again: the next snapshot is due, or this fresh one came without its sales numbers. */
+export function refreshDue(snap: Pick<LiveSnapshot, "pricesAt" | "volume">, nowMs = Date.now()): boolean {
+  const minutes = (nowMs - Date.parse(snap.pricesAt)) / 60000;
+  return minutes > NEXT_AFTER_MIN || (minutes < 10 && !hasSales(snap));
+}
+
+/** Is this another snapshot than the one on screen (newer prices, or its sales numbers arrived)? */
+export const isNewer = (next: LiveSnapshot, shown: LiveSnapshot) => next.pricesAt !== shown.pricesAt || next.volumeAt !== shown.volumeAt;
+
 const cache = new Map<string, { at: number; status: Promise<LiveStatus> }>();
 
 async function fetchLive(region: string, token: string): Promise<LiveStatus> {
@@ -65,8 +80,8 @@ export async function loadLive(region: string): Promise<LiveStatus> {
   for (const old of cache.keys()) if (old.startsWith(`${region}|`)) cache.delete(old);
   const status = fetchLive(region, token).catch((): LiveStatus => ({ kind: "error", message: "Live prices could not load." }));
   cache.set(key, { at: Date.now(), status });
-  // a failed answer is not kept
-  void status.then((s) => s.kind !== "ok" && cache.delete(key));
+  // a failed answer is not kept, nor one without its sales numbers
+  void status.then((s) => (s.kind !== "ok" || !hasSales(s.snap)) && cache.delete(key));
   return status;
 }
 
@@ -219,9 +234,9 @@ const denied = (status: LiveStatus) => status.kind === "guest" || status.kind ==
  * The tool's price mode (remembered per tool) and, outside daily, the snapshot. `active` is the
  * mode that applies: daily while the snapshot is not there (signed out, no premium, loading).
  * Without access the switch stays on daily and the status says why (sign in / premium).
- * `refresh`: an open page fetches the next snapshot by itself (not for tools with prices typed by hand).
+ * An open page fetches the next snapshot by itself; prices typed by hand are kept by the tools.
  */
-export function useLiveMode(tool: string, region: string, { refresh = false } = {}) {
+export function useLiveMode(tool: string, region: string) {
   const [mode, setModeState] = useState<LiveMode>(() => storedMode(tool));
   const [status, setStatus] = useState<LiveStatus>({ kind: "off" });
   // the latest click: an older click's answer must not move the switch
@@ -288,17 +303,16 @@ export function useLiveMode(tool: string, region: string, { refresh = false } = 
   );
 
   const snap = status.kind === "ok" ? status.snap : null;
-  const pricesAt = snap?.pricesAt;
   useEffect(() => {
-    if (!refresh || !pricesAt || mode === "daily") return;
+    if (!snap || mode === "daily") return;
     let alive = true;
     let guests = 0;
     const timer = window.setInterval(() => {
-      if (document.visibilityState !== "visible" || nowMinute() - Date.parse(pricesAt) / 60000 <= NEXT_AFTER_MIN) return;
+      if (document.visibilityState !== "visible" || !refreshDue(snap)) return;
       // what is on screen stays until there is something newer
       void loadLive(region).then((next) => {
         if (!alive) return;
-        if (next.kind === "ok" && next.snap.pricesAt !== pricesAt) setStatus(next);
+        if (next.kind === "ok" && isNewer(next.snap, snap)) setStatus(next);
         // premium ended, or signed out (once can be a session that failed to load)
         guests = next.kind === "guest" ? guests + 1 : 0;
         if (next.kind !== "locked" && guests < 2) return;
@@ -311,7 +325,7 @@ export function useLiveMode(tool: string, region: string, { refresh = false } = 
       alive = false;
       window.clearInterval(timer);
     };
-  }, [refresh, pricesAt, mode, region, remember]);
+  }, [snap, mode, region, remember]);
 
   return { mode, setMode, status, snap, active: snap ? mode : ("daily" as LiveMode) };
 }

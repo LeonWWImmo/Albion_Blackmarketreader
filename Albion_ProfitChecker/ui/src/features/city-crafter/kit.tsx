@@ -1,5 +1,6 @@
 // Shared by the City Crafter and the Focus Planner: city names and crests, number formats, the
 // recipe and daily-data loaders and the small setting controls.
+import { dataUrl, fetchData, useDataVersion } from "@shared/data/dataVersion";
 import type { ReactNode } from "react";
 import { resolveJournalProfit, type JournalData, type OwnedJournals } from "@shared/journals/useJournals";
 import { InfoTip } from "@shared/ui/InfoTip";
@@ -64,6 +65,9 @@ export const age = (minutes: number) =>
   minutes < 60 ? `${Math.max(0, Math.round(minutes))} min` : minutes < 48 * 60 ? `${Math.round(minutes / 60)} h` : `${Math.round(minutes / 1440)} d`;
 export const nowMinute = () => Math.round(Date.now() / 60000);
 
+/** instead of a list while the snapshot has prices but no sales a day */
+export const NO_SALES = "The sales numbers of this server are still on their way. The list appears by itself in a few minutes.";
+
 export const signedIn = () => accessToken().then(Boolean, () => false);
 
 let recipesOnce: Promise<BmRecipe[]> | null = null;
@@ -77,18 +81,23 @@ export const loadRecipes = () =>
     }));
 
 const dailyOnce = new Map<string, Promise<DailyPrices | null>>();
-/** The free tools' daily files of a region (public/data), loaded once. */
+const DAILY_FILES = ["crafting-results", "materials-cities", "artefacts"];
+const dailyPaths = (region: string) => DAILY_FILES.map((file) => `/data/${file}-${region}.json`);
+/** Changes when a region's daily files do: an effect with loadDaily depends on it. */
+export const useDailyVersion = (region: string) => useDataVersion(...dailyPaths(region));
+
+/** The free tools' daily files of a region (public/data), loaded once per version. */
 export function loadDaily(region: string): Promise<DailyPrices | null> {
-  const hit = dailyOnce.get(region);
+  const key = dailyPaths(region).map(dataUrl).join();
+  const hit = dailyOnce.get(key);
   if (hit) return hit;
-  const get = (file: string) => fetch(`/data/${file}-${region}.json`).then((res) => (res.ok ? res.json() : {}));
-  const load = Promise.all([get("crafting-results"), get("materials-cities"), get("artefacts")])
+  const load = Promise.all(dailyPaths(region).map((path) => fetchData(path).then((res) => (res.ok ? res.json() : {}))))
     .then(([results, materials, artefacts]) => dailyFromFiles(results, materials, artefacts))
     .catch(() => {
-      dailyOnce.delete(region);
+      dailyOnce.delete(key);
       return null;
     });
-  dailyOnce.set(region, load);
+  dailyOnce.set(key, load);
   return load;
 }
 

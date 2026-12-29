@@ -7,7 +7,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { baseName } from "@shared/albion/itemNames";
-import { loadLive, type LiveStatus } from "@shared/live/liveData";
+import { hasSales, loadLive, refreshDue, type LiveStatus } from "@shared/live/liveData";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
@@ -16,7 +16,7 @@ import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../s
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
 import { CREST, ENCHANT_COLOR, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
-import { ageLabel, BLACK_MARKET, bestPerItem, computeRoutes, SALES_TAX, SETUP_FEE, type Flip, type FlipOptions, type LiveSnapshot } from "./core/flips";
+import { ageLabel, BLACK_MARKET, bestPerItem, autoAgeH, cityPotential, computeRoutes, SALES_TAX, SETUP_FEE, type Flip, type FlipOptions, type LiveSnapshot } from "./core/flips";
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "./cityFlipper.css";
@@ -28,6 +28,8 @@ const PAGE = 40;
 const NEXT_AFTER_MIN = 32;
 const TIERS = ["ALL", "T4", "T5", "T6", "T7", "T8"];
 const AGES = [1, 3, 6, 24, 72];
+/** maxAgeH: 6 h, or 24 h on a server where few prices are that young (autoAgeH) */
+const AUTO = 0;
 /** the markets you can buy in (the Black Market only buys) */
 const BUY_CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 
@@ -35,19 +37,22 @@ const BUY_CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Mar
 type Settings = Omit<FlipOptions, "search"> & { from: string; to: string };
 
 // city prices are seen less often than the Black Market's and city buy orders are thin, so city
-// flips start with sell orders and prices up to 6 hours old
+// flips start with sell orders and prices up to 6 hours old (24 where few are that young)
 const DEFAULTS: Settings = {
   from: "ALL",
   to: BLACK_MARKET,
   mode: "order",
   albionPremium: true,
-  maxAgeH: 6,
+  maxAgeH: AUTO,
   minProfitPct: 10,
   maxCost: null,
   minSold: 1,
   tier: "ALL",
   sort: "silver"
 };
+
+/** behind the numbers of the hero and the city cards (core/flips.ts cityPotential) */
+const POTENTIAL = "Potential: profit per item × pieces a day. Pieces: what the target market sells a day, but never more than the city you buy in trades.";
 
 const nowMinute = () => Math.round(Date.now() / 60000);
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -152,8 +157,8 @@ export function CityFlipperPage() {
   const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
   const { meta, layers } = useToolAccount(pathname, "city-flipper", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : previewAt);
 
-  const [opts, setOpts] = useSessionState<Settings>("cf-settings-2", DEFAULTS);
-  useRailCity(opts.from);
+  const [picks, setOpts] = useSessionState<Settings>("cf-settings-3", DEFAULTS);
+  useRailCity(picks.from);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);
@@ -205,12 +210,13 @@ export function CityFlipperPage() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNow(nowMinute());
-      if (pricesAt && document.visibilityState === "visible" && nowMinute() - pricesAt / 60000 > NEXT_AFTER_MIN) void refresh();
+      if (snap && document.visibilityState === "visible" && refreshDue(snap)) void refresh();
     }, 60000);
     return () => window.clearInterval(timer);
-  }, [pricesAt, refresh]);
+  }, [snap, refresh]);
 
-  useEffect(() => setShown(PAGE), [opts, search]);
+  const opts = useMemo(() => ({ ...picks, maxAgeH: picks.maxAgeH || (snap ? autoAgeH(snap, now) : 6) }), [picks, snap, now]);
+  useEffect(() => setShown(PAGE), [picks, search]);
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setOpts((o) => ({ ...o, [key]: value }));
 
@@ -219,18 +225,10 @@ export function CityFlipperPage() {
     () => (snap ? computeRoutes(snap, { ...opts, search }, now, nameOf).filter((r) => opts.to === "ALL" || r.to === opts.to) : []),
     [snap, opts, search, now, nameOf]
   );
-  // per city you can buy in: what its flips could make a day, like the
-  // City Crafter's cards: profit × sold a day of the 10 best items (no suspect prices)
+  // per city you can buy in: what its flips could make a day
   const cities = useMemo(
     () =>
-      BUY_CITIES.map((city) => {
-        const top = bestPerItem(
-          routes.filter((r) => r.from === city && !r.suspect),
-          "silver"
-        );
-        const daily = top.map((f) => f.profit * (f.sold ?? 0)).sort((a, b) => b - a).slice(0, 10);
-        return { city, perDay: daily.reduce((sum, perDay) => sum + perDay, 0) };
-      }),
+      BUY_CITIES.map((city) => ({ city, perDay: cityPotential(routes, city).perDay })),
     [routes]
   );
   const flips = useMemo(() => bestPerItem(opts.from === "ALL" ? routes : routes.filter((r) => r.from === opts.from), opts.sort), [routes, opts.from, opts.sort]);
@@ -240,6 +238,7 @@ export function CityFlipperPage() {
   const best = Math.max(0, ...cities.map((c) => c.perDay));
   const total = cities.reduce((sum, c) => sum + c.perDay, 0);
   const picked = cities.find((c) => c.city === opts.from) ?? null;
+  const shownTotal = picked ? picked.perDay : total;
   const sinceMin = pricesAt ? now - pricesAt / 60000 : 0;
   const sellCities = (snap?.locations ?? BUY_CITIES).filter((m) => m !== BLACK_MARKET && m !== opts.from);
 
@@ -278,9 +277,9 @@ export function CityFlipperPage() {
                   </>
                 )}
               </p>
-              <div className="cf-odo-row" title="Potential: profit per item × what the target market sells a day, for the 10 best items of each city. With other flippers it is less.">
-                <Odometer value={picked ? picked.perDay : total} />
-                <span className="cf-unit">potential silver / day</span>
+              <div className="cf-odo-row" title={`${POTENTIAL} The 10 best items of each city. With other flippers it is less.`}>
+                {shownTotal > 0 || !flips.length ? <Odometer value={shownTotal} /> : <span className="cf-odo">–</span>}
+                <span className="cf-unit">{shownTotal > 0 || !flips.length ? "potential silver / day" : snap && !hasSales(snap) ? "sales numbers on their way" : "no sales known for these flips"}</span>
               </div>
             </div>
             <NextPrices pricesAt={pricesAt} />
@@ -315,7 +314,7 @@ export function CityFlipperPage() {
                     setOpts((o) => ({ ...o, from, to: o.to === from ? "ALL" : o.to }));
                   }}
                   style={{ "--fill": best > 0 ? `${Math.round((c.perDay / best) * 100)}%` : "0%" } as CSSProperties}
-                  title="Potential: profit per item × what the target market sells a day, for the 10 best items from here. With other flippers it is less."
+                  title={`${POTENTIAL} The 10 best items from here. With other flippers it is less.`}
                 >
                   <span className="cf-city-head">
                     <Crest city={c.city} size={24} />
@@ -383,8 +382,9 @@ export function CityFlipperPage() {
               </label>
               <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
               <label className="cc-field">
-                <Label text="Prices max" info="Prices older than this are ignored: an old order may be gone already." />
-                <select className="cf-select" value={opts.maxAgeH} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+                <Label text="Prices max" info="Prices older than this are ignored: an old order may be gone already. Auto: 6 hours, or 24 while few prices of this server are that young." />
+                <select className="cf-select" value={picks.maxAgeH} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+                  <option value={AUTO}>Auto ({snap ? autoAgeH(snap, now) : 6} h)</option>
                   {AGES.map((h) => (
                     <option key={h} value={h}>
                       {h} h old
@@ -612,7 +612,7 @@ function PlainHero() {
 }
 
 /** The free preview, as /api/market/teaser?tool=flips sends it (api/_lib/flipTeaser.js). */
-type FlipTeaser = { city: string; pricesAt: string; cities: Array<{ city: string; perDay: number; count: number }>; top: Flip[] };
+type FlipTeaser = { city: string; pricesAt: string; cities: Array<{ city: string; perDay: number; count: number }>; settings: { maxAgeH: number }; top: Flip[] };
 
 /**
  * Without premium: what each city's flips could make today and Lymhurst's best three flips, worked
@@ -668,7 +668,7 @@ function Teaser({ region, guest, nameOf, onTime }: { region: string; guest: bool
           <p className="cf-label">
             Potential flips to the Black Market today, <b>all 7 cities</b>
           </p>
-          <div className="cf-odo-row" title="Potential: profit per item × what the Black Market buys a day, for the 10 best items of each city. With other flippers it is less.">
+          <div className="cf-odo-row" title={`${POTENTIAL} The 10 best items of each city. With other flippers it is less.`}>
             <Odometer value={total} />
             <span className="cf-unit">potential silver / day</span>
           </div>
@@ -736,8 +736,8 @@ function Teaser({ region, guest, nameOf, onTime }: { region: string; guest: bool
           </div>
         </div>
         <p className="cc-fine">
-          The preview uses the standard settings: bought at the cheapest listing, sold into the Black Market&rsquo;s buy orders, prices up to 6 hours
-          old, 4 % tax.
+          The preview uses the standard settings: bought at the cheapest listing, sold into the Black Market&rsquo;s buy orders, prices up to{" "}
+          {data.settings.maxAgeH} hours old, 4 % tax.
         </p>
       </section>
     </>

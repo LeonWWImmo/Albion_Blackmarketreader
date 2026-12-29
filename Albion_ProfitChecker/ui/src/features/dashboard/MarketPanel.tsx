@@ -1,6 +1,7 @@
 // The average profit, opened: the chart, the key figures and today's bonuses. Loaded when it is opened,
 // and with it a year of averages (the page itself only has the last month).
 import { useEffect, useMemo, useState } from "react";
+import { useDataVersion } from "@shared/data/dataVersion";
 import { useFestivities } from "@shared/hooks/useFestivities";
 import { useSessionState } from "@shared/hooks/useSessionState";
 import type { RegionId } from "@shared/region/regions";
@@ -52,6 +53,7 @@ export default function MarketPanel({ region, city, month, deals }: Props) {
   const [range, setRange] = useSessionState<Range>("flip:range", "1M");
   const [year, setYear] = useState<{ region: RegionId; days: PackedDays | null } | null>(null);
   const festivities = useFestivities(region);
+  const version = useDataVersion(`/data/flipper-days-${region}.json`);
   useEffect(() => {
     let current = true;
     loadYear(region).then(
@@ -59,7 +61,7 @@ export default function MarketPanel({ region, city, month, deals }: Props) {
       () => current && setYear({ region, days: null })
     );
     return () => { current = false; };
-  }, [region]);
+  }, [region, version]);
 
   const known = year?.region === region ? year.days : undefined;
   const source = known ?? month;

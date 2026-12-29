@@ -1,3 +1,4 @@
+import { dataUrl, fetchData } from "../data/dataVersion";
 import type { RegionId } from "../region/regions";
 
 /** Opens the public #📊-price-coverage channel, where the daily check posts the same numbers. */
@@ -34,19 +35,21 @@ export type RegionCoverage = { cities: CityCoverage[]; generatedAt: string | nul
 
 const cache = new Map<string, Promise<RegionCoverage>>();
 
-/** The coverage of one server, loaded once per page view. */
+/** The coverage of one server, loaded once per version. */
 export function loadCoverage(region: RegionId): Promise<RegionCoverage> {
-  let pending = cache.get(region);
+  const path = `/data/materials-cities-${region}.json`;
+  const key = dataUrl(path);
+  let pending = cache.get(key);
   if (!pending) {
-    pending = fetch(`/data/materials-cities-${region}.json`)
+    pending = fetchData(path)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<CitiesFile>;
       })
       .then((data) => ({ cities: cityCoverage(data), generatedAt: data.generatedAt ?? null }));
     // a failed load is tried again the next time the panel opens
-    pending.catch(() => cache.delete(region));
-    cache.set(region, pending);
+    pending.catch(() => cache.delete(key));
+    cache.set(key, pending);
   }
   return pending;
 }

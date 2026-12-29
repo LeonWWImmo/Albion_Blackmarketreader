@@ -454,7 +454,10 @@ async function fastFlipper(html) {
   const { head, unused } = JSON.parse(await fs.readFile(path.join(process.cwd(), "node_modules/.cache/flipper-head.json"), "utf8"));
   const lean = html.replace(new RegExp(`\\s*<link\\b[^>]*(?:${unused.join("|")})[^>]*>`, "g"), "");
   if (/fonts\.g/.test(lean)) throw new Error("prerender: the flipper's page still loads Google's fonts");
-  return lean.replace("<head>", () => `<head>\n    ${head}`);
+  // after the daily files' versions (vite.dataVersions.ts): the deals are asked for by theirs
+  const versions = /<script>window\.__data=.*?<\/script>/;
+  if (!versions.test(lean)) throw new Error("prerender: the daily files' versions are missing in index.html");
+  return lean.replace(versions, (script) => `${script}\n    ${head}`);
 }
 
 async function main() {

@@ -11,14 +11,14 @@ import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { useRailCity } from "@shared/theme/useRailCity";
-import { loadLive, type LiveStatus } from "@shared/live/liveData";
+import { hasSales, isNewer, loadLive, refreshDue, type LiveStatus } from "@shared/live/liveData";
 import { MobileNavBurger, ToolSearch, ToolTitle, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
 import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
 import { CraftDetail, QuoteAge } from "./CraftDetail";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, signedIn, nowMinute, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
+import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
 import { CRAFT_CITIES, cityCraftRows, citySummary, worthIt, type BuyMode, type CityCraftOptions, type CityCraftRow, type MatFrom, type SellMode } from "./core/cityCraft";
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "./core/quality";
 import { applyFocusEfficiency, computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
@@ -31,8 +31,6 @@ import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
 import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 const PAGE = 40;
-/** The live job runs every 30 minutes; a little later the next snapshot is there. */
-const NEXT_AFTER_MIN = 32;
 /** sell at the odds of the player's specs, or at one quality ("0" Normal to "4" Masterpiece) */
 const ODDS = "odds";
 /** each city's banner colour */
@@ -120,16 +118,17 @@ export function CityCrafterPage() {
     };
   }, [region, visible]);
 
+  // another server's daily prices must not fill this one's gaps while its own load
+  useEffect(() => setDaily(null), [region, dataMode]);
+  const dailyVersion = useDailyVersion(region);
   useEffect(() => {
-    // another server's daily prices must not fill this one's gaps while its own load
-    setDaily(null);
     if (!visible || dataMode === "live") return;
     let alive = true;
-    void signedIn().then((yes) => yes && alive && loadDaily(region).then((data) => alive && setDaily(data)));
+    void signedIn().then((yes) => yes && alive && loadDaily(region).then((data) => alive && data && setDaily(data)));
     return () => {
       alive = false;
     };
-  }, [region, visible, dataMode]);
+  }, [region, visible, dataMode, dailyVersion]);
 
   useEffect(() => setShown(PAGE), [city, dataMode, matFrom, matCity, buy, sell, focus, premiumTax, usageFee, tiers, enchants, minSold, minRoi, search, sort, quality]);
 
@@ -141,11 +140,10 @@ export function CityCrafterPage() {
   useEffect(() => {
     if (!snap) return;
     let alive = true;
-    const pricesAt = Date.parse(snap.pricesAt);
     const timer = window.setInterval(() => {
-      if (document.visibilityState !== "visible" || nowMinute() - pricesAt / 60000 <= NEXT_AFTER_MIN) return;
+      if (document.visibilityState !== "visible" || !refreshDue(snap)) return;
       void loadLive(region).then((status) => {
-        if (alive && status.kind === "ok" && status.snap.pricesAt !== snap.pricesAt) setLive(status);
+        if (alive && status.kind === "ok" && isNewer(status.snap, snap)) setLive(status);
       });
     }, 60000);
     return () => {
@@ -198,6 +196,8 @@ export function CityCrafterPage() {
     [specs.progress, specItems]
   );
 
+  // without sales numbers nobody knows what sells or which price is a spike: no list, a word why
+  const sales = !snap || hasSales(snap);
   const summary = useMemo(() => (book && recipes.length ? citySummary(book, recipes, options, minRoi, minSold, reprice) : []), [book, recipes, options, minRoi, minSold, reprice]);
   const rows = useMemo(() => {
     if (!book || !recipes.length) return [];
@@ -374,7 +374,8 @@ export function CityCrafterPage() {
                   />
                 ))}
               </div>
-              {!rows.length ? (
+              {!rows.length && !sales ? <p className="cc-note">{NO_SALES}</p> : null}
+              {!rows.length && sales ? (
                 <p className="cc-note">
                   Nothing pays with these settings in {city}.{" "}
                   {dataMode === "daily" && sell === "instant" ? "The daily data has no buy orders: pick Sell order or live prices." : "Lower the profit % or sold-per-day floor, or try another city."}
@@ -510,7 +511,7 @@ function Banners({ cities, picked, best, onPick, lockHref }: { cities: BannerCit
                 </span> : null}
               {crest}
               <span className="ccb-name">{c.city}</span>
-              <span className="ccb-num">{short(c.topDaily)}</span>
+              <span className="ccb-num">{c.topDaily > 0 ? short(c.topDaily) : "–"}</span>
               <span className="ccb-sub">a day</span>
             </button>
           );

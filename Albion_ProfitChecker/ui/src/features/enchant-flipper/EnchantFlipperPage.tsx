@@ -7,7 +7,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { baseName } from "@shared/albion/itemNames";
-import { loadLive, type LiveSnapshot, type LiveStatus } from "@shared/live/liveData";
+import { loadLive, refreshDue, type LiveSnapshot, type LiveStatus } from "@shared/live/liveData";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
@@ -33,6 +33,7 @@ import {
   type LadderStep,
   type MaterialUse
 } from "./core/enchant";
+import { autoAgeH } from "../city-flipper/core/flips";
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "../city-flipper/cityFlipper.css";
@@ -41,10 +42,10 @@ import { TRIAL_CTA, TRIAL_CTA_GUEST } from "@shared/premium/premium";
 import { ItemSearch } from "../price-checker/ui/ItemSearch";
 
 const PAGE = 40;
-/** The job runs every 30 minutes; a little later the next snapshot is there. */
-const NEXT_AFTER_MIN = 32;
 const TIERS = ["ALL", "T4", "T5", "T6", "T7", "T8"];
 const AGES = [1, 3, 6, 24, 72];
+/** maxAgeH: 6 h, or 24 h on a server where few prices are that young (autoAgeH) */
+const AUTO = 0;
 const CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 /** the ladder's steps, .0 low to .3 high (share of its height) */
 const STEP_HEIGHT = [44, 60, 77, 94];
@@ -56,7 +57,7 @@ type Settings = Omit<EnchantOptions, "search"> & { sort: EnchantSort };
 const DEFAULTS: Settings = {
   mode: "order",
   albionPremium: true,
-  maxAgeH: 6,
+  maxAgeH: AUTO,
   minProfitPct: 10,
   minSold: 1,
   tier: "ALL",
@@ -232,8 +233,8 @@ export function EnchantFlipperPage() {
   const teaser = useTeaser(region, outside);
   const { meta, layers } = useToolAccount(pathname, "enchant-flipper", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : teaser && teaser !== "failed" ? teaser.pricesAt : null);
 
-  const [opts, setOpts] = useSessionState<Settings>("ef-settings-2", DEFAULTS);
-  useRailCity(opts.buyCity);
+  const [picks, setOpts] = useSessionState<Settings>("ef-settings-3", DEFAULTS);
+  useRailCity(picks.buyCity);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);
@@ -288,12 +289,13 @@ export function EnchantFlipperPage() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNow(nowMinute());
-      if (pricesAt && document.visibilityState === "visible" && nowMinute() - pricesAt / 60000 > NEXT_AFTER_MIN) void refresh();
+      if (snap && document.visibilityState === "visible" && refreshDue(snap)) void refresh();
     }, 60000);
     return () => window.clearInterval(timer);
-  }, [pricesAt, refresh]);
+  }, [snap, refresh]);
 
-  useEffect(() => setShown(PAGE), [opts, search]);
+  const opts = useMemo(() => ({ ...picks, maxAgeH: picks.maxAgeH || (snap ? autoAgeH(snap, now) : 6) }), [picks, snap, now]);
+  useEffect(() => setShown(PAGE), [picks, search]);
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setOpts((o) => ({ ...o, [key]: value }));
 
@@ -520,8 +522,9 @@ export function EnchantFlipperPage() {
                 <NumberField label="Profit % ≥" value={opts.minProfitPct} onChange={(v) => set("minProfitPct", v)} />
                 <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
                 <label className="cc-field">
-                  <Label text="Prices max" info="Prices older than this are ignored: an old order may be gone already." />
-                  <select className="cf-select" value={opts.maxAgeH} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+                  <Label text="Prices max" info="Prices older than this are ignored: an old order may be gone already. Auto: 6 hours, or 24 while few prices of this server are that young." />
+                  <select className="cf-select" value={picks.maxAgeH} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+                    <option value={AUTO}>Auto ({snap ? autoAgeH(snap, now) : 6} h)</option>
                     {AGES.map((h) => (
                       <option key={h} value={h}>
                         {h} h old
@@ -748,7 +751,7 @@ function HeroResult({ flip, nameOf }: { flip: EnchantFlip; nameOf: (id: string) 
 }
 
 /** The free preview, as /api/market/teaser?tool=enchant sends it (api/_lib/enchantTeaser.js). */
-type EnchantTeaser = { city: string; pricesAt: string; total: number; count: number; top: EnchantFlip[]; ladder: LadderStep[] | null };
+type EnchantTeaser = { city: string; pricesAt: string; total: number; count: number; settings: { maxAgeH: number }; top: EnchantFlip[]; ladder: LadderStep[] | null };
 
 /** Without premium: the free preview from the server (only while `on`); "failed" when it cannot load. */
 function useTeaser(region: string, on: boolean) {
@@ -824,7 +827,7 @@ function TeaserList({ data, guest, nameOf }: { data: EnchantTeaser; guest: boole
         </div>
       </div>
       <p className="cc-fine">
-        The preview uses the standard settings: bought and sold in the same quality and city with a sell order, prices up to 6 hours old, 4 % tax.
+        The preview uses the standard settings: bought and sold in the same quality and city with a sell order, prices up to {data.settings.maxAgeH} hours old, 4 % tax.
         Sold / day is the enchanted item&apos;s average over the last 7 days.
       </p>
     </section>

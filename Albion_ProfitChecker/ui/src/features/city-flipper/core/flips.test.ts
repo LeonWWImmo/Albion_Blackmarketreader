@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageLabel, bestPerItem, computeRoutes, routeFor, type Flip, type FlipOptions, type LiveSnapshot, type PriceCell } from "./flips";
+import { ageLabel, autoAgeH, bestPerItem, cityPotential, computeRoutes, routeFor, type Flip, type FlipOptions, type LiveSnapshot, type PriceCell } from "./flips";
 
 const LOCATIONS = ["Black Market", "Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 const NOW = 1000000;
@@ -126,5 +126,39 @@ describe("ageLabel", () => {
     expect(ageLabel(NOW - 12, NOW)).toBe("12m");
     expect(ageLabel(NOW - 185, NOW)).toBe("3h");
     expect(ageLabel(NOW - 3 * 1440, NOW)).toBe("3d");
+  });
+});
+
+describe("cityPotential", () => {
+  const vol = (byMarket: Record<string, number>) => LOCATIONS.map((m) => (byMarket[m] ? ([byMarket[m], 1000] as [number, number]) : 0));
+  const deals = (volume: LiveSnapshot["volume"]) => {
+    const s = snap({ T4_BAG: cells({ Martlock: [1000, 0], "Black Market": [0, 2000] }) }, volume);
+    return computeRoutes(s, OPTS, NOW, name);
+  };
+
+  it("counts no more pieces than the city you buy in trades", () => {
+    // 920 profit; the Black Market takes 500 a day, Martlock trades 20
+    expect(cityPotential(deals({ T4_BAG: vol({ "Black Market": 500, Martlock: 20 }) }), "Martlock")).toEqual({ perDay: 920 * 20, count: 1 });
+    expect(cityPotential(deals({ T4_BAG: vol({ "Black Market": 5, Martlock: 20 }) }), "Martlock").perDay).toBe(920 * 5);
+  });
+
+  it("is never 0 when a flip sells: at least the listed piece counts", () => {
+    expect(cityPotential(deals({ T4_BAG: vol({ "Black Market": 500 }) }), "Martlock").perDay).toBe(920);
+  });
+
+  it("keeps the flips but knows no pieces without sales numbers", () => {
+    const flips = deals({});
+    expect(flips).toHaveLength(1);
+    expect(flips[0].pieces).toBeNull();
+  });
+});
+
+describe("autoAgeH", () => {
+  const seen = (fresh: number, old: number) =>
+    snap(Object.fromEntries([...Array(fresh + old)].map((_, i) => [`T4_${i}`, cells({ "Black Market": [0, 100] }, i < fresh ? 10 : 10 * 60)])));
+  it("opens to 24 hours only where few prices are fresh", () => {
+    expect(autoAgeH(seen(50, 50), NOW)).toBe(6);
+    expect(autoAgeH(seen(5, 95), NOW)).toBe(24);
+    expect(autoAgeH(snap({}), NOW)).toBe(6);
   });
 });

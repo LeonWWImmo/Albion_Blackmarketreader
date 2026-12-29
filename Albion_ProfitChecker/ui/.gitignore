@@ -21,6 +21,7 @@ health-report.json
 
 # made from the daily data at the build (vite.flipper.ts, scripts/flipper-icons.mjs)
 public/data/flipper-*.json
+public/data/versions.json
 public/itemicons/deals/
 
 # daily price data: lives on the "data" branch, not on main (scripts/data-branch.mjs pull)

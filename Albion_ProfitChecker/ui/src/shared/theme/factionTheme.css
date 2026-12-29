@@ -3,7 +3,7 @@
 
    Loaded by every tool page (never the landing, legal or community pages).
 
-   The faction tints the page *backdrop* only. Accents, buttons, profit colours and
+   The city tints the page *backdrop* only. Accents, buttons, profit colours and
    every other piece of chrome keep the palette the tools have always had — colouring
    those too was loud and cost the tools their composure.
 
@@ -24,68 +24,57 @@
     linear-gradient(180deg, #0a0d14, #080b12);
 }
 
-/* --- per-faction backdrops -------------------------------------------------
-   Kept low and wide: a wash of colour at the edges over the same near-black ground,
-   so the page reads as lit from somewhere rather than painted. */
+/* --- the ground in a city's colour ------------------------------------------
+   The page and the side rail (toolRail.css) always wear the same city: the one the tool has picked
+   (body[data-city]), else the account's crest. Both take its hue from --rail-h / --rail-c
+   (cityColors.css): a wash from the upper left and a fainter one below on the right, over a
+   near-black ground of the same hue, as the Blackmarket Flipper's open city (flipper.css). */
 
-:root[data-faction="lymhurst"] {
-  --fx-backdrop:
-    radial-gradient(ellipse 70% 50% at 16% 22%, rgba(92, 240, 200, 0.1), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 86% 72%, rgba(92, 240, 200, 0.055), transparent 62%),
-    linear-gradient(180deg, #0a0e13, #080b10);
+/* the body's own colours, so they can fade from city to city like the rail's */
+@property --fx-ground {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #080b10;
+}
+@property --fx-wash {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
 }
 
-:root[data-faction="martlock"] {
+:root[data-faction] body,
+:root body[data-city] {
+  --fx-ground: oklch(0.158 calc(0.018 * var(--rail-c)) var(--rail-h));
+  --fx-wash: oklch(0.5 calc(0.09 * var(--rail-c)) var(--rail-h));
+  /* for the grounds that are not the body's (the flipper's .static-bg) */
   --fx-backdrop:
-    radial-gradient(ellipse 70% 50% at 16% 22%, rgba(94, 199, 255, 0.1), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 86% 72%, rgba(143, 180, 255, 0.055), transparent 62%),
-    linear-gradient(180deg, #0a0d13, #080a10);
-}
-
-:root[data-faction="thetford"] {
-  --fx-backdrop:
-    radial-gradient(ellipse 70% 50% at 16% 22%, rgba(167, 125, 255, 0.095), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 86% 72%, rgba(208, 139, 255, 0.05), transparent 62%),
-    linear-gradient(180deg, #0b0a12, #08070d);
-}
-
-:root[data-faction="bridgewatch"] {
-  --fx-backdrop:
-    radial-gradient(ellipse 70% 50% at 16% 22%, rgba(255, 171, 92, 0.085), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 86% 72%, rgba(255, 210, 138, 0.045), transparent 62%),
-    linear-gradient(180deg, #0d0b09, #090706);
-}
-
-:root[data-faction="fortsterling"] {
-  --fx-backdrop:
-    radial-gradient(ellipse 70% 50% at 16% 22%, rgba(207, 224, 245, 0.075), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 86% 72%, rgba(143, 168, 201, 0.05), transparent 62%),
-    linear-gradient(180deg, #0b0e13, #080a0f);
-}
-
-/* Caerleon sits over a volcanic scar, so its light comes from below rather than above
-   — the reason it gets something other than the flat black it used to have. */
-:root[data-faction="caerleon"] {
-  --fx-backdrop:
-    radial-gradient(ellipse 75% 45% at 22% 92%, rgba(255, 90, 79, 0.11), transparent 64%),
-    radial-gradient(ellipse 55% 40% at 82% 78%, rgba(255, 176, 87, 0.06), transparent 62%),
-    linear-gradient(180deg, #08070a, #0c0707);
-}
-
-/* --- where the backdrop lands ----------------------------------------------
-   One fixed wash behind the whole page. The tool wrappers paint their own opaque
-   ground, so they step aside for it; everything layered on top keeps its own
-   surfaces and borders untouched. */
-
-:root[data-faction] body {
-  background-image: var(--fx-backdrop);
+    radial-gradient(ellipse 75% 65% at 8% 14%, oklch(0.5 calc(0.09 * var(--rail-c)) var(--rail-h) / 0.34), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 96% 92%, oklch(0.5 calc(0.09 * var(--rail-c)) var(--rail-h) / 0.2), transparent 70%),
+    linear-gradient(oklch(0.158 calc(0.018 * var(--rail-c)) var(--rail-h)) 0 0);
+  background-color: #080b10;
+  background-image:
+    radial-gradient(ellipse 75% 65% at 8% 14%, color-mix(in oklab, var(--fx-wash) 34%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 96% 92%, color-mix(in oklab, var(--fx-wash) 20%, transparent), transparent 70%),
+    linear-gradient(var(--fx-ground) 0 0);
   background-attachment: fixed;
   background-repeat: no-repeat;
   background-size: cover;
+  transition: --fx-ground 0.5s ease, --fx-wash 0.5s ease;
 }
 
-:root[data-faction] .cc-page,
-:root[data-faction] .fp-page,
-:root[data-faction] .rc-page {
+/* The tool wrappers paint their own opaque ground, so they step aside for it; everything layered on
+   top keeps its own surfaces and borders. */
+:is(:root[data-faction] body, body[data-city]) :is(.cc-page, .fp-page, .rc-page, .cc-root) {
   background: transparent;
+  box-shadow: none;
+}
+/* the Crafting Calculator's two halves cover the whole page: the ground shines through them */
+:is(:root[data-faction] body, body[data-city]) .workbench-container {
+  background: transparent;
+}
+:is(:root[data-faction] body, body[data-city]) .matrix-side {
+  background: rgba(10, 15, 18, 0.5);
+}
+:is(:root[data-faction] body, body[data-city]) .detail-side {
+  background: rgba(10, 15, 18, 0.35);
 }

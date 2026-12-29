@@ -1,7 +1,7 @@
 // The City Flipper's free preview: what the flips of each city could make a day, and the best 3
 // flips out of Lymhurst only, worked out on the server from the live snapshot with the page's
 // standard settings (CityFlipperPage.tsx DEFAULTS: sell orders, to the Black Market, prices up to
-// 6 hours old). Only those rows leave the server, so a visitor without premium has nothing more in
+// 6 hours old, 24 where few are that young). Only those rows leave the server, so a visitor without premium has nothing more in
 // the browser to unlock. A plain-JS copy of src/features/city-flipper/core/flips.ts (the functions
 // cannot load the TypeScript in src/); api/_tests/flip-teaser.test.js checks both give the same rows.
 
@@ -15,6 +15,25 @@ export const FLIP_CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurs
 const BLACK_MARKET = "Black Market";
 const SALES_TAX = { premium: 0.04, normal: 0.08 };
 const SETUP_FEE = 0.025;
+
+/** Below this share of prices from the last 6 hours, the filter opens to 24 hours. */
+const FEW_FRESH = 0.2;
+
+/** flips.ts autoAgeH: how old prices may be, 6 hours or 24 on a server with few fresh ones. */
+export function autoAgeH(snap, nowMinute) {
+  const bm = snap.locations.indexOf(BLACK_MARKET);
+  let all = 0;
+  let fresh = 0;
+  for (const id of Object.keys(snap.prices)) {
+    snap.prices[id].forEach((cell, i) => {
+      const at = cell ? (i === bm ? cell[3] : cell[1]) : 0;
+      if (!at) return;
+      all += 1;
+      if (nowMinute - at <= 6 * 60) fresh += 1;
+    });
+  }
+  return all && fresh / all < FEW_FRESH ? 24 : 6;
+}
 
 /** The quality (1 Normal .. 5 Masterpiece) of a cell's cheapest listing; a 4-long cell lists only Normal. */
 function cheapestQuality(cell) {
@@ -51,12 +70,13 @@ export function teaserRoute(id, snap, fromAt, toAt, opts, nowMinute) {
   const fee = (opts.albionPremium ? SALES_TAX.premium : SALES_TAX.normal) + (instant ? 0 : SETUP_FEE);
   const profit = Math.round(sell * (1 - fee) - buy);
   const volume = snap.volume?.[id]?.[toAt];
-  return { id, from, to, buy, buyAt, sell, sellAt, instant, profit, profitPct: (profit / buy) * 100, sold: volume ? volume[0] : null, suspect: sell >= 5 * buy };
+  const supply = snap.volume?.[id]?.[fromAt];
+  const pieces = volume ? Math.min(volume[0], Math.max(1, supply ? supply[0] : 0)) : null;
+  return { id, from, to, buy, buyAt, sell, sellAt, instant, profit, profitPct: (profit / buy) * 100, sold: volume ? volume[0] : null, pieces, suspect: sell >= 5 * buy };
 }
 
 /** flips.ts computeRoutes with the standard settings and no search, only to the standard target. */
-function teaserRoutes(snap, nowMinute) {
-  const opts = FLIP_SETTINGS;
+function teaserRoutes(snap, nowMinute, opts) {
   const all = snap.locations.map((_, i) => i);
   const sources = all.filter((i) => snap.locations[i] !== BLACK_MARKET);
   const targets = all.filter((i) => snap.locations[i] === opts.to);
@@ -87,16 +107,17 @@ function bestPerItem(routes) {
 }
 
 /**
- * Per city you can buy in, what its flips could make a day (as the page's city cards: profit ×
- * sold a day of the 10 best items, no suspect prices) and how many items flip; and the best three
+ * Per city you can buy in, what its flips could make a day (flips.ts cityPotential: profit ×
+ * pieces a day of the 10 best items, no suspect prices) and how many items flip; and the best three
  * flips out of the preview city.
  */
 export function flipTeaser(snap, nowMinute = Math.round(Date.now() / 60000)) {
-  const routes = teaserRoutes(snap, nowMinute);
+  const settings = { ...FLIP_SETTINGS, maxAgeH: autoAgeH(snap, nowMinute) };
+  const routes = teaserRoutes(snap, nowMinute, settings);
   const cities = FLIP_CITIES.map((city) => {
     const top = bestPerItem(routes.filter((r) => r.from === city && !r.suspect));
     const daily = top
-      .map((f) => f.profit * (f.sold ?? 0))
+      .map((f) => f.profit * (f.pieces ?? 0))
       .sort((a, b) => b - a)
       .slice(0, 10);
     return { city, perDay: Math.round(daily.reduce((sum, perDay) => sum + perDay, 0)), count: top.length };
@@ -104,7 +125,7 @@ export function flipTeaser(snap, nowMinute = Math.round(Date.now() / 60000)) {
   const here = bestPerItem(routes.filter((r) => r.from === FLIP_TEASER_CITY && !r.suspect));
   return {
     city: FLIP_TEASER_CITY,
-    settings: FLIP_SETTINGS,
+    settings,
     cities,
     top: here.slice(0, FLIP_TEASER_ROWS).map((f) => ({ ...f, profitPct: Math.round(f.profitPct * 10) / 10 }))
   };

@@ -1,3 +1,4 @@
+import { fetchData, useDataVersion } from "../data/dataVersion";
 import { useEffect, useMemo, useState } from "react";
 import { useSessionState } from "../hooks/useSessionState";
 import {
@@ -59,9 +60,10 @@ export function useJournals(region: RegionId) {
   const [owned, setOwned] = useSessionState<OwnedJournals>("journals:owned", ALL_OWNED);
   const [data, setData] = useState<JournalData | null>(null);
 
+  const version = useDataVersion(`/data/journals-${region}.json`);
   useEffect(() => {
     let active = true;
-    fetch(`/data/journals-${region}.json`)
+    fetchData(`/data/journals-${region}.json`)
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (active) setData(json && typeof json === "object" ? (json as JournalData) : null);
@@ -72,7 +74,7 @@ export function useJournals(region: RegionId) {
     return () => {
       active = false;
     };
-  }, [region]);
+  }, [region, version]);
 
   const toggleOwned = (profession: JournalProfession) =>
     setOwned((prev) => ({ ...ALL_OWNED, ...prev, [profession]: !(prev?.[profession] ?? true) }));
