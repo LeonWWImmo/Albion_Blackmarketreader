@@ -2,7 +2,7 @@
 // (webPush.js) and their private channel on our Discord (discordChannels.js), page open or not. The
 // browser works out when what is ready and sends the list after every change of the plan.
 //   GET  remind         what is connected, for the Reminders tab
-//   POST remind-save    { region, discord, due: [{ at, city, who, what, img, again }] }
+//   POST remind-save    { region, discord, made: "<page>:<number>", due: [{ at, city, who, what, img, again }] }
 //   POST remind-device  a browser's push subscription; { endpoint, off: true } takes it out
 //   POST remind-code    a one-time code for the button on Discord
 //   POST remind-test    a test message to everything that is connected
@@ -38,6 +38,8 @@ const AT_ONCE = 10;
 /** A message nobody could be reached with is tried again this long. */
 const RETRY_MS = 3600_000;
 const LINES_MAX = 12;
+const SAVE_TRIES = 4;
+const MADE = /^[a-z0-9]{1,16}:\d{1,9}$/;
 
 const fail = (status, error) => ({ status, body: { error }, maxAge: 0 });
 const ok = (body) => ({ status: 200, body, maxAge: 0 });
@@ -45,21 +47,33 @@ const ok = (body) => ({ status: 200, body, maxAge: 0 });
 // eslint-disable-next-line no-control-regex
 const plain = (value, max) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e*_`~|<>@#[\]\\]/g, "").trim().slice(0, max) : "");
 
-/** The list from the browser with only what is known and still to come, soonest first. */
-export function readDue(list, now) {
+const same = (a, b) => a.at === b.at && a.city === b.city && a.who === b.who;
+/**
+ * The list from the browser with only what is known and still to come, soonest first. What is past
+ * stays only when it is on the stored list too (`waiting`), with its mark `out` once the job took it.
+ */
+export function readDue(list, now, waiting = []) {
   if (!Array.isArray(list)) return [];
   return list
     .slice(0, DUE_MAX)
     .flatMap((x) => {
       const at = Math.round(Number(x?.at));
       const what = Array.isArray(x?.what) ? x.what.slice(0, WHAT_MAX).map((w) => plain(w, 60)).filter(Boolean) : [];
-      if (!(at > now && at < now + FAR_MS) || !CITY_NAMES.includes(x.city) || !what.length) return [];
+      const who = plain(x?.who, 24);
+      if (!(at < now + FAR_MS) || !CITY_NAMES.includes(x.city) || !what.length) return [];
+      const stored = at <= now && waiting.find((w) => same(w, { at, city: x.city, who }));
+      if (at <= now && !stored) return [];
       const again = Math.min(AGAIN_MAX, Math.floor(Number(x.again)));
-      return [{ at, city: x.city, who: plain(x.who, 24), what, ...(ITEM.test(x.img) && { img: x.img }), ...(again > 0 && { again }) }];
+      return [{ at, city: x.city, who, what, ...(ITEM.test(x.img) && { img: x.img }), ...(again > 0 && { again }), ...(stored?.out && { out: true }) }];
     })
     .sort((a, b) => a.at - b.at);
 }
-const nextAt = (due) => (due.length ? new Date(due[0].at).toISOString() : null);
+/** A new time for a row, always another one than it had. */
+const later = (row, now) => new Date(Math.max(now, Date.parse(row.updated_at) + 1)).toISOString();
+const nextAt = (due) => {
+  const next = due.find((e) => !e.out);
+  return next ? new Date(next.at).toISOString() : null;
+};
 
 const title = (events) => {
   const cities = [...new Set(events.map((e) => e.city))];
@@ -117,14 +131,14 @@ async function deliver(userId, { message, discordMessage }, deps) {
   const sent = await Promise.all([
     ...devices.map(async (device) => {
       const result = await push(device, message, keys);
-      if (result === "gone") await store.removeDevice(device.endpoint, userId);
+      if (result === "gone") await store.removeDevice(device.endpoint, userId).catch(() => {}); // the next message tries again
       return result;
     }),
     ...(channel
       ? [
           (async () => {
             const result = await post(channel.webhook_url, discordMessage(channel.discord_id));
-            if (result === "gone") await store.removeChannel(channel.channel_id);
+            if (result === "gone") await store.removeChannel(channel.channel_id).catch(() => {});
             return result;
           })()
         ]
@@ -144,17 +158,30 @@ export async function runReminders(deps) {
   return result;
 
   async function one(row) {
-    const events = row.due.filter((e) => e.at <= now);
+    const events = row.due.filter((e) => e.at <= now && !e.out);
     const rest = row.due.filter((e) => e.at > now);
-    // taken out before it is sent: two runs at once never ping twice
-    const claimed = { ...row, updated_at: new Date(Math.max(now, Date.parse(row.updated_at) + 1)).toISOString() };
-    if (!(await store.changeReminder(row, { due: rest, next_at: nextAt(rest), updated_at: claimed.updated_at }))) return;
+    // marked before it is sent: two runs at once never ping twice. The mark goes with the next message
+    const claimed = { ...row, due: [...events.map((e) => ({ ...e, out: true })), ...rest], updated_at: later(row, now) };
+    if (!(await store.changeReminder(row, { due: claimed.due, next_at: nextAt(rest), updated_at: claimed.updated_at }))) return;
     if (!events.length) return;
-    const got = await deliver(row.user_id, { message: readyPush(events), discordMessage: row.to_discord && ((id) => readyMessage(events, row.region, id)) }, deps);
+    const got = await deliver(row.user_id, { message: readyPush(events), discordMessage: row.to_discord && ((id) => readyMessage(events, row.region, id)) }, deps).catch((error) => {
+      console.error("reminder not sent", error);
+      return { ok: 0, failed: 1 }; // nobody was reached yet: it goes back on the list
+    });
     result.sent += got.ok;
     result.failed += got.failed;
     const again = got.ok ? [] : events.filter((e) => now - e.at < RETRY_MS);
-    if (got.failed && again.length) await store.changeReminder(claimed, { due: [...again, ...rest], next_at: nextAt(again) });
+    if (got.failed && again.length) await putBack(claimed, again);
+  }
+  /** What reached nobody is sent again, unless the player harvested it meanwhile: then their new list is without it. */
+  async function putBack(row, events) {
+    for (let tries = 0; row && tries < SAVE_TRIES; tries++) {
+      const failed = (e) => e.out && events.some((x) => same(x, e));
+      if (!row.due.some(failed)) return;
+      const due = row.due.map((e) => (failed(e) ? { ...e, out: undefined } : e));
+      if (await store.changeReminder(row, { due, next_at: nextAt(due), updated_at: later(row, now) })) return;
+      row = await store.getReminder(row.user_id, row.region);
+    }
   }
 }
 
@@ -175,10 +202,22 @@ const ACTIONS = {
 
   async "remind-save"({ user, body, deps }) {
     if (!isRegionId(body.region)) return fail(400, "Unknown server.");
-    const now = deps.now();
-    const due = readDue(body.due, now.getTime());
-    await deps.store.saveReminder({ user_id: user.id, region: body.region, to_discord: body.discord !== false, due, next_at: nextAt(due), updated_at: now.toISOString() });
-    return ok({ due: due.length });
+    const { store } = deps;
+    const made = MADE.test(body.made) ? body.made : "";
+    const [page, number] = made.split(":");
+    for (let tries = 0; tries < SAVE_TRIES; tries++) {
+      const now = deps.now().getTime();
+      const old = await store.getReminder(user.id, body.region);
+      const [oldPage, oldNumber] = (old?.made ?? "").split(":");
+      if (made && page === oldPage && +number < +oldNumber) return ok({ due: old.due.length }); // the page's newer list was faster
+      const due = readDue(body.due, now, old?.due);
+      const row = { made, to_discord: body.discord !== false, due, next_at: nextAt(due), updated_at: old ? later(old, now) : new Date(now).toISOString() };
+      if (!old) await store.saveReminder({ user_id: user.id, region: body.region, ...row });
+      // the job took something out, or another list came in: look again
+      else if (!(await store.changeReminder(old, row))) continue;
+      return ok({ due: due.filter((e) => !e.out).length });
+    }
+    return fail(503, "Try again in a moment.");
   },
 
   async "remind-device"({ user, body, deps: { store, now } }) {

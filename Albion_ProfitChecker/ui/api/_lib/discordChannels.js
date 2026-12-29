@@ -187,8 +187,8 @@ export async function handleChannelInteraction(interaction, deps) {
   const channel = await store.findChannel({ channel_id: interaction.channel_id });
   if (!channel || channel.discord_id !== user.id) return say(channel ? "Only the owner of this channel can do that." : "Use this in your own private channel.");
   if (id === "channel:close") {
+    await deleteChannel(discord, channel.channel_id); // first: when Discord fails, /close still works
     await store.removeChannel(channel.channel_id);
-    await deleteChannel(discord, channel.channel_id);
     return say("Your channel is deleted.");
   }
   if (interaction.data.name === "close") return say("Delete this channel with everything in it? Your reminders and price alerts stop coming to Discord.", row(button("channel:close", "Delete it", 4)));

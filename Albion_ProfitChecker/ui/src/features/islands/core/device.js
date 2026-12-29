@@ -1,18 +1,16 @@
 // Messages of this browser. Signed in they come from the server (Web Push, public/sw.js), also with the
 // page closed; without an account, or in a browser that can't do that, only from the open page.
+import { NOTE_KEY as KEY, PUSH_WORKER as WORKER, dropPush } from "@shared/auth/pushDevice";
 import { api, signedIn } from "./api.js";
-
-/** "push|<account>|<day it was last told to the server>" or "tab"; nothing when off. */
-const KEY = "bmr-islands-note";
-const WORKER = "/sw.js";
 
 const read = () => (localStorage.getItem(KEY) ?? "").split("|");
 export const allowed = () => ("Notification" in globalThis ? Notification.permission : "none");
-/** "push", "tab" or "" (off) for this account (null = signed out: then only the open page can tell). */
+/** "push", "tab" or "" (off) for this account (null = signed out: then only the open page can tell). What another account turned on is off. */
 export function deviceMode(user) {
   const [mode, who] = read();
   if (allowed() !== "granted" || !mode) return "";
-  return mode === "push" && who === user ? "push" : "tab";
+  if (mode === "push" && user) return who === user ? "push" : "";
+  return "tab";
 }
 const today = () => new Date().toISOString().slice(0, 10);
 const keep = (mode, user) => localStorage.setItem(KEY, mode === "push" ? `push|${user}|${today()}` : "tab");
@@ -47,18 +45,15 @@ export async function deviceOn(user, pushKey) {
 }
 
 export async function deviceOff() {
-  localStorage.removeItem(KEY);
-  const worker = await navigator.serviceWorker?.getRegistration(WORKER);
-  const old = await worker?.pushManager?.getSubscription();
-  if (!old) return;
-  await old.unsubscribe();
-  if (signedIn()) await api.remind("device", { endpoint: old.endpoint, off: true });
+  const endpoint = await dropPush();
+  if (endpoint && signedIn()) await api.remind("device", { endpoint, off: true });
 }
 
-/** Once a day: tells the server this browser's address again, browsers change it now and then. */
+/** Once a day: tells the server this browser's address again, browsers change it now and then. Ends the messages of another account. */
 export async function deviceCheck(user) {
   const [mode, who, day] = read();
-  if (mode !== "push" || who !== user || day === today() || allowed() !== "granted") return;
+  if (mode === "push" && who !== user) return void (await dropPush());
+  if (mode !== "push" || day === today() || allowed() !== "granted") return;
   const worker = await navigator.serviceWorker?.getRegistration(WORKER);
   const now = await worker?.pushManager?.getSubscription();
   if (!now) return keep("tab");

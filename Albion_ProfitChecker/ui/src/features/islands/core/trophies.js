@@ -39,6 +39,10 @@ export const EXAMPLES = [
 
 let timer = 0;
 let turn = 0;
+/** Another number for every player and server the page is open for. */
+let round = 0;
+let misses = 0;
+const RETRY_MS = 15_000;
 let onNews = () => {};
 /** Calls back with the kills that are new since the last look (none when only the list is there). */
 export function watchTrophies(news) {
@@ -61,6 +65,7 @@ export async function loadTrophies() {
   try {
     const answer = await api.trophies(region);
     if (!still()) return;
+    misses = 0;
     take(answer, true);
     if (answer.due) {
       const fresh = await api.trophies(region, true);
@@ -73,19 +78,28 @@ export async function loadTrophies() {
     onNews([]);
   }
   if (trophies.fighter) again();
+  else if (!trophies.known) again(Math.min(LOOK_AGAIN_MS, RETRY_MS * 2 ** misses++)); // the first look failed
 }
 /** While the page is in sight: a look every ten minutes. */
-function again() {
-  timer = setTimeout(() => (document.hidden ? again() : void loadTrophies()), LOOK_AGAIN_MS + 5000);
+function again(ms = LOOK_AGAIN_MS + 5000) {
+  timer = setTimeout(() => (document.hidden ? again(ms) : void loadTrophies()), ms);
 }
 
-/** `who`: what our program on the PC says, or nothing. */
-export async function linkFighter(name, who) {
-  const answer = await api.fighter("link", { region: ui.region, name, who });
+/** Changes the link; false when the page went on to another server or player meanwhile. */
+async function change(action, body) {
+  const mine = round;
+  const answer = await api.fighter(action, { region: ui.region, ...body });
+  if (mine !== round || !ui.root) return false;
   turn++;
   clearTimeout(timer);
   take(answer, false);
-  again();
+  return true;
+}
+/** `who`: what our program on the PC says, or nothing. False when the page went on meanwhile. */
+export async function linkFighter(name, who) {
+  const here = await change("link", { name, who });
+  if (here) again();
+  return here;
 }
 /** Our program sees a character on its own island: is it the linked one? True when it just got confirmed. */
 export async function verifyFighter(who) {
@@ -95,15 +109,12 @@ export async function verifyFighter(who) {
   if (sure) fighter.sure = true;
   return sure;
 }
-export async function unlinkFighter() {
-  const answer = await api.fighter("unlink", { region: ui.region });
-  turn++;
-  clearTimeout(timer);
-  take(answer, false);
-}
+export const unlinkFighter = () => change("unlink");
 
 export function resetTrophies() {
   clearTimeout(timer);
   turn++;
+  round++;
+  misses = 0;
   Object.assign(trophies, NONE, { kills: [] });
 }

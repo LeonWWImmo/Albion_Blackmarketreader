@@ -3,6 +3,8 @@
 -- Server only (service role): RLS on, no policies. Safe to run twice.
 
 begin;
+-- the references to auth.users need a short lock on it: rather give up than make sign-ins wait
+set local lock_timeout = '5s';
 
 create table if not exists public.island_fighters (
   user_id uuid not null references auth.users (id) on delete cascade,

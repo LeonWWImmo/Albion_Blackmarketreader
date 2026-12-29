@@ -40,6 +40,8 @@ beforeEach(() => {
   };
 });
 const call = (action, user, body) => handleReminders(action, { method: body ? "POST" : "GET", body: body ?? null, token: user }, deps);
+/** What is still to be sent to ann. */
+const waiting = async () => (await store.getReminder("ann", "eu")).due.filter((e) => !e.out);
 const run = () => handleReminders("remind-run", { method: "GET", token: "cron" }, deps);
 const event = (minutes, what = ["Carrots"], city = "Lymhurst") => ({ at: START + minutes * MIN, city, who: "", what });
 
@@ -165,7 +167,83 @@ describe("reminders", () => {
     expect((await store.getReminder("ann", "eu")).due).toHaveLength(2);
     time = START + 70 * MIN;
     await run();
-    expect((await store.getReminder("ann", "eu")).due).toEqual([event(200)]);
+    expect(await waiting()).toEqual([event(200)]);
+    expect((await run()).body.due).toBe(0);
+  });
+  it("are not lost when the plan is saved between ready and sent, and not sent twice", async () => {
+    await connect();
+    const save = (...due) => call("remind-save", "ann", { region: "eu", due });
+    await save(event(1), event(2, ["Wheat"], "Martlock"), event(60));
+    time = START + 3 * MIN;
+    // Martlock was harvested meanwhile: its old time is no longer in the list; nobody can add what was never planned
+    await save(event(1), event(-30, ["Made up"]), event(60));
+    expect((await run()).body.sent).toBe(1);
+    expect(sent.at(-1).message.embeds[0].fields.map((f) => f.name)).toEqual(["Lymhurst"]);
+    await save(event(1), event(60)); // the page still sees it unharvested
+    time = START + 8 * MIN;
+    expect((await run()).body.sent).toBe(0);
+    expect(await waiting()).toEqual([event(60)]);
+    await save(event(60));
+    expect((await store.getReminder("ann", "eu")).due).toEqual([event(60)]);
+  });
+  it("wait for the job when both change the list at once", async () => {
+    await connect();
+    await call("remind-save", "ann", { region: "eu", due: [event(1), event(60)] });
+    time = START + 5 * MIN;
+    const { getReminder } = store;
+    store.getReminder = async (...args) => {
+      const row = await getReminder(...args);
+      store.getReminder = getReminder;
+      await run();
+      return row;
+    };
+    expect((await call("remind-save", "ann", { region: "eu", due: [event(1), event(60)] })).body).toEqual({ due: 1 });
+    expect((await run()).body.due).toBe(0);
+    expect(sent).toHaveLength(1);
+  });
+  it("stay on the list when sending fails while the player saves", async () => {
+    await connect();
+    const list = (more = {}) => ({ region: "eu", due: [event(1), event(60)], ...more });
+    await call("remind-save", "ann", list());
+    time = START + 5 * MIN;
+    const { post } = deps;
+    deps.post = async () => (await call("remind-save", "ann", list()), "failed");
+    await run();
+    expect(await waiting()).toEqual([event(1), event(60)]);
+    // harvested meanwhile: no ping for it any more
+    deps.post = async () => (await call("remind-save", "ann", list({ due: [event(60)] })), "failed");
+    await run();
+    expect((await store.getReminder("ann", "eu")).due).toEqual([event(60)]);
+    expect((await run()).body.due).toBe(0);
+    deps.post = post;
+  });
+  it("never go back to an older list of the same page", async () => {
+    const save = (made, ...due) => call("remind-save", "ann", { region: "eu", made, due });
+    await save("a:2", event(60));
+    await save("a:1", event(5));
+    expect((await store.getReminder("ann", "eu")).due).toEqual([event(60)]);
+    await save("b:1", event(7));
+    expect((await store.getReminder("ann", "eu")).due).toEqual([event(7)]);
+    // both at once: the newer one gets in while the older one is being saved
+    const { changeReminder } = store;
+    store.changeReminder = async (...args) => {
+      store.changeReminder = changeReminder;
+      await save("b:3", event(90));
+      return changeReminder(...args);
+    };
+    await save("b:2", event(8));
+    expect((await store.getReminder("ann", "eu")).due).toEqual([event(90)]);
+  });
+  it("go back on the list when the database does not answer while sending", async () => {
+    await connect();
+    await call("remind-save", "ann", { region: "eu", due: [event(1)] });
+    time = START + 5 * MIN;
+    const { findChannel } = store;
+    store.findChannel = async () => Promise.reject(new Error("timeout"));
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect((await run()).body).toEqual({ due: 1, sent: 0, failed: 1 });
+    store.findChannel = findChannel;
+    expect((await run()).body.sent).toBe(1);
   });
   it("forget a browser and a channel that are gone", async () => {
     await call("remind-device", "ann", browser().body);
@@ -241,6 +319,10 @@ describe("a player's own Discord channel", () => {
     expect((await command("close", null, { channel })).data.components[0].components[0].custom_id).toBe("channel:close");
     expect(await store.findChannel({ user_id: "ann" })).not.toBeNull();
     expect((await press("channel:close", { user: "55", channel })).data.content).toMatch(/Only the owner/);
+    failing = `/channels/${channel}`;
+    await expect(press("channel:close", { channel })).rejects.toThrow();
+    expect(await store.findChannel({ user_id: "ann" })).not.toBeNull(); // still theirs: /close works again
+    failing = "";
     await press("channel:close", { channel });
     expect(calls.at(-1)).toMatchObject({ method: "DELETE", path: `/channels/${channel}` });
     expect(await store.findChannel({ user_id: "ann" })).toBeNull();

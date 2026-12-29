@@ -18,7 +18,14 @@ import { liveStrip } from "./live.js";
 const SEND_AFTER_MS = 6000;
 /** How often the drawer looks whether the channel is there, and for how long. */
 const LOOK_MS = 5000;
-const LOOK_MAX_MS = 5 * 60_000;
+/** After the first minutes, or with the drawer closed, it looks less often. */
+const LOOK_SLOW_MS = 20_000;
+const LOOK_FAST_FOR_MS = 5 * 60_000;
+/** The server sends every 5 minutes and tries again for an hour: what is ready since then may still wait there. */
+const UNSENT_MS = 3600_000;
+/** A list that could not be saved is sent again after this long, then after twice as long and so on. */
+const RETRY_MS = 10_000;
+const RETRY_MAX_MS = 5 * 60_000;
 /** How often the times in the open drawer move on. */
 const CLOCK_MS = 20_000;
 
@@ -26,7 +33,7 @@ const DEFAULTS = { ready: true, alerts: true, discord: true, again: true, sound:
 /** `on`: the server sends this player's reminders somewhere (any device, or Discord); kept with the plan. */
 const remind = () => (S.remind = { ...DEFAULTS, ...S.remind });
 const quietHours = (r) => (r.quiet ? r : null);
-const messages = (r) => dueList(quietHours(r), r.again);
+const messages = (r, past) => dueList(quietHours(r), r.again, past);
 const mode = () => deviceMode(syncedUser());
 export const remindOn = () => !!mode() || (signedIn() && !!S.remind?.on);
 
@@ -186,22 +193,28 @@ async function look() {
 }
 let looking = 0;
 /** While the player is on Discord with the code: is the channel there yet? */
-function lookOn(until) {
+function lookOn() {
   const mine = ++looking;
+  const from = Date.now();
   const again = () =>
-    later(async () => {
-      if (mine !== looking || !code || !shown() || Date.now() > until) return;
-      const { scrollTop } = $("#drawer");
-      if (!document.hidden) await look();
-      if (mine !== looking) return;
-      if (info?.channel) toast(`<b>Connected.</b> Your pings go to #${esc(info.channel.name)}.`, 6000);
-      else {
-        if (shown()) $("#drawer").scrollTop = scrollTop;
-        again();
-      }
-    }, LOOK_MS);
+    later(
+      async () => {
+        if (mine !== looking || !code) return;
+        if (document.hidden) return again();
+        const last = Date.now() > code.until;
+        await look();
+        if (mine !== looking) return;
+        if (info?.channel) return toast(`<b>Connected.</b> Your pings go to #${esc(info.channel.name)}.`, 6000);
+        if (!last || failed || !code) return again();
+        code.over = true; // no channel came of it
+        scheduleNotes();
+      },
+      shown() && Date.now() - from < LOOK_FAST_FOR_MS ? LOOK_MS : LOOK_SLOW_MS
+    );
   again();
 }
+/** With a code the channel can be there any moment, also when this page is closed by then: the server gets the list before. */
+const codeOpen = () => !!code && !code.over;
 
 function changed() {
   save();
@@ -242,6 +255,12 @@ let planning = 0;
 let waiting = [];
 let sending = 0;
 let sent = "";
+let misses = 0;
+/** Names this page and counts its lists: an older one that arrives late does not replace a newer one. */
+const PAGE = Math.random().toString(36).slice(2, 12) || "0";
+let lists = 0;
+/** Another number for every player and server the page is open for. */
+let round = 0;
 /** Brings the messages in line with the plan; called after every change. */
 export function scheduleNotes() {
   clearTimeout(planning);
@@ -276,17 +295,23 @@ export async function sendDue() {
   sending = 0;
   if (ui.visit || !syncedUser() || !S.remind) return;
   const r = remind();
-  if (!r.on && !sent) return;
-  const body = { region: ui.region, discord: r.discord, due: r.on && r.ready ? messages(r).map(({ at, city, who, what, img, again }) => ({ at, city, who, what, img, again })) : [] };
-  const text = JSON.stringify(body);
+  const on = r.on || codeOpen();
+  if (!on && !sent) return;
+  const list = { region: ui.region, discord: r.discord, due: on && r.ready ? messages(r, UNSENT_MS).map(({ at, city, who, what, img, again }) => ({ at, city, who, what, img, again })) : [] };
+  const text = JSON.stringify(list);
   if (text === sent) return;
   const before = sent;
+  const mine = round;
   sent = text;
   try {
-    await api.remind("save", body);
+    await api.remind("save", { ...list, made: `${PAGE}:${++lists}` });
+    if (mine === round) misses = 0;
   } catch (error) {
-    sent = before;
     console.warn("Islands: reminders not saved", error);
+    if (mine !== round || sent !== text) return; // another player or server by now, or a newer list is on its way
+    sent = before;
+    const passing = !error.status || error.status === 429 || error.status >= 500;
+    if (passing && !sending) sending = later(() => void sendDue(), Math.min(RETRY_MAX_MS, RETRY_MS * 2 ** misses++));
   }
 }
 /** The page closes: what was not sent yet goes now. */
@@ -300,7 +325,8 @@ export function resetRemind() {
   clearTimeout(planning);
   clearTimeout(sending);
   waiting = [];
-  planning = sending = 0;
+  planning = sending = misses = 0;
+  round++;
   sent = failed = "";
   info = code = null;
   looking++;
@@ -309,7 +335,10 @@ export function resetRemind() {
 /** The player is known and their plan is in place. */
 export function startRemind() {
   const user = syncedUser();
-  if (user) void deviceCheck(user).catch(() => {});
+  if (user) {
+    void deviceCheck(user).catch(() => {});
+    void look(); // a channel or device connected elsewhere counts here too
+  }
   renderBell();
   scheduleNotes();
   redrawRemind();
@@ -381,7 +410,9 @@ register({
       code = await api.remind("code", {});
       if (!ui.root) return;
       redrawRemind();
-      lookOn(Date.now() + LOOK_MAX_MS);
+      remind(); // from now on the server gets the list
+      scheduleNotes();
+      lookOn();
     }),
   copyCode: (btn) => void copyTxt(code.code, btn),
   remindLeave: () => {

@@ -6,7 +6,7 @@ import { esc, fmt, icon } from "../core/format.js";
 import { canEdit, chestRef, editGuild } from "../core/guild.js";
 import { itemOf, itemPrice } from "../core/market.js";
 import { bookLog, parseChestLog } from "../core/places.js";
-import { S, ST, inGuild, is3dOn, storeOf, ui } from "../core/state.js";
+import { P, S, ST, inGuild, is3dOn, storeOf, ui } from "../core/state.js";
 import { loadChestItems } from "../core/items.js";
 import { q, register } from "./actions.js";
 import { clearSel, redraw, update } from "./app.js";
@@ -16,11 +16,19 @@ import { noteLog } from "./regears.js";
 /** Whether the chests on screen can be changed: one's own, or the guild's for its officers. */
 export const canChange = () => !ui.visit || (inGuild() && canEdit());
 
+/** What the player keeps something in is theirs, no test house any more (demo.js). */
+function keepHouse(key) {
+  const [, i] = /^farm(\d+)$/.exec(key) ?? [];
+  if (i) delete P[S.city].farm[i]?.demo;
+}
 /** Changes one place's chests, in the own plan or the guild's. */
 export function editStore(key, change) {
   if (!canChange()) return;
   if (inGuild()) editGuild((doc) => change((doc.st[key] ??= { chests: [] }), doc));
-  else change(storeOf(key));
+  else {
+    change(storeOf(key));
+    keepHouse(key);
+  }
   update();
 }
 
@@ -113,6 +121,7 @@ export function bankHTML() {
 }
 function setSilver(key, value) {
   storeOf(key).silver = Math.max(0, Math.floor(+value) || 0);
+  keepHouse(key);
   update();
 }
 

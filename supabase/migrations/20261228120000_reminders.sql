@@ -6,6 +6,8 @@
 -- Server only (service role): RLS on, no policies. Safe to run twice.
 
 begin;
+-- the references to auth.users need a short lock on it: rather give up than make sign-ins wait
+set local lock_timeout = '5s';
 
 create table if not exists public.player_channels (
   user_id uuid primary key references auth.users (id) on delete cascade, -- one channel per player
@@ -38,6 +40,7 @@ create table if not exists public.island_reminders (
   to_discord boolean not null default true,
   due jsonb not null default '[]'::jsonb,             -- [{ at (ms), city, who, what: [names] }], soonest first
   next_at timestamptz,                                -- when the first of them is due, null without one
+  made text not null default '',                      -- "<page>:<number>" of the list: a page's older one never replaces its newer one
   updated_at timestamptz not null default now(),
   primary key (user_id, region)
 );
