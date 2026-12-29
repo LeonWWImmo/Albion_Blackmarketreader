@@ -1,10 +1,12 @@
 // The City Crafter's free preview: the top 3 crafts of Lymhurst only, worked out on the server from
-// the live snapshot with the standard settings (materials from the cheapest city). Only those rows
+// the live snapshot, filled with the daily data (dailyFill.js), with the standard settings (materials
+// from the cheapest city). Only those rows
 // leave the server, so a visitor without premium has nothing more in the browser to unlock, and
 // one city's three crafts are not enough to flood the markets premium players craft for. A plain-JS copy of
 // src/features/city-crafter/core/cityCraft.ts (the functions cannot load the TypeScript in src/);
 // api/_tests/city-teaser.test.js checks both give the same rows.
 import { createRequire } from "node:module";
+import { fillSnapshot, isDailyAt } from "./dailyFill.js";
 
 // a plain require() with a fixed path, so Vercel's file tracer packs the JSON into the function
 const require = createRequire(import.meta.url);
@@ -15,10 +17,10 @@ export const TEASER_CITY = "Lymhurst";
 export const TEASER_CITIES = ["Bridgewatch", "Caerleon", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 export const TEASER_ROWS = 3;
 /** The standard settings of the City Crafter (CityCrafterPage.tsx defaults). */
-export const TEASER_SETTINGS = { tiers: [4, 5, 6, 7, 8], enchants: [0, 1, 2, 3], usageFee: 1000, taxRate: 0.04, minSold: 3, minRoi: 10 };
+export const TEASER_SETTINGS = { tiers: [4, 5, 6, 7, 8], enchants: [0, 1, 2, 3, 4], usageFee: 1000, taxRate: 0.04, minSold: 1, minRoi: 10 };
 
 const SETUP_FEE_RATE = 0.025;
-const LIVE_MAX_AGE_MIN = 24 * 60;
+export const LIVE_MAX_AGE_MIN = 24 * 60;
 const SPIKE_FACTOR = 1.3;
 const BASE_BONUS = 18;
 const CITY_BONUS = 15;
@@ -75,11 +77,11 @@ function bonusCity(id, categoryKey) {
 
 const materialId = (base, tier, enchant) => (enchant > 0 ? `T${tier}_${base}_LEVEL${enchant}@${enchant}` : `T${tier}_${base}`);
 
-/** The cheapest sell order of an item in a market, when recent. */
+/** The cheapest sell order of an item in a market: a recent one, or the daily price. */
 function sellOf(snap, id, city, now) {
   const at = snap.locations.indexOf(city);
   const cell = at < 0 ? 0 : snap.prices[id]?.[at];
-  return cell && cell[0] > 0 && now - cell[1] <= LIVE_MAX_AGE_MIN ? { unit: cell[0], at: cell[1] } : null;
+  return cell && cell[0] > 0 && (isDailyAt(cell[1]) || now - cell[1] <= LIVE_MAX_AGE_MIN) ? { unit: cell[0], at: cell[1] } : null;
 }
 
 function volumeOf(snap, id, city) {
@@ -149,7 +151,8 @@ export function teaserCraft(snap, recipe, tier, enchant, city, now, focus = fals
 }
 
 /** For the preview city: how many crafts pay, what the best ten earn a day, and the best three. */
-export function cityTeaser(snap, recipes = teaserRecipes(), now = Math.round(Date.now() / 60000)) {
+export function cityTeaser(snap, recipes = teaserRecipes(), now = Math.round(Date.now() / 60000), daily = null) {
+  const market = fillSnapshot(snap, daily, { maxAgeH: LIVE_MAX_AGE_MIN / 60, now });
   const { tiers, enchants, minSold, minRoi } = TEASER_SETTINGS;
   return [TEASER_CITY].map((city) => {
     const good = [];
@@ -157,7 +160,7 @@ export function cityTeaser(snap, recipes = teaserRecipes(), now = Math.round(Dat
       if (/_ROYAL(\b|_)|SHAPESHIFTER/i.test(recipe.itemId)) continue;
       for (const tier of tiers) {
         for (const enchant of enchants) {
-          const row = teaserCraft(snap, recipe, tier, enchant, city, now);
+          const row = teaserCraft(market, recipe, tier, enchant, city, now);
           if (row && row.profit > 0 && row.roi >= minRoi && row.sold >= minSold && !row.spike) good.push(row);
         }
       }

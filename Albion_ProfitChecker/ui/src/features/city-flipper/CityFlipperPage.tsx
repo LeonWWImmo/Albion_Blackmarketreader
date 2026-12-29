@@ -1,5 +1,5 @@
 // City Flipper (premium, hidden until the launch): buy in one market, carry it, sell in another,
-// from the live snapshot every 30 minutes (core/flips.ts). Built like the City Crafter: pick the city
+// from the live snapshot every 30 minutes, its gaps filled with the daily data (core/flips.ts). Built like the City Crafter: pick the city
 // you buy in, then each item's best route from there. The free daily Black Market deals stay on the
 // dashboard (the Blackmarket Flipper).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -15,8 +15,9 @@ import { useRailCity } from "@shared/theme/useRailCity";
 import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
-import { CREST, ENCHANT_COLOR, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
+import { CREST, DATA_MODES, ENCHANT_COLOR, INFO, Label, NumberField, Seg, short, silver, useDaily, type DataMode } from "../city-crafter/kit";
 import { ageLabel, BLACK_MARKET, bestPerItem, autoAgeH, cityPotential, computeRoutes, SALES_TAX, SETUP_FEE, type Flip, type FlipOptions, type LiveSnapshot } from "./core/flips";
+import { fillSnapshot, isDailyAt } from "../../../api/_lib/dailyFill.js";
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "./cityFlipper.css";
@@ -28,7 +29,7 @@ const PAGE = 40;
 const NEXT_AFTER_MIN = 32;
 const TIERS = ["ALL", "T4", "T5", "T6", "T7", "T8"];
 const AGES = [1, 3, 6, 24, 72];
-/** maxAgeH: 6 h, or 24 h on a server where few prices are that young (autoAgeH) */
+/** maxAgeH: 24 h, with only live prices 6 h (24 on a server where few are that young, autoAgeH) */
 const AUTO = 0;
 /** the markets you can buy in (the Black Market only buys) */
 const BUY_CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
@@ -36,8 +37,7 @@ const BUY_CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Mar
 /** the filters, the city you buy in and where you sell ("ALL" when open) */
 type Settings = Omit<FlipOptions, "search"> & { from: string; to: string };
 
-// city prices are seen less often than the Black Market's and city buy orders are thin, so city
-// flips start with sell orders and prices up to 6 hours old (24 where few are that young)
+// city buy orders are thin, so city flips start with sell orders
 const DEFAULTS: Settings = {
   from: "ALL",
   to: BLACK_MARKET,
@@ -145,7 +145,7 @@ function NextPrices({ pricesAt }: { pricesAt: number }) {
 /** A price's age, green while fresh, red when old. */
 function Age({ at, now }: { at: number; now: number }) {
   const minutes = now - at;
-  return <small className={`cc-age cf-age ${minutes <= 60 ? "is-fresh" : minutes <= 180 ? "is-ok" : "is-old"}`}>{ageLabel(at, now)}</small>;
+  return <small className={`cc-age cf-age ${isDailyAt(at) ? "is-daily" : minutes <= 60 ? "is-fresh" : minutes <= 180 ? "is-ok" : "is-old"}`}>{ageLabel(at, now)}</small>;
 }
 
 export function CityFlipperPage() {
@@ -158,6 +158,7 @@ export function CityFlipperPage() {
   const { meta, layers } = useToolAccount(pathname, "city-flipper", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : previewAt);
 
   const [picks, setOpts] = useSessionState<Settings>("cf-settings-3", DEFAULTS);
+  const [dataMode, setDataMode] = useSessionState<DataMode>("cf-data", "fill");
   useRailCity(picks.from);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -215,15 +216,24 @@ export function CityFlipperPage() {
     return () => window.clearInterval(timer);
   }, [snap, refresh]);
 
-  const opts = useMemo(() => ({ ...picks, maxAgeH: picks.maxAgeH || (snap ? autoAgeH(snap, now) : 6) }), [picks, snap, now]);
-  useEffect(() => setShown(PAGE), [picks, search]);
+  // the prices the page works with: live, live with its gaps filled by the daily data, or daily only
+  const daily = useDaily(region, Boolean(snap) && dataMode !== "live");
+  const autoAge = dataMode !== "live" || !snap ? 24 : autoAgeH(snap, now);
+  const maxAgeH = picks.maxAgeH || autoAge;
+  const market = useMemo(() => {
+    if (!snap || dataMode === "live") return snap;
+    return daily === undefined ? null : fillSnapshot(snap, daily, { maxAgeH, now, live: dataMode === "fill" });
+  }, [snap, daily, dataMode, maxAgeH, now]);
+  // a filled market has settled the ages already
+  const opts = useMemo(() => ({ ...picks, maxAgeH: dataMode === "live" ? maxAgeH : Infinity }), [picks, dataMode, maxAgeH]);
+  useEffect(() => setShown(PAGE), [picks, search, dataMode]);
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setOpts((o) => ({ ...o, [key]: value }));
 
   // every route that passes the filters and goes where the player sells
   const routes = useMemo(
-    () => (snap ? computeRoutes(snap, { ...opts, search }, now, nameOf).filter((r) => opts.to === "ALL" || r.to === opts.to) : []),
-    [snap, opts, search, now, nameOf]
+    () => (market ? computeRoutes(market, { ...opts, search }, now, nameOf).filter((r) => opts.to === "ALL" || r.to === opts.to) : []),
+    [market, opts, search, now, nameOf]
   );
   // per city you can buy in: what its flips could make a day
   const cities = useMemo(
@@ -262,7 +272,7 @@ export function CityFlipperPage() {
       </header>
 
       <main className="cc-main">
-        {snap && pricesAt ? (
+        {market && pricesAt ? (
           <section className="cc-hero cf-hero">
             <div className="cf-hero-main">
               <span className="cc-kicker">✦ Premium · City Flipper</span>
@@ -289,7 +299,7 @@ export function CityFlipperPage() {
         )}
 
         {live.kind === "guest" || live.kind === "locked" ? <Teaser region={region} guest={live.kind === "guest"} nameOf={nameOf} onTime={setPreviewAt} /> : null}
-        {live.kind === "loading" ? <p className="cc-note">Loading the live market…</p> : null}
+        {live.kind === "loading" || (snap && !market) ? <p className="cc-note">Loading the market…</p> : null}
         {live.kind === "error" || live.kind === "off" ? (
           <p className="cc-note">
             {live.kind === "error" ? live.message : "Live prices are off."}{" "}
@@ -299,7 +309,7 @@ export function CityFlipperPage() {
           </p>
         ) : null}
 
-        {snap ? (
+        {snap && market ? (
           <>
             <section className="cf-strip" aria-label="The city you buy in">
               {cities.map((c) => (
@@ -329,6 +339,7 @@ export function CityFlipperPage() {
             </section>
 
             <section className="cc-filters" aria-label="Settings">
+              <Seg label="Prices" info={INFO.flipPrices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
               <Seg
                 label="Sell to"
                 value={opts.to}
@@ -382,9 +393,9 @@ export function CityFlipperPage() {
               </label>
               <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
               <label className="cc-field">
-                <Label text="Prices max" info="Prices older than this are ignored: an old order may be gone already. Auto: 6 hours, or 24 while few prices of this server are that young." />
-                <select className="cf-select" value={picks.maxAgeH} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
-                  <option value={AUTO}>Auto ({snap ? autoAgeH(snap, now) : 6} h)</option>
+                <Label text="Live prices max" info="Live prices older than this are ignored: an old order may be gone already. With Live + daily the daily data takes their place (Auto: 24 hours). With Live, Auto is 6 hours, or 24 while few prices of this server are that young." />
+                <select className="cf-select" value={picks.maxAgeH} disabled={dataMode === "daily"} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+                  <option value={AUTO}>Auto ({autoAge} h)</option>
                   {AGES.map((h) => (
                     <option key={h} value={h}>
                       {h} h old
@@ -407,7 +418,7 @@ export function CityFlipperPage() {
                 <span className="cf-status">
                   {pricesAt ? (
                     <span className="cc-live">
-                      <i /> Live prices · {span(sinceMin)} ago
+                      <i /> {dataMode === "daily" ? "Daily prices" : <>Live prices · {span(sinceMin)} ago{dataMode === "fill" ? ", daily for the rest" : ""}</>}
                     </span>
                   ) : null}
                   <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
@@ -440,7 +451,7 @@ export function CityFlipperPage() {
                     key={f.id}
                     flip={f}
                     name={nameOf(f.id)}
-                    snap={snap}
+                    snap={market}
                     now={now}
                     albionPremium={opts.albionPremium}
                     open={open === f.id}
@@ -448,14 +459,14 @@ export function CityFlipperPage() {
                   />
                 ))}
               </div>
-              {!flips.length ? <p className="cc-note">No flip matches these settings right now. Try older prices, a lower profit % or another city.</p> : null}
+              {!flips.length ? <p className="cc-note">No flip matches these settings right now. Try {dataMode === "fill" ? "" : "Live + daily, "}a lower profit % or another city.</p> : null}
               {flips.length > shown ? (
                 <button type="button" className="cc-more" onClick={() => setShown(shown + PAGE)}>
                   Show more ({(flips.length - shown).toLocaleString("de-DE")})
                 </button>
               ) : null}
               <p className="cc-fine">
-                Prices are the best orders players with the Albion Data Client saw, so check them in game before you buy. How many items an order still has
+                Prices are the best orders players with the Albion Data Client saw, so check them in game before you buy. A price marked daily comes from the daily data. How many items an order still has
                 is not public; sold / day is the target market's average of the last 7 days{snap.volumeAt ? ` (as of ${clock(Date.parse(snap.volumeAt))})` : ""}. Next
                 snapshot around {pricesAt ? clock(pricesAt + 30 * 60000) : "–"}.
               </p>
@@ -736,8 +747,7 @@ function Teaser({ region, guest, nameOf, onTime }: { region: string; guest: bool
           </div>
         </div>
         <p className="cc-fine">
-          The preview uses the standard settings: bought at the cheapest listing, sold into the Black Market&rsquo;s buy orders, prices up to{" "}
-          {data.settings.maxAgeH} hours old, 4 % tax.
+          The preview uses the standard settings: bought at the cheapest listing, sold into the Black Market&rsquo;s buy orders, 4 % tax. Live prices, and the daily data (marked daily) where there is none.
         </p>
       </section>
     </>

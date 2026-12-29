@@ -1,6 +1,6 @@
 // Enchant Flipper (premium, hidden until the launch): buy gear in a city, put runes, souls or relics
-// in and sell it one or more levels up, there or in another city, from the live snapshot every 30 minutes
-// (core/enchant.ts). The head is a ladder: the item's price at .0 to .3, where you buy, what each
+// in and sell it one or more levels up, there or in another city, from the live snapshot every 30 minutes,
+// its gaps filled with the daily data (core/enchant.ts). The head is a ladder: the item's price at .0 to .3, where you buy, what each
 // step takes and where you sell.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Navigate, useLocation } from "react-router-dom";
@@ -15,7 +15,7 @@ import { useRailCity } from "@shared/theme/useRailCity";
 import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
-import { CREST, ENCHANT_COLOR, Label, NumberField, Seg, short, silver } from "../city-crafter/kit";
+import { CREST, DATA_MODES, ENCHANT_COLOR, INFO, Label, NumberField, Seg, short, silver, useDaily, type DataMode } from "../city-crafter/kit";
 import { ageLabel } from "../city-flipper/core/flips";
 import {
   enchantCount,
@@ -34,6 +34,7 @@ import {
   type MaterialUse
 } from "./core/enchant";
 import { autoAgeH } from "../city-flipper/core/flips";
+import { fillSnapshot, isDailyAt } from "../../../api/_lib/dailyFill.js";
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
 import "../city-flipper/cityFlipper.css";
@@ -44,7 +45,7 @@ import { ItemSearch } from "../price-checker/ui/ItemSearch";
 const PAGE = 40;
 const TIERS = ["ALL", "T4", "T5", "T6", "T7", "T8"];
 const AGES = [1, 3, 6, 24, 72];
-/** maxAgeH: 6 h, or 24 h on a server where few prices are that young (autoAgeH) */
+/** maxAgeH: 24 h, with only live prices 6 h (24 on a server where few are that young, autoAgeH) */
 const AUTO = 0;
 const CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 /** the ladder's steps, .0 low to .3 high (share of its height) */
@@ -89,7 +90,7 @@ function Crest({ city, size = 20 }: { city: string; size?: number }) {
 /** A price's age, green while fresh, red when old. */
 function Age({ at, now }: { at: number; now: number }) {
   const minutes = now - at;
-  return <small className={`cc-age cf-age ${minutes <= 60 ? "is-fresh" : minutes <= 180 ? "is-ok" : "is-old"}`}>{ageLabel(at, now)}</small>;
+  return <small className={`cc-age cf-age ${isDailyAt(at) ? "is-daily" : minutes <= 60 ? "is-fresh" : minutes <= 180 ? "is-ok" : "is-old"}`}>{ageLabel(at, now)}</small>;
 }
 
 /** T5.0 -> T5.2 as two coloured chips */
@@ -234,6 +235,7 @@ export function EnchantFlipperPage() {
   const { meta, layers } = useToolAccount(pathname, "enchant-flipper", region, setRegion, live.kind === "ok" ? live.snap.pricesAt : teaser && teaser !== "failed" ? teaser.pricesAt : null);
 
   const [picks, setOpts] = useSessionState<Settings>("ef-settings-3", DEFAULTS);
+  const [dataMode, setDataMode] = useSessionState<DataMode>("ef-data", "fill");
   useRailCity(picks.buyCity);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -294,12 +296,21 @@ export function EnchantFlipperPage() {
     return () => window.clearInterval(timer);
   }, [snap, refresh]);
 
-  const opts = useMemo(() => ({ ...picks, maxAgeH: picks.maxAgeH || (snap ? autoAgeH(snap, now) : 6) }), [picks, snap, now]);
-  useEffect(() => setShown(PAGE), [picks, search]);
+  // the prices the page works with: live, live with its gaps filled by the daily data, or daily only
+  const daily = useDaily(region, Boolean(snap) && dataMode !== "live");
+  const autoAge = dataMode !== "live" || !snap ? 24 : autoAgeH(snap, now);
+  const maxAgeH = picks.maxAgeH || autoAge;
+  const market = useMemo(() => {
+    if (!snap || dataMode === "live") return snap;
+    return daily === undefined ? null : fillSnapshot(snap, daily, { maxAgeH, now, live: dataMode === "fill" });
+  }, [snap, daily, dataMode, maxAgeH, now]);
+  // a filled market has settled the ages already
+  const opts = useMemo(() => ({ ...picks, maxAgeH: dataMode === "live" ? maxAgeH : Infinity }), [picks, dataMode, maxAgeH]);
+  useEffect(() => setShown(PAGE), [picks, search, dataMode]);
 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => setOpts((o) => ({ ...o, [key]: value }));
 
-  const flips = useMemo(() => (snap ? enchantFlips(snap, { ...opts, search }, now, nameOf, opts.sort) : []), [snap, opts, search, now, nameOf]);
+  const flips = useMemo(() => (market ? enchantFlips(market, { ...opts, search }, now, nameOf, opts.sort) : []), [market, opts, search, now, nameOf]);
 
   if (!visible) return <Navigate to="/" replace />;
 
@@ -352,8 +363,8 @@ export function EnchantFlipperPage() {
                 <p className="cc-note">Loading the market…</p>
               )
             ) : null}
-            {live.kind === "loading" ? <p className="cc-note">Loading the live market…</p> : null}
-            {snap ? (
+            {live.kind === "loading" || (snap && !market) ? <p className="cc-note">Loading the market…</p> : null}
+            {snap && market ? (
               <section className="cc-results" aria-label="Enchants">
                 <div className="cc-results-head">
                   <h3>
@@ -362,7 +373,7 @@ export function EnchantFlipperPage() {
                   <span className="cf-status">
                     {pricesAt ? (
                       <span className="cc-live">
-                        <i /> Live prices · {span(sinceMin)} ago
+                        <i /> {dataMode === "daily" ? "Daily prices" : <>Live prices · {span(sinceMin)} ago{dataMode === "fill" ? ", daily for the rest" : ""}</>}
                       </span>
                     ) : null}
                     <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
@@ -395,7 +406,7 @@ export function EnchantFlipperPage() {
                       flip={f}
                       name={nameOf(f.base)}
                       nameOf={nameOf}
-                      snap={snap}
+                      snap={market}
                       now={now}
                       albionPremium={opts.albionPremium}
                       picked={f === hero}
@@ -407,14 +418,14 @@ export function EnchantFlipperPage() {
                     />
                   ))}
                 </div>
-                {!flips.length ? <p className="cc-note">No enchant matches these settings right now. Try older prices, a lower profit % or other cities.</p> : null}
+                {!flips.length ? <p className="cc-note">No enchant matches these settings right now. Try {dataMode === "fill" ? "" : "Live + daily, "}a lower profit % or other cities.</p> : null}
                 {flips.length > shown ? (
                   <button type="button" className="cc-more" onClick={() => setShown(shown + PAGE)}>
                     Show more ({(flips.length - shown).toLocaleString("de-DE")})
                   </button>
                 ) : null}
                 <p className="cc-fine">
-                  Prices are the best orders players with the Albion Data Client saw, so check them in game before you buy. Profits are after tax and fees.
+                  Prices are the best orders players with the Albion Data Client saw, so check them in game before you buy. A price marked daily comes from the daily data. Profits are after tax and fees.
                   Enchanting keeps the quality, so a sell order is bought and sold in the same one. Sold / day is the enchanted item&apos;s average in the city you sell in
                   over the last 7 days{snap.volumeAt ? ` (as of ${clock(Date.parse(snap.volumeAt))})` : ""}. Next snapshot around{" "}
                   {pricesAt ? clock(pricesAt + 30 * 60000) : "–"}.
@@ -425,7 +436,7 @@ export function EnchantFlipperPage() {
 
           <aside className="ef-side" ref={side}>
             <div className="ef-stage">
-              {hero && snap ? (
+              {hero && market ? (
                 <>
                   <Ladder
                     key={flipKey(hero)}
@@ -434,13 +445,13 @@ export function EnchantFlipperPage() {
                     to={hero.to}
                     quality={hero.quality}
                     city={hero.buyCity}
-                    steps={ladderOf(snap, hero, opts, now)}
+                    steps={ladderOf(market, hero, opts, now)}
                     nameOf={nameOf}
                     now={now}
                   />
                   <HeroResult flip={hero} nameOf={nameOf} />
                 </>
-              ) : snap ? (
+              ) : market ? (
                 <p className="cc-note">No enchant pays with these settings right now.</p>
               ) : teaser && teaser !== "failed" && teaser.top[0] && teaser.ladder ? (
                 <>
@@ -463,6 +474,7 @@ export function EnchantFlipperPage() {
 
             {snap ? (
               <section className="cc-filters" aria-label="Settings">
+                <Seg label="Prices" info={INFO.flipPrices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
                 <label className="cc-field">
                   <Label text="Buy in" info="Where you buy the item and its runes, souls and relics. A material none sells there fresh comes from the cheapest other city (marked *)." />
                   <select className="cf-select" value={opts.buyCity} onChange={(e) => set("buyCity", e.target.value)}>
@@ -522,9 +534,9 @@ export function EnchantFlipperPage() {
                 <NumberField label="Profit % ≥" value={opts.minProfitPct} onChange={(v) => set("minProfitPct", v)} />
                 <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
                 <label className="cc-field">
-                  <Label text="Prices max" info="Prices older than this are ignored: an old order may be gone already. Auto: 6 hours, or 24 while few prices of this server are that young." />
-                  <select className="cf-select" value={picks.maxAgeH} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
-                    <option value={AUTO}>Auto ({snap ? autoAgeH(snap, now) : 6} h)</option>
+                  <Label text="Live prices max" info="Live prices older than this are ignored: an old order may be gone already. With Live + daily the daily data takes their place (Auto: 24 hours). With Live, Auto is 6 hours, or 24 while few prices of this server are that young." />
+                  <select className="cf-select" value={picks.maxAgeH} disabled={dataMode === "daily"} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+                    <option value={AUTO}>Auto ({autoAge} h)</option>
                     {AGES.map((h) => (
                       <option key={h} value={h}>
                         {h} h old
@@ -827,7 +839,7 @@ function TeaserList({ data, guest, nameOf }: { data: EnchantTeaser; guest: boole
         </div>
       </div>
       <p className="cc-fine">
-        The preview uses the standard settings: bought and sold in the same quality and city with a sell order, prices up to {data.settings.maxAgeH} hours old, 4 % tax.
+        The preview uses the standard settings: bought and sold in the same quality and city with a sell order, 4 % tax. Live prices, and the daily data (marked daily) where there is none.
         Sold / day is the enchanted item&apos;s average over the last 7 days.
       </p>
     </section>

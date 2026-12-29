@@ -1,7 +1,7 @@
 // Shared by the City Crafter and the Focus Planner: city names and crests, number formats, the
 // recipe and daily-data loaders and the small setting controls.
 import { dataUrl, fetchData, useDataVersion } from "@shared/data/dataVersion";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { resolveJournalProfit, type JournalData, type OwnedJournals } from "@shared/journals/useJournals";
 import { InfoTip } from "@shared/ui/InfoTip";
 import { normalizeRecipesPayload, type BmRecipe } from "../bm-crafter";
@@ -101,10 +101,30 @@ export function loadDaily(region: string): Promise<DailyPrices | null> {
   return load;
 }
 
+/** A server's daily files while a tool needs them: undefined while they load, null when they did not. */
+export function useDaily(region: string, on: boolean): DailyPrices | null | undefined {
+  const version = useDailyVersion(region);
+  const [got, setGot] = useState<{ region: string; daily: DailyPrices | null } | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    void loadDaily(region).then((daily) => alive && setGot({ region, daily }));
+    return () => {
+      alive = false;
+    };
+  }, [region, on, version]);
+  return got?.region === region ? got.daily : undefined;
+}
+
+/** The choice of prices in every premium tool, "fill" first: it always has the most to show. */
+export const DATA_MODES: Array<[DataMode, string]> = [["fill", "Live + daily"], ["live", "Live"], ["daily", "Daily"]];
+
 /** The short explanations behind the "i" of the City Crafter and the Focus Planner. */
 export const INFO = {
   prices:
     "Live: only prices from the snapshot taken every 30 minutes. Live + daily: live where there is a live price, the daily data for the rest. Daily: the data refreshed once a day (sell orders only).",
+  flipPrices:
+    "Live + daily: live where there is a live price, the daily data for the rest, so every city has flips. Live: only prices from the snapshot taken every 30 minutes. Daily: the data refreshed once a day. Daily prices are marked; what the daily data does not cover (Black Market, runes, souls, relics) counts with its 7-day average.",
   sold: "What this city sold a day over the last 7 days, all qualities together (Albion Online Data Project).",
   journals:
     "Crafting fills crafting journals. On: one craft's share of a full journal (sold in this city, or the best journal city when this one has no journal prices, minus the empty one) counts as profit.",

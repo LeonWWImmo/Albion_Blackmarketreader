@@ -18,12 +18,13 @@ import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
 import { CraftDetail, QuoteAge } from "./CraftDetail";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { age, CITY_BONUS, Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
+import { age, CITY_BONUS, Chips, CREST, DATA_MODES, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
 import { CRAFT_CITIES, cityCraftRows, citySummary, worthIt, type BuyMode, type CityCraftOptions, type CityCraftRow, type MatFrom, type SellMode } from "./core/cityCraft";
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "./core/quality";
 import { applyFocusEfficiency, computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
 import { SpecsModal } from "../crafting-calculator/specs/SpecsModal";
 import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs";
+import { isDailyAt } from "../../../api/_lib/dailyFill.js";
 import "../bm-crafter/ui/bmCrafter.css";
 import "../focus-planner/focusPlanner.css";
 import "./cityCrafter.css";
@@ -279,7 +280,7 @@ export function CityCrafterPage() {
           <>
 
             <section className="cc-filters" aria-label="Settings">
-              <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
+              <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
               <Seg label="Materials from" info={INFO.matFrom} value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", `Only ${city}`]]}>
                 <select
                   className={`cc-seg-pick${matFrom === "pick" ? " is-on" : ""}`}
@@ -531,7 +532,7 @@ type TeaserRow = {
   materials: Array<{ city: string }>;
   artefact: { city: string } | null;
   cost: number;
-  price: number;
+  price: number; priceAt: number;
   profit: number;
   roi: number;
   sold: number;
@@ -617,7 +618,9 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
                     </span>
                   </span>
                   <span role="cell" data-label="Cost">{silver(row.cost)}</span>
-                  <span role="cell" data-label="Sell order">{silver(row.price)}</span>
+                  <span role="cell" data-label="Sell order">
+                    {silver(row.price)} <QuoteAge quote={{ unit: row.price, at: row.priceAt, src: isDailyAt(row.priceAt) ? "daily" : "live" }} now={nowMinute()} />
+                  </span>
                   <span role="cell" data-label="Profit" className="cc-profit">+{silver(row.profit)}</span>
                   <span role="cell" data-label="Profit %">+{Math.round(row.roi)} %</span>
                   <span role="cell" data-label="Sold / day">{Math.round(row.sold)}</span>
@@ -653,7 +656,7 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
         </div>
         <p className="cc-fine">
           The preview uses the standard settings: materials bought instantly where they are cheapest, sold by sell order, no focus, 4 %
-          tax, live prices.
+          tax, live prices with the daily data where there is none.
         </p>
       </section>
     </>

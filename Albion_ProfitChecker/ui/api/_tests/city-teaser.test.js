@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { cityTeaser, teaserCraft, teaserRecipes, TEASER_CITY, TEASER_SETTINGS } from "../_lib/cityTeaser.js";
 import { clearLiveCache, createMemoryMarketStore, handleMarket, LIVE_LOCATIONS } from "../_lib/marketLive.js";
-import { liveBook } from "../../src/features/city-crafter/core/books";
+import { dailyBook, liveBook, mixBook } from "../../src/features/city-crafter/core/books";
 import { priceCraft } from "../../src/features/city-crafter/core/cityCraft";
 
 const NOW = 29_000_000;
@@ -58,6 +58,19 @@ describe("cityTeaser", () => {
     }
   });
 
+  it("fills the gaps with the daily data like the page's Live + daily", () => {
+    const gaps = structuredClone(snap);
+    delete gaps.prices.T4_PLANKS;
+    delete gaps.prices.T4_2H_BOW;
+    const daily = { at: NOW - 30 * 60, prices: new Map([["T4_PLANKS", { Lymhurst: 110, Thetford: 90 }], ["T4_2H_BOW", { Lymhurst: 5300 }]]) };
+    const book = mixBook(liveBook(gaps, NOW), dailyBook(daily, gaps));
+    const page = priceCraft(book, pick("2H_BOW"), 4, 0, standard("Lymhurst"));
+    const row = cityTeaser(gaps, RECIPES, NOW, daily)[0].top.find((r) => r.id === "T4_2H_BOW");
+    expect(row.profit).toBe(Math.round(page.profit));
+    expect(row.price).toBe(5300);
+    expect(cityTeaser(gaps, RECIPES, NOW)[0].top.map((r) => r.id)).not.toContain("T4_2H_BOW");
+  });
+
   it("hands out Lymhurst only, at most three rows, best profit a day first", () => {
     const cities = cityTeaser(snap, RECIPES, NOW);
     expect(cities.map((c) => c.city)).toEqual([TEASER_CITY]);
@@ -72,7 +85,7 @@ describe("/api/market/teaser", () => {
   it("is public, cached by the CDN, and has only the top 3", async () => {
     clearLiveCache();
     const store = createMemoryMarketStore();
-    const deps = { store, now: () => new Date(NOW * 60000), userFromToken: async () => null, premium: async () => false };
+    const deps = { store, now: () => new Date(NOW * 60000), userFromToken: async () => null, premium: async () => false, dailyOf: () => null };
     const call = (query) => handleMarket("teaser", { method: "GET", query, token: null, body: null }, deps);
     expect((await call({ region: "xx" })).status).toBe(400);
     expect((await call({ region: "eu" })).status).toBe(404);

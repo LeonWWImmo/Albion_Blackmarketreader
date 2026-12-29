@@ -1,39 +1,22 @@
 // The City Flipper's free preview: what the flips of each city could make a day, and the best 3
-// flips out of Lymhurst only, worked out on the server from the live snapshot with the page's
-// standard settings (CityFlipperPage.tsx DEFAULTS: sell orders, to the Black Market, prices up to
-// 6 hours old, 24 where few are that young). Only those rows leave the server, so a visitor without premium has nothing more in
-// the browser to unlock. A plain-JS copy of src/features/city-flipper/core/flips.ts (the functions
+// flips out of Lymhurst only, worked out on the server with the page's standard settings
+// (CityFlipperPage.tsx DEFAULTS: sell orders, to the Black Market, live prices up to 24 hours old and
+// the daily data where there is none, dailyFill.js). Only those rows leave the server, so a visitor
+// without premium has nothing more in the browser to unlock. A plain-JS copy of src/features/city-flipper/core/flips.ts (the functions
 // cannot load the TypeScript in src/); api/_tests/flip-teaser.test.js checks both give the same rows.
+
+import { fillSnapshot } from "./dailyFill.js";
 
 export const FLIP_TEASER_CITY = "Lymhurst";
 export const FLIP_TEASER_ROWS = 3;
 /** The City Flipper's standard settings (CityFlipperPage.tsx DEFAULTS). */
-export const FLIP_SETTINGS = { to: "Black Market", mode: "order", albionPremium: true, maxAgeH: 6, minProfitPct: 10, maxCost: null, minSold: 1, tier: "ALL" };
+export const FLIP_SETTINGS = { to: "Black Market", mode: "order", albionPremium: true, maxAgeH: 24, minProfitPct: 10, maxCost: null, minSold: 1, tier: "ALL" };
 /** The markets you can buy in (the Black Market only buys), in the page's order. */
 export const FLIP_CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 
 const BLACK_MARKET = "Black Market";
 const SALES_TAX = { premium: 0.04, normal: 0.08 };
 const SETUP_FEE = 0.025;
-
-/** Below this share of prices from the last 6 hours, the filter opens to 24 hours. */
-const FEW_FRESH = 0.2;
-
-/** flips.ts autoAgeH: how old prices may be, 6 hours or 24 on a server with few fresh ones. */
-export function autoAgeH(snap, nowMinute) {
-  const bm = snap.locations.indexOf(BLACK_MARKET);
-  let all = 0;
-  let fresh = 0;
-  for (const id of Object.keys(snap.prices)) {
-    snap.prices[id].forEach((cell, i) => {
-      const at = cell ? (i === bm ? cell[3] : cell[1]) : 0;
-      if (!at) return;
-      all += 1;
-      if (nowMinute - at <= 6 * 60) fresh += 1;
-    });
-  }
-  return all && fresh / all < FEW_FRESH ? 24 : 6;
-}
 
 /** The quality (1 Normal .. 5 Masterpiece) of a cell's cheapest listing; a 4-long cell lists only Normal. */
 function cheapestQuality(cell) {
@@ -111,9 +94,9 @@ function bestPerItem(routes) {
  * pieces a day of the 10 best items, no suspect prices) and how many items flip; and the best three
  * flips out of the preview city.
  */
-export function flipTeaser(snap, nowMinute = Math.round(Date.now() / 60000)) {
-  const settings = { ...FLIP_SETTINGS, maxAgeH: autoAgeH(snap, nowMinute) };
-  const routes = teaserRoutes(snap, nowMinute, settings);
+export function flipTeaser(snap, nowMinute = Math.round(Date.now() / 60000), daily = null) {
+  const market = fillSnapshot(snap, daily, { maxAgeH: FLIP_SETTINGS.maxAgeH, now: nowMinute });
+  const routes = teaserRoutes(market, nowMinute, { ...FLIP_SETTINGS, maxAgeH: Infinity });
   const cities = FLIP_CITIES.map((city) => {
     const top = bestPerItem(routes.filter((r) => r.from === city && !r.suspect));
     const daily = top
@@ -125,7 +108,7 @@ export function flipTeaser(snap, nowMinute = Math.round(Date.now() / 60000)) {
   const here = bestPerItem(routes.filter((r) => r.from === FLIP_TEASER_CITY && !r.suspect));
   return {
     city: FLIP_TEASER_CITY,
-    settings,
+    settings: FLIP_SETTINGS,
     cities,
     top: here.slice(0, FLIP_TEASER_ROWS).map((f) => ({ ...f, profitPct: Math.round(f.profitPct * 10) / 10 }))
   };

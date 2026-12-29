@@ -1,11 +1,12 @@
 // The Focus Planner's free preview: what a day's focus (10k, 20k, 30k) earns and the first three
 // crafts of each plan, worked out on the server from the live snapshot with simple settings: live
-// prices only, no specs, sold as Normal at the cheapest listing, no journals or festival bonus,
+// prices filled with the daily data (dailyFill.js), no specs, sold as Normal at the cheapest listing, no journals or festival bonus,
 // every city, T4 to T8 .0 to .4. Only those lines leave the server, so a visitor without premium
 // has nothing more in the browser to unlock. Follows src/features/focus-planner/core/plan.ts
 // (focusRows, rankFocus, planFocus) with the City Crafter's craft prices from cityTeaser.js;
 // api/_tests/focus-teaser.test.js checks both give the same plan.
-import { TEASER_CITIES, teaserCraft, teaserRecipes } from "./cityTeaser.js";
+import { fillSnapshot } from "./dailyFill.js";
+import { LIVE_MAX_AGE_MIN, TEASER_CITIES, teaserCraft, teaserRecipes } from "./cityTeaser.js";
 
 export const FOCUS_BUDGETS = [10000, 20000, 30000];
 export const FOCUS_TEASER_ROWS = 3;
@@ -49,8 +50,8 @@ export function planOf(candidates, budget) {
 }
 
 /** Each budget's plan: its total, focus used, crafts and lines, and the first three lines. */
-export function focusTeaser(snap, recipes = teaserRecipes(), now = Math.round(Date.now() / 60000)) {
-  const candidates = focusCandidatesOf(snap, recipes, now);
+export function focusTeaser(snap, recipes = teaserRecipes(), now = Math.round(Date.now() / 60000), daily = null) {
+  const candidates = focusCandidatesOf(fillSnapshot(snap, daily, { maxAgeH: LIVE_MAX_AGE_MIN / 60, now }), recipes, now);
   const round = (n) => Math.round(n);
   return {
     settings: FOCUS_SETTINGS,

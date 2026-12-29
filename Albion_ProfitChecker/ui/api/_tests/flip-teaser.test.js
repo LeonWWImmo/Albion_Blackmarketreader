@@ -2,9 +2,10 @@
 // (src/features/city-flipper/core/flips.ts with the standard settings), and only hand out the top 3
 // out of Lymhurst.
 import { describe, expect, it } from "vitest";
-import { autoAgeH, FLIP_CITIES, FLIP_SETTINGS, FLIP_TEASER_CITY, flipTeaser, teaserRoute } from "../_lib/flipTeaser.js";
+import { fillSnapshot, isDailyAt } from "../_lib/dailyFill.js";
+import { FLIP_CITIES, FLIP_SETTINGS, FLIP_TEASER_CITY, flipTeaser, teaserRoute } from "../_lib/flipTeaser.js";
 import { clearLiveCache, createMemoryMarketStore, handleMarket, LIVE_LOCATIONS } from "../_lib/marketLive.js";
-import { autoAgeH as pageAgeH, bestPerItem, cityPotential, computeRoutes, routeFor } from "../../src/features/city-flipper/core/flips";
+import { bestPerItem, cityPotential, computeRoutes, routeFor } from "../../src/features/city-flipper/core/flips";
 
 const NOW = 29_000_000;
 const BM = "Black Market";
@@ -63,15 +64,19 @@ describe("flipTeaser", () => {
 });
 
 describe("a server with few fresh prices", () => {
-  it("opens to 24 hours, on the page and in the preview", () => {
+  it("still has flips in the preview, the same as the page's Live + daily", () => {
+    // the live prices are two days old; the daily files have the cities, the averages the Black Market
     const old = structuredClone(snap);
-    for (const cells of Object.values(old.prices)) for (const cell of cells) if (cell) cell[1] = cell[3] = NOW - 10 * 60;
-    expect(autoAgeH(old, NOW)).toBe(24);
-    expect(pageAgeH(old, NOW)).toBe(24);
-    expect(autoAgeH(snap, NOW)).toBe(6);
-    const teaser = flipTeaser(old, NOW);
-    expect(teaser.settings.maxAgeH).toBe(24);
-    expect(teaser.top.length).toBe(3);
+    for (const cells of Object.values(old.prices)) for (const cell of cells) if (cell) cell[1] = cell[3] = NOW - 48 * 60;
+    const daily = { at: NOW - 30 * 60, prices: new Map([["T4_BAG", { Lymhurst: 1000 }], ["T5_BAG@1", { Lymhurst: 5000, Thetford: 5200 }], ["T6_2H_BOW", { Lymhurst: 20000 }]]) };
+    const market = fillSnapshot(old, daily, { maxAgeH: 24, now: NOW });
+    const routes = computeRoutes(market, { ...pageOpts, maxAgeH: Infinity }, NOW, (id) => id).filter((r) => r.to === BM && r.from === FLIP_TEASER_CITY && !r.suspect);
+    const teaser = flipTeaser(old, NOW, daily);
+    expect(teaser.top.map((f) => f.id)).toEqual(["T6_2H_BOW", "T5_BAG@1", "T4_BAG"]);
+    expect(teaser.top.map((f) => [f.id, f.profit])).toEqual(bestPerItem(routes, "silver").slice(0, 3).map((f) => [f.id, f.profit]));
+    expect(teaser.top.every((f) => isDailyAt(f.buyAt) && isDailyAt(f.sellAt))).toBe(true);
+    // only live prices: nothing left
+    expect(computeRoutes(old, pageOpts, NOW, (id) => id)).toEqual([]);
   });
 });
 
@@ -79,7 +84,7 @@ describe("/api/market/teaser?tool=flips", () => {
   it("is public, cached by the CDN, and has only the top 3", async () => {
     clearLiveCache();
     const store = createMemoryMarketStore();
-    const deps = { store, now: () => new Date(NOW * 60000), userFromToken: async () => null, premium: async () => false };
+    const deps = { store, now: () => new Date(NOW * 60000), userFromToken: async () => null, premium: async () => false, dailyOf: () => null };
     const call = (query) => handleMarket("teaser", { method: "GET", query, token: null, body: null }, deps);
     await store.write("eu", { prices: snap.prices, pricesAt: new Date(NOW * 60000).toISOString(), volume: snap.volume, volumeAt: "x" });
     expect((await call({ region: "eu", tool: "nope" })).status).toBe(400);

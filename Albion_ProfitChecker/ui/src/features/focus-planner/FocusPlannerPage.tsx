@@ -20,7 +20,7 @@ import { CRAFT_CITIES, type CityCraftRow, type MatFrom, type SellMode } from "..
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "../city-crafter/core/quality";
 import { CraftDetail } from "../city-crafter/CraftDetail";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { Chips, CREST, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
+import { Chips, CREST, DATA_MODES, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
 import { computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
 import { SpecsModal } from "../crafting-calculator/specs/SpecsModal";
 import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs";
@@ -278,7 +278,7 @@ export function FocusPlannerPage() {
                   ))}
                 </select>
               </div>
-              <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={[["live", "Live"], ["fill", "Live + daily"], ["daily", "Daily"]]} />
+              <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
               <Seg label="Materials" info={INFO.matFromPlanner} value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", "Crafting city"]]} />
               <Seg label="Sell" info={INFO.sell} value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant"]]} />
               <div className="cc-field">
@@ -543,7 +543,7 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
           </div>
         </div>
         <p className="cc-fine">
-          The preview plans with live prices only, no specs, every craft sold as Normal at the cheapest listing, no journals, 4 % tax and a
+          The preview plans with live prices and the daily data where there is none, no specs, every craft sold as Normal at the cheapest listing, no journals, 4 % tax and a
           station fee of 1.000. Each craft at most as often as its city sells it a day.
         </p>
       </section>

@@ -15,6 +15,7 @@
 import { createHash } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createAodpClient, packIds } from "./aodpClient.js";
+import { dailyPricesOf } from "./dailyPrices.js";
 import { REGION_IDS, aodpBase, isRegionId } from "./regions.js";
 
 /** The markets of a snapshot, in the order every price array uses. */
@@ -223,7 +224,8 @@ export function clearLiveCache() {
 
 /**
  * The free previews of the premium tools, worked out once per snapshot from the snapshot liveAnswer
- * already holds; only a few rows leave the server:
+ * already holds, its gaps filled with the daily data (dailyFill.js; `daily`: a server's daily prices or
+ * null); only a few rows leave the server:
  * - city: the City Crafter's (cityTeaser.js), Lymhurst's top 3 crafts
  * - flips: the City Flipper's (flipTeaser.js), each city's potential and Lymhurst's top 3 flips
  * - enchant: the Enchant Flipper's (enchantTeaser.js), Lymhurst's top 3 enchants and the best one's ladder
@@ -232,30 +234,32 @@ export function clearLiveCache() {
 export const TEASER_TOOLS = ["city", "flips", "enchant", "focus"];
 const teaserCache = new Map();
 
-async function teaserBody(tool, snap, region, nowMinute) {
+async function teaserBody(tool, snap, region, nowMinute, daily) {
   if (tool === "flips") {
     const { flipTeaser } = await import("./flipTeaser.js");
-    return { region, pricesAt: snap.pricesAt, ...flipTeaser(snap, nowMinute) };
+    return { region, pricesAt: snap.pricesAt, ...flipTeaser(snap, nowMinute, daily) };
   }
   if (tool === "enchant") {
     const { enchantTeaser } = await import("./enchantTeaser.js");
-    return { region, pricesAt: snap.pricesAt, ...enchantTeaser(snap, nowMinute) };
+    return { region, pricesAt: snap.pricesAt, ...enchantTeaser(snap, nowMinute, daily) };
   }
   if (tool === "focus") {
     const { focusTeaser } = await import("./focusTeaser.js");
-    return { region, pricesAt: snap.pricesAt, ...focusTeaser(snap, undefined, nowMinute) };
+    return { region, pricesAt: snap.pricesAt, ...focusTeaser(snap, undefined, nowMinute, daily) };
   }
   const { cityTeaser, TEASER_SETTINGS } = await import("./cityTeaser.js");
-  return { region, pricesAt: snap.pricesAt, settings: TEASER_SETTINGS, cities: cityTeaser(snap, undefined, nowMinute) };
+  return { region, pricesAt: snap.pricesAt, settings: TEASER_SETTINGS, cities: cityTeaser(snap, undefined, nowMinute, daily) };
 }
 
-export async function teaserAnswer(store, region, nowMs = Date.now(), tool = "city") {
+export async function teaserAnswer(store, region, nowMs = Date.now(), tool = "city", dailyOf = dailyPricesOf) {
   const live = await liveAnswer(store, region, nowMs);
   if (!live) return null;
   const hit = teaserCache.get(`${region}:${tool}`);
   if (hit && hit.key === live.key) return hit;
-  const body = await teaserBody(tool, JSON.parse(live.raw), region, Math.round(nowMs / 60000));
-  const entry = { key: live.key, body };
+  const daily = dailyOf(region);
+  const body = await teaserBody(tool, JSON.parse(live.raw), region, Math.round(nowMs / 60000), daily);
+  // dailyAt: when the daily data was made (null: the preview had only live prices and averages)
+  const entry = { key: live.key, body: { ...body, dailyAt: daily ? new Date(daily.at * 60000).toISOString() : null } };
   teaserCache.set(`${region}:${tool}`, entry);
   return entry;
 }
@@ -287,7 +291,7 @@ function validCells(map, ...widths) {
  * - POST ingest {region, prices?, volume?}: the GitHub job stores a snapshot part (actions secret)
  * - GET live?region=: the latest snapshot, premium players only
  * - GET teaser?region=&tool=city|flips|enchant|focus: a premium tool's free preview (teaserAnswer), for everyone
- * deps: store (read / write), actionsSecret, userFromToken, premium(userId), now()
+ * deps: store (read / write), actionsSecret, userFromToken, premium(userId), now(), dailyOf(region) (tests)
  */
 export async function handleMarket(action, req, deps) {
   if (action === "ingest") {
@@ -335,7 +339,7 @@ export async function handleMarket(action, req, deps) {
     if (!LIVE_REGIONS.includes(region)) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
     const tool = String(req.query?.tool ?? "city");
     if (!TEASER_TOOLS.includes(tool)) return { status: 400, body: { error: `tool must be ${TEASER_TOOLS.join(" or ")}` }, maxAge: 0 };
-    const answer = deps.store ? await teaserAnswer(deps.store, region, deps.now().getTime(), tool) : null;
+    const answer = deps.store ? await teaserAnswer(deps.store, region, deps.now().getTime(), tool, deps.dailyOf) : null;
     if (!answer) return { status: 404, body: { error: "No live snapshot yet, the next one comes within 30 minutes." }, maxAge: 0 };
     // the same for everyone: the CDN keeps it until the next snapshot is near
     return { status: 200, body: answer.body, maxAge: 600 };

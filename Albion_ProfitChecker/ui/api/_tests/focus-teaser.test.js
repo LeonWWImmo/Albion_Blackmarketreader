@@ -77,7 +77,7 @@ describe("/api/market/teaser?tool=focus", () => {
   it("is public and has only the first 3 lines of each plan", async () => {
     clearLiveCache();
     const store = createMemoryMarketStore();
-    const deps = { store, now: () => new Date(NOW * 60000), userFromToken: async () => null, premium: async () => false };
+    const deps = { store, now: () => new Date(NOW * 60000), userFromToken: async () => null, premium: async () => false, dailyOf: () => null };
     await store.write("eu", { prices: snap.prices, pricesAt: new Date(NOW * 60000).toISOString(), volume: snap.volume, volumeAt: "x" });
     const answer = await handleMarket("teaser", { method: "GET", query: { region: "eu", tool: "focus" }, token: null, body: null }, deps);
     expect(answer.status).toBe(200);

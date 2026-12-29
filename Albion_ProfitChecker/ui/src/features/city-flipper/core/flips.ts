@@ -15,6 +15,8 @@ export type LiveSnapshot = {
   volume: Record<string, VolumeCell[]>;
 };
 
+import { isDailyAt } from "../../../../api/_lib/dailyFill.js";
+
 export const BLACK_MARKET = "Black Market";
 /** Sales tax with and without Albion Premium, and the fee for listing a sell order. */
 export const SALES_TAX = { premium: 0.04, normal: 0.08 };
@@ -197,8 +199,9 @@ export function autoAgeH(snap: { locations: string[]; prices: Record<string, Rea
   return all && fresh / all < FEW_FRESH ? 24 : 6;
 }
 
-/** "now", "12m", "3h", "2d" */
+/** "now", "12m", "3h", "2d"; "daily" for a price from the daily data */
 export function ageLabel(atMinute: number, nowMinute: number): string {
+  if (isDailyAt(atMinute)) return "daily";
   const minutes = Math.max(0, nowMinute - atMinute);
   if (minutes < 2) return "now";
   if (minutes < 60) return `${minutes}m`;

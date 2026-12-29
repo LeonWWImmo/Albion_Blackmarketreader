@@ -1,7 +1,7 @@
 // The Enchant Flipper's free preview: how many enchants pay in every city, and the best 3 in
-// Lymhurst only (with the ladder of the best one), worked out on the server from the live snapshot
-// with the page's standard settings (EnchantFlipperPage.tsx DEFAULTS: sell orders, sold where
-// bought, any start level, prices up to 6 hours old). Only those rows leave the server, so a
+// Lymhurst only (with the ladder of the best one), worked out on the server with the page's standard settings (EnchantFlipperPage.tsx DEFAULTS: sell orders, sold where
+// bought, any start level, live prices up to 24 hours old and the daily data where there is
+// none, dailyFill.js). Only those rows leave the server, so a
 // visitor without premium has nothing more in the browser to unlock. A plain-JS copy of
 // src/features/enchant-flipper/core/enchant.ts (the functions cannot load the TypeScript in src/);
 // api/_tests/enchant-teaser.test.js checks both give the same rows.
@@ -11,12 +11,12 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const counts = require("../../src/features/enchant-flipper/core/enchantCounts.json");
 
-import { autoAgeH } from "./flipTeaser.js";
+import { fillSnapshot } from "./dailyFill.js";
 
 export const ENCHANT_TEASER_CITY = "Lymhurst";
 export const ENCHANT_TEASER_ROWS = 3;
 /** The Enchant Flipper's standard settings (EnchantFlipperPage.tsx DEFAULTS). */
-export const ENCHANT_SETTINGS = { mode: "order", albionPremium: true, maxAgeH: 6, minProfitPct: 10, minSold: 1, tier: "ALL", buyCity: "ALL", sellCity: "SAME", from: "ALL", sort: "day" };
+export const ENCHANT_SETTINGS = { mode: "order", albionPremium: true, maxAgeH: 24, minProfitPct: 10, minSold: 1, tier: "ALL", buyCity: "ALL", sellCity: "SAME", from: "ALL", sort: "day" };
 
 const BLACK_MARKET = "Black Market";
 const SALES_TAX = { premium: 0.04, normal: 0.08 };
@@ -173,17 +173,17 @@ export function teaserLadder(snap, flip, nowMinute, maxAgeH = ENCHANT_SETTINGS.m
  * How many items pay to enchant in each city you can buy in, the best three in the preview city
  * (no suspect prices) and the ladder of the best one.
  */
-export function enchantTeaser(snap, nowMinute = Math.round(Date.now() / 60000)) {
-  const settings = { ...ENCHANT_SETTINGS, maxAgeH: autoAgeH(snap, nowMinute) };
-  const all = teaserEnchants(snap, nowMinute, settings);
+export function enchantTeaser(snap, nowMinute = Math.round(Date.now() / 60000), daily = null) {
+  const market = fillSnapshot(snap, daily, { maxAgeH: ENCHANT_SETTINGS.maxAgeH, now: nowMinute });
+  const all = teaserEnchants(market, nowMinute, { ...ENCHANT_SETTINGS, maxAgeH: Infinity });
   const here = all.filter((f) => f.buyCity === ENCHANT_TEASER_CITY && !f.suspect);
   const top = here.slice(0, ENCHANT_TEASER_ROWS);
   return {
     city: ENCHANT_TEASER_CITY,
-    settings,
+    settings: ENCHANT_SETTINGS,
     total: all.length,
     count: here.length,
     top,
-    ladder: top.length ? teaserLadder(snap, top[0], nowMinute, settings.maxAgeH) : null
+    ladder: top.length ? teaserLadder(market, top[0], nowMinute, Infinity) : null
   };
 }
