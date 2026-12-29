@@ -97,6 +97,13 @@ export const FACTIONS: readonly Faction[] = [
 const BY_CREST = new Map<string, Faction>(FACTIONS.map((f) => [f.crest.toLowerCase(), f]));
 const BY_ID = new Map<FactionId, Faction>(FACTIONS.map((f) => [f.id, f]));
 
+/** A crest or the account symbol as a small picture (128 px, 2 KB) for the places that show it small; anything else stays as it is. */
+export function crestPicture(avatar: string): string {
+  const faction = factionFromAvatar(avatar);
+  const known = faction?.crest ?? (avatar.endsWith("/picture/accountsymbol.png") ? "/picture/accountsymbol.png" : null);
+  return known ? known.replace(/^\/picture\/(.+)\.png$/, "/picture/avatars/$1.webp") : avatar;
+}
+
 /** Avatar path -> faction, or null for the neutral account symbol / anything unknown. */
 export function factionFromAvatar(avatar: string | null | undefined): Faction | null {
   if (!avatar) return null;

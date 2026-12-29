@@ -19,6 +19,10 @@ coverage-card.png
 health-report.json
 .demo-rec
 
+# made from the daily data at the build (vite.flipper.ts, scripts/flipper-icons.mjs)
+public/data/flipper-*.json
+public/itemicons/deals/
+
 # daily price data: lives on the "data" branch, not on main (scripts/data-branch.mjs pull)
 /public/avg-profit-history.json
 /public/results-1.js

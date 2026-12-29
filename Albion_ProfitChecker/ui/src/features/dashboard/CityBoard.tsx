@@ -1,18 +1,15 @@
 // The six cities side by side, one of them open with its deals (or every deal in one list).
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
 import { Link } from "react-router-dom";
-import { assetUrl } from "@shared/assets/assets";
 import type { RegionId } from "@shared/region/regions";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { itemPath } from "../price-checker/ui/paths";
-import { useItemIndex } from "../price-checker/hooks/usePriceData";
-import { CITIES, dealIcon, percent, short, signed, silver, silverInPot, spareIcon, type City, type Deal, type Sort } from "./deals";
+import { CITIES, dealIcon, percent, short, signed, silver, silverInPot, spareIcons, type City, type Deal, type Sort } from "./deals";
 
 const BATCH = 60;
 /** on a phone the next cities come after the list, so it starts short */
 const PHONE_START = 10;
 
-const crestOf = (city: string) => assetUrl(`picture/crests-small/${city.toLowerCase().replace(/ /g, "-")}.png`);
+const crestOf = (city: string) => `/picture/crests-small/${city.toLowerCase().replace(/ /g, "-")}.webp`;
 /** The city's colour scale (flipper.css) and its crest, drawn in that colour. */
 const cityLook = (city: string) => ({ "data-city": city, style: { "--crest": `url("${crestOf(city)}")` } as CSSProperties });
 
@@ -20,15 +17,30 @@ export function Crest({ city }: { city: string }) {
   return <span className="fl-crest" aria-hidden="true" {...cityLook(city)} />;
 }
 
-/** The game's own picture; our T4 one when its server does not answer. */
+/** The item's picture, as large as this screen needs it for `size` CSS pixels. */
 export function DealIcon({ deal, size, eager }: { deal: Deal; size: number; eager?: boolean }) {
+  const large = size * (window.devicePixelRatio || 1) > 100;
+  const spares = spareIcons(deal.id, large);
   const onError = (event: SyntheticEvent<HTMLImageElement>) => {
     const img = event.currentTarget;
-    if (img.dataset.spare) return;
-    img.dataset.spare = "1";
-    img.src = spareIcon(deal.id);
+    const tried = Number(img.dataset.spare ?? (deal.picture ? -1 : 0)) + 1;
+    if (tried >= spares.length) return;
+    img.dataset.spare = String(tried);
+    img.src = spares[tried];
   };
-  return <img key={deal.id} className="fl-icon" src={dealIcon(deal.id, size)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" onError={onError} />;
+  return (
+    <img
+      key={deal.id}
+      className="fl-icon"
+      src={deal.picture ? dealIcon(deal.id, large) : spares[0]}
+      alt=""
+      width={size}
+      height={size}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      onError={onError}
+    />
+  );
 }
 
 const mainNumber = (deal: Deal, sort: Sort) => (sort === "percent" ? percent(deal.percent) : signed(deal.gain));
@@ -36,9 +48,9 @@ const sideNumber = (deal: Deal, sort: Sort) => (sort === "percent" ? signed(deal
 const pieces = (value: number) => (value < 10 ? value.toFixed(1) : silver(value));
 
 /** How many deals, and under it the silver they hold. */
-function Pot({ deals, all, explain }: { deals: Deal[]; all?: boolean; explain?: boolean }) {
+function Pot({ deals, all, explain, loading }: { deals: Deal[]; all?: boolean; explain?: boolean; loading: boolean }) {
   return (
-    <span className="fl-pot">
+    <span className={`fl-pot${loading ? " is-loading" : ""}`}>
       <span>{silver(deals.length)} deal{deals.length === 1 ? "" : "s"}</span>
       <strong>{short(silverInPot(deals))}</strong>
       <span className="fl-pot-note">
@@ -55,43 +67,41 @@ function Pot({ deals, all, explain }: { deals: Deal[]; all?: boolean; explain?: 
 }
 
 /** Everything about one deal, with the ways on from here. */
-export function DealDetail({ deal, region, onToast }: { deal: Deal; region: RegionId; onToast: (text: string) => void }) {
-  const { index } = useItemIndex();
-  const base = deal.id.split("@")[0];
-  const item = index?.items.find((entry) => entry.id === base);
-  const craft = new URLSearchParams({ item: base.replace(/^T\d+_/, ""), tier: deal.tier.slice(1), enchant: String(deal.enchant), sell: "bm", region });
+export function DealDetail({ deal, region, span, onToast }: { deal: Deal; region: RegionId; span: string; onToast: (text: string) => void }) {
+  const days = parseInt(span, 10) || 14;
+  const craft = new URLSearchParams({ item: deal.id.split("@")[0].replace(/^T\d+_/, ""), tier: deal.tier.slice(1), enchant: String(deal.enchant), sell: "bm", region });
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(item?.name ?? deal.name);
+      await navigator.clipboard.writeText(deal.fullName);
       onToast("Name copied");
     } catch {
       onToast("Copying is blocked in this browser");
     }
   };
-  const facts: [string, ReactNode][] = [
-    [`Buy in ${deal.city}`, silver(deal.buy)],
-    ["Black Market pays", silver(deal.sell)],
+  const facts: [string, string, string?][] = [
+    [`Buy in ${deal.city}`, silver(deal.buy), `The average price in ${deal.city} over the last ${days} days. Look at the live price in game before you buy.`],
+    ["Black Market pays", silver(deal.sell), `What the Black Market paid on average over the last ${days} days. Its price moves all day.`],
     ["Profit per item", signed(deal.gain)],
     ["Profit", percent(deal.percent)],
-    ["Sold a day", pieces(deal.sold)],
+    ["Sold a day", pieces(deal.sold), "Pieces of this item the Black Market buys a day, on average, from all players together."],
     ["Silver a day, if all are yours", short(deal.gain * deal.sold)]
   ];
   return (
     <div className="fl-detail">
       {deal.suspect ? <p className="fl-warn">This profit looks unrealistic. The Black Market price is probably not real, check it in game before you buy.</p> : null}
       <dl className="fl-facts">
-        {facts.map(([label, value]) => (
+        {facts.map(([label, value, tip]) => (
           <div key={label}>
-            <dt>{label}</dt>
+            <dt>{label}{tip ? <InfoTip label={`About ${label}`}>{tip}</InfoTip> : null}</dt>
             <dd>{value}</dd>
           </div>
         ))}
       </dl>
       <div className="fl-ways">
-        {item ? <Link to={itemPath(item, deal.enchant)}>Check the price</Link> : null}
+        {deal.page ? <Link to={deal.page}>Check the price</Link> : null}
         <Link to={`/crafting-calculator?${craft}`}>Craft it instead</Link>
         <button type="button" onClick={() => void copy()}>Copy name</button>
-        <span className="fl-id">{deal.id}, average of {parseInt(deal.span, 10) || 14} days</span>
+        <span className="fl-id">{deal.id}, average of {days} days</span>
       </div>
     </div>
   );
@@ -101,6 +111,9 @@ type ListProps = {
   deals: Deal[];
   sort: Sort;
   region: RegionId;
+  /** the days the prices are the average of: "14d" */
+  span: string;
+  loading: boolean;
   phone: boolean;
   /** the open deal's key */
   openKey: string | null;
@@ -113,16 +126,22 @@ type ListProps = {
 };
 
 const COLUMNS = (
-  <div key="columns" className="fl-cols" aria-hidden="true">
+  <div key="columns" className="fl-cols">
     <span>Item</span>
     <span>Buy</span>
     <span>Black Market</span>
-    <span>Sold a day</span>
-    <span>Profit</span>
+    <span>
+      Sold a day
+      <InfoTip label="About sold a day">Pieces the Black Market buys a day, on average, from all players together.</InfoTip>
+    </span>
+    <span>
+      Profit
+      <InfoTip label="About the profit">The Black Market&rsquo;s price minus the city&rsquo;s, per item, and what that is in percent of the city&rsquo;s price.</InfoTip>
+    </span>
   </div>
 );
 
-function DealList({ deals, sort, region, phone, openKey, onOpen, onToast, empty, withCity }: ListProps) {
+function DealList({ deals, sort, region, span, phone, openKey, onOpen, onToast, empty, withCity }: ListProps) {
   const start = phone ? PHONE_START : BATCH;
   const [count, setCount] = useState(start);
   const scroller = useRef<HTMLDivElement>(null);
@@ -153,7 +172,7 @@ function DealList({ deals, sort, region, phone, openKey, onOpen, onToast, empty,
         const row = (
           <article key={deal.key} className={`fl-deal${best ? " is-best" : ""}${open ? " is-open" : ""}${deal.suspect ? " is-suspect" : ""}`}>
             <button type="button" className="fl-row" aria-expanded={open} onClick={() => onOpen(open ? null : deal)}>
-              <DealIcon deal={deal} size={place === 0 ? 217 : 100} eager={place < 10} />
+              <DealIcon deal={deal} size={best ? 116 : 46} eager={place < 8} />
               <span className="fl-what">
                 <span className="fl-name">
                   <span>{deal.name}</span>
@@ -174,7 +193,7 @@ function DealList({ deals, sort, region, phone, openKey, onOpen, onToast, empty,
                 <small>{sideNumber(deal, sort)}</small>
               </span>
             </button>
-            {open ? <DealDetail deal={deal} region={region} onToast={onToast} /> : null}
+            {open ? <DealDetail deal={deal} region={region} span={span} onToast={onToast} /> : null}
           </article>
         );
         // the columns' names come under the best deal, which has no columns
@@ -191,12 +210,14 @@ function DealList({ deals, sort, region, phone, openKey, onOpen, onToast, empty,
 type BoardProps = Omit<ListProps, "deals" | "withCity"> & {
   /** every deal that passes the filters, in order */
   deals: Deal[];
-  /** the open city, null: all in one list */
+  /** the cities side by side, else every deal in one list */
+  byCity: boolean;
+  /** the open city, if one is */
   city: City | null;
-  onCity: (city: City) => void;
+  onCity: (city: City | null) => void;
 };
 
-export function CityBoard({ deals, city, onCity, ...list }: BoardProps) {
+export function CityBoard({ deals, byCity: split, city, onCity, ...list }: BoardProps) {
   const board = useRef<HTMLDivElement>(null);
   const picked = useRef(false);
   const byCity = useMemo(() => new Map(CITIES.map((name) => [name, deals.filter((deal) => deal.city === name)])), [deals]);
@@ -206,15 +227,16 @@ export function CityBoard({ deals, city, onCity, ...list }: BoardProps) {
     if (!picked.current) return;
     picked.current = false;
     if (list.phone) board.current?.querySelector(".fl-city.is-open")?.scrollIntoView({ block: "start" });
+    board.current?.querySelector<HTMLElement>(".fl-name-btn")?.focus({ preventScroll: true });
   }, [city, list.phone]);
 
-  if (!city) {
+  if (!split) {
     return (
       <div className="fl-board is-flat">
         <section className="fl-city is-open" aria-label="All cities">
           <header className="fl-head">
             <h2>All cities</h2>
-            <Pot deals={deals} all explain />
+            <Pot deals={deals} all explain loading={list.loading} />
           </header>
           <DealList deals={deals} withCity {...list} />
         </section>
@@ -230,9 +252,14 @@ export function CityBoard({ deals, city, onCity, ...list }: BoardProps) {
           return (
             <section key={name} className="fl-city is-open" aria-label={name} {...cityLook(name)}>
               <header className="fl-head">
-                <span className="fl-crest" aria-hidden="true" />
-                <h2>{name}</h2>
-                <Pot deals={own} explain />
+                <button type="button" className="fl-name-btn" aria-expanded="true" title={`Close ${name}`} onClick={() => onCity(null)}>
+                  <span className="fl-crest" aria-hidden="true" />
+                  <h2>{name}</h2>
+                </button>
+                <Pot deals={own} explain loading={list.loading} />
+                <button type="button" className="fl-close" aria-label={`Close ${name}`} onClick={() => onCity(null)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
               </header>
               <DealList key={name} deals={own} {...list} />
             </section>
@@ -243,6 +270,7 @@ export function CityBoard({ deals, city, onCity, ...list }: BoardProps) {
             <button
               type="button"
               className="fl-shut"
+              aria-expanded="false"
               onClick={() => {
                 picked.current = true;
                 onCity(name);
@@ -250,10 +278,10 @@ export function CityBoard({ deals, city, onCity, ...list }: BoardProps) {
             >
               <span className="fl-crest" aria-hidden="true" />
               <b>{name}</b>
-              <Pot deals={own} />
+              <Pot deals={own} loading={list.loading} />
               {best ? (
                 <span className="fl-top">
-                  <DealIcon deal={best} size={217} eager />
+                  <DealIcon deal={best} size={list.phone ? 42 : 96} eager />
                   <strong>{mainNumber(best, list.sort)}</strong>
                   <small>{best.name}</small>
                 </span>

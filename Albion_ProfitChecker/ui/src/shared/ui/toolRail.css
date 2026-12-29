@@ -1,6 +1,7 @@
 /* The side rail (ToolRail.tsx). Closed: a strip of icons. Under the pointer, or when the keyboard is in
-   it: open over the page, the names slide in. Pinned (from 1440px): open beside the page. Its width is
-   --rail-w, which the page keeps free. Phones (768px and down) have no rail but MobileNavBurger. */
+   it: open over the page, the names slide in. Pinned (from 1440px): open beside the page. Closed or
+   pinned it has no ground of its own: the page's runs through under it. Open over the page it stands on
+   --rail-ground. Its width is --rail-w, which the page keeps free. Phones (768px and down) have no rail but MobileNavBurger. */
 
 .tool-rail {
   display: none;
@@ -32,14 +33,51 @@
     box-sizing: border-box;
     width: 64px;
     overflow: hidden;
-    background: #080a0e;
-    border-right: 1px solid rgba(255, 255, 255, 0.07);
     font: 500 14px/1 Inter, system-ui, sans-serif;
     transition: width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.24s ease;
   }
   .tool-rail *,
   .tool-rail *::before {
     box-sizing: border-box;
+  }
+
+  /* its ground, only while it lies over the page */
+  .tool-rail::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--rail-ground, #0b0e13);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .tool-rail.is-open::before,
+  .tool-rail:has(:focus-visible)::before {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .tool-rail:hover::before {
+      opacity: 1;
+      transition-delay: 0.07s;
+    }
+  }
+  .rail-pinned .tool-rail::before {
+    opacity: 0 !important;
+  }
+  /* what scrolls under the header fades out over the whole width (toolNav.css) */
+  .tool-rail::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 98px;
+    background: linear-gradient(180deg, #05080b 55%, rgba(5, 8, 11, 0.72) 76%, transparent);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .is-scrolled .tool-rail::after {
+    opacity: 1;
   }
 
   /* ---------- open ---------- */

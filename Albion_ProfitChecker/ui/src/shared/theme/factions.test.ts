@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FACTIONS, factionById, factionFromAvatar } from "./factions";
+import { existsSync } from "node:fs";
+import { FACTIONS, crestPicture, factionById, factionFromAvatar } from "./factions";
 
 describe("factions", () => {
   it("covers the six royal cities, each with its own accent", () => {
@@ -16,6 +17,15 @@ describe("factions", () => {
 
   it("matches an avatar stored as an absolute url", () => {
     expect(factionFromAvatar("https://example.com/picture/Carleon.png")?.id).toBe("caerleon");
+  });
+
+  it("has a small picture of every crest and of the account symbol", () => {
+    for (const avatar of [...FACTIONS.map((faction) => faction.crest), "/picture/accountsymbol.png"]) {
+      const small = crestPicture(avatar);
+      expect(small).toMatch(/\.webp$/);
+      expect(existsSync(`public${small}`), small).toBe(true);
+    }
+    expect(crestPicture("/picture/other.png")).toBe("/picture/other.png");
   });
 
   it("treats the neutral account symbol as no faction", () => {

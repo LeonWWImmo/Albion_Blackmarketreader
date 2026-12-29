@@ -423,7 +423,7 @@ export const TOOL_SCENES = {
   dashboard: {
     async open(p) {
       await p.goto(`${BASE}/dashboard`, { waitUntil: "domcontentloaded" });
-      await p.locator(".fl-deal").first().waitFor({ timeout: 60000 });
+      await p.locator(".fl-shut .fl-top").first().waitFor({ timeout: 60000 });
       await tidy(p);
       await soft("ok", () => p.click('button:has-text("OK")', { timeout: 2000 }));
       await wait(p, 1500);
@@ -442,11 +442,13 @@ export const TOOL_SCENES = {
         await soft("range", () => glide(p, pick("Range", "6M")));
         await wait(p, 1800);
         await p.keyboard.press("Escape");
-        await caption(p, "Filter what you want", "A tier, a minimum profit %, a top price you can pay");
+        await caption(p, "Filter what you want", "One tier or several, a minimum profit %, a top price you can pay");
         await glide(p, pick("Tier", "T5"));
+        await wait(p, 500);
+        await glide(p, pick("Tier", "T6"));
         await wait(p, 900);
-        await typeInto(p, p.getByLabel("Min profit"), "40", 160);
-        await typeInto(p, p.getByLabel("Max cost"), "50000", 140);
+        await typeInto(p, p.getByRole("textbox", { name: /Min profit/ }), "40", 160);
+        await typeInto(p, p.getByRole("textbox", { name: /Max cost/ }), "50000", 140);
         await wait(p, 1500);
         const deal = p.locator(".fl-deal").nth(1);
         await caption(p, "Buy here", "What the item costs in the city");

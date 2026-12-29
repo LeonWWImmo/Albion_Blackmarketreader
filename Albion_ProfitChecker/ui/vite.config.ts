@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
+import { flipper } from "./vite.flipper";
 import { guideLinks } from "./vite.guideLinks";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
@@ -312,7 +313,7 @@ function devApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), devApi(), guideLinks()],
+  plugins: [react(), devApi(), guideLinks(), flipper()],
   resolve: {
     alias: {
       "@shared": path.resolve(rootDir, "src/shared")

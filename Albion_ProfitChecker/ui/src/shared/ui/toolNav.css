@@ -209,6 +209,13 @@ body.with-rail .bm-header {
   font-size: 17px;
   color: var(--ink);
 }
+.bm-pill-globe {
+  display: block;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: var(--ink, rgb(var(--fx-accent-rgb, 92, 240, 200)));
+}
 .with-rail .region-word {
   display: none;
 }

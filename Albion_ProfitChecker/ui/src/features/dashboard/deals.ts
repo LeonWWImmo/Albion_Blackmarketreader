@@ -1,11 +1,10 @@
-// The Blackmarket Flipper's numbers: reading the daily deals, filters, order, what lies in the pot and
+// The Blackmarket Flipper's numbers: reading the packed deals, filters, order, what lies in the pot and
 // the average profit per day. No React here (deals.test.ts).
-import { baseName } from "@shared/albion/itemNames";
 import { itemIcon } from "@shared/assets/assets";
-import { blackMarketResultsFiles, type RegionId } from "@shared/region/regions";
+import type { RegionId } from "@shared/region/regions";
+import { CITIES, TIER_NAMES, type City, type Packed, type PackedDays, type PackedRow } from "./pack";
 
-export const CITIES = ["Lymhurst", "Martlock", "Fort Sterling", "Thetford", "Bridgewatch", "Caerleon"] as const;
-export type City = (typeof CITIES)[number];
+export { CITIES, type City };
 export type Sort = "silver" | "percent" | "sold";
 export const TIERS = ["T4", "T5", "T6", "T7", "T8"] as const;
 export const RANGES = { "1W": 7, "1M": 30, "6M": 180, "1Y": 365 } as const;
@@ -14,12 +13,15 @@ export type Range = keyof typeof RANGES;
 export type Deal = {
   key: string;
   id: string;
+  /** without the tier: "Prowling Staff" */
   name: string;
+  /** as the game writes it: "Elder's Prowling Staff" */
+  fullName: string;
   tier: string;
   enchant: number;
   /** "8.2" */
   level: string;
-  city: string;
+  city: City;
   buy: number;
   sell: number;
   /** silver per item */
@@ -27,85 +29,87 @@ export type Deal = {
   percent: number;
   /** pieces the Black Market buys a day, on average */
   sold: number;
-  /** the days the average is from, e.g. "14d" */
-  span: string;
+  /** its page in the Price Checker, null when it has none */
+  page: string | null;
+  /** we have a small picture of it (scripts/flipper-icons.mjs) */
+  picture: boolean;
   /** the Black Market price is 20 times the city's or more: probably not real */
   suspect: boolean;
 };
 
 export type Filters = {
   search: string;
-  /** "ALL" or "T4" to "T8" */
-  tier: string;
+  /** "T4" to "T8", several at once; none: all */
+  tiers: string[];
   minPercent: number;
   maxCost: number | null;
   minSold: number;
 };
 
 const lower = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
-/** "BAG" and "CAPE" have no name of their own in the list: written like the others. */
-const itemName = (id: string) => {
-  const name = baseName(id);
-  return /[a-z]/.test(name) ? name : name.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
-};
-const cityKey = (value: string) => lower(value).replace(/\./g, "");
 
-/** A row of public/results-*.js: [city, id, city price, Black Market price, sold a day, profit %, span]. */
-export function toDeal(row: unknown): Deal | null {
-  if (!Array.isArray(row)) return null;
-  const [rawCity, rawId, lym, bm, sold, profit, span] = row;
-  const id = String(rawId || "").trim();
-  const city = CITIES.find((name) => cityKey(name) === cityKey(String(rawCity || ""))) ?? String(rawCity || "").trim();
-  if (!city || !id) return null;
-  const buy = Number(lym) || 0;
-  const sell = Number(bm) || 0;
-  const tier = id.match(/^T\d+/)?.[0] ?? "";
-  const enchant = Number(id.match(/@([0-4])/)?.[1] ?? 0);
-  return {
-    key: `${city}|${id}`,
-    id,
-    name: itemName(id),
-    tier,
-    enchant,
-    level: `${tier.slice(1) || "?"}.${enchant}`,
-    city,
-    buy,
-    sell,
-    gain: sell - buy,
-    percent: Number(profit) || 0,
-    sold: Number(sold) || 0,
-    span: String(span || "14d"),
-    suspect: buy > 0 && sell >= 20 * buy
-  };
-}
-
-/** The deals of one file's text ("window.results = [...]"). */
-export function parseDeals(text: string): Deal[] {
-  const start = text.indexOf("[");
-  const end = text.lastIndexOf("]");
-  if (start < 0 || end <= start) return [];
-  const rows = JSON.parse(text.slice(start, end + 1)) as unknown[];
-  return rows.map(toDeal).filter((deal): deal is Deal => deal !== null);
-}
-
-/** The deals of a server. A missing file is skipped; no file at all is an error. */
-export async function loadDeals(region: RegionId): Promise<Deal[]> {
-  const parts = await Promise.all(
-    blackMarketResultsFiles(region).map(async (file) => {
-      try {
-        const response = await fetch(`/${file}`);
-        return response.ok ? parseDeals(await response.text()) : null;
-      } catch {
-        return null;
-      }
+/** The deals of a packed file (pack.ts). */
+export function unpack({ kinds, bare }: Pick<Packed, "kinds" | "bare">): Deal[] {
+  const without = new Set(bare);
+  return Object.entries(kinds).flatMap(([kind, [name, slug, ...rows]]) =>
+    (rows as PackedRow[]).flatMap(([level, sell, sold, ...places]) => {
+      const tier = Math.floor(level / 10);
+      const enchant = level % 10;
+      const id = `T${tier}_${kind}${enchant ? `@${enchant}` : ""}`;
+      const tierName = TIER_NAMES[tier] ?? "";
+      const page = slug && `/prices/${tierName.toLowerCase().replace("'", "")}-${slug}${enchant ? `?e=${enchant}` : ""}`;
+      return Array.from({ length: places.length / 2 }, (_, i): Deal => {
+        const city = CITIES[places[2 * i]];
+        const buy = places[2 * i + 1];
+        return {
+          key: `${city}|${id}`,
+          id,
+          name,
+          fullName: `${tierName} ${name}`.trim(),
+          tier: `T${tier}`,
+          enchant,
+          level: `${tier}.${enchant}`,
+          city,
+          buy,
+          sell,
+          gain: sell - buy,
+          percent: buy > 0 ? (sell / buy - 1) * 100 : 0,
+          sold,
+          page: page || null,
+          picture: !without.has(id),
+          suspect: buy > 0 && sell >= 20 * buy
+        };
+      });
     })
   );
-  if (parts.every((part) => part === null)) throw new Error("no deals");
-  // an item can be in both files
-  const byKey = new Map<string, Deal>();
-  for (const deal of parts.flatMap((part) => part ?? [])) if (!byKey.has(deal.key)) byKey.set(deal.key, deal);
-  return [...byKey.values()];
 }
+
+declare global {
+  interface Window {
+    /** the data the HTML asked for before any code was here (vite.flipperData.ts) */
+    __flipper?: { region: string; data: Promise<Packed> };
+  }
+}
+
+async function getJson<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return (await response.json()) as T;
+}
+
+export type Today = Omit<Packed, "kinds" | "bare"> & { deals: Deal[] };
+
+/** A server's deals of the day. */
+export async function loadToday(region: RegionId): Promise<Today> {
+  const url = `/data/flipper-${region}.json`;
+  const early = window.__flipper;
+  delete window.__flipper;
+  const packed = await (early?.region === region ? early.data.catch(() => getJson<Packed>(url)) : getJson<Packed>(url));
+  return { at: packed.at, span: packed.span, days: packed.days, deals: unpack(packed) };
+}
+
+/** A year of average profits, for the chart. */
+export const loadYear = (region: RegionId) => getJson<PackedDays>(`/data/flipper-days-${region}.json`);
 
 /** What a player types into a number field: "100.000", "100,000", "1,5" (null: empty or no number). */
 export function parseAmount(raw: string): number | null {
@@ -115,11 +119,11 @@ export function parseAmount(raw: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-export function filterDeals(deals: Deal[], { search, tier, minPercent, maxCost, minSold }: Filters): Deal[] {
+export function filterDeals(deals: Deal[], { search, tiers, minPercent, maxCost, minSold }: Filters): Deal[] {
   const kept = deals.filter(
     (deal) =>
       deal.percent >= minPercent &&
-      (tier === "ALL" || deal.tier === tier) &&
+      (!tiers.length || tiers.includes(deal.tier)) &&
       (maxCost === null || (deal.buy > 0 && deal.buy <= maxCost)) &&
       deal.sold >= minSold
   );
@@ -155,31 +159,31 @@ export function silverInPot(deals: Deal[]): number {
   return [...best.values()].reduce((sum, value) => sum + value, 0);
 }
 
-export type History = Record<string, Record<string, { date: string; avg: number }[]>>;
 export type ProfitDay = { date: string; value: number; day: number };
 
 /**
- * The average profit per day of a range. Days without data are left out, and so are broken ones: a
- * single fake price can lift a day's average to thousands of percent, many times a usual day.
+ * The average profit per day of a range, which ends with the last day there is. Days without data are
+ * left out, and so are broken ones: a single fake price can lift a day's average to thousands of
+ * percent, many times a usual day.
  */
-export function profitDays(history: History | null, region: RegionId, city: City | null, range: Range, today = new Date()): ProfitDay[] {
-  const block = history?.[region];
-  const byDate = new Map(((city && block?.[city]) || block?.ALL || []).map(({ date, avg }) => [date, Number(avg)]));
+export function profitDays({ to, avg }: PackedDays, city: City | null, range: Range): ProfitDay[] {
+  const list = (city && avg[city]) || avg.ALL || [];
   const days = RANGES[range];
-  const out: ProfitDay[] = [];
-  for (let day = 0; day < days; day += 1) {
-    const date = new Date(today.getTime() - (days - 1 - day) * 86_400_000).toISOString().slice(0, 10);
-    const value = byDate.get(date);
-    if (value && value > 0) out.push({ date, value, day });
-  }
+  const out = list.slice(-days).flatMap((value, i, part) => {
+    const back = part.length - 1 - i;
+    return value ? [{ date: new Date(Date.parse(to) - back * 86_400_000).toISOString().slice(0, 10), value, day: days - 1 - back }] : [];
+  });
   const usual = out.map((entry) => entry.value).sort((a, b) => a - b)[Math.floor((out.length - 1) / 2)];
   return out.filter((entry) => entry.value <= 3 * usual);
 }
 
-/** The game's picture of exactly this item (tier frame and enchantment glow). */
-export const dealIcon = (id: string, size: number) => `https://render.albiononline.com/v1/item/${id}.png?size=${size}`;
-/** Our own picture, one per kind of item: for when the game's picture server does not answer. */
-export const spareIcon = (id: string) => itemIcon(`T4_${id.split("@")[0].replace(/^T\d+_/, "")}`);
+/** The picture of exactly this item, small (96 px) or large (217 px), made at the build (scripts/flipper-icons.mjs). */
+export const dealIcon = (id: string, large: boolean) => `/itemicons/deals/${id}${large ? "-l" : ""}.avif`;
+/** What to try when a picture does not load: the game's own, then ours of the same kind of item. */
+export const spareIcons = (id: string, large: boolean) => [
+  `https://render.albiononline.com/v1/item/${id}.png?size=${large ? 217 : 100}`,
+  itemIcon(`T4_${id.split("@")[0].replace(/^T\d+_/, "")}`)
+];
 
 export const silver = (value: number) => Math.round(value).toLocaleString("de-DE");
 export const signed = (value: number) => `${value >= 0 ? "+" : ""}${silver(value)}`;

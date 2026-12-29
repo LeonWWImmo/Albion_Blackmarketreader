@@ -98,7 +98,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
     <aside ref={rail} className={`tool-rail${open ? " is-open" : ""}`}>
       <Link className="tool-rail-home" to="/" reloadDocument={leavesDashboard(pathname)} aria-label="Blackmarket Reader, home">
         <span className="tool-rail-icon">
-          <img src="/apple-touch-icon.png" alt="" width={36} height={36} />
+          <img src="/picture/rail-logo.webp" alt="" width={36} height={36} />
         </span>
         <span className="tool-rail-label">Blackmarket Reader</span>
       </Link>

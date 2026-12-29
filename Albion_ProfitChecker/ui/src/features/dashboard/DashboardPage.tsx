@@ -1,25 +1,36 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
+import type { AuthService } from "@shared/auth/authService";
+import { buildGuestProfile, enterGuest, exitGuest, isGuest } from "@shared/auth/guestMode";
+import { ToolGuideLink } from "@shared/content/ToolGuideLink";
+import { PHONE_QUERY, useMediaQuery } from "@shared/hooks/useMediaQuery";
+import { useSessionState } from "@shared/hooks/useSessionState";
 import { parseRegion, type RegionId } from "@shared/region/regions";
-import { createAuthService, RegionService, assetUrl, MobileNavBurger, useSessionState, isGuest, buildGuestProfile, enterGuest, exitGuest, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, BottomSheet, useMediaQuery, PHONE_QUERY, RegionPicker, needsRegionChoice, useFestivities } from "@shared/index";
-import type { AuthService } from "@shared/index";
+import { RegionService } from "@shared/region/regionService";
+import { crestPicture } from "@shared/theme/factions";
+import { hasChosenFaction, markFactionChosen, useFactionTheme } from "@shared/theme/useFactionTheme";
 import { formatUpdated } from "@shared/time/lastUpdated";
+import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
+import { BottomSheet } from "@shared/ui/BottomSheet";
+import { CommunityTile } from "@shared/ui/CommunityTile";
+import { exitGuestToLogin } from "@shared/ui/GuestSignInLink";
+import { MobileNavBurger } from "@shared/ui/MobileNavBurger";
+import { RegionButton } from "@shared/ui/RegionButton";
+import { ToolSearch } from "@shared/ui/ToolSearch";
+import { ToolTitle } from "@shared/ui/ToolTitle";
+import { needsRegionChoice } from "@shared/region/regionChoice";
 import { useSeo } from "../../shared/seo/useSeo";
 import "./dashboard.css";
 import "./flipper.css";
 import { CityBoard, Crest, DealDetail, DealIcon } from "./CityBoard";
 import { AverageProfit, FlipperBar, type FilterText } from "./FlipperBar";
-import { filterDeals, loadDeals, parseAmount, profitDays, sortDeals, type City, type Deal, type History, type Range, type Sort } from "./deals";
-import { ToolGuideLink } from "@shared/content/ToolGuideLink";
-import { RegionSwitch } from "@shared/ui/RegionSwitch";
-import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
-import { PriceCoverage } from "@shared/account/PriceCoverage";
-import { PremiumSection } from "@shared/premium/PremiumSection";
-import { RegionButton } from "@shared/ui/RegionButton";
-import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
-import { ToolSearch } from "@shared/ui/ToolSearch";
-import { ToolTitle } from "@shared/ui/ToolTitle";
-import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
-import { AccountSecurity } from "@shared/account/AccountSecurity";
+import { filterDeals, loadToday, parseAmount, sortDeals, type City, type Deal, type Sort, type Today } from "./deals";
+
+// what most visits never open is loaded when it is opened
+const AccountPanel = lazy(() => import("./AccountPanel").then((m) => ({ default: m.AccountPanel })));
+const RegionPicker = lazy(() => import("@shared/ui/RegionPicker").then((m) => ({ default: m.RegionPicker })));
+const RegionSwitchDialog = lazy(() => import("@shared/ui/RegionSwitchDialog").then((m) => ({ default: m.RegionSwitchDialog })));
+const StylePicker = lazy(() => import("@shared/theme/StylePicker").then((m) => ({ default: m.StylePicker })));
 
 type Region = RegionId;
 
@@ -39,67 +50,60 @@ declare global {
   }
 }
 
-const allowedAvatars = [
-  "/picture/accountsymbol.png",
-  "/picture/Bridgewatch.png",
-  "/picture/Carleon.png",
-  "/picture/Martlockwappen.png",
-  "/picture/Lymhurstwappen.png",
-  "/picture/Thefortwappen.png",
-  "/picture/Fortsterlingwappen.png"
-];
-
 function readStoredRegion(): Region | null {
   return parseRegion(localStorage.getItem("region"));
 }
 
-async function loadHistory(): Promise<History | null> {
+/** Whether this browser holds a sign-in, or comes back from one: only then the sign-in code is needed. */
+function mayBeSignedIn(): boolean {
   try {
-    const response = await fetch("/avg-profit-history.json");
-    return response.ok ? ((await response.json()) as History) : null;
+    return Object.keys(localStorage).some((key) => /^sb-.+-auth-token/.test(key)) || /[#&?](access_token|code|error_description)=/.test(location.hash + location.search);
   } catch {
-    return null;
+    return false;
   }
 }
 
-const NO_FILTER: FilterText = { tier: "ALL", minPercent: "", maxCost: "", minSold: "" };
+/** Who is here, from this browser alone: the page is there at once, a sign-in is checked behind it. */
+function firstUser(): UserState {
+  if (!mayBeSignedIn()) enterGuest();
+  const guest = buildGuestProfile();
+  return { id: guest.id, email: null, avatar: sanitizeAvatarUrl(guest.avatar), region: readStoredRegion() };
+}
+
+const NO_DEALS: Deal[] = [];
+const NO_FILTER: FilterText = { tiers: [], minPercent: "", maxCost: "", minSold: "" };
 
 export function DashboardPage() {
   const TOAST_HIDE_MS = 4000;
   const TOAST_CLEAR_MS = 4500;
   const [authService, setAuthService] = useState<AuthService | null>(null);
   const [regionService, setRegionService] = useState<RegionService | null>(null);
-  const [user, setUser] = useState<UserState | null>(null);
+  const [user, setUser] = useState<UserState>(firstUser);
   // Faction colours follow the account crest; the picker only asks once.
-  useFactionTheme(user?.avatar ?? null);
-  const [showStylePicker, setShowStylePicker] = useState(false);
-  useEffect(() => {
-    if (user && !hasChosenFaction()) setShowStylePicker(true);
-  }, [user]);
+  useFactionTheme(user.avatar);
+  const [showStylePicker, setShowStylePicker] = useState(() => !hasChosenFaction());
 
-  const [region, setRegion] = useState<Region>("us");
-  const [dataUpdatedIso, setDataUpdatedIso] = useState<string | null>(null);
-  const [city, setCity] = useSessionState<City | null>("flip:city", null);
-  const [byCity, setByCity] = useSessionState("flip:byCity", true);
+  const [region, setRegion] = useState<Region>(() => readStoredRegion() ?? "us");
+  // Every visit starts with all cities closed.
+  const [city, setCity] = useState<City | null>(null);
+  const [byCity, setByCity] = useState(true);
   const [sort, setSort] = useSessionState<Sort>("flip:sort", "silver");
-  const [filters, setFilters] = useSessionState<FilterText>("flip:filters", NO_FILTER);
+  const [filters, setFilters] = useSessionState<FilterText>("flip:filter", NO_FILTER);
   const [searchTerm, setSearchTerm] = useSessionState("dash:searchTerm", "");
-  const [range, setRange] = useSessionState<Range>("flip:range", "1M");
-  const [loading, setLoading] = useState(true);
-  const [deals, setDeals] = useState<Deal[]>([]);
-  const [history, setHistory] = useState<History | null>(null);
+  const [today, setToday] = useState<(Today & { region: Region }) | null>(null);
+  const [failed, setFailed] = useState(false);
   // A click opens a deal in its row; on a phone in a sheet, which keeps it while it slides away.
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const festivities = useFestivities(region);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [sheetDeal, setSheetDeal] = useState<Deal | null>(null);
   const [showRegionModal, setShowRegionModal] = useState(false);
   const [showRegionSwitch, setShowRegionSwitch] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
+  const [accountSeen, setAccountSeen] = useState(false);
+  const closeAccount = useCallback(() => setShowAccount(false), []);
   const [toastText, setToastText] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
-  const accountPanelRef = useRef<HTMLDivElement | null>(null);
-  const accountBtnRef = useRef<HTMLButtonElement | null>(null);
+  const accountBtnRef = useRef<HTMLButtonElement>(null);
   const profileChannelRef = useRef<BroadcastChannel | null>(null);
   const toastHideTimerRef = useRef<number | null>(null);
   const toastClearTimerRef = useRef<number | null>(null);
@@ -157,45 +161,23 @@ export function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (showAccount) {
-      document.body.classList.add("panel-open");
-    } else {
-      document.body.classList.remove("panel-open");
-    }
-    return () => {
-      document.body.classList.remove("panel-open");
-    };
-  }, [showAccount]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setShowAccount(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
-
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      if (!showAccount) return;
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (accountPanelRef.current?.contains(target)) return;
-      if (accountBtnRef.current?.contains(target)) return;
-      setShowAccount(false);
-    };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, [showAccount]);
-
-  useEffect(() => {
-    const cfg = window.env;
-    if (!cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) return;
-    const auth = createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY });
     const regionSync = new RegionService("us");
-    setAuthService(auth);
     setRegionService(regionSync);
     return () => regionSync.destroy();
+  }, []);
+
+  // The sign-in code is large and only for those who have an account here.
+  useEffect(() => {
+    const cfg = window.env;
+    if (!mayBeSignedIn() || !cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) {
+      enterGuest();
+      if (needsRegionChoice(null)) setShowRegionModal(true);
+      return;
+    }
+    const config = { supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY };
+    let here = true;
+    import("@shared/auth/authService").then(({ createAuthService }) => here && setAuthService(createAuthService(config))).catch(() => undefined);
+    return () => { here = false; };
   }, []);
 
   useEffect(() => {
@@ -268,7 +250,7 @@ export function DashboardPage() {
     const applyAvatar = (raw: string) => {
       const safe = sanitizeAvatarUrl(raw);
       localStorage.setItem("avatar", safe);
-      setUser((prev) => (prev ? { ...prev, avatar: safe } : prev));
+      setUser((prev) => ({ ...prev, avatar: safe }));
     };
 
     const onStorage = (event: StorageEvent) => {
@@ -292,28 +274,25 @@ export function DashboardPage() {
     };
   }, []);
 
-  const signedIn = Boolean(user);
   useEffect(() => {
-    if (!signedIn) return;
     let current = true;
-    setLoading(true);
-    loadDeals(region)
-      .then((loaded) => current && setDeals(loaded))
+    setFailed(false);
+    loadToday(region)
+      .then((loaded) => current && setToday({ ...loaded, region }))
       .catch(() => {
         if (!current) return;
-        setDeals([]);
+        setToday(null);
+        setFailed(true);
         showToast("Loading failed. Please try again.");
-      })
-      .finally(() => current && setLoading(false));
+      });
     return () => { current = false; };
-  }, [signedIn, region, showToast]);
-  useEffect(() => {
-    void loadHistory().then(setHistory);
-  }, []);
+  }, [region, showToast]);
+  const deals = today?.deals ?? NO_DEALS;
+  const loading = !failed && today?.region !== region;
 
   const passing = useMemo(
     () => ({
-      tier: filters.tier,
+      tiers: filters.tiers,
       minPercent: Math.max(0, parseAmount(filters.minPercent) ?? 0),
       maxCost: parseAmount(filters.maxCost) || null,
       minSold: Math.max(0, parseAmount(filters.minSold) ?? 0)
@@ -325,55 +304,37 @@ export function DashboardPage() {
     [deals, passing]
   );
   const shown = useMemo(() => sortDeals(filterDeals(deals, { ...passing, search: searchTerm }), sort), [deals, passing, searchTerm, sort]);
-  const filtered = Boolean(searchTerm.trim()) || (Object.keys(NO_FILTER) as (keyof FilterText)[]).some((key) => filters[key] !== NO_FILTER[key]);
+  const filtered = Boolean(searchTerm.trim()) || (Object.keys(NO_FILTER) as (keyof FilterText)[]).some((key) => filters[key].length > 0);
   const resetFilters = () => {
     setFilters(NO_FILTER);
     setSearchTerm("");
   };
 
-  // The first visit opens the city with the best deal.
-  const topCity = shown[0]?.city as City | undefined;
+  const openCity = byCity ? city : null;
+  // the open city colours the ground of the whole page, under the rail too (flipper.css)
   useEffect(() => {
-    if (!city && topCity) setCity(topCity);
-  }, [city, topCity, setCity]);
-  const openCity = byCity ? city ?? topCity ?? "Lymhurst" : null;
-  const days = useMemo(() => profitDays(history, region, openCity, range), [history, region, openCity, range]);
+    if (!openCity) return;
+    document.body.dataset.city = openCity;
+    return () => { delete document.body.dataset.city; };
+  }, [openCity]);
 
   function onDeal(deal: Deal | null) {
     setOpenKey(deal?.key ?? null);
     if (deal) setSheetDeal(deal);
   }
 
-  // Real merge-workflow timestamp for the active region (bm-crafter-{region}.json generatedAt).
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/data/bm-crafter-${region}.json`);
-        const payload = res.ok ? await res.json() : null;
-        if (cancelled) return;
-        setDataUpdatedIso(payload && typeof payload.generatedAt === "string" ? payload.generatedAt : null);
-      } catch {
-        if (!cancelled) setDataUpdatedIso(null);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [region]);
-
-  const stamp = useMemo(() => formatUpdated(dataUpdatedIso), [dataUpdatedIso]);
+  const stamp = useMemo(() => formatUpdated(today?.at ?? null), [today]);
 
   async function onRegionConfirm(next: Region) {
-    if (!authService) return;
-    regionService?.setRegion(next);
-    await authService.updateUserMetadata({ region: next }).catch(() => undefined);
-    setUser((prev) => (prev ? { ...prev, region: next } : prev));
     setShowRegionModal(false);
+    regionService?.setRegion(next);
+    await authService?.updateUserMetadata({ region: next }).catch(() => undefined);
+    setUser((prev) => ({ ...prev, region: next }));
   }
 
   async function onAvatarChange(next: string) {
-    if (!authService || !user) return;
     const normalized = sanitizeAvatarUrl(next);
-    await authService.updateUserMetadata({ avatar: normalized }).catch(() => undefined);
+    if (!isGuest()) await authService?.updateUserMetadata({ avatar: normalized }).catch(() => undefined);
     localStorage.setItem("avatar", normalized);
     profileChannelRef.current?.postMessage({ type: "avatar", value: normalized });
     setUser({ ...user, avatar: normalized });
@@ -387,50 +348,37 @@ export function DashboardPage() {
     }
     if (!authService) return;
     await authService.signOut().catch(() => undefined);
-    setUser(null);
     setShowAccount(false);
     showToast("Logged out");
     window.location.href = "/login?next=%2Fdashboard";
   }
 
-
   async function onRegionSave(next: Region) {
     regionService?.setRegion(next);
-    setUser((prev) => (prev ? { ...prev, region: next } : prev));
-    if (!authService) return;
+    setUser((prev) => ({ ...prev, region: next }));
+    if (!authService || isGuest()) return;
     await authService.updateUserMetadata({ region: next }).catch(() => undefined);
-  }
-
-  if (!user) {
-    return (
-      <div className="dashboard dash-page">
-        <div className="static-bg" />
-        <div className="loading-overlay" style={{ display: "flex" }}>
-          <div className="loading-spinner" />
-          <div className="loading-text">Checking session...</div>
-        </div>
-      </div>
-    );
   }
 
   return (
     <div className="dashboard dash-page">
       <div className="static-bg" />
+      <div className="fl-glow" />
       {toastText ? <div id="toast" className={`toast ${toastVisible ? "visible" : ""}`}>{toastText}</div> : null}
-      <div className="loading-overlay" style={{ display: loading ? "flex" : "none" }}>
-        <div className="loading-spinner" />
-        <div className="loading-text">Loading data...</div>
-      </div>
-      {showRegionModal ? <RegionPicker onPick={(next) => void onRegionConfirm(next)} /> : null}
-      <RegionSwitchDialog
-        open={showRegionSwitch}
-        region={region}
-        onCancel={() => setShowRegionSwitch(false)}
-        onPick={(next) => {
-          setShowRegionSwitch(false);
-          void onRegionSave(next);
-        }}
-      />
+      <Suspense fallback={null}>
+        {showRegionModal ? <RegionPicker onPick={(next) => void onRegionConfirm(next)} /> : null}
+        {showRegionSwitch ? (
+          <RegionSwitchDialog
+            open
+            region={region}
+            onCancel={() => setShowRegionSwitch(false)}
+            onPick={(next) => {
+              setShowRegionSwitch(false);
+              void onRegionSave(next);
+            }}
+          />
+        ) : null}
+      </Suspense>
       <header className="bm-header">
         <MobileNavBurger accent="var(--fx-accent)" />
         <div className="bm-header-row">
@@ -443,85 +391,27 @@ export function DashboardPage() {
             <LastUpdatedBadge stamp={stamp} />
             <RegionButton region={region} onClick={() => setShowRegionSwitch(true)} />
             <div className="account-wrap">
-              <button ref={accountBtnRef} type="button" className="account-btn" aria-label="Account" onClick={() => setShowAccount(true)}>
-                <img src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="avatar" />
+              <button ref={accountBtnRef} type="button" className="account-btn" aria-label="Account" onClick={() => { setAccountSeen(true); setShowAccount(true); }}>
+                <img src={crestPicture(user.avatar)} alt="avatar" width={38} height={38} />
               </button>
             </div>
           </div>
         </div>
       </header>
-      {user ? (
-        <section
-          ref={accountPanelRef}
-          className={`account-panel ${showAccount ? "open" : ""}`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="account-header">
-            <div className="avatar-ring">
-              <img className="avatar-big" src={user.avatar} alt="avatar" />
-              <span className="status-dot" aria-hidden="true"></span>
-            </div>
-            <div className="user-info">
-              {isGuest() ? (
-                <GuestSignInLink />
-              ) : (
-                <>
-                  <span className="email">{user.email || "-"}</span>
-                  <span className="status">Logged in</span>
-                  <div className="badge-row">
-                    <span className="badge-chip">Active</span>
-                    <span className="badge-chip muted">Secure</span>
-                  </div>
-                </>
-              )}
-            </div>
-            <button className="close-btn" aria-label="Close" onClick={() => setShowAccount(false)}>X</button>
-          </div>
-
-          <div className="panel-section">
-            <h4>Select profile avatar</h4>
-            <div className="avatar-grid">
-              {allowedAvatars.filter((src) => !src.includes("accountsymbol")).map((src) => (
-                <img
-                  key={src}
-                  src={assetUrl(src.replace(/^\//, ""))}
-                  data-avatar={src}
-                  alt=""
-                  onClick={() => onAvatarChange(src)}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="panel-section">
-            <h4>Data region</h4>
-            <RegionSwitch value={region} onChange={(next) => void onRegionSave(next)} />
-          </div>
-
-          <div className="panel-section">
-          <h4>Guides</h4>
-          <a className="panel-guides-link" href="/guides">
-            Albion Online guides
-            <span aria-hidden="true"> &rsaquo;</span>
-          </a>
-        </div>
-
-        <PriceCoverage region={region} open={showAccount} />
-        <PremiumSection open={showAccount} />
-
-        <div className="account-actions">
-            {!isGuest() && (
-              <AccountSecurity client={authService?.client ?? null} email={user?.email ?? null} />
-            )}
-            <button className="btn danger" onClick={onLogout}>{isGuest() ? "Exit guest mode" : "Logout"}</button>
-          </div>
-
-          <div className="account-help">
-            <span>Need help?</span>
-            <a href="https://discord.gg/HF2Ctg73m5" target="_blank" rel="noopener noreferrer">Join Discord</a>
-            <a href="mailto:blackmarketreader@gmail.com">blackmarketreader@gmail.com</a>
-          </div>
-        </section>
+      {accountSeen ? (
+        <Suspense fallback={null}>
+          <AccountPanel
+            open={showAccount}
+            onClose={closeAccount}
+            opener={accountBtnRef}
+            user={user}
+            region={region}
+            client={authService?.client ?? null}
+            onAvatar={(next) => void onAvatarChange(next)}
+            onRegion={(next) => void onRegionSave(next)}
+            onLogout={() => void onLogout()}
+          />
+        </Suspense>
       ) : null}
 
       <main className="fl">
@@ -535,15 +425,18 @@ export function DashboardPage() {
           onFilters={(change) => setFilters((now) => ({ ...now, ...change }))}
           onReset={filtered ? resetFilters : null}
         >
-          <AverageProfit where={openCity ?? "all cities"} days={days} range={range} onRange={setRange} deals={shown} festivities={festivities} phone={isPhone} />
+          <AverageProfit region={region} city={openCity} month={today?.days ?? null} deals={shown} phone={isPhone} />
         </FlipperBar>
         <CityBoard
           deals={shown}
+          byCity={byCity}
           city={openCity}
           onCity={setCity}
           sort={sort}
           region={region}
+          span={today?.span ?? "14d"}
           phone={isPhone}
+          loading={loading}
           openKey={openKey}
           onOpen={onDeal}
           onToast={showToast}
@@ -554,39 +447,41 @@ export function DashboardPage() {
                 <button type="button" onClick={resetFilters}>Reset filters</button>
               </>
             ) : (
-              <p>No deals today.</p>
+              <p>{failed ? "The deals did not load. Please reload the page." : "No deals today."}</p>
             )
           }
         />
+        <CommunityTile />
 
         {showStylePicker && !showRegionModal ? (
-          <StylePicker
-            onPick={(faction) => {
-              markFactionChosen();
-              setShowStylePicker(false);
-              void onAvatarChange(faction.crest);
-            }}
-            onSkip={() => {
-              markFactionChosen();
-              setShowStylePicker(false);
-            }}
-          />
+          <Suspense fallback={null}>
+            <StylePicker
+              onPick={(faction) => {
+                markFactionChosen();
+                setShowStylePicker(false);
+                void onAvatarChange(faction.crest);
+              }}
+              onSkip={() => {
+                markFactionChosen();
+                setShowStylePicker(false);
+              }}
+            />
+          </Suspense>
         ) : null}
       </main>
-      <CommunityTile />
 
       <ToolGuideLink slug="dashboard" authService={authService} />
 
       {isPhone && sheetDeal ? (
         <BottomSheet open={openKey !== null} onClose={() => setOpenKey(null)} label={sheetDeal.name} accent="#d7dde5">
           <div className="fl-sheet">
-            <DealIcon deal={sheetDeal} size={217} eager />
+            <DealIcon deal={sheetDeal} size={72} eager />
             <span>
               <strong>{sheetDeal.name} <em data-enchant={sheetDeal.enchant}>{sheetDeal.level}</em></strong>
               <small><Crest city={sheetDeal.city} />{sheetDeal.city}</small>
             </span>
           </div>
-          <DealDetail deal={sheetDeal} region={region} onToast={showToast} />
+          <DealDetail deal={sheetDeal} region={region} span={today?.span ?? "14d"} onToast={showToast} />
         </BottomSheet>
       ) : null}
     </div>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { craftItemFor, formatCountdown, nextDailyReset, type CraftBonus, type FestivitiesState } from "../../shared";
+import { craftItemFor, formatCountdown, nextDailyReset, type CraftBonus } from "@shared/albion/festivities";
+import type { FestivitiesState } from "@shared/hooks/useFestivities";
 import "./dashboardEvents.css";
 
 const REFINING = new Set(["ore", "wood", "fiber", "hide", "rock"]);

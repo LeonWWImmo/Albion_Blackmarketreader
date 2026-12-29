@@ -4,7 +4,8 @@
    City colours: every city is one hue on the same scale. Lightness and saturation are equal for all of
    them, only --h (and --c for Fort Sterling, which is silver) differs, so no city shouts and the six
    read as one set. --tone draws the crest, the pot and the best profit; --wash and --lit are the
-   panel's ground, closed and open. */
+   panel's ground, closed and open. The open city is on <body> too (DashboardPage): its hue lights the
+   page's ground, which runs through under the closed side rail. */
 [data-city] { --c: 1; }
 [data-city="Lymhurst"] { --h: 152; }
 [data-city="Martlock"] { --h: 250; }
@@ -40,8 +41,8 @@
   flex-direction: column;
   box-sizing: border-box;
   height: calc(100svh - 72px);
-  min-height: 680px;
-  padding: 4px 24px 24px;
+  min-height: 560px;
+  padding: 4px 24px 16px;
 }
 .fl button,
 .fl-detail button,
@@ -67,6 +68,36 @@
   clip-path: inset(50%);
 }
 
+/* ---------- the page's ground ---------- */
+.fl-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: oklch(0.158 calc(0.018 * var(--c, 0)) var(--h, 240));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, background-color 0s 0.5s;
+}
+.fl-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: oklch(0.5 calc(0.09 * var(--c, 0)) var(--h, 240));
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 8% 14%, rgba(0, 0, 0, 0.34), transparent 70%), radial-gradient(ellipse 60% 60% at 96% 92%, rgba(0, 0, 0, 0.2), transparent 70%);
+  mask-image: radial-gradient(ellipse 75% 65% at 8% 14%, rgba(0, 0, 0, 0.34), transparent 70%), radial-gradient(ellipse 60% 60% at 96% 92%, rgba(0, 0, 0, 0.2), transparent 70%);
+  transition: background-color 0s 0.5s;
+}
+[data-city] .fl-glow {
+  opacity: 1;
+  transition: opacity 0.5s ease, background-color 0.5s ease;
+}
+[data-city] .fl-glow::before {
+  transition: background-color 0.5s ease;
+}
+body[data-city] {
+  --rail-ground: oklch(0.18 calc(0.018 * var(--c)) var(--h));
+}
+
 /* ---------- the bar ---------- */
 .fl-bar {
   position: relative;
@@ -85,6 +116,7 @@
 }
 .fl-pick {
   display: flex;
+  gap: 2px;
   height: 38px;
   padding: 3px;
   border-radius: 10px;
@@ -100,6 +132,35 @@
   font-weight: 500;
   white-space: nowrap;
   transition: color 0.15s, background 0.15s;
+}
+/* the explanations: quiet until they are needed */
+.fl .itip > .itip-btn,
+.fl-detail .itip > .itip-btn,
+.fl-market .itip > .itip-btn,
+.fl-filters .itip > .itip-btn {
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #aeb6c2;
+  font: italic 700 10px/1 Georgia, "Times New Roman", serif;
+}
+.fl .itip > .itip-btn:hover,
+.fl-detail .itip > .itip-btn:hover,
+.fl-market .itip > .itip-btn:hover,
+.fl-filters .itip > .itip-btn:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.fl-pick .itip {
+  align-self: center;
+  margin: 0 7px 0 5px;
+}
+.fl .fl-pick .itip > .itip-btn,
+.fl-filters .fl-pick .itip > .itip-btn {
+  padding: 0;
+  border-radius: 50%;
+}
+.fl-amount .itip {
+  margin-left: 0;
 }
 .fl .fl-pick button:hover {
   color: var(--ink);
@@ -121,6 +182,13 @@
   color: var(--soft);
   font-size: 13px;
   font-weight: 500;
+}
+.fl-amount label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
   cursor: text;
 }
 .fl-amount:hover,
@@ -368,6 +436,9 @@
 .fl-city:not(.is-open):hover {
   background: var(--wash-up);
 }
+.fl-pot.is-loading > * {
+  visibility: hidden;
+}
 .fl-crest {
   display: block;
   flex: none;
@@ -426,7 +497,7 @@
   margin-top: auto;
 }
 .fl-top .fl-icon {
-  width: min(84px, 74cqw);
+  width: min(96px, 74cqw);
   height: auto;
   aspect-ratio: 1;
 }
@@ -446,12 +517,67 @@
   white-space: nowrap;
 }
 
+/* all six closed: room for more */
+@container (min-width: 150px) {
+  .fl .fl-shut {
+    padding: 34px 14px 30px;
+  }
+  .fl-shut .fl-crest {
+    width: 48px;
+    height: 48px;
+  }
+  .fl-shut b {
+    margin: 18px 0 14px;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .fl-shut .fl-pot strong {
+    font-size: 24px;
+  }
+  .fl-top strong {
+    font-size: 19px;
+  }
+  .fl-top small {
+    font-size: 13px;
+  }
+}
+
 /* the open city */
 .fl-head {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 24px 28px 20px;
+}
+.fl .fl-name-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+.fl .fl-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: -8px;
+  border-radius: 9px;
+  color: var(--soft);
+}
+.fl .fl-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.fl-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 .fl-head .fl-crest {
   width: 46px;
@@ -496,7 +622,7 @@
 .fl-cols,
 .fl .fl-row {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 84px 92px 74px 100px;
+  grid-template-columns: 46px minmax(0, 1fr) 84px 92px 94px 100px;
   align-items: center;
   gap: 0 14px;
   box-sizing: border-box;
@@ -513,6 +639,11 @@
   color: var(--soft);
   font-size: 12px;
 }
+/* the list would cut an explanation above its first line off */
+.fl-cols .itip > .itip-text {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
 .is-flat .fl-cols {
   background: var(--ground);
 }
@@ -526,7 +657,13 @@
 .fl-cols span:first-child {
   grid-column: 1 / 3;
 }
-.fl-cols span:not(:first-child),
+.fl-cols > span {
+  white-space: nowrap;
+}
+.fl-cols span:first-child {
+  text-align: left;
+}
+.fl-cols > span:not(:first-child),
 .fl-num,
 .fl-gain {
   text-align: right;
@@ -843,6 +980,7 @@
   .fl-head {
     flex-wrap: wrap;
     gap: 12px;
+    position: relative;
     padding: 18px 16px 10px;
   }
   .fl-head .fl-crest {
@@ -851,6 +989,18 @@
   }
   .fl-head h2 {
     font-size: 30px;
+  }
+  .fl .fl-name-btn {
+    gap: 12px;
+    padding-right: 40px;
+  }
+  .fl .fl-close {
+    position: absolute;
+    top: 14px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+    margin: 0;
   }
   .fl-head .fl-pot {
     display: flex;
@@ -907,7 +1057,7 @@
 }
 
 /* two lines: view, order and average profit, then the filters */
-@media (min-width: 641px) and (max-width: 1400px) {
+@media (min-width: 641px) and (max-width: 1500px) {
   .fl-filters {
     order: 3;
     width: 100%;
@@ -918,16 +1068,44 @@
     width: 32px;
   }
 }
+@media (max-width: 740px) {
+  .fl .fl-average-btn svg {
+    display: none;
+  }
+}
 
-/* the Discord tile would lie on Caerleon: here it stands under the board */
+/* The Discord tile would lie on Caerleon: here it is a slim line of its own under the board, always
+   inside the first screen. Hidden with its cross, the board takes the room. */
 @media (min-width: 641px) {
-  .dashboard-body .rk-community-tile {
+  .fl > .rk-community-tile {
     position: relative;
     inset: auto;
-    width: max-content;
-    margin: 0 24px 12px auto;
+    flex: none;
+    align-self: flex-end;
+    margin-top: 12px;
+    padding: 4px 14px 4px 5px;
+    border-color: var(--line);
+    border-radius: 11px;
+    background: var(--raise);
     backdrop-filter: none;
     box-shadow: none;
+  }
+  .fl > .rk-community-tile:hover {
+    transform: none;
+    background: rgba(88, 101, 242, 0.2);
+  }
+  .fl > .rk-community-tile .rk-community-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .fl > .rk-community-tile .rk-community-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .fl > .rk-community-tile strong {
+    font-size: 13px;
+    font-weight: 600;
   }
 }
 
@@ -940,7 +1118,7 @@
 /* ---------- phones: the cities one under the other, the page scrolls ---------- */
 @media (max-width: 640px) {
   /* here the filter button stands in that corner; Discord is in the menu */
-  .dashboard-body .rk-community-tile {
+  .fl > .rk-community-tile {
     display: none;
   }
   .fl {

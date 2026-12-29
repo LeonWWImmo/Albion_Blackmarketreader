@@ -445,6 +445,18 @@ function breadcrumbLd(route, canonical) {
   };
 }
 
+/**
+ * The Blackmarket Flipper's page asks for everything it needs at once instead of one after the other:
+ * its code and styles, its font (only the letters it uses, from here instead of Google) and the deals of
+ * the visitor's server. What to ask for comes from the build (vite.flipper.ts).
+ */
+async function fastFlipper(html) {
+  const { head, unused } = JSON.parse(await fs.readFile(path.join(process.cwd(), "node_modules/.cache/flipper-head.json"), "utf8"));
+  const lean = html.replace(new RegExp(`\\s*<link\\b[^>]*(?:${unused.join("|")})[^>]*>`, "g"), "");
+  if (/fonts\.g/.test(lean)) throw new Error("prerender: the flipper's page still loads Google's fonts");
+  return lean.replace("<head>", () => `<head>\n    ${head}`);
+}
+
 async function main() {
   const template = await fs.readFile(path.join(distDir, "index.html"), "utf8");
   let generated = 0;
@@ -460,7 +472,7 @@ async function main() {
       const faq = faqLd(route);
       if (faq) jsonLd.push(faq);
     }
-    const html = applyPageMeta(template, {
+    const html = applyPageMeta(route.path === "dashboard" ? await fastFlipper(template) : template, {
       title: route.title,
       description: route.description,
       keywords: route.keywords,

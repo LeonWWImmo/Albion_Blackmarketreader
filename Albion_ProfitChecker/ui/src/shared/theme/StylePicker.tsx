@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "./stylePicker.css";
-import { assetUrl } from "../assets/assets";
-import { FACTIONS, type Faction } from "./factions";
+import { FACTIONS, crestPicture, type Faction } from "./factions";
 
 /**
  * First-visit "Choose your style" overlay.
@@ -57,7 +56,7 @@ export function StylePicker({ onPick, onSkip }: Props) {
               onClick={() => onPick(faction)}
             >
               <span className="fx-picker-crest">
-                <img src={assetUrl(faction.crest.replace(/^\//, ""))} alt="" />
+                <img src={crestPicture(faction.crest)} alt="" />
               </span>
               <span className="fx-picker-name">{faction.name}</span>
               <span className="fx-picker-tagline">{faction.tagline}</span>
