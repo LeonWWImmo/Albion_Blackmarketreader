@@ -10,8 +10,10 @@ import { resetTrophies } from "./core/trophies.js";
 import { listen, register } from "./ui/actions.js";
 import { bindApp, firstDraw, islandReady, redraw } from "./ui/app.js";
 import { fillChestPrices } from "./ui/chests.js";
+import { renderPointer } from "./ui/demo.js";
+import { resetChannel, watchChannel } from "./ui/guildChannel.js";
 import { toGuild } from "./ui/chestView.js";
-import { openGuild, refreshGuild } from "./ui/guild.js";
+import { openGuild, redrawChannel, refreshGuild } from "./ui/guild.js";
 import { resetHall, startHall } from "./ui/hall.js";
 import { loadIsles, resetIsles } from "./ui/isles.js";
 import { $, layer, stopTimers, toast } from "./ui/kit.js";
@@ -20,7 +22,7 @@ import { resetRank } from "./ui/ranking.js";
 import { flushRemind, openRemind, resetRemind, startRemind } from "./ui/remind.js";
 import { rgGo } from "./ui/regears.js";
 import { BAR, SHELL } from "./ui/shell.js";
-import { staged } from "./ui/stage.js";
+import { staged, watchStage } from "./ui/stage.js";
 import { exitVisit, visitIsland } from "./ui/visit.js";
 import { applyWho, askWho, resetWho } from "./ui/who.js";
 
@@ -84,13 +86,13 @@ function answerWhich(side) {
 }
 register({ keepPlan: answerWhich });
 
-const LINKS = ["reminders", "visit", "join", "regear"];
-/** What the address asks for: the reminders, an island to visit, a guild invite, a regear to pick up. */
+const LINKS = ["reminders", "visit", "join", "guild", "regear"];
+/** What the address asks for: the reminders, an island to visit, a guild invite, the guild island's drawer, a regear to pick up. */
 function followLink(params) {
   const [visit, join, regear] = ["visit", "join", "regear"].map((k) => params.get(k));
   if (params.has("reminders")) return openRemind();
   if (visit) return void visitIsland(visit);
-  if (join) return void openGuild(join);
+  if (join || params.has("guild")) return void openGuild(join ?? "");
   if (!regear) return;
   if (guild.info) toGuild(() => rgGo(+regear));
   else {
@@ -115,6 +117,8 @@ export function openIslands(root, bar, region, pickRegion) {
     toast(esc(message), 9000);
     refreshGuild();
   });
+  watchStage(renderPointer);
+  watchChannel(redrawChannel);
   firstDraw();
   void start3d(signal);
   void startPrices(region, signal);
@@ -150,6 +154,7 @@ export function openIslands(root, bar, region, pickRegion) {
       stopSync();
       resetRemind();
       resetTrophies();
+      resetChannel();
       if (user) await meet(startSync(user.id, exitVisit));
       else if (!first) {
         answerWhich();
@@ -182,6 +187,7 @@ export function openIslands(root, bar, region, pickRegion) {
       stopTimers();
       stopSync();
       resetGuild();
+      resetChannel();
       resetRank();
       resetIsles();
       ui.view?.dispose();

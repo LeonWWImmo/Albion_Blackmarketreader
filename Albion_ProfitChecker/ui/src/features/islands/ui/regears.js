@@ -10,6 +10,7 @@ import { q, register } from "./actions.js";
 import { redrawIns, renderIns } from "./app.js";
 import { cvGo, places, toGuild } from "./chestView.js";
 import { fillChestPrices } from "./chests.js";
+import { channelOf } from "./guildChannel.js";
 import { $, copyTxt, more, secI, toast } from "./kit.js";
 
 const PLAYER_MAX = 24;
@@ -39,13 +40,15 @@ export function rgLine(r) {
   return `<button class="ln" data-click="rgGo(${r.id})"><img src="${regearIcon(r)}" alt=""><span class="tx"><b>${esc(r.w)} <i>${esc(r.r)}</i></b><small>${placeText(r)}</small></span><small class="${r.st === "wrong" || gone || late ? "wrn" : "dim"}">${state}</small></button>`;
 }
 
+/** Posts a regear (0 = all that wait) in the guild's Discord channel, when it has one. */
+const post = (id) => (channelOf() ? `<button class="btn" data-click="tellRegear(${id},this)">Post in Discord</button>` : "");
 export function rgCard(r) {
   const gone = missing(r);
   const pieces = r.p.map((p) => `<span class="${p.h ? "" : "no"}" title="${esc(nameOf(p.k))}${p.h ? "" : ", not in any chest"}"><img src="${icon(itemOf(p.k).img, 64)}" alt="${esc(nameOf(p.k))}"></span>`).join("");
   const lead = canEdit();
   return `<div class="rg10"><div class="hd"><b>${esc(r.w)}'s regear</b><small class="${r.st === "wrong" ? "wrn" : ""}">${r.st === "wrong" ? `Taken by ${esc(r.by)}` : `${esc(r.r)}, ${ago(r.at)}`}</small></div><div class="pcs">${pieces}</div>${
     gone.length ? `<small class="wrn">Missing: ${gone.map((k) => esc(nameOf(k))).join(", ")}, ${fmt(sum(gone))} to buy</small>` : ""
-  }<div class="ac">${lead ? `<button class="btn primary" data-click="copyRegear(${r.id},this)">Copy message</button>` : ""}<button class="btn" data-click="setTaken(${r.id},true)">Picked up</button>${lead ? `<button class="tl8 rm" data-click="cutRegear(${r.id})">Put back</button>` : ""}</div></div>`;
+  }<div class="ac">${lead ? `<button class="btn primary" data-click="copyRegear(${r.id},this)">Copy message</button>${post(r.id)}` : ""}<button class="btn" data-click="setTaken(${r.id},true)">Picked up</button>${lead ? `<button class="tl8 rm" data-click="cutRegear(${r.id})">Put back</button>` : ""}</div></div>`;
 }
 
 export function cvRegears() {
@@ -53,7 +56,7 @@ export function cvRegears() {
   const taken = guild.doc.rg.filter((r) => r.st === "taken");
   const lead = canEdit();
   let h = `<div class="big8"><b>${open.length}</b><span>waiting in chests, ${fmt(open.reduce((a, r) => a + sum(inside(r)), 0))}</span></div>`;
-  if (lead) h += `<div class="ac10"><button class="btn primary" data-click="cvNew('')">New regear</button>${open.length ? `<button class="btn" data-click="copyRegears(this)">Copy list for Discord</button>` : ""}</div>`;
+  if (lead) h += `<div class="ac10"><button class="btn primary" data-click="cvNew('')">New regear</button>${open.length ? post(0) || `<button class="btn" data-click="copyRegears(this)">Copy list for Discord</button>` : ""}</div>`;
   h += open.length ? `<div class="lst">${open.map(rgLine).join("")}</div>` : `<div class="sub8">${lead ? "Reserve a set of gear for a player, put it in a chest and send them the way." : "Nothing is waiting right now."}</div>`;
   if (taken.length)
     h += more(

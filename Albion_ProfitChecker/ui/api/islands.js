@@ -1,11 +1,12 @@
 // /api/islands/<action> (vercel.json rewrites it to /api/islands?action=<action>): the Islands
-// tool's server, see api/_lib/islandsApi.js, its reminders (remind*, api/_lib/reminders.js) and
-// its battle trophies (trophies, fighter-*, kills-*, api/_lib/trophies.js).
+// tool's server, see api/_lib/islandsApi.js, its reminders (remind*, api/_lib/reminders.js), the
+// guild's Discord channel (channel*, api/_lib/guildChannel.js) and its battle trophies (trophies, fighter-*, kills-*, api/_lib/trophies.js).
 // Env (Vercel): SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY; CRON_SECRET (remind-run, kills-run),
-// VAPID_PRIVATE_KEY (reminders to browsers) and DISCORD_BOT_TOKEN (deleting a player's channel).
+// VAPID_PRIVATE_KEY (reminders to browsers) and DISCORD_BOT_TOKEN (deleting a channel).
 import { sendResult } from "./_lib/aodp.js";
 import { discordClient } from "./_lib/discordApi.js";
 import { findPlayer, getPlayerFame, getPlayerTopKills } from "./_lib/gameinfo.js";
+import { closeGuildChannel, handleGuildChannel, isChannelAction } from "./_lib/guildChannel.js";
 import { userFromToken } from "./_lib/guildStore.js";
 import { handleIslands } from "./_lib/islandsApi.js";
 import { liveIslandsStore } from "./_lib/islandsStore.js";
@@ -27,6 +28,7 @@ const vapid = pushKeys(process.env.VAPID_PRIVATE_KEY);
 /** Each try to link a character asks the killboard a few times. */
 const fighterLimiter = createRateLimiter({ limit: 8, windowMs: 10 * 60_000 });
 const findLimiter = createRateLimiter({ limit: 12, windowMs: 10 * 60_000 });
+const testers = String(process.env.PREMIUM_TESTERS ?? "").split(",").map((id) => id.trim());
 
 function readBody(raw) {
   const text = Buffer.isBuffer(raw) ? raw.toString("utf8") : raw;
@@ -42,21 +44,31 @@ export default async function handler(req, res) {
   const live = liveIslandsStore();
   const { action, ...query } = req.query ?? {};
   const name = String(action ?? "");
+  const botToken = process.env.DISCORD_BOT_TOKEN;
+  const discord = botToken ? discordClient(botToken) : null;
+  const channels = live ? reminderStoreOn(live.db) : null;
   if (name.startsWith("remind")) {
-    const botToken = process.env.DISCORD_BOT_TOKEN;
     const answer = await handleReminders(
       name,
       { method: req.method, body: readBody(req.body), token: String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null },
       {
-        store: live ? reminderStoreOn(live.db) : null,
+        store: channels,
         userFromToken: (token) => userFromToken(live.db, token),
         now: () => new Date(),
         cronSecret: process.env.CRON_SECRET,
         keys: vapid,
-        discord: botToken ? discordClient(botToken) : null,
-        testers: String(process.env.PREMIUM_TESTERS ?? "").split(",").map((id) => id.trim()),
+        discord,
+        testers,
         limiter: remindLimiter
       }
+    );
+    return sendResult(res, answer, req);
+  }
+  if (isChannelAction(name)) {
+    const answer = await handleGuildChannel(
+      name,
+      { method: req.method, query, body: readBody(req.body), token: String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null },
+      { store: channels, islands: live?.store ?? null, userFromToken: (token) => userFromToken(live.db, token), now: () => new Date(), discord, testers, limiter: remindLimiter }
     );
     return sendResult(res, answer, req);
   }
@@ -79,6 +91,7 @@ export default async function handler(req, res) {
       valueOf,
       trophiesOf: (userId, region) => trophiesOf(trophies, userId, region),
       itemList: loadItemList,
+      closeChannel: (guildId) => closeGuildChannel(guildId, { store: channels, discord }),
       limiter,
       writeLimiter
     }

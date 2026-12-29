@@ -1,4 +1,5 @@
-// The reminder tables (supabase/migrations/*_reminders.sql), service role only, and the same in
+// The tables of the reminders and the Discord channels (supabase/migrations/*_reminders.sql and
+// *_guild_channels.sql), service role only, and the same in
 // memory for the tests and `npm run dev`.
 const UNIQUE_VIOLATION = "23505";
 
@@ -12,6 +13,8 @@ export function reminderStoreOn(db) {
   const codes = () => db.from("channel_codes");
   const devices = () => db.from("push_devices");
   const reminders = () => db.from("island_reminders");
+  const guildChannels = () => db.from("guild_channels");
+  const guildCodes = () => db.from("guild_channel_codes");
   return {
     /** A player's channel by { user_id }, { discord_id } or { channel_id }, or null. */
     async findChannel(by) {
@@ -35,6 +38,33 @@ export function reminderStoreOn(db) {
     },
     async removeCode(userId) {
       must(await codes().delete().eq("user_id", userId));
+    },
+    /** A guild island's channel by { guild_id }, { channel_id } or { code }, or null. */
+    async findGuildChannel(by) {
+      return must(await guildChannels().select("*").match(by).maybeSingle());
+    },
+    /** False when the guild has one already. */
+    async addGuildChannel(row) {
+      const result = await guildChannels().insert(row);
+      if (result.error?.code === UNIQUE_VIOLATION) return false;
+      must(result);
+      return true;
+    },
+    async setGuildCode(guildId, code) {
+      must(await guildChannels().update({ code }).eq("guild_id", guildId));
+    },
+    async removeGuildChannel(channelId) {
+      must(await guildChannels().delete().eq("channel_id", channelId));
+    },
+    /** The one-time code that makes a guild's channel. */
+    async saveGuildCode(row) {
+      must(await guildCodes().upsert(row, { onConflict: "guild_id" }));
+    },
+    async findGuildCode(code) {
+      return must(await guildCodes().select("guild_id, name, expires_at").eq("code", code).maybeSingle());
+    },
+    async removeGuildCode(guildId) {
+      must(await guildCodes().delete().eq("guild_id", guildId));
     },
     /** The player's devices, newest first. */
     async listDevices(userId) {
@@ -65,6 +95,8 @@ export function reminderStoreOn(db) {
 
 export function memoryReminderStore() {
   let channels = [];
+  let guildChannels = [];
+  const guildCodes = new Map();
   const codes = new Map();
   const devices = new Map();
   const reminders = new Map();
@@ -90,6 +122,29 @@ export function memoryReminderStore() {
     },
     async removeCode(userId) {
       codes.delete(userId);
+    },
+    async findGuildChannel(by) {
+      return structuredClone(guildChannels.find((c) => has(c, by)) ?? null);
+    },
+    async addGuildChannel(row) {
+      if (guildChannels.some((c) => c.guild_id === row.guild_id)) return false;
+      guildChannels.push({ ...row });
+      return true;
+    },
+    async setGuildCode(guildId, code) {
+      for (const c of guildChannels) if (c.guild_id === guildId) c.code = code;
+    },
+    async removeGuildChannel(channelId) {
+      guildChannels = guildChannels.filter((c) => c.channel_id !== channelId);
+    },
+    async saveGuildCode(row) {
+      guildCodes.set(row.guild_id, { ...row });
+    },
+    async findGuildCode(code) {
+      return [...guildCodes.values()].find((c) => c.code === code) ?? null;
+    },
+    async removeGuildCode(guildId) {
+      guildCodes.delete(guildId);
     },
     async listDevices(userId) {
       return [...devices.values()].filter((d) => d.user_id === userId).reverse();

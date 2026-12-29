@@ -10,6 +10,7 @@ import { q, register } from "./actions.js";
 import { clearSel, redraw, selectSpot, update } from "./app.js";
 import { chests8, fillChestPrices } from "./chests.js";
 import { places } from "./chestView.js";
+import { channelHTML, drawerOpen, look } from "./guildChannel.js";
 import { $, closeDr, copyTxt, link8, more, openDr, secI, spotHead, toast } from "./kit.js";
 import { travel } from "./sea.js";
 import { enterVisit, exitVisit, showVisit } from "./visit.js";
@@ -103,7 +104,7 @@ function cutHouse(i) {
 // ---- the drawer: joining, members
 
 const head = (title, sub) => `<div class="dr-h gld8"><div><div class="t">${title}</div><div class="s">${sub}</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>`;
-const ABOUT = "One island for the whole guild: shared chests, and regears everybody finds.";
+const ABOUT = "One island for the whole guild: shared chests, regears everybody finds, and a private Discord channel.";
 const EXAMPLE = '<button class="btn wide" data-click="visitExample()">Look at an example</button>';
 
 /** Opens the guild drawer; `code` comes from an invite link. */
@@ -120,6 +121,7 @@ export async function openGuild(code = "") {
     if (!$("#drawer.show .gld8")) return;
   }
   openDr(guild.info ? membersHTML() : joinHTML(code));
+  if (guild.info && !guild.info.example) void look(); // made or deleted meanwhile
 }
 
 function joinHTML(code) {
@@ -137,13 +139,22 @@ function membersHTML() {
       role === "leader" && m.role !== "leader"
         ? `<span class="mb8"><button class="tl8" data-click="guildSet('role',${q(m.id)},'${m.role === "officer" ? "member" : "officer"}')">${m.role === "officer" ? "Make member" : "Make officer"}</button><button class="tl8 rm" data-click="guildKick(${q(m.id)},${q(m.name)})">Remove</button></span>`
         : "";
-    return `<div class="ln"><span class="tx"><b>${esc(m.name)}</b><small>${ROLE[m.role]}</small></span>${edit}</div>`;
+    return `<div class="ln ch8"><span class="tx"><b>${esc(m.name)}</b><small>${ROLE[m.role]}</small></span>${edit}</div>`;
   };
   const invite = canEdit() ? `<button class="btn wide" data-click="copyInvite(this)">Copy the invite link</button>${more("Invite link got around?", `<div class="sub8">A new link stops the old one from working. Who is in stays in.</div><button class="btn wide" data-click="guildSet('code')">Make a new link</button>`)}` : "";
   return `${head(esc(name), `Guild island in ${city}, ${plural(members.length, "member")}`)}
     ${inGuild() ? "" : '<button class="btn primary wide" data-click="visitGuild()">Visit the island</button>'}${code ? invite : ""}
+    ${channelHTML()}
     <div>${secI("Members", "Leaders and officers change chests and regears. Members look, and mark their regear as picked up.")}<div class="lst">${members.map(line).join("")}</div></div>
     ${example ? "" : `<button class="tl8 rm" data-click="leaveGuild()">${role === "leader" ? "Delete this guild island" : "Leave this guild island"}</button>`}`;
+}
+
+/** The Discord channel changed: the open drawer shows it, where the player was. */
+export function redrawChannel() {
+  if (!drawerOpen() || !guild.info) return;
+  const top = $("#drawer").scrollTop;
+  openDr(membersHTML());
+  $("#drawer").scrollTop = top;
 }
 
 /** One request about the guild, then the drawer again; an error is shown in it. */
@@ -200,7 +211,7 @@ register({
   },
   leaveGuild: async () => {
     const own = guild.info.role === "leader";
-    if (!confirm(own ? "Delete the guild island with all its chests and regears, for everyone?" : "Leave this guild island?")) return;
+    if (!confirm(own ? "Delete the guild island with all its chests and regears, and its Discord channel, for everyone?" : "Leave this guild island?")) return;
     if (await ask(own ? "delete" : "leave")) closeDr();
   },
   copyInvite: (btn) => void copyTxt(`${location.origin}/islands?join=${guild.info.code}`, btn)

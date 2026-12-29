@@ -330,7 +330,7 @@ describe("a player's own Discord channel", () => {
     expect((await call("remind-leave", "ann", {})).status).toBe(200);
     expect(await store.findChannel({ user_id: "ann" })).toBeNull();
   });
-  it("has its button and commands", () => {
+  it("has its buttons and commands", () => {
     expect(lobbyMessage().components[0].components[0].custom_id).toBe("channel:new");
     expect(CHANNEL_COMMANDS.map((c) => c.name)).toEqual(["invite", "uninvite", "close"]);
   });

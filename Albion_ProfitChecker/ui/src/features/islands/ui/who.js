@@ -113,7 +113,9 @@ export async function applyWho(byHand = false) {
     localStorage.removeItem(PICKED);
     if (!here || !ui.root) return;
     onChange(true);
-    toast("Your best kills are on their way to your island.", 6000);
+    const { fighter, kills } = trophies;
+    const n = kills.length;
+    toast(n ? `<b>${n} ${n === 1 ? "trophy" : "trophies"} on your island.</b> New kills land there by themselves.` : fighter?.checked ? "<b>You are linked.</b> There are no kills in the last two months. The next one lands on your island by itself." : "<b>You are linked.</b> Albion's killboard is slow right now: your kills land on your island within about 10 to 30 minutes.", 9000);
   } catch (error) {
     if (error.status >= 400 && error.status < 500 && error.status !== 429) localStorage.removeItem(PICKED);
     if (ui.root && ui.region === region) toast(esc(error.message), 9000);

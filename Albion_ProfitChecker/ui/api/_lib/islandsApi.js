@@ -4,7 +4,7 @@
 //   request  { method, query, body, token, client }
 //   deps     { store (islandsStore.js | islandsMemoryStore.js), userFromToken, now,
 //              valueOf(region, plan) -> silver | null (storedValue.js), trophiesOf(userId, region) (trophies.js),
-//              itemList(), limiter?, writeLimiter? }
+//              itemList(), closeChannel?(guildId) (guildChannel.js), limiter?, writeLimiter? }
 import { randomBytes } from "node:crypto";
 import { CITY_NAMES } from "./islandData.js";
 import { cleanGuildDoc, publicPlan } from "./islandPlan.js";
@@ -191,8 +191,9 @@ const GUILD = {
     need(me.role !== "leader", 409, "The leader cannot leave. Delete the guild island instead.");
     await store.removeMember(guild.id, user.id);
   },
-  async delete({ store, guild, me }) {
+  async delete({ store, guild, me, deps }) {
     need(me.role === "leader", 403, LEADER_ONLY);
+    await deps.closeChannel?.(guild.id); // first: without the guild nobody could delete it any more
     await store.deleteGuild(guild.id);
   },
   async kick({ store, guild, members, me, body }) {

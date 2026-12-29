@@ -114,6 +114,21 @@ describe("linking a character", () => {
   });
 });
 
+describe("a character whose kills did not come yet", () => {
+  it("is asked for again after a minute, once they are there after ten", async () => {
+    deps.topKills = async () => {
+      throw new Error("down");
+    };
+    expect((await link()).body).toMatchObject({ due: false, next: 60_000, fighter: { checked: null } });
+    time += 61_000;
+    expect((await get("trophies", "ann")).body.due).toBe(true);
+    deps.topKills = async () => [];
+    expect((await get("trophies", "ann", { fresh: 1 })).body).toMatchObject({ due: false, next: 600_000, fighter: { checked: time } });
+    time += 61_000;
+    expect((await get("trophies", "ann")).body).toMatchObject({ due: false, next: 539_000 });
+  });
+});
+
 describe("new kills", () => {
   it("come by themselves, asked for at most every 10 minutes and once at a time", async () => {
     await link();

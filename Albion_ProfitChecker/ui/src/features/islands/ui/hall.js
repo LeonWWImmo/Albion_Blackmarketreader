@@ -72,7 +72,8 @@ const grid = (list) => `<div class="tg9">${best(list).map(trophyCard).join("")}<
 const counts = (list) => `<div class="tc9">${TIERS.map((t) => [t, list.filter((k) => tierOf(k) === t).length]).map(([t, n]) => `<span title="From ${fmt(t.from)} fame">${tierDot(t)}${t.name}<b>${n}</b></span>`).join("")}</div>`;
 
 const HELP = `<dl class="hw9">
-  <dt>Where do the kills come from?</dt><dd>From Albion's public killboard. A kill shows up here a few minutes after it is there.</dd>
+  <dt>Where do the kills come from?</dt><dd>From Albion's public killboard. It is there a few minutes after the fight, and here at our next look.</dd>
+  <dt>Why do I see nothing yet?</dt><dd>It takes a moment: usually 10 to 20 minutes after a fight. Right after you enter your name we ask for your kills of the last two months. When the killboard is slow or down we keep trying by ourselves.</dd>
   <dt>Do I have to do anything?</dt><dd>No. We look for new kills when you open Islands, every 10 minutes while you are here, and once a day otherwise.</dd>
   <dt>Which ones stay?</dt><dd>Your 24 best by kill fame. The best six hang on your island. Legendary starts at 1m fame, Gold at 250k, Silver at 75k.</dd>
   <dt>Who sees them?</dt><dd>Everyone in the ranking, like on Albion's killboard, and visitors of your island.</dd>
@@ -86,18 +87,26 @@ function linkForm() {
 function fighterHTML() {
   const { fighter: f } = trophies;
   const { on, server } = readerSays();
-  const facts = [REGION[ui.region], f.guild && esc(f.guild), f.checked ? `checked ${ago(f.checked)}` : "waiting for the killboard"].filter(Boolean).join(", ");
+  const facts = [REGION[ui.region], f.guild && esc(f.guild), f.checked && `checked ${ago(f.checked)}`].filter(Boolean).join(", ");
   const confirm = f.sure
     ? ""
     : `<div class="rl9"><button class="tg8" data-click="openReader()"><span><b>Confirm that it is you</b><small>${on ? (server && server !== ui.region ? `The game says you play on ${REGION[server]}` : `Step onto your island with ${esc(f.name)}`) : "Optional, by connecting the game once"}</small></span><span class="ms">chevron_right</span></button>${inf("After that nobody else can link this character while you play here, and it gets a check in the ranking.")}</div>`;
   return `<div class="nx"><div><b>${esc(f.name)}${f.sure ? SURE : ""}</b><small>${facts}</small></div><button class="btn" data-click="changeMe(true)">Change</button></div>${confirm}`;
 }
+const clock = (ms) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+/** Says at the end of the list that kills need a while, so nobody thinks it is broken. */
+function patience() {
+  const { fighter, next } = trophies;
+  if (!fighter.checked) return "<b>Nothing here yet? That is normal.</b> Albion's killboard has not answered so far. We keep asking by ourselves, and your kills land here within about 10 to 30 minutes.";
+  return `<b>A new kill is not here right away.</b> It lands here by itself, usually 10 to 20 minutes after the fight.${next > Date.now() ? ` We look again at ${clock(next)}.` : ""}`;
+}
 function mineHTML() {
   if (ui.visit) return own().length ? counts(own()) + grid(own()) : '<div class="sub8">No trophies here yet.</div>';
-  const { fighter, kills, error, known } = trophies;
+  const { fighter, kills, error, known, linking } = trophies;
+  if (linking) return `<div class="nx"><div><b>Getting the kills of ${esc(linking)}</b><small>Straight from Albion's killboard</small></div></div><div class="red9" role="status"><b>One moment.</b> This can take up to a minute. You can close this, it goes on by itself.</div>`;
   if (signedIn() && !known) return `<div class="sub8 ${error ? "wrn" : ""}">${error ? esc(error) : "Loading"}</div>`;
   if (fighter && !view.change)
-    return `${fighterHTML()}${kills.length ? counts(kills) + grid(kills) : '<div class="sub8">No kills in the last two months. The next one lands here by itself.</div>'}${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
+    return `${fighterHTML()}${kills.length ? counts(kills) + grid(kills) : `<div class="sub8">${fighter.checked ? "No kills in the last two months." : "Waiting for Albion's killboard."}</div>`}<div class="red9" role="status">${patience()}</div>${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
   if (view.change) return linkForm();
   return `<div>${secI(`This is how it looks ${inf("Made-up kills. Yours take their place once your character is linked. Click one to see it up close.")}`)}<img class="tp9" src="/picture/islands/trophies.webp" width="960" height="440" alt="Four trophies on easels in front of the hall on an island" loading="lazy">${grid(EXAMPLES)}${is3dOn() ? `<button class="btn wide" data-click="hallExample(${!view.example})">${view.example ? "Take the examples down" : "Show them on my island"}</button>` : ""}</div>${linkForm()}${more("How it works", HELP)}`;
 }

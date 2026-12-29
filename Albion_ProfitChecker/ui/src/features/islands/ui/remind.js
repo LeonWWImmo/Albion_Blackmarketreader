@@ -13,6 +13,7 @@ import { alarmOff, alarmSync, ring } from "./alarm.js";
 import { renderIns } from "./app.js";
 import { openItem } from "./details.js";
 import { $, blk, copyTxt, inf, later, more, openDr, secI, swRow, toast } from "./kit.js";
+import { channelOf } from "./guildChannel.js";
 import { liveStrip } from "./live.js";
 
 const SEND_AFTER_MS = 6000;
@@ -117,6 +118,13 @@ function discordRow(r) {
   if (!info.discord) return note("Discord", info.soon ? "Your own private channel. Coming soon." : import.meta.env.DEV ? "Only on the live site: Discord can't reach this computer." : "Not available right now.");
   return line('<button class="tg8" data-click="remindCode()"><span><b>Discord</b><small>A ping in your own private channel</small></span><span class="ms">chevron_right</span></button>', "We make a channel on our Discord that only you, the friends you invite and our server team see.");
 }
+/** The guild's channel is made and joined on the guild island. */
+function guildRow() {
+  if (!signedIn() || !info) return "";
+  const channel = channelOf();
+  if (!channel && !info.discord) return "";
+  return line(`<button class="tg8" data-click="openGuild()"><span><b>Guild channel</b><small>${channel ? esc(`#${channel.name}`) : "One for your whole guild"}</small></span><span class="ms">chevron_right</span></button>`, "The leader makes it on the guild island, everybody else gets in with a code. Regears are posted there.");
+}
 const line = (row, tip) => `<div class="rl9">${row}${inf(tip)}</div>`;
 const note = (title, text) => `<div class="rl9"><div class="tg8"><span><b>${title}</b><small>${text}</small></span></div></div>`;
 
@@ -145,7 +153,7 @@ function messagesHTML() {
   const count = S.alerts?.length || 0;
   const waiting = signedIn() && info && !info.channel && code;
   return `${nextUp(r)}
-    <div class="rm9">${secI("Where")}<div class="set8">${deviceRow()}${discordRow(r)}</div>${waiting ? steps() : ""}
+    <div class="rm9">${secI("Where")}<div class="set8">${deviceRow()}${discordRow(r)}${guildRow()}</div>${waiting ? steps() : ""}
       ${remindOn() ? `<div class="rb9"><button class="btn" data-click="testNote()">Send a test</button>${info?.channel ? `<a class="btn" href="${esc(info.channel.url)}" target="_blank" rel="noopener">Open my channel</a>` : ""}</div>` : ""}</div>
     <div class="rm9">${secI("What")}<div class="set8">
       ${line(swRow(r.ready, "Something is ready", "Crops, animals and laborers", `setRemind('ready',${!r.ready})`), "Follows the timers of your islands, in every city.")}
