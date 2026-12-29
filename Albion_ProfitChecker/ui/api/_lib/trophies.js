@@ -89,13 +89,19 @@ export async function trophiesOf(store, userId, region) {
   return fighter ? (await store.kills(region, fighter.player_id)).map((r) => killView(r, fighter)) : [];
 }
 
+/** What somebody wore, by slot. */
+const setOf = (p) => Object.fromEntries(Object.entries(p.gear).map(([slot, g]) => [slot, g.type]));
+const side = (p) => ({ g: p.guildName ?? "", ip: p.itemPower, set: setOf(p) });
+
 /** Asks the killboard for a character's kills and keeps the best. Throws when it does not answer. */
 async function refresh(fighter, { store, topKills, values, now }) {
   const { region, player_id } = fighter;
   const at = now();
-  const lists = await Promise.all(rangesFor(fighter.checked_at, at.getTime()).map((range) => topKills(region, player_id, range)));
-  const events = new Map(lists.flat().filter((e) => e.killer.id === player_id && e.fame > 0).map((e) => [e.id, e]));
   const had = await store.kills(region, player_id);
+  // kills from before both sets were kept get them now, from the lists of the last two months
+  const bare = had.filter((k) => !k.data.killer.set);
+  const lists = await Promise.all(rangesFor(bare.length ? null : fighter.checked_at, at.getTime()).map((range) => topKills(region, player_id, range)));
+  const events = new Map(lists.flat().filter((e) => e.killer.id === player_id && e.fame > 0).map((e) => [e.id, e]));
   const known = new Set(had.map((k) => Number(k.event_id)));
   // the best KEEP of old and new; only the new ones among them need a price and a row
   const best = [...had.map((k) => ({ id: Number(k.event_id), fame: Number(k.fame) })), ...[...events.values()].filter((e) => !known.has(e.id))].sort((a, b) => b.fame - a.fame).slice(0, KEEP);
@@ -106,7 +112,6 @@ async function refresh(fighter, { store, topKills, values, now }) {
     await store.addKills(
       fresh.map((e) => {
         const gear = Object.values(e.victim.gear);
-        const side = (p) => ({ g: p.guildName ?? "", ip: p.itemPower });
         return {
           region,
           event_id: e.id,
@@ -122,6 +127,13 @@ async function refresh(fighter, { store, topKills, values, now }) {
     const gone = [...known].filter((id) => !stay.has(id));
     if (gone.length) await store.removeKills(region, gone);
   }
+  await Promise.all(
+    bare.map((k) => {
+      const e = events.get(Number(k.event_id));
+      const { killer, victim } = k.data;
+      return store.changeKill(region, k.event_id, { ...k.data, killer: { ...killer, set: e ? setOf(e.killer) : {} }, victim: { ...victim, set: e ? setOf(e.victim) : {} } });
+    })
+  );
   const latest = [...events.values()].sort((a, b) => b.id - a.id)[0];
   const change = { checked_at: at.toISOString(), ...(latest && { guild: latest.killer.guildName ?? "" }) };
   await store.changeFighter(fighter, change);

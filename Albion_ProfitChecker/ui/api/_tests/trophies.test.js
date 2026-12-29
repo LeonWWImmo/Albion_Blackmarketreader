@@ -91,7 +91,20 @@ describe("linking a character", () => {
     expect(status).toBe(200);
     expect(body.fighter).toMatchObject({ name: "Leon", guild: "Reds" });
     expect(body.kills.map((k) => k.fame)).toEqual([90000, 70000, 5000]);
-    expect(body.kills[0]).toEqual({ eid: 2, at: START, fame: 90000, worth: 1000, killer: { n: "Leon", g: "Reds", ip: 1400, w: "T8_MAIN_SWORD", sure: true }, victim: { n: "Victim2", g: "", ip: 1300 }, gear: ["T8_BAG"], group: 1 });
+    expect(body.kills[0]).toEqual({ eid: 2, at: START, fame: 90000, worth: 1000, killer: { n: "Leon", g: "Reds", ip: 1400, w: "T8_MAIN_SWORD", set: { MainHand: "T8_MAIN_SWORD" }, sure: true }, victim: { n: "Victim2", g: "", ip: 1300, set: { Bag: "T8_BAG" } }, gear: ["T8_BAG"], group: 1 });
+  });
+  it("adds both sets to kills kept before, once, and gives up on the ones Albion no longer lists", async () => {
+    await link();
+    const bare = ({ set, ...p }) => p;
+    for (const k of await store.kills("eu", "P1")) await store.changeKill("eu", k.event_id, { ...k.data, killer: bare(k.data.killer), victim: bare(k.data.victim) });
+    feed.month = [];
+    time += DAY;
+    const { body } = await get("trophies", "ann", { fresh: "1" });
+    expect(body.kills.map((k) => [k.eid, k.killer.set, k.victim.set])).toEqual([[2, { MainHand: "T8_MAIN_SWORD" }, { Bag: "T8_BAG" }], [3, {}, {}], [1, { MainHand: "T8_MAIN_SWORD" }, { Bag: "T8_BAG" }]]);
+    deps.topKills.mockClear();
+    time += DAY;
+    await get("trophies", "ann", { fresh: "1" });
+    expect(deps.topKills.mock.calls.map((c) => c[2])).not.toContain("lastMonth");
   });
   it("can be changed and undone, and a character has one account", async () => {
     await link();

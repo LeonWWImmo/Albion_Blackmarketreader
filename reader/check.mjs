@@ -1,8 +1,9 @@
 // Plays made-up recordings through the test build and compares what comes out, so the reader can be checked
 // without the game and without anybody's real recording:
 //   powershell -File build.ps1 -Test; node check.mjs
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFile, execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -169,5 +170,39 @@ for (const { name, lines, want } of CHECKS) {
   if (!ok) bad++;
   console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `\n     wanted ${want.join(", ")}\n     got    ${facts.join(", ")}`}`);
 }
+
+// ---- newer versions: only what is signed with our key gets in, and only a newer one
+
+const DOWNLOAD = join(dirname(fileURLToPath(import.meta.url)), "..", "Albion_ProfitChecker", "ui", "public", "download");
+const real = { list: readFileSync(join(DOWNLOAD, "version.json"), "utf8"), exe: readFileSync(join(DOWNLOAD, "blackmarketreader.exe")) };
+const { version, sha256, signature } = JSON.parse(real.list);
+const list = (o) => JSON.stringify({ version, sha256, signature, ...o }, null, 2);
+const swapped = Buffer.from(real.exe);
+swapped[2000] ^= 1;
+const UPDATES = [
+  { name: "a newer version takes the old one's place", own: version - 1, want: `installed ${version}` },
+  { name: "the same version is no update", own: version, want: "none" },
+  { name: "a version number nobody signed", own: version, list: list({ version: version + 1 }), want: "none" },
+  { name: "a signature of somebody else", own: version - 1, list: list({ signature: Buffer.alloc(384, 7).toString("base64") }), want: "none" },
+  { name: "another program under our signature", own: version - 1, exe: swapped, want: "The download is not complete. Try again later." },
+  { name: "the website's error page", own: version - 1, list: "<!doctype html><title>Not found</title>", want: "none" }
+];
+const site = createServer((req, res) => {
+  const [, at, file] = req.url.split("?")[0].split("/");
+  res.end(file === "version.json" ? (UPDATES[at].list ?? real.list) : (UPDATES[at].exe ?? real.exe));
+});
+await new Promise((go) => site.listen(0, "127.0.0.1", go));
+await Promise.all(
+  UPDATES.map(async ({ name, own, want }, i) => {
+    const file = join(folder, `program${i}.exe`);
+    writeFileSync(file, "the old one");
+    const got = await new Promise((go) => execFile(EXE, ["--update", `http://127.0.0.1:${site.address().port}/${i}/`, String(own), file], (e, out) => go(e ? String(e) : out.trim())));
+    const now = readFileSync(file);
+    const ok = got === want && (want.startsWith("installed") ? now.equals(real.exe) : now.toString() === "the old one");
+    if (!ok) bad++;
+    console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `\n     wanted ${want}\n     got    ${got}`}`);
+  })
+);
+site.close();
 rmSync(folder, { recursive: true });
 process.exit(bad ? 1 : 0);

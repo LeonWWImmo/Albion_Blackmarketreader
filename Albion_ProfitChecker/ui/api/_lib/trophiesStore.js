@@ -44,6 +44,9 @@ export function trophyStoreOn(db) {
     async addKills(rows) {
       must(await kills().upsert(rows, { onConflict: "region,event_id", ignoreDuplicates: true }));
     },
+    async changeKill(region, id, data) {
+      must(await kills().update({ data }).match({ region, event_id: id }));
+    },
     async removeKills(region, ids) {
       must(await kills().delete().eq("region", region).in("event_id", ids));
     },
@@ -102,6 +105,10 @@ export function memoryTrophyStore(islandOf = async () => null) {
     },
     async addKills(rows) {
       for (const row of rows) if (!kills.some((k) => k.region === row.region && k.event_id === row.event_id)) kills.push(structuredClone(row));
+    },
+    async changeKill(region, id, data) {
+      const row = kills.find((k) => k.region === region && k.event_id === id);
+      if (row) row.data = structuredClone(data);
     },
     async removeKills(region, ids) {
       kills = kills.filter((k) => k.region !== region || !ids.includes(k.event_id));

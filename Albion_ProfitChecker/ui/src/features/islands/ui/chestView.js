@@ -1,11 +1,11 @@
 // The chest view: only the outlines of the buildings and their chests are left. Search over every
 // chest, chest by chest, regears on the guild's island, collecting materials for crafting.
 import { CHEST_IMG } from "../core/data.js";
-import { esc, fmt, fmtInt, icon, nm } from "../core/format.js";
+import { ago, esc, fmt, fmtInt, icon, nm } from "../core/format.js";
 import { canEdit, editGuild, guild, openRegears } from "../core/guild.js";
 import { loadRecipes, materialsFor } from "../core/items.js";
 import { idPrice } from "../core/market.js";
-import { chestAt, collectRoute, findIn, placesOf, searchWords } from "../core/places.js";
+import { chestAt, collectRoute, findIn, openRoute, placesOf, searchWords } from "../core/places.js";
 import { P, S, ST, chOf, chars, cv, inGuild, is3dOn, owned, save, setCh, ui, withCh } from "../core/state.js";
 import { q, register } from "./actions.js";
 import { clearSel, redrawIns, renderIns, switchCity } from "./app.js";
@@ -13,6 +13,7 @@ import { addChest, canChange, fillChestPrices, pasteLog, renameChest } from "./c
 import { enterGuild } from "./guild.js";
 import { $, closeDr, closePop, layer, nap, secI, toast } from "./kit.js";
 import { cvForm, cvRegears, rgCard, rgGo, rgLine } from "./regears.js";
+import { readerSays } from "./live.js";
 import { travel } from "./sea.js";
 import { setHeat, viewPop } from "./view.js";
 import { exitVisit } from "./visit.js";
@@ -143,9 +144,13 @@ const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const chestImg = (c) => icon(c.items[0]?.img ?? CHEST_IMG, 64);
 const chestLine = (h, c, sub = chestSub(c)) =>
   `<button class="ln" data-click="cvGo('${h.key}',${c.j})"><img src="${chestImg(c)}" alt=""><span class="tx"><b>${c.n}</b><small>${sub}</small></span><b class="num">${c.v ? fmt(c.v) : ""}</b></button>`;
+/** What our program does not know (any more) about a chest. */
+const stale = (c) => ({ new: "Not opened yet", old: `Last opened ${ago(c.at)}` })[c.state] ?? "";
 function chestSub(c) {
+  if (c.state === "new") return stale(c);
   const parts = c.items.length ? [plural(c.items.length, "item")] : [];
   if (c.b.length) parts.push(`regear for ${c.b.slice(0, 2).map((r) => esc(r.w)).join(", ")}${c.b.length > 2 ? ` and ${c.b.length - 2} more` : ""}`);
+  if (c.state) parts.push(stale(c).toLowerCase());
   return parts.join(", ") || "Empty";
 }
 
@@ -160,10 +165,11 @@ export function cvBody() {
   if (house) return houseHTML(house);
   cv.house = null;
   const waiting = inGuild() ? openRegears().length : 0;
-  const tabs = [["chests", "Chests"], ...(inGuild() ? [["regear", `Regears${waiting ? ` ${waiting}` : ""}`]] : []), ["craft", "Collect"]];
+  const left = openRoute(list, S.city).reduce((n, s) => n + s.chests.length, 0);
+  const tabs = [["chests", "Chests"], ...(left || cv.tab === "open" ? [["open", `To open${left ? ` ${left}` : ""}`]] : []), ...(inGuild() ? [["regear", `Regears${waiting ? ` ${waiting}` : ""}`]] : []), ["craft", "Collect"]];
   if (!tabs.some(([k]) => k === cv.tab)) cv.tab = "chests";
   const head = `<div class="seg fill">${tabs.map(([k, l]) => `<button class="${cv.tab === k ? "on" : ""}" data-click="cvTab('${k}')">${l}</button>`).join("")}</div>`;
-  return head + { chests: allHTML, regear: cvRegears, craft: craftHTML }[cv.tab](list);
+  return head + { chests: allHTML, open: openHTML, regear: cvRegears, craft: craftHTML }[cv.tab](list);
 }
 
 function houseHTML(h) {
@@ -179,6 +185,18 @@ function allHTML(list) {
     .filter((h) => h.chests.length)
     .map((h) => `<div><button class="sec hs10" data-click="cvGo('${h.key}')"><span>${h.n}</span><span>${fmt(h.v)}</span></button><div class="lst">${h.chests.map((c) => chestLine(h, c)).join("")}</div></div>`);
   return `<div class="big8"><b>${fmt(list.reduce((a, h) => a + h.v, 0))}</b><span>in ${plural(n, "chest")}</span></div>${houses.join("")}`;
+}
+
+/** The chests to open in the game, house by house on the shortest way; each one goes by itself once it was opened. */
+function openHTML(list) {
+  const way = openRoute(list, S.city);
+  if (!way.length) return '<div class="emp"><b>Every chest is up to date</b><p>Chests you did not open for 5 days show up here again.</p></div>';
+  const stops = way.map(
+    ({ h, chests }, i) => `<div class="ln st10"><i class="no">${i + 1}</i><button class="tx" data-click="cvGo('${h.key}')"><b>${h.n}</b><small>${chests.map((c) => `${c.n}, ${stale(c).toLowerCase()}`).join("<br>")}</small></button></div>`
+  );
+  const n = way.reduce((sum, s) => sum + s.chests.length, 0);
+  const how = readerSays().on ? "Open them in the game in this order. They leave the list by themselves." : `Opened in the game while it is connected, they fill and leave the list by themselves. <button class="tl8" data-click="openReader()">Connect the game</button>`;
+  return `<div class="big8"><b>${n}</b><span>${n === 1 ? "chest" : "chests"} to open</span></div><div class="sub8">${how}</div><div class="lst">${stops.join("")}</div>`;
 }
 
 function chestHTML(h, c) {
@@ -355,6 +373,13 @@ function cvData() {
       if (!cv.done[s.k]) hit.add(s.k);
     });
     stops = way.filter((s) => !cv.done[s.k]).map((s) => s.h.key);
+  } else if (cv.tab === "open" && !cv.open && !cv.house) {
+    const way = openRoute(list, S.city);
+    way.forEach(({ h, chests }, i) => {
+      no[h.key] = i + 1;
+      for (const c of chests) hit.add(at({ h, c }));
+    });
+    stops = way.map((s) => s.h.key);
   } else if (cv.tab === "regear" && !cv.open) {
     for (const h of list) for (const c of h.chests) if (c.b.length) hit.add(at({ h, c }));
   }
@@ -382,7 +407,7 @@ function cvData() {
         t: h.t,
         vault: h.vault,
         off: dim && !found.length,
-        html: `<div class="hh"><b>${h.n}</b><span>${h.chests.length ? fmt(h.v) : "No chests"}</span></div>${show.slice(0, 5).map(line).join("")}${show.length > 5 ? `<small>${show.length - 5} more</small>` : ""}`,
+        html: `<div class="hh">${badge(h.key)}<b>${h.n}</b><span>${h.chests.length ? fmt(h.v) : "No chests"}</span></div>${show.slice(0, 5).map(line).join("")}${show.length > 5 ? `<small>${show.length - 5} more</small>` : ""}`,
         chests: h.chests.map((c) => ({
           col: h.col,
           fill: c.fill,
@@ -399,7 +424,17 @@ export function cvMap() {
   if (S.cv && is3dOn()) ui.view.cvSet(cvData());
 }
 
+/** Opens the chests of the island shown, on the way to the ones nobody opened. */
+function openMissing() {
+  if (!S.cv) openCv();
+  if (!S.cv) return;
+  Object.assign(cv, { tab: "open", house: null, open: null });
+  renderIns();
+  ui.view?.fit();
+}
+
 register({
+  cvMissing: openMissing,
   openCv,
   closeCv,
   cvGo,

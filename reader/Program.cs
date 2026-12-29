@@ -12,13 +12,17 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Blackmarketreader.com")]
 [assembly: AssemblyProduct("Blackmarketreader.com")]
 [assembly: AssemblyDescription("Your Albion, live on blackmarketreader.com")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion(IslandReader.Program.VersionName)]
 
 namespace IslandReader
 {
     static class Program
     {
+        /// <summary>One more for every program the players get: a page asks for the newer one when this is too low, and the program updates itself by it.</summary>
+        internal const int Version = 5;
+        internal const string VersionName = "5.0.0.0";
         const int Port = 47655;
+        const string One = "BlackmarketReaderIslandReader", Show = "BlackmarketReaderShow";
 
         static readonly object Gate = new object();
         static PageServer pages;
@@ -30,13 +34,23 @@ namespace IslandReader
 #if TEST
             return Replay.Run(args);
 #else
-            bool first;
-            using (new Mutex(true, "BlackmarketReaderIslandReader", out first))
+            bool quiet = args.Contains(Autostart.Quiet);
+            using (var one = new Mutex(false, One))
+            using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, Show))
             {
-                if (!first) return Say("Blackmarketreader.com is already running. Look for it next to the clock.");
+                bool first;
+                try { first = one.WaitOne(args.Contains(Updated) ? 20000 : 0); } // after an update the old one is still ending
+                catch (AbandonedMutexException) { first = true; }
+                if (!first)
+                {
+                    if (!quiet) show.Set(); // the one that runs comes to the front
+                    return 0;
+                }
+                NewVersion.Tidy(Application.ExecutablePath);
+                Autostart.Tidy();
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
-                using (var window = new Window())
+                using (var window = new Window(quiet))
                 {
                     try { Start(Port, window.Knows, window.MayRead); }
                     catch (SocketException) { return Say("Port " + Port + " on this PC is used by another program. Close it and start this one again."); }
@@ -46,9 +60,12 @@ namespace IslandReader
                     using (var capture = new Capture((b, start, length, incoming, region) =>
                     {
                         lock (Gate) Packet(streams[incoming], b, start, length, region);
-                    }))
+                    }, () => !quiet || window.Seen))
                     {
-                        window.Now = () => Now(capture.Count > 0);
+                        window.Now = () => Now(capture.Count > 0 || capture.Resting);
+                        window.Opened = capture.Look;
+                        new Thread(() => { while (show.WaitOne()) window.Front(); }) { IsBackground = true }.Start();
+                        window.LookForUpdates();
                         Application.Run(window);
                     }
                 }
@@ -56,6 +73,9 @@ namespace IslandReader
             return 0;
 #endif
         }
+
+        /// <summary>Started by the version before, which is about to end.</summary>
+        internal const string Updated = "--updated";
 
         static int Say(string text)
         {

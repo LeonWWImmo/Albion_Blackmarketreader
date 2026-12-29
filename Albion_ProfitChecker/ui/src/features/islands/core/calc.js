@@ -3,7 +3,7 @@
 import { CRAFT_BASE, EMPTY_HOUSE, GATHER_BASE, HOUSE_LAB, ISLAND_FIRST, ISLAND_STD, LAB, LIVE, MERC, MOUNTS, PETS, PLOTS, SEEDS, TYPE_NAME, islandCost, placesFor, spotCost, stationOf } from "./data.js";
 import { conv, fmt, fmtInt, nm } from "./format.js";
 import { buyP, buyPrice, encPrice, feedFor, itemPrice, mk, priceVersion, sellP, thin } from "./market.js";
-import { LV, P, S, ST, TIMERS, fx, openSpots } from "./state.js";
+import { LV, P, S, ST, TIMERS, chOf, fx, openSpots, ui } from "./state.js";
 
 const seedOf = (k) => SEEDS.find((x) => x.k === k);
 const liveOf = (k) => LIVE.find((x) => x.k === k);
@@ -212,9 +212,11 @@ export function chestVal(c) {
   return Object.entries(c.items).reduce((a, [k, n]) => a + Math.max(0, n) * (itemPrice(k) || 0), 0);
 }
 
+/** The silver the player noted in a place; once the game said how much the character has, only that counts (ledger.js). */
+const noted = (s) => (chOf(S.ch)?.money && !ui.visit ? 0 : +s?.silver || 0);
 /** What lies in a house or the bank: the items in its chests and the silver. */
 export function storeVal(s) {
-  return s.chests.reduce((a, c) => a + chestVal(c), 0) + (+s.silver || 0);
+  return s.chests.reduce((a, c) => a + chestVal(c), 0) + noted(s);
 }
 
 /** What is stored on an island, by place (the bank and the houses standing there): [{ key, items, silver, v }]. */
@@ -223,7 +225,7 @@ export function storedIn(city) {
   return ["bank", ...houses].map((key) => {
     const s = ST[city]?.[key];
     const v = s ? storeVal(s) : 0;
-    const silver = +s?.silver || 0;
+    const silver = noted(s);
     return { key, silver, items: v - silver, v };
   });
 }

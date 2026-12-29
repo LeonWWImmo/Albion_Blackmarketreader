@@ -5,8 +5,9 @@ import { chestVal, storeVal, storedSum } from "../core/calc.js";
 import { esc, fmt, icon } from "../core/format.js";
 import { canEdit, chestRef, editGuild } from "../core/guild.js";
 import { itemOf, itemPrice } from "../core/market.js";
+import { noteMove } from "../core/ledger.js";
 import { bookLog, parseChestLog } from "../core/places.js";
-import { P, S, ST, inGuild, is3dOn, storeOf, ui } from "../core/state.js";
+import { P, S, ST, chOf, inGuild, is3dOn, storeOf, ui } from "../core/state.js";
 import { loadChestItems } from "../core/items.js";
 import { q, register } from "./actions.js";
 import { clearSel, redraw, update } from "./app.js";
@@ -88,17 +89,17 @@ const countItems = (c) => Object.values(c.items).filter((n) => n > 0).length;
 
 export function chests8(key) {
   const s = storeOf(key);
-  const v = storeVal(s) - (+s.silver || 0);
+  const v = s.chests.reduce((a, c) => a + chestVal(c), 0);
   const add = canChange() ? `<button class="ln fr" data-click="chestAt('${key}',-1)"><span class="pl"><span class="ms">add</span></span><span class="tx"><b>Add a chest</b></span></button>` : "";
   return `<div>${secI("Chests", "Click a chest in the room or here. Paste its log from the game to fill it.", v ? fmt(v) : "")}<div class="lst">${s.chests
     .map((c, j) => {
       const n = countItems(c);
       return line8(CHEST_IMG, esc(c.n), n ? `${n} item${n > 1 ? "s" : ""}` : "Empty", `<b class="num">${n ? fmt(chestVal(c)) : ""}</b>`, `chestAt('${key}',${j})`);
     })
-    .join("")}${add}</div></div>${ui.visit ? "" : silverRow(key, s.silver)}`;
+    .join("")}${add}</div></div>${ui.visit || chOf(S.ch).money ? "" : silverRow(key, s.silver)}`;
 }
 
-const silverRow = (key, value) => `<div>${secI("Silver", "The silver you keep in here. It counts in the ranking, like the items in the chests.")}<div class="money"><label><input type="number" min="0" aria-label="Silver in here" value="${value || ""}" placeholder="0" data-change="setSilver('${key}',this.value)"></label></div></div>`;
+const silverRow = (key, value) => `<div>${secI("Silver", "The silver you keep in here. It counts in the ranking until our program reads your silver in the game.")}<div class="money"><label><input type="number" min="0" aria-label="Silver in here" value="${value || ""}" placeholder="0" data-change="setSilver('${key}',this.value)"></label></div></div>`;
 function setSilver(key, value) {
   storeOf(key).silver = Math.max(0, Math.floor(+value) || 0);
   keepHouse(key);
@@ -189,6 +190,7 @@ export function pasteLog(key, j, text) {
   editChest(key, j, (c, at, s, doc) => {
     fresh = bookLog(c, rows);
     if (doc) regears = noteLog(doc, key, at, fresh);
+    else for (const r of fresh) if (r.at) noteMove(r.k, r.n, { ch: S.ch, c: S.city, h: key, b: c.n }, r.at);
   });
   void fillChestPrices();
   return `${fresh.length} of ${rows.length} lines added${fresh.length < rows.length ? " (the rest were in already)" : ""}.${regears}`;

@@ -7,6 +7,7 @@ import { S, save, setCh, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { redraw, renderIns, switchCity } from "./app.js";
 import { fillChestPrices } from "./chests.js";
+import { noteDay } from "./bank.js";
 import { isDemo } from "./demo.js";
 import { $, later, toast } from "./kit.js";
 import { closeStage, openStage } from "./stage.js";
@@ -197,6 +198,7 @@ async function work() {
       save();
       redraw();
       void fillChestPrices();
+      noteDay(10_000);
     }
   }
   show();

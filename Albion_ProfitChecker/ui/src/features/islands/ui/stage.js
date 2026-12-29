@@ -38,17 +38,30 @@ export function closeStage(id) {
   before = null;
   onStage();
 }
-/** Fills a page: the room (a 3D scene, `load` opens it in the element) and on it what `draw` writes into .wd9. Resolves to the room, null without one. */
-export async function furnish(el, load) {
-  el.innerHTML = '<div class="room9" aria-hidden="true"></div><div class="wd9"></div>';
-  const host = el.firstChild;
-  let room = null;
-  try {
-    room = await load(host);
-  } catch (error) {
-    console.warn("Islands:", error);
-  }
-  if (!room) el.classList.add("flat");
-  return el.id ? room : null; // closed in the meantime
+/** One picture of a room and its own light: the flames alone, laid over it so that they flicker. `phone`: there is an upright one for phones. */
+function stillHTML(name, phone) {
+  const at = (n, type) => `/picture/islands/${n}.${type}`;
+  const upright = phone ? ["avif", "webp"].map((t) => `<source media="(max-width: 900px)" type="image/${t}" srcset="${at(`${name}-phone`, t)}">`).join("") : "";
+  const fire = phone ? `<source media="(max-width: 900px)" srcset="${at(`${name}-phone-fire`, "webp")}">` : "";
+  return `<div class="im9" data-still="${name}"><picture>${upright}<source type="image/avif" srcset="${at(name, "avif")}"><img src="${at(name, "webp")}" alt=""></picture><picture class="fi9">${fire}<img src="${at(`${name}-fire`, "webp")}" alt=""></picture></div>`;
+}
+/** Fills a page: a room (a rendered picture, public/picture/islands/) and on it what `draw` writes into .wd9. */
+export function furnish(el, name, phone = false) {
+  el.innerHTML = `<div class="room9" aria-hidden="true">${stillHTML(name, phone)}</div><div class="wd9"></div>`;
+}
+/** Another picture of the same room: it fades in over the one there once it is loaded. */
+export function changeStill(el, name) {
+  const room = el.querySelector(".room9");
+  if (!room || room.lastElementChild.dataset.still === name) return;
+  room.insertAdjacentHTML("beforeend", stillHTML(name, false));
+  const next = room.lastElementChild;
+  next.classList.add("nw9");
+  const img = next.querySelector("img");
+  const show = () => {
+    next.classList.remove("nw9");
+    setTimeout(() => [...room.children].forEach((x) => x !== room.lastElementChild && x.remove()), 1300);
+  };
+  if (img.complete) requestAnimationFrame(show);
+  else img.onload = show;
 }
 export const staged = () => !!$(".stg9:not(.off)");

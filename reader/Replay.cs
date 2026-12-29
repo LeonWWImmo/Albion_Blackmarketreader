@@ -2,7 +2,9 @@
 // object a line) instead of listening, without a window and without administrator rights.
 //   reader-test.exe <recording> [--speed 20] [--port 47655] [--print] [--wait]
 //   reader-test.exe --shoot <folder>      pictures of the window
-//   reader-test.exe --show [--yes]        the window and the connection to the page, without the game
+//   reader-test.exe --show [--yes] [--quiet] [--port 47655]   the window and the connection to the page, without the game
+//   reader-test.exe --update <address> <own version> <file>   looks for a newer version there and puts it in the file's place
+//   reader-test.exe --task <file>         writes the task for "Start with Albion" there, for a look
 #if TEST
 using System;
 using System.Collections.Generic;
@@ -20,7 +22,13 @@ namespace IslandReader
         public static int Run(string[] args)
         {
             if (args[0] == "--shoot") return Shoot(args[1]);
-            if (args[0] == "--show") return Show(Array.IndexOf(args, "--yes") >= 0);
+            if (args[0] == "--show") return Show(Array.IndexOf(args, "--yes") >= 0, Array.IndexOf(args, Autostart.Quiet) >= 0, int.Parse(Option(args, "--port", "47655")));
+            if (args[0] == "--update") return Renew(args[1], int.Parse(args[2]), args[3]);
+            if (args[0] == "--task")
+            {
+                File.WriteAllText(args[1], Autostart.Task("C:\\Program Files\\Blackmarketreader.com\\blackmarketreader.exe", System.Security.Principal.WindowsIdentity.GetCurrent().Name), System.Text.Encoding.Unicode);
+                return 0;
+            }
             double speed = double.Parse(Option(args, "--speed", "20"), CultureInfo.InvariantCulture);
             if (Array.IndexOf(args, "--print") >= 0)
             {
@@ -46,18 +54,30 @@ namespace IslandReader
                 window.Shoot(Window.View.Islands, new Status { Pages = 1 }, Path.Combine(folder, "app-islands.png"));
                 window.Shoot(Window.View.Islands, new Status { Pages = 1, Game = "mine", Region = "eu" }, Path.Combine(folder, "app-live.png"));
                 window.Shoot(Window.View.Ask, new Status(), Path.Combine(folder, "app-ask.png"));
+                window.Found(NewVersion.Made(Program.Version + 1));
+                window.Shoot(Window.View.Home, new Status { Pages = 1, Game = "mine", Region = "eu" }, Path.Combine(folder, "app-update.png"));
+                window.Shoot(Window.View.Islands, new Status { Pages = 1, Game = "mine", Region = "eu" }, Path.Combine(folder, "app-update2.png"));
                 window.End();
             }
             return 0;
         }
 
-        /// <summary>yes: the question is answered by itself after a moment, for a check without hands.</summary>
-        static int Show(bool yes)
+        static int Renew(string site, int own, string file)
         {
-            using (var window = new Window())
+            NewVersion.Site = site;
+            NewVersion found = NewVersion.Look(own);
+            Console.WriteLine(found == null ? "none" : found.Install(file) ?? "installed " + found.Version);
+            return 0;
+        }
+
+        /// <summary>yes: the question is answered by itself after a moment, for a check without hands.</summary>
+        static int Show(bool yes, bool quiet, int port)
+        {
+            using (var window = new Window(quiet))
             {
-                Program.Start(47655, origin => false, window.MayRead);
+                Program.Start(port, origin => false, window.MayRead);
                 window.Now = () => Program.Now(true);
+                window.Opened = () => Console.WriteLine("opened");
                 var clock = new System.Windows.Forms.Timer { Interval = 1500 };
                 clock.Tick += (s, e) => { if (yes && window.Current == Window.View.Ask) window.Answer(true); };
                 clock.Start();

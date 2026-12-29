@@ -1,12 +1,15 @@
-// The day's work: the shopping list and tasks to tick.
-import { LAB, LIVE, PETS, SEEDS } from "../core/data.js";
-import { backLo, crop, focusGain, houseCalc, livestock, pet, timerOf } from "../core/calc.js";
-import { fmt, fmtInt, icon, nm } from "../core/format.js";
-import { buyP } from "../core/market.js";
-import { P, S, fx, openSpots, save, ui } from "../core/state.js";
-import { register } from "./actions.js";
+// What to do on this island: what is ready now, the chests to open, what comes later. It follows the
+// timers and the chests, so it ticks itself off as soon as the game (or the player) says it is done.
+import { LIVE, SEEDS } from "../core/data.js";
+import { islandTimers, rounds } from "../core/due.js";
+import { focusGain } from "../core/calc.js";
+import { dur, esc, fmtInt, icon } from "../core/format.js";
+import { openRoute, placesOf } from "../core/places.js";
+import { P, S, chOf, chars, fx, openSpots, save, ui } from "../core/state.js";
+import { q, register } from "./actions.js";
 import { clearSel, renderIns, update } from "./app.js";
-import { more, secI, spotHead } from "./kit.js";
+import { inf, secI, spotHead } from "./kit.js";
+import { readerSays } from "./live.js";
 
 export function openBoard() {
   clearSel();
@@ -14,13 +17,10 @@ export function openBoard() {
   update();
 }
 
-export const boardHTML = () => {
-  const tasks = todayTasks();
-  const list = tasks.map((x) => `<button class="${isDone(x.k) ? "on" : ""}" data-click="tickTask('${x.k}')"><span class="ms">check</span><span>${x.t}<small>${x.s}</small></span></button>`).join("");
-  return `${spotHead("Shopping list", `${S.city} island`)}${shopHTML()}${tasks.length ? `<div>${secI("Today", "Tick what you did. The list starts fresh every day.")}<div class="tk8">${list}</div></div>` : ""}`;
-};
+const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const HOUR = 3600e3;
 
-// ---- today's tasks
+// ---- the player's own ticks: only for what no timer knows
 
 const today = () => new Date().toISOString().slice(0, 10);
 /** Every character's islands have their own ticks. */
@@ -35,118 +35,82 @@ function tickTask(k) {
   renderIns();
 }
 
-/** The planted spots of the island shown. */
-const planted = () => P[S.city].farm.slice(0, openSpots(S.city)).flatMap((p, i) => (p && p.type !== "station" ? [{ p, i }] : []));
-const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+// ---- the list
 
-export function todayTasks() {
-  const n = { harvest: 0, focus: 0, feed: 0, prod: 0, journals: 0 };
-  let focus = 0;
-  for (const { p, i } of planted()) {
-    if (p.type === "house") {
-      n.journals += houseCalc(p).n;
-      continue;
-    }
-    const grows = p.type === "farm" || p.type === "herb";
-    const gives = p.type === "pasture" && livestock(LIVE.find((x) => x.k === p.k), p.mode, fx(p)).mode === "prod";
-    const t = timerOf("farm", i);
-    if (grows && (!t || t.left <= 0)) n.harvest++;
-    if (!grows) n.feed++;
-    if (gives) n.prod++;
-    else if (fx(p)) {
-      n.focus++;
-      focus += focusGain(p).on.f;
-    }
-  }
-  return [
-    { k: "harvest", t: `Harvest and replant ${plural(n.harvest, "farm")}`, s: "Then start the timers" },
-    { k: "focus", t: `Water and nurture ${plural(n.focus, "spot")}`, s: `${fmtInt(focus)} focus a day` },
-    { k: "feed", t: `Feed ${plural(n.feed, "animal spot")}`, s: "Hungry animals stop growing" },
-    { k: "prod", t: "Collect eggs and milk", s: plural(n.prod, "pasture") },
-    { k: "journals", t: `Hand in ${plural(n.journals, "full journal")}`, s: "Take what the laborers brought back" }
-  ].filter((x) => n[x.k]);
-}
-
-// ---- shopping list
-
-/** What the next round (or week) needs: seeds, babies, food, journals, minus what comes back and what is there. */
-function shopNeeds() {
-  const week = S.shopH === "week";
-  const list = new Map();
-  const own = {};
-  const add = (id, kind, need, back = 0, sure = back) => {
-    const r = list.get(id) ?? { id, kind, need: 0, back: 0, sure: 0 };
-    r.need += need;
-    r.back += back;
-    r.sure += sure;
-    list.set(id, r);
-  };
-  /** n plants or animals every `hours`, of which `rate` come back. */
-  const again = (id, kind, n, hours, rate) => {
-    const rounds = week ? (7 * 24) / hours : 1;
-    add(id, kind, n * rounds, n * rounds * rate, backLo(Math.max(1, Math.round(n * rounds)), rate));
-    return rounds;
-  };
-  for (const { p } of planted()) {
-    if (p.type === "house") {
-      const h = houseCalc(p);
-      if (p.lab) add(`T${h.J}_JOURNAL_${p.lab}_EMPTY`, "journal", h.n); // they come back empty
-    } else if (p.type === "pasture") {
-      const a = LIVE.find((x) => x.k === p.k);
-      const r = livestock(a, p.mode, fx(p));
-      const food = r.plantUnitsDay * (r.feed?.fav ? 0.5 : 1);
-      const days = r.mode === "prod" ? (week ? 7 : 1) : (again(a.id, "baby", 9, r.growH, r.off) * r.growH) / 24;
-      if (r.feed) add(r.feed.id, "food", food * days);
-    } else if (p.type === "kennel") {
-      const a = PETS.find((x) => x.id === p.id);
-      const r = pet(a, fx(p));
-      const rounds = again(a.id, "baby", r.slots, r.growH, r.off);
-      if (r.foodItem) add(r.foodItem.id, "food", ((r.slots * r.nut) / r.foodItem.nut) * rounds);
-    } else {
-      const s = SEEDS.find((x) => x.k === p.k);
-      const c = crop(s, fx(p));
-      own[s.id] = (own[s.id] || 0) + c.harvest * again(s.seed, "seed", 9, 22, c.back);
-    }
-  }
-  return [...list.values()]
-    .map((r) => {
-      const have = +S.have?.[r.id] || 0;
-      const there = have + (r.kind === "food" ? own[r.id] || 0 : 0);
-      const missing = (back) => Math.max(0, Math.ceil(r.need - back - there - 1e-9));
-      return { ...r, have, buy: missing(r.back), safe: missing(r.sure), p: buyP(r.id).p || 0 };
-    })
-    .sort((a, b) => b.buy * b.p - a.buy * a.p || b.need - a.need);
-}
-
-const journalName = (id) => {
-  const [, tier, k] = /^(T\d)_JOURNAL_(\w+)_EMPTY$/.exec(id);
-  return `${tier} ${LAB.find((l) => l.k === k).name} journal`;
+const VERB = { farm: "Harvest and replant", herb: "Harvest and replant", pasture: "Collect from", kennel: "Collect", house: "Hand in journals:" };
+const spotOf = (key) => P[S.city].farm[+key.replace(/\D/g, "")];
+const imgOf = (p) => (p.type === "kennel" ? p.id : (LIVE.find((x) => x.k === p.k)?.id ?? SEEDS.find((x) => x.k === p.k)?.id));
+const named = (g) => `${g.name}${g.keys.length > 1 ? ` <i>×${g.keys.length}</i>` : ""}`;
+const hour = (at, now) => {
+  const d = new Date(at);
+  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return at - now < 12 * HOUR || d.toDateString() === new Date(now).toDateString() ? time : `${d.toLocaleDateString("en-GB", { weekday: "short" })} ${time}`;
 };
-function shopHTML() {
-  const needs = shopNeeds();
-  if (!needs.length) return "";
-  const line = (r) => {
-    const amount = r.buy ? `${fmtInt(r.buy)} for ${fmt(r.buy * r.p)}${r.safe > r.buy ? `, ${fmtInt(r.safe)} to be safe` : ""}` : "Enough";
-    return `<div class="ln sh8"><img src="${icon(r.id, 64)}" alt=""><button class="tx" data-click="openItem('${r.id}')"><b>${r.kind === "journal" ? journalName(r.id) : nm(r.id)}</b><small>${amount}</small></button><label title="How many you already have">Have<input type="number" min="0" value="${r.have || ""}" placeholder="0" data-change="setHave('${r.id}',this.value)"></label></div>`;
-  };
-  const buy = needs.filter((r) => r.buy);
-  const enough = needs.filter((r) => !r.buy);
-  const week = S.shopH === "week";
-  return `<div class="big8"><b>${fmt(buy.reduce((a, r) => a + r.buy * r.p, 0))}</b><span>to buy</span></div><div class="seg fill"><button class="${week ? "" : "on"}" data-click="setShopH('round')">Next round</button><button class="${week ? "on" : ""}" data-click="setShopH('week')">7 days</button></div>
-  <div class="lst">${buy.map(line).join("")}</div>${enough.length ? more(`${enough.length} you have enough of`, `<div class="lst">${enough.map(line).join("")}</div>`) : ""}`;
+
+/** Everything on this island: { now, later, done }, each [{ k, t, s, img?, icon?, go? }]; go: what a click does. */
+export function tasks(now = Date.now()) {
+  const out = { now: [], later: [], done: [] };
+  const spots = islandTimers().find((x) => x.ch === S.ch && x.city === S.city)?.spots ?? [];
+  const { ready, idle } = rounds(spots, now);
+  const start = (g) => `startSpots(${+S.ch},${q(S.city)},'${g.keys.join()}')`;
+  for (const g of ready) out.now.push({ k: `r${g.keys[0]}`, t: `${VERB[spotOf(g.keys[0])?.type] ?? "Harvest"} ${named(g)}`, s: `Ready since ${dur(Math.max(60_000, now - g.at))}`, img: g.img, go: start(g) });
+
+  const planted = P[S.city].farm.slice(0, openSpots(S.city)).filter((p) => p && p.type !== "station" && p.type !== "house");
+  const animals = planted.filter((p) => p.type === "pasture" || p.type === "kennel");
+  const wet = planted.filter(fx);
+  const own = [
+    animals.length && { k: "feed", t: `Feed ${plural(animals.length, "animal spot")}`, s: "Hungry animals stop growing", img: imgOf(animals[0]) },
+    wet.length && { k: "focus", t: `Water and nurture ${plural(wet.length, "spot")}`, s: `${fmtInt(wet.reduce((n, p) => n + focusGain(p).on.f, 0))} focus a day`, img: imgOf(wet[0]) }
+  ].filter(Boolean);
+  for (const x of own) out[isDone(x.k) ? "done" : "now"].push({ ...x, go: `tickTask('${x.k}')` });
+
+  const route = openRoute(placesOf(S.city), S.city);
+  const chests = route.flatMap((x) => x.chests);
+  if (chests.length) {
+    const fresh = chests.filter((c) => c.state === "new").length;
+    const s = [fresh && `${fresh} never opened`, chests.length > fresh && `${chests.length - fresh} not opened for 5 days`].filter(Boolean).join(", ");
+    out.now.push({ k: "chests", t: `Open ${plural(chests.length, "chest")}`, s, icon: "inventory_2", go: "cvMissing()", way: true });
+  }
+  for (const g of idle) out.now.push({ k: `i${g.keys[0]}`, t: `Plant or start ${named(g)}`, s: "No timer is running", img: g.img, go: start(g) });
+
+  // what was started today is done for today, the rest runs since yesterday
+  const midnight = new Date(now).setHours(0, 0, 0, 0);
+  const run = spots.filter((x) => x.at > now);
+  const begun = (x) => x.at - x.h * HOUR >= midnight;
+  for (const g of rounds(run.filter((x) => !begun(x)), now).running) out.later.push({ k: `l${g.keys[0]}`, t: named(g), s: `in ${dur(g.at - now)}`, at: hour(g.at, now), img: g.img });
+  for (const g of rounds(run.filter(begun), now).running) out.done.push({ k: `d${g.keys[0]}`, t: named(g), s: `Ready again ${hour(g.at, now)}`, img: g.img });
+  return out;
+}
+/** How many things wait on this island, for its sign. */
+export const tasksLeft = () => (ui.visit ? 0 : tasks().now.length);
+
+const pic = (x) => (x.img ? `<img src="${icon(x.img, 64)}" alt="">` : `<span class="ic9"><span class="ms">${x.icon}</span></span>`);
+const taskLine = (x, on) =>
+  `<div class="tsk9 ${on ? "on" : ""}">${x.way ? '<span class="ms go9">arrow_forward</span>' : `<button class="ck9" ${x.go ? `data-click="${x.go}"` : "disabled"} aria-pressed="${on}" aria-label="${on ? "Done" : "Mark as done"}"><span class="ms">check</span></button>`}${pic(x)}<button class="tx" ${x.go ? `data-click="${x.go}"` : "disabled"}><b>${x.t}</b><small>${x.s}</small></button>${x.at ? `<em>${x.at}</em>` : ""}</div>`;
+
+/** The player's other islands: where something waits, the soonest first. */
+function elsewhere(now) {
+  const rows = islandTimers()
+    .filter((x) => x.ch !== S.ch || x.city !== S.city)
+    .map((x) => ({ ...x, ready: x.spots.filter((s) => s.at && s.at <= now).length, next: Math.min(...x.spots.map((s) => (s.at > now ? s.at : Infinity))) }))
+    .filter((x) => x.ready || x.next < Infinity)
+    .sort((a, b) => b.ready - a.ready || a.next - b.next);
+  if (!rows.length) return "";
+  const line = (x) => `<button class="ln np9" data-click="seaGo(${q(x.city)},${+x.ch})"><span class="tx"><b>${x.city}${chars().length > 1 ? `, ${esc(chOf(x.ch).n)}` : ""}</b><small class="${x.ready ? "wrn" : ""}">${x.ready ? `${x.ready} ready` : `Next in ${dur(x.next - now)}`}</small></span><span class="ms">chevron_right</span></button>`;
+  return `<div>${secI("Your other islands")}<div class="lst">${rows.map(line).join("")}</div></div>`;
 }
 
-register({
-  openBoard,
-  tickTask,
-  setHave(id, n) {
-    (S.have ??= {})[id] = Math.max(0, Math.round(+n || 0));
-    save();
-    renderIns();
-  },
-  setShopH(v) {
-    S.shopH = v;
-    save();
-    renderIns();
-  }
-});
+export function boardHTML() {
+  const now = Date.now();
+  const list = tasks(now);
+  const all = list.now.length + list.done.length;
+  const { on } = readerSays();
+  const how = on ? "The game is connected: this list ticks itself." : '<button class="tl8" data-click="openReader()">Connect the game and it ticks itself</button>';
+  const part = (title, rows, done, tip) => (rows.length ? `<div>${secI(title, tip)}<div class="tdl9">${rows.map((x) => taskLine(x, done)).join("")}</div></div>` : "");
+  if (!all && !list.later.length) return `${spotHead("To do", `${S.city} island`)}<div class="emp"><b>Nothing to do yet</b><p>Put fields, animals or laborers on your island, then their work shows up here.</p></div>${elsewhere(now)}`;
+  const head = list.now.length ? `<b>${list.now.length}</b><span>to do now</span>` : `<b>All done</b><span>${list.later.length || list.done.length ? "until the next one is ready" : ""}</span>`;
+  return `${spotHead("To do", `${S.city} island`)}<div class="big8">${head}</div>${all ? `<div class="foc"><div><span>Today</span><span>${list.done.length} of ${all} done</span></div><i><em style="width:${(list.done.length / all) * 100}%"></em></i></div>` : ""}
+  ${part("Now", list.now, false)}${part("Later", list.later, true, "Runs since yesterday or longer.").replaceAll('tsk9 on"', 'tsk9 lt"')}${part("Done today", list.done, true)}${elsewhere(now)}<div class="sub8">${how} ${on ? inf("Harvesting, planting, journals and chests are seen by our program. Feeding and watering you tick yourself.") : ""}</div>`;
+}
+
+register({ openBoard, tickTask });
