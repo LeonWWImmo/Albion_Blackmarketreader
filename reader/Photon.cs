@@ -57,6 +57,25 @@ namespace IslandReader
         /// <summary>By channel and number: every channel counts for itself.</summary>
         readonly Dictionary<long, Parts> parts = new Dictionary<long, Parts>();
 
+        /// <summary>
+        /// The commands seen last. A server that hears nothing back sends a command again, under the same number: read twice,
+        /// "you go to your island" would throw away the island the player already stands on.
+        /// </summary>
+        const int Remembered = 8192;
+        readonly HashSet<long> seen = new HashSet<long>();
+        readonly Queue<long> order = new Queue<long>();
+        bool Again(byte[] b, int at, int size)
+        {
+            // number and content: another connection counts from the start again
+            ulong hash = 14695981039346656037;
+            for (int i = at; i < at + size; i++)
+                if (i != at + 2 && i != at + 3) hash = (hash ^ b[i]) * 1099511628211; // flags may differ
+            if (!seen.Add((long)hash)) return true;
+            order.Enqueue((long)hash);
+            if (order.Count > Remembered) seen.Remove(order.Dequeue());
+            return false;
+        }
+
         public List<Message> Packet(byte[] b, int start, int length)
         {
             var found = new List<Message>();
@@ -69,9 +88,9 @@ namespace IslandReader
                 int body = at + 12, len = size - 12;
                 switch (b[at])
                 {
-                    case 6: Decode(b, body, len, found); break;
+                    case 6: if (!Again(b, at, size)) Decode(b, body, len, found); break;
                     case 7: if (len > 4) Decode(b, body + 4, len - 4, found); break;
-                    case 8: if (len >= 20) Part(b[at + 1], b, body, len, found); break;
+                    case 8: if (len >= 20 && !Again(b, at, size)) Part(b[at + 1], b, body, len, found); break;
                 }
                 at += size;
             }

@@ -59,7 +59,7 @@ export const LAND_LIMITS = { minDistance: 16, maxDistance: 620, maxPolarAngle: 1
 /** Something happened: draw (again), smoothly for a moment. */
 export function wake() {
   E.awakeAt = performance.now();
-  if (E.raf || !E.renderer || S.tab !== "island" || document.hidden) return;
+  if (E.raf || !E.renderer || S.tab !== "island" || ui.covered || document.hidden) return;
   if (E.dirty) sync();
   if (E.raf) return;
   E.lastFrame = E.awakeAt;
@@ -69,7 +69,7 @@ export function wake() {
 const UP = new T.Vector3(0, 1, 0);
 function frame(now) {
   E.raf = 0;
-  if (!E.renderer || S.tab !== "island" || document.hidden) return;
+  if (!E.renderer || S.tab !== "island" || ui.covered || document.hidden) return;
   const idle = now - E.awakeAt,
     moving = !!E.fly || !!E.hourTo || COINS.length + BURST.length + POPS.length + BEAMS.length > 0;
   if (!moving && !(E.drift && !calm.matches) && idle > (calm.matches ? CALM_MS : SLEEP_MS)) return;

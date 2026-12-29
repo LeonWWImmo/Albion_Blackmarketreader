@@ -1,17 +1,21 @@
-// Battle trophies: the drawer with the player's own kills and the ranking of everybody's, one kill
-// up close, linking a character, and the pictures that hang on the island in 3D.
+// Battle trophies: a page of its own over the island with one kill large and the others below it, the
+// player's own or the best of everybody; linking a character; the pictures that hang on the island in 3D.
 import { api, signedIn } from "../core/api.js";
 import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
 import { inGuild, is3dOn, ui } from "../core/state.js";
-import { EXAMPLES, TIERS, loadTrophies, tierOf, trophies, unlinkFighter, verifyFighter, watchTrophies } from "../core/trophies.js";
+import { EXAMPLES, TIERS, loadTrophies, tierOf, trophies, unlinkFighter, verifyFighter, watchTrophies, withOwn } from "../core/trophies.js";
 import { register } from "./actions.js";
 import { renderIns } from "./app.js";
-import { $, closeDr, inf, layer, later, more, openDr, secI, toast } from "./kit.js";
+import { $, inf, later, more, toast } from "./kit.js";
 import { REGION, onReader, readerSays } from "./live.js";
+import { closeStage, openStage } from "./stage.js";
 import { finderHTML, watchFinder } from "./who.js";
 
-/** What is open: "mine" or "top"; the ranking's range and lists; the example on the island; whether another character is being linked. */
-const view = { tab: "mine", range: "week", top: {}, error: "", example: false, change: false };
+/** What is open: "mine" or "top"; the kill shown large (its number); the ranking's range, lists and when they came; the example on the island; whether another character is being linked. */
+const FRESH = { tab: "mine", eid: null, range: "week", picked: false, top: {}, at: {}, error: "", example: false, change: false };
+const view = structuredClone(FRESH);
+/** The ranking is asked for again after this long. */
+const TOP_FRESH_MS = 60_000;
 
 const best = (list) => [...list].sort((a, b) => b.fame - a.fame);
 const own = () => (ui.visit ? (ui.visit.d.hall ?? []) : view.example ? EXAMPLES : trophies.kills);
@@ -58,18 +62,55 @@ export const hallList = () => (inGuild() ? null : best(own()).map((k) => ({ id: 
 
 const sync3d = () => is3dOn() && ui.view.sync();
 
-// ---- the drawer
+// ---- the page
 
 /** Behind the name of a character our program saw on its own island. */
 const SURE = ' <span class="ms ok9" title="Confirmed with the game">check</span>';
 const tierDot = (tier) => `<i class="td9" style="background:${tier.color}"></i>`;
+/** One kill as large as the page allows: who, how much, with what. */
+function heroHTML(kill, place) {
+  const tier = tierOf(kill);
+  const mine = view.tab === "mine";
+  const you = mine && !ui.visit;
+  const who = you ? "You beat" : `${esc(kill.killer.n)}${kill.killer.sure ? SURE : ""} beat`;
+  const facts = [
+    [fmtInt(kill.fame), "Kill fame"],
+    [kill.worth ? fmt(kill.worth) : "–", "Silver destroyed"],
+    [kill.group > 1 ? `${kill.group} players` : "Solo", "Fought"],
+    [`${fmtInt(kill.killer.ip)}<i> vs ${fmtInt(kill.victim.ip)}</i>`, "Item power"]
+  ];
+  const links = [
+    kill.eid > 0 ? `<a class="btn" href="https://albiononline.com/killboard/kill/${+kill.eid}" target="_blank" rel="noopener">Open on the killboard</a>` : "",
+    kill.isle && !you && !ui.visit ? `<button class="btn" data-click="closeHall();visitIsland('${esc(kill.isle)}')">Visit ${esc(kill.killer.n)}'s island</button>` : ""
+  ].join("");
+  const weapon = kill.killer.w ? `<img src="${icon(esc(kill.killer.w), 217)}" alt="">` : '<span class="ms">swords</span>';
+  return `<section class="hr9" style="--tier:${tier.color}" data-eid="${+kill.eid}">
+    <div class="hr9-w">${weapon}</div>
+    <div class="hr9-t"><small>${tier.name}<i>${kill.eid < 0 ? "Example" : place}</i></small><p>${who}</p><h3>${esc(kill.victim.n)}</h3><p>${[kill.victim.g && esc(kill.victim.g), kill.eid < 0 ? "" : day(kill)].filter(Boolean).join(", ")}</p>
+      <dl>${facts.map(([v, l]) => `<div><dd>${v}</dd><dt>${l}</dt></div>`).join("")}</dl></div>
+    <div class="hr9-g"><small>What ${esc(kill.victim.n)} wore</small><div>${kill.gear.map((id) => `<img src="${icon(esc(id), 96)}" alt="" loading="lazy">`).join("")}</div>${links ? `<nav>${links}</nav>` : ""}</div>
+  </section>`;
+}
 function trophyCard(kill, i) {
   const tier = tierOf(kill);
   const gear = kill.gear.slice(0, 4).map((id) => `<img src="${icon(esc(id), 64)}" alt="" loading="lazy">`).join("");
-  return `<button class="tr9" style="--tier:${tier.color}" data-click="openKill(${+kill.eid})"><span class="tr9-h"><b>${tier.name}</b><em>#${i + 1}</em></span><span class="tr9-g">${gear}</span><b>${esc(kill.victim.n)}</b><small>${fmt(kill.fame)} fame${kill.worth ? `, ${fmt(kill.worth)} silver` : ""}</small></button>`;
+  return `<button class="tr9 ${kill.eid === shownKill()?.eid ? "on" : ""}" style="--tier:${tier.color}" data-click="openKill(${+kill.eid})"><span class="tr9-h"><b>${tier.name}</b><em>#${i + 1}</em></span><span class="tr9-g">${gear}</span><b>${esc(kill.victim.n)}</b><small><span>${fmt(kill.fame)} fame</span>${kill.worth ? `<span>${fmt(kill.worth)} silver</span>` : ""}</small></button>`;
 }
 const grid = (list) => `<div class="tg9">${best(list).map(trophyCard).join("")}</div>`;
 const counts = (list) => `<div class="tc9">${TIERS.map((t) => [t, list.filter((k) => tierOf(k) === t).length]).map(([t, n]) => `<span title="From ${fmt(t.from)} fame">${tierDot(t)}${t.name}<b>${n}</b></span>`).join("")}</div>`;
+/** The ranking as it is shown, with the player's own kills of this moment; null while it loads. */
+const topRows = () => view.top[view.range] && withOwn(view.top[view.range], trophies, view.range);
+/** The kills on the open tab, the best first. */
+function listed() {
+  if (view.tab === "top" && !ui.visit) return topRows() ?? [];
+  const kills = own();
+  return best(kills.length || ui.visit || trophies.fighter ? kills : EXAMPLES);
+}
+/** The kill shown large: the one picked, else the best. */
+function shownKill() {
+  const list = listed();
+  return list.find((k) => k.eid === view.eid) ?? list[0] ?? null;
+}
 
 const HELP = `<dl class="hw9">
   <dt>Where do the kills come from?</dt><dd>From Albion's public killboard. It is there a few minutes after the fight, and here at our next look.</dd>
@@ -81,8 +122,8 @@ const HELP = `<dl class="hw9">
 </dl>`;
 
 function linkForm() {
-  if (!signedIn()) return '<div><div class="sub8">Sign in to collect your kills. They are kept with your account.</div><a class="btn wide" href="/login?next=/islands">Sign in</a></div>';
-  return `<div>${secI(`${view.change ? "Link another character" : "Link your character"} ${inf("We look on all three servers. The same name can be another player there, so check the guild. One character per server.")}`)}<div class="fd9">${finderHTML()}</div>${view.change ? '<button class="tl8" data-click="changeMe(false)">Keep the one I have</button>' : ""}</div>`;
+  if (!signedIn()) return '<div class="lk9"><div><b>Hang up your own kills</b><small>Sign in, they are kept with your account.</small></div><a class="btn primary" href="/login?next=/islands">Sign in</a></div>';
+  return `<div class="lk9"><div><b>${view.change ? "Link another character" : "Hang up your own kills"}</b><small>Your character's name is enough. The same name can be another player on another server, so check the guild.</small></div><div class="fd9">${finderHTML()}${view.change ? '<button class="tl8" data-click="changeMe(false)">Keep the one I have</button>' : ""}</div></div>`;
 }
 function fighterHTML() {
   const { fighter: f } = trophies;
@@ -90,8 +131,8 @@ function fighterHTML() {
   const facts = [REGION[ui.region], f.guild && esc(f.guild), f.checked && `checked ${ago(f.checked)}`].filter(Boolean).join(", ");
   const confirm = f.sure
     ? ""
-    : `<div class="rl9"><button class="tg8" data-click="openReader()"><span><b>Confirm that it is you</b><small>${on ? (server && server !== ui.region ? `The game says you play on ${REGION[server]}` : `Step onto your island with ${esc(f.name)}`) : "Optional, by connecting the game once"}</small></span><span class="ms">chevron_right</span></button>${inf("After that nobody else can link this character while you play here, and it gets a check in the ranking.")}</div>`;
-  return `<div class="nx"><div><b>${esc(f.name)}${f.sure ? SURE : ""}</b><small>${facts}</small></div><button class="btn" data-click="changeMe(true)">Change</button></div>${confirm}`;
+    : `<span><button class="tl8" data-click="closeHall();openReader()">${on ? (server && server !== ui.region ? `The game says you play on ${REGION[server]}` : `Step onto your island with ${esc(f.name)} to confirm it`) : "Confirm that it is you"}</button>${inf("Optional, by connecting the game once. After that nobody else can link this character while you play here, and it gets a check in the ranking.")}</span>`;
+  return `<div class="me9"><span><b>${esc(f.name)}${f.sure ? SURE : ""}</b> ${facts}</span><button class="tl8" data-click="changeMe(true)">Change</button>${confirm}</div>`;
 }
 const clock = (ms) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 /** Says at the end of the list that kills need a while, so nobody thinks it is broken. */
@@ -100,35 +141,49 @@ function patience() {
   if (!fighter.checked) return "<b>Nothing here yet? That is normal.</b> Albion's killboard has not answered so far. We keep asking by ourselves, and your kills land here within about 10 to 30 minutes.";
   return `<b>A new kill is not here right away.</b> It lands here by itself, usually 10 to 20 minutes after the fight.${next > Date.now() ? ` We look again at ${clock(next)}.` : ""}`;
 }
+const hero = () => {
+  const kill = shownKill();
+  return kill ? heroHTML(kill, `#${listed().indexOf(kill) + 1} of ${listed().length}`) : "";
+};
 function mineHTML() {
-  if (ui.visit) return own().length ? counts(own()) + grid(own()) : '<div class="sub8">No trophies here yet.</div>';
+  if (ui.visit) return own().length ? hero() + counts(own()) + grid(own()) : '<div class="no9">No trophies here yet.</div>';
   const { fighter, kills, error, known, linking } = trophies;
-  if (linking) return `<div class="nx"><div><b>Getting the kills of ${esc(linking)}</b><small>Straight from Albion's killboard</small></div></div><div class="red9" role="status"><b>One moment.</b> This can take up to a minute. You can close this, it goes on by itself.</div>`;
-  if (signedIn() && !known) return `<div class="sub8 ${error ? "wrn" : ""}">${error ? esc(error) : "Loading"}</div>`;
+  if (linking) return `<div class="no9" role="status"><b>Getting the kills of ${esc(linking)}</b>Straight from Albion's killboard<div class="red9"><b>One moment.</b> This can take up to a minute. You can close this, it goes on by itself.</div></div>`;
+  if (signedIn() && !known) return `<div class="no9 ${error ? "wrn" : ""}">${error ? esc(error) : "Loading"}</div>`;
   if (fighter && !view.change)
-    return `${fighterHTML()}${kills.length ? counts(kills) + grid(kills) : `<div class="sub8">${fighter.checked ? "No kills in the last two months." : "Waiting for Albion's killboard."}</div>`}<div class="red9" role="status">${patience()}</div>${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
+    return `${fighterHTML()}${kills.length ? hero() + counts(kills) + grid(kills) : `<div class="no9">${fighter.checked ? "No kills in the last two months." : "Waiting for Albion's killboard."}</div>`}<div class="red9" role="status">${patience()}</div>${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
   if (view.change) return linkForm();
-  return `<div>${secI(`This is how it looks ${inf("Made-up kills. Yours take their place once your character is linked. Click one to see it up close.")}`)}<img class="tp9" src="/picture/islands/trophies.webp" width="960" height="440" alt="Four trophies on easels in front of the hall on an island" loading="lazy">${grid(EXAMPLES)}${is3dOn() ? `<button class="btn wide" data-click="hallExample(${!view.example})">${view.example ? "Take the examples down" : "Show them on my island"}</button>` : ""}</div>${linkForm()}${more("How it works", HELP)}`;
+  return `${hero()}${linkForm()}<div class="ex9"><span>Made-up kills, to show how it looks. Yours take their place.</span>${is3dOn() ? `<button class="tl8" data-click="hallExample(${!view.example})">${view.example ? "Take the examples down" : "Show them on my island"}</button>` : ""}</div>${grid(EXAMPLES)}${more("How it works", HELP)}`;
 }
 
 function topHTML() {
-  const rows = view.top[view.range];
-  const range = `<div class="seg fill">${[["week", "Last 7 days"], ["all", "All time"]].map(([k, l]) => `<button class="${view.range === k ? "on" : ""}" data-click="topRange('${k}')">${l}</button>`).join("")}</div>`;
-  if (!rows) return `${range}<div class="sub8 ${view.error ? "wrn" : ""}">${view.error ? esc(view.error) : "Loading"}</div>`;
+  const rows = topRows();
+  const range = `<div class="rg9"><div class="seg">${[["week", "Last 7 days"], ["all", "All time"]].map(([k, l]) => `<button class="${view.range === k ? "on" : ""}" data-click="topRange('${k}')">${l}</button>`).join("")}</div><span>${REGION[ui.region]}, up to three kills a player</span></div>`;
+  if (!rows) return `${range}<div class="no9 ${view.error ? "wrn" : ""}" role="status">${view.error ? `${esc(view.error)}<button class="btn" data-click="topRange('${view.range}')">Try again</button>` : "Loading"}</div>`;
   const me = trophies.fighter?.name;
-  const lines = rows.map((k, i) => `<button class="ln rk9 ${k.killer.n === me ? "me" : ""}" data-click="openKill(${+k.eid})"><span class="num rt">${i + 1}</span><span class="tx"><b>${tierDot(tierOf(k))}${esc(k.killer.n)}${k.killer.sure ? SURE : ""}</b><small>beat ${esc(k.victim.n)}, ${day(k)}</small></span><b class="num">${fmt(k.fame)}</b><span class="ms">chevron_right</span></button>`);
-  return `${range}${rows.length ? `<div class="lst">${lines.join("")}</div>` : '<div class="sub8">Nobody is in here yet. Link your character and be the first.</div>'}<div class="sub8">Kills of players who linked their character, by kill fame, up to three each. Updated every half hour.</div>`;
+  const now = shownKill();
+  const lines = rows.map((k, i) => `<button class="ln tk9 ${k.killer.n === me ? "me" : ""} ${k === now ? "on" : ""}" style="--tier:${tierOf(k).color}" data-click="openKill(${+k.eid})"><span class="num rt">${i + 1}</span><img src="${icon(esc(k.killer.w || k.gear[0] || "T4_MAIN_SWORD"), 64)}" alt="" loading="lazy"><span class="tx"><b>${esc(k.killer.n)}${k.killer.sure ? SURE : ""}</b><small>beat ${esc(k.victim.n)}, ${day(k)}</small></span><b class="num">${fmt(k.fame)}</b></button>`);
+  const none = view.range === "week" ? `Nobody has a kill in the last 7 days yet.<button class="btn" data-click="topRange('all')">Show all time</button>` : "Nobody is in here yet. Link your character under My trophies and be the first.";
+  return `${range}${rows.length ? `${hero()}<div class="tl9b">${lines.join("")}</div>` : `<div class="no9">${none}</div>`}<div class="ex9"><span>Kills of players who linked their character here, by kill fame.${me ? " Yours are in as soon as they are under My trophies." : ""}</span></div>`;
 }
 
+/** The kill that is large now: its entrance only plays when it changes. */
+let stood = null;
 function drawHall() {
-  const again = $("#drawer.show .hld");
-  const top = again ? $("#drawer").scrollTop : 0;
-  const tabs = ui.visit ? "" : `<div class="seg fill">${[["mine", "My trophies"], ["top", "Best kills"]].map(([k, l]) => `<button class="${view.tab === k ? "on" : ""}" data-click="hallTab('${k}')">${l}</button>`).join("")}</div>`;
-  openDr(`<div class="dr-h hld"><div><div class="t">Battle trophies</div><div class="s">${ui.visit ? `The best kills of ${esc(ui.visit.d.n)}.` : "Your best kills, straight from Albion's killboard."}</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>${tabs}${ui.visit || view.tab === "mine" ? mineHTML() : topHTML()}`);
-  $("#drawer").scrollTop = top;
+  const el = $("#hall9");
+  if (!el) return;
+  const { scrollTop } = el;
+  const tabs = ui.visit ? "" : `<div class="seg" role="tablist">${[["mine", "My trophies"], ["top", "Best kills"]].map(([k, l]) => `<button role="tab" aria-selected="${view.tab === k}" class="${view.tab === k ? "on" : ""}" data-click="hallTab('${k}')">${l}</button>`).join("")}</div>`;
+  el.innerHTML = `<button class="cl9" data-click="closeHall()" aria-label="Close"><span class="ms">close</span></button>
+    <div class="hl9"><header><div><h2>Battle trophies</h2><small>${ui.visit ? `The best kills of ${esc(ui.visit.d.n)}` : "Straight from Albion's killboard"}</small></div>${tabs}</header>${ui.visit || view.tab === "mine" ? mineHTML() : topHTML()}</div>`;
+  const large = $("#hall9 .hr9");
+  el.style.setProperty("--tier", large?.style.getPropertyValue("--tier") || "transparent");
+  large?.classList.toggle("in", large.dataset.eid !== stood);
+  stood = large?.dataset.eid ?? null;
+  el.scrollTop = scrollTop;
 }
-const open = () => !!$("#drawer.show .hld");
-/** Draws the open drawer again, also while a name is being typed. */
+const open = () => !!$("#hall9");
+/** Draws the open page again, also while a name is being typed. */
 function refresh() {
   if (!open()) return;
   const typing = document.activeElement?.id === "whoName" ? document.activeElement.selectionStart : null;
@@ -138,46 +193,55 @@ function refresh() {
   $("#whoName")?.setSelectionRange(typing, typing);
 }
 
-/** Opens the drawer; from a click on a picture on the island, that kill. */
+/** Opens the page; from a click on a picture on the island, with that kill. */
 export function openHall(focus) {
-  view.change = false;
+  Object.assign(view, { change: false, eid: focus ? +focus : null });
   if (focus) view.tab = "mine";
+  stood = null;
+  if (!open()) openStage("hall9", "Battle trophies", { full: true });
   drawHall();
-  if (focus) openKill(+focus);
+  if (view.tab === "top") void loadTop();
 }
+export const closeHall = () => closeStage("hall9");
+/** Loads the ranking, again when the one there is old. A quiet week shows all time instead of an empty page. */
 async function loadTop() {
   const { range } = view;
-  if (view.top[range]) return;
+  if (view.top[range] && Date.now() - view.at[range] < TOP_FRESH_MS) return;
+  const { region } = ui;
   view.error = "";
   try {
-    view.top[range] = (await api.bestKills(ui.region, range)).rows;
+    const { rows } = await api.bestKills(region, range);
+    if (region !== ui.region || !ui.root) return;
+    view.top[range] = rows;
+    view.at[range] = Date.now();
   } catch (error) {
-    view.error = error.message;
+    if (region !== ui.region || !ui.root) return;
+    if (!view.top[range]) view.error = error.message; // an older list is better than none
+  }
+  if (view.range === range && range === "week" && !view.picked && !view.error && !topRows().length) {
+    view.range = "all";
+    void loadTop();
   }
   refresh();
 }
 
-// ---- one kill
-
-const closeBox = () => $("#exv")?.classList.remove("show");
+/** Shows a kill large. */
 function openKill(eid) {
-  const kill = [...own(), ...EXAMPLES, ...Object.values(view.top).flat()].find((k) => k.eid === eid);
-  if (!kill) return;
-  const tier = tierOf(kill);
-  const side = (p) => `<b>${esc(p.n)}</b><span>${p.g ? `[${esc(p.g)}] ` : ""}IP ${fmtInt(p.ip)}</span>`;
-  const when = new Date(kill.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
-  const links = [
-    kill.eid > 0 ? `<a class="btn" href="https://albiononline.com/killboard/kill/${+kill.eid}" target="_blank" rel="noopener">Open on the killboard</a>` : "",
-    kill.isle && !ui.visit ? `<button class="btn" data-click="closeBox();visitIsland('${esc(kill.isle)}')">Visit ${esc(kill.killer.n)}'s island</button>` : ""
-  ].join("");
-  const el = layer("exv", "exv");
-  el.innerHTML = `<div class="exv-bg" data-click="closeBox()"></div><div class="exv-c kill" style="--tier:${tier.color}"><div class="exv-h"><b>${tierDot(tier)}${kill.eid < 0 ? "Example: " : ""}${tier.name} trophy</b><button class="x" data-click="closeBox()" title="Close"><span class="ms">close</span></button></div>
-    <div class="vs"><div class="side k"><small>Killer</small>${side(kill.killer)}</div>${kill.killer.w ? `<img src="${icon(esc(kill.killer.w), 96)}" alt="">` : '<span class="ms">swords</span>'}<div class="side v"><small>Victim</small>${side(kill.victim)}</div></div>
-    <div class="exv-fame"><b>${fmtInt(kill.fame)}</b><small>kill fame, ${kill.group > 1 ? `${kill.group} players` : "solo"}, ${when}</small></div>
-    ${kill.gear.length ? `<div class="sec"><span>What they wore</span><span>${kill.worth ? `${fmt(kill.worth)} silver` : ""}</span></div><div class="slots">${kill.gear.map((i) => `<div class="slot"><img src="${icon(esc(i), 96)}" alt="" loading="lazy"></div>`).join("")}</div>` : ""}
-    ${links ? `<div class="rb9">${links}</div>` : ""}</div>`;
-  void el.offsetWidth; // fades in from nothing
-  el.classList.add("show");
+  if (!listed().some((k) => k.eid === eid)) return;
+  view.eid = eid;
+  drawHall();
+  $("#hall9")?.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+/** The next or the one before, with the arrow keys; false when the page is not open. */
+export function stepKill(by) {
+  if (!open()) return false;
+  const list = listed();
+  const next = list[list.indexOf(shownKill()) + by];
+  if (next) {
+    view.eid = next.eid;
+    refresh();
+  }
+  return true;
 }
 
 // ---- news
@@ -218,7 +282,10 @@ async function confirmMe() {
 export function startHall() {
   watchTrophies(news);
   watchFinder((linked) => {
-    if (linked) Object.assign(view, { change: false, example: false });
+    if (linked) {
+      Object.assign(view, { change: false, example: false, eid: null, at: {} });
+      if (open() && view.tab === "top") void loadTop();
+    }
     refresh();
   });
   onReader(() => {
@@ -228,22 +295,22 @@ export function startHall() {
   return loadTrophies();
 }
 export function resetHall() {
-  Object.assign(view, { tab: "mine", range: "week", top: {}, error: "", example: false, change: false });
+  Object.assign(view, structuredClone(FRESH));
   tried = "";
   drawn.clear();
 }
 
 register({
   openHall: () => openHall(),
+  closeHall,
   openKill,
-  closeBox,
   hallTab(tab) {
-    view.tab = tab;
+    Object.assign(view, { tab, eid: null });
     drawHall();
     if (tab === "top") void loadTop();
   },
   topRange(range) {
-    view.range = range;
+    Object.assign(view, { range, picked: true, eid: null });
     drawHall();
     void loadTop();
   },
@@ -251,7 +318,7 @@ register({
     view.example = on;
     sync3d();
     if (on && is3dOn()) {
-      closeDr();
+      closeHall();
       ui.view.hallUnveil(String(EXAMPLES[0].eid));
       toast("<b>Examples.</b> Click one to look closer. They are only on your screen.", 7000);
     } else refresh();

@@ -41,7 +41,8 @@ const TOP_EACH = 3;
 const TOP_READ = 136;
 /** This many always fill it: a character has at most KEEP kills, TOP_EACH of them count. */
 const TOP_READ_MAX = Math.ceil(TOP_MAX / TOP_EACH) * KEEP;
-const TOP_CACHE_S = 1800;
+/** Short: somebody who just linked a character looks for it there. */
+const TOP_CACHE_S = 60;
 const NAME = /^[A-Za-z0-9]{2,20}$/;
 
 const fail = (status, error) => ({ status, body: { error }, maxAge: 0 });

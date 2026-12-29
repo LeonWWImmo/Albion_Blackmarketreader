@@ -7,7 +7,6 @@ import { guild, resetGuild } from "../core/guild.js";
 import { LV, P, S, ST, TIMERS, flushSave, inGuild, spots, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { clearSel, redraw, renderAll } from "./app.js";
-import { bankHTML } from "./chests.js";
 import { leaveCv } from "./chestView.js";
 import { guildHTML } from "./guild.js";
 import { $, closeDr, layer, line8, link8, spotHead, toast } from "./kit.js";
@@ -103,7 +102,7 @@ function copyVisit() {
 }
 
 export function visitHTML() {
-  if (inGuild()) return S.bank ? bankHTML() : guildHTML();
+  if (inGuild()) return guildHTML();
   const { d, j } = ui.visit;
   if (S.sel) return visitSpot();
   const t = islandTotals(S.city);

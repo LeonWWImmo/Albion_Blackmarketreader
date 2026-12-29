@@ -1,0 +1,164 @@
+// Plays made-up recordings through the test build and compares what comes out, so the reader can be checked
+// without the game and without anybody's real recording:
+//   powershell -File build.ps1 -Test; node check.mjs
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const EXE = join(dirname(fileURLToPath(import.meta.url)), "out", "reader-test.exe");
+
+// ---- writing the game's messages (Photon, Protocol18), only as far as the checks need it
+
+const varint = (n) => {
+  const out = [];
+  let v = BigInt(n);
+  do out.push(Number(v & 127n) | (v > 127n ? 128 : 0));
+  while ((v >>= 7n));
+  return out;
+};
+const long = (n) => varint(n >= 0 ? BigInt(n) * 2n : BigInt(-n) * 2n - 1n);
+const text = (s) => [...varint(Buffer.byteLength(s)), ...Buffer.from(s)];
+const float = (n) => [...Buffer.from(new Float32Array([n]).buffer)];
+function value(v) {
+  if (v === null) return [8];
+  if (typeof v === "string") return [7, ...text(v)];
+  if (typeof v === "number" || typeof v === "bigint") return [10, ...long(v)];
+  if (v instanceof Uint8Array) return [67, ...varint(v.length), ...v];
+  if (v.float !== undefined) return [5, ...float(v.float)];
+  if (v.floats) return [69, ...varint(v.floats.length), ...v.floats.flatMap(float)];
+  if (typeof v[0] === "string") return [71, ...varint(v.length), ...v.flatMap(text)];
+  return [74, ...varint(v.length), ...v.flatMap(long)];
+}
+const fields = (p) => [Object.keys(p).length, ...Object.entries(p).flatMap(([k, v]) => [+k, ...value(v)])];
+const event = (code, p) => [0xf3, 4, 1, ...fields({ ...p, 252: code })];
+const request = (code, p) => [0xf3, 2, 1, ...fields({ ...p, 253: code })];
+const response = (code, p) => [0xf3, 3, 1, 0, 0, 8, ...fields({ ...p, 253: code })];
+
+const int = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+const packet = (command) => Buffer.from([0, 1, 0, 1, ...int(1000), ...int(77), ...command]).toString("hex");
+/** One connection: every reliable command gets the next number; `again` sends the last one a second time, as the server does when it hears nothing back. */
+function link() {
+  const at = { in: 0, out: 0 };
+  let last = null;
+  return {
+    say: (message, d = "in") => (last = [{ d, x: packet([6, 0, 1, 4, ...int(message.length + 12), ...int(++at[d]), ...message]) }]),
+    /** A long message in pieces. */
+    long(message, size = 40) {
+      const first = at.in + 1;
+      const total = Math.ceil(message.length / size);
+      return (last = Array.from({ length: total }, (_, i) => {
+        const piece = message.slice(i * size, (i + 1) * size);
+        return { d: "in", x: packet([8, 0, 1, 4, ...int(piece.length + 32), ...int(++at.in), ...int(first), ...int(total), ...int(i), ...int(message.length), ...int(i * size), ...piece]) };
+      }));
+    },
+    again: () => last
+  };
+}
+
+// ---- the island everything happens on
+
+const HOME = "@ISLAND@00000000-0000-0000-0000-000000000001";
+const ME = "Somebody";
+const zone = (place, map, owner) => response(41, map ? { 0: place, 1: map, 2: owner } : { 0: place });
+const home = zone(HOME, "ISLAND-PLAYER-FOREST-0001f", ME);
+const join_ = (place, more = {}) => response(2, { 0: 5, 2: ME, 8: place, ...more });
+const thing = (id, type, x, z) => event(45, { 0: id, 3: type, 4: { floats: [x, z] } });
+/** A time the way the game writes it, hours from a fixed day. */
+const T = (hours) => 621355968000000000n + (1798000000000n + BigInt(hours) * 3600000n) * 10000n;
+const guid = (n) => new Uint8Array(16).fill(n);
+
+const CHECKS = [
+  {
+    name: "an island is read while the player is on it",
+    lines(a, b) {
+      return [a.say(home), b.say(join_(HOME)), b.say(thing(10, "T5_PLAYERHOUSE", 100, 90)), b.long(thing(11, "T1_FARMHOUSE", 120, 90))];
+    },
+    want: ["island mine", "obj T5_PLAYERHOUSE", "obj T1_FARMHOUSE"]
+  },
+  {
+    name: "the way to the island is sent a second time after the player arrived",
+    lines(a, b) {
+      const go = a.say(home);
+      return [go, b.say(join_(HOME)), b.say(thing(10, "T5_PLAYERHOUSE", 100, 90)), go, b.say(thing(11, "T1_FARMHOUSE", 120, 90))];
+    },
+    want: ["island mine", "obj T5_PLAYERHOUSE", "obj T1_FARMHOUSE"]
+  },
+  {
+    name: "the same, under a new number",
+    lines(a, b) {
+      return [a.say(home), b.say(join_(HOME)), a.say(home), b.say(thing(11, "T1_FARMHOUSE", 120, 90))];
+    },
+    want: ["island mine", "obj T1_FARMHOUSE"]
+  },
+  {
+    name: "leaving and coming back",
+    lines(a, b) {
+      return [a.say(home), b.say(join_(HOME)), b.say(thing(10, "T5_PLAYERHOUSE", 100, 90)), b.say(zone("0301")), a.say(join_("0301")), a.say(thing(12, "T1_FARMHOUSE", 1, 1)), a.say(home), b.say(join_(HOME)), b.say(thing(11, "T1_FARMHOUSE", 120, 90))];
+    },
+    want: ["island mine", "obj T5_PLAYERHOUSE", "leave", "island mine", "obj T1_FARMHOUSE"]
+  },
+  {
+    name: "a packet from another server does not end it",
+    lines(a, b) {
+      return [a.say(home), b.say(join_(HOME)), [{ d: "in", r: "us", x: packet([6, 0, 1, 4, ...int(20), ...int(1), 0xf3, 4, 1, 1, 252, 10, ...long(3)]) }], b.say(thing(11, "T1_FARMHOUSE", 120, 90))];
+    },
+    want: ["island mine", "obj T1_FARMHOUSE"]
+  },
+  {
+    name: "a stack put into a chest twice counts once",
+    lines(a, b) {
+      const item = event(32, { 0: 50, 1: 7, 2: 20 });
+      return [a.say(home), b.say(join_(HOME)), b.say(thing(20, "PLAYER_FURNITUREITEM_CHEST_A", 100, 90)), b.say(item), b.again(), b.say(event(99, { 0: 20, 1: guid(1), 2: guid(2), 3: [50, 0] }))];
+    },
+    want: ["island mine", "obj PLAYER_FURNITUREITEM_CHEST_A", "chest 7x20"]
+  },
+  {
+    name: "a laborer's job does not wipe out what the laborer says",
+    lines(a, b) {
+      return [a.say(home), b.say(join_(HOME)), b.say(thing(30, "T5_LABOURER_HUNTER", 100, 90)), b.say(event(56, { 0: 30, 7: T(1), 9: "T5_JOURNAL_HUNTER_FULL" })), b.say(event(57, { 0: 30, 2: T(2) }))];
+    },
+    want: ["island mine", "obj T5_LABOURER_HUNTER", "lab 7 T5_JOURNAL_HUNTER_FULL", "lab 7,1002 T5_JOURNAL_HUNTER_FULL"]
+  },
+  {
+    name: "how much focus is left",
+    lines(a, b) {
+      return [a.say(home), b.say(join_(HOME, { 27: { float: 12345.6 }, 28: { float: 30000 } }))];
+    },
+    want: ["island mine", "focus 12346 of 30000"]
+  },
+  {
+    name: "somebody else's island: nothing is read",
+    lines(a, b) {
+      return [a.say(zone(HOME, "ISLAND-PLAYER-FOREST-0001f", "Another")), b.say(join_(HOME)), b.say(thing(10, "T5_PLAYERHOUSE", 100, 90))];
+    },
+    want: ["island other"]
+  }
+];
+
+/** The facts in short, so a check reads like a sentence. */
+function short(line) {
+  const f = JSON.parse(line);
+  if (f.e === "island") return `island ${f.mine ? "mine" : "other"}`;
+  if (f.e === "obj") return `obj ${f.type}`;
+  if (f.e === "chest") return `chest ${f.items.map(([i, n]) => `${i}x${n}`).join(" ")}`;
+  if (f.e === "lab") return `lab ${Object.keys(f.t)} ${f.j}`;
+  if (f.e === "focus") return `focus ${f.now} of ${f.max}`;
+  return f.e;
+}
+
+const folder = mkdtempSync(join(tmpdir(), "reader-check-"));
+let bad = 0;
+for (const { name, lines, want } of CHECKS) {
+  const file = join(folder, "made-up.jsonl");
+  const all = lines(link(), link()).flat();
+  writeFileSync(file, all.map((l, i) => `{"t": ${i}.0, "d": "${l.d}"${l.r ? `, "r": "${l.r}"` : ""}, "x": "${l.x}"}`).join("\n"));
+  const got = execFileSync(EXE, [file, "--print"], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean);
+  const facts = got.slice(0, got.indexOf("--- known")).map(short).filter((x) => x !== "hello");
+  const ok = JSON.stringify(facts) === JSON.stringify(want);
+  if (!ok) bad++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : `\n     wanted ${want.join(", ")}\n     got    ${facts.join(", ")}`}`);
+}
+rmSync(folder, { recursive: true });
+process.exit(bad ? 1 : 0);

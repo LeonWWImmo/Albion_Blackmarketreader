@@ -5,7 +5,7 @@
 import { LAB, LIVE, MAPS, PETS, PSIZE, SEEDS, STATIONS } from "./data.js";
 import { OPT, bestOf } from "./calc.js";
 import { addNames } from "./market.js";
-import { LV, P, ST, TIMERS, blankCh, chars, S, withCh } from "./state.js";
+import { LV, P, ST, TIMERS, blankCh, chars, S, ui, withCh } from "./state.js";
 
 const HOUR = 3600e3;
 const JOB_H = 22;
@@ -16,11 +16,27 @@ const STATION = { CARPENTERSWORKSHOP: "LUMBER", WEAVINGMILL: "WEAVER" };
 /** The game writes this for a bank tab nobody named. */
 const TAB_NAME = /^@/;
 
-/** What was read since the player came to the island. */
+/** What was read since the player came to the island; `fresh`: some of it is not in the plan yet. */
 export const seen = {};
+/** Islands the player left before their facts were in the plan (a demo or somebody else's island was on screen). */
+let kept = [];
 /** Forgets everything read. */
 export function forget() {
-  Object.assign(seen, { server: null, place: null, houses: [], point: null, things: new Map(), grown: new Map(), jobs: new Map(), tabs: new Map(), chests: new Map(), harvested: new Set(), log: [], changed: false });
+  clear();
+  kept = [];
+}
+/** Puts the island aside until the plan takes it. */
+function putAside() {
+  if (seen.fresh && seen.place?.city) kept.push({ ...seen });
+  seen.fresh = false;
+}
+/** The connection is gone: what was read stays until it is in the plan. */
+export function hangUp() {
+  putAside();
+  clear();
+}
+function clear() {
+  Object.assign(seen, { fresh: false, focus: null, server: null, place: null, houses: [], point: null, things: new Map(), grown: new Map(), jobs: new Map(), tabs: new Map(), chests: new Map(), harvested: new Set(), log: [], changed: false });
 }
 forget();
 
@@ -36,19 +52,25 @@ export function islandOf(map) {
 const TAKE = {
   hello(f) {
     const { log } = seen;
-    forget();
+    putAside();
+    clear();
     seen.log = log;
     seen.server = f.server;
   },
   island(f) {
     const { server, log, changed } = seen;
-    forget();
+    putAside();
+    clear();
     const isl = f.mine ? islandOf(f.map) : null;
     Object.assign(seen, { server, log, changed, place: isl ? { ...isl, who: String(f.who) } : { other: true, guild: !!f.guild } });
     if (isl) note(`On your ${isl.city} island`);
   },
   changed: () => (seen.changed = true),
-  leave: () => (seen.place = null),
+  leave() {
+    putAside();
+    seen.place = null;
+  },
+  focus: (f) => (seen.focus = { now: f.now, max: f.max }),
   houses: (f) => (seen.houses = Array.from({ length: f.at.length >> 1 }, (_, i) => [f.at[2 * i], f.at[2 * i + 1]])),
   point: (f) => (seen.point = [f.x, f.z]),
   obj: (f) => seen.things.set(f.id, { type: String(f.type), x: f.x, z: f.z }),
@@ -63,7 +85,7 @@ const TAKE = {
     const key = `${f.id}|${f.tab}`;
     const tab = seen.tabs.get(f.tab);
     if (!seen.chests.has(key)) note(`${tab && !TAB_NAME.test(tab) ? tab : tab ? "Bank" : "Chest"} opened, ${f.items.length ? `${f.items.length} item${f.items.length > 1 ? "s" : ""}` : "empty"}`);
-    seen.chests.set(key, f);
+    seen.chests.set(key, { ...f, at: Date.now() });
   },
   harvest(f) {
     const t = seen.things.get(f.id);
@@ -75,7 +97,9 @@ const TAKE = {
 };
 /** Takes one line of the reader. */
 export function take(fact) {
-  if (fact && Object.hasOwn(TAKE, fact.e)) TAKE[fact.e](fact);
+  if (!fact || !Object.hasOwn(TAKE, fact.e)) return;
+  TAKE[fact.e](fact);
+  if (fact.e !== "leave") seen.fresh = !!seen.place?.city;
 }
 
 // ---- where things stand
@@ -191,7 +215,7 @@ export function setItems(list) {
     return { id: plain, e: +(/@(\d)$/.exec(id)?.[1] ?? 0), name: names.get(plain) || plain };
   });
 }
-export const needsItems = () => !items && seen.chests.size > 0;
+export const needsItems = () => !items && [seen, ...kept].some((s) => s.chests.size > 0);
 
 function contents(list) {
   const out = {};
@@ -206,8 +230,23 @@ function contents(list) {
   return [out, news];
 }
 
+/** A bank tab's name as the player gave it. */
+const tabName = (tab) => (TAB_NAME.test(tab) ? "Bank" : tab.trim().slice(0, 24));
+/** Every tab of the bank gets its chest, also the ones not opened yet, in the order of the game. */
+function putTabs(city) {
+  if (!seen.tabs.size) return;
+  const { chests } = ((ST[city] ??= {}).bank ??= { chests: [], silver: 0, gold: 0 });
+  for (const [g, tab] of seen.tabs) {
+    if (chests.some((c) => c.g === g)) continue;
+    const n = tabName(tab);
+    const own = chests.find((c) => !c.g && c.n === n);
+    if (own) own.g = g;
+    else chests.push({ n, items: {}, seen: [], g });
+  }
+}
 /** Puts the chests that were opened into their house (or the bank): the same chest again, a new one otherwise. */
 function putChests(city, knownNames) {
+  putTabs(city);
   for (const f of seen.chests.values()) {
     const thing = seen.things.get(f.id);
     if (!thing || !items) continue;
@@ -218,7 +257,7 @@ function putChests(city, knownNames) {
     // a chest in a house is known by its place, a bank tab by its number
     const g = bank ? f.tab : `${thing.x},${thing.z}`;
     const tab = bank ? seen.tabs.get(f.tab) : null;
-    const name = tab ? (TAB_NAME.test(tab) ? "Bank" : tab.trim().slice(0, 24)) : null;
+    const name = tab ? tabName(tab) : null;
     let chest = store.chests.find((c) => c.g === g) ?? store.chests.find((c) => !c.g && (name ? c.n === name : !Object.keys(c.items).length));
     if (!chest) {
       let n = store.chests.length + 1;
@@ -230,6 +269,7 @@ function putChests(city, knownNames) {
     chest.g = g;
     if (name) chest.n = name;
     chest.items = list;
+    chest.at = f.at; // when it was last read
   }
 }
 
@@ -249,8 +289,26 @@ export function characterFor(who) {
   return c.id;
 }
 
-/** Writes what was read into the plan of its character. Returns whether anything changed. */
+const here = (s) => !!s.place?.city && (!s.server || s.server === ui.region);
+/** Whether something read on the server shown is not in the plan yet. */
+export const waiting = () => kept.some(here) || (seen.fresh && here(seen));
+/** The island the player stands on, or the last one that waits for the plan. */
+export const lastPlace = () => (here(seen) ? seen.place : (kept.filter(here).at(-1)?.place ?? null));
+
+/** Writes everything read into the plans of its characters, the oldest first. Returns whether anything changed. */
 export function apply() {
+  const now = { ...seen };
+  const todo = kept.filter(here);
+  kept = kept.filter((s) => !here(s));
+  let changed = false;
+  for (const s of todo) {
+    Object.assign(seen, s);
+    changed = write() || changed;
+  }
+  Object.assign(seen, now, { fresh: false });
+  return write() || changed;
+}
+function write() {
   if (!seen.place?.city) return false;
   const { city, level, who } = seen.place;
   return withCh(characterFor(who), () => {
@@ -285,7 +343,8 @@ export function progress() {
   const { city, who } = seen.place;
   const spots = spotsSeen();
   const houses = spots.filter((s) => s.building.includes("_PLAYERHOUSE")).length;
-  const boxes = [...seen.things.values()].filter((t) => t.type.includes("_CHEST")).length;
+  const boxes = [...seen.things].filter(([, t]) => t.type.includes("_CHEST"));
+  const read = new Set([...seen.chests.values()].map((f) => f.id));
   const at = new Set(spots.filter((s) => s.kind === "farm").map((s) => s.i));
   const coming = new Set(seen.houses.map(([x, z]) => plotAt(x, z)?.i));
   return withCh(characterFor(who), () => ({
@@ -295,7 +354,9 @@ export function progress() {
     growing: [...seen.things.values()].filter((t) => /_FARM_/.test(t.type)).length,
     laborers: [...seen.things.values()].filter((t) => /_LABOURER_/.test(t.type)).length,
     opened: seen.chests.size,
-    boxes,
+    /** The chests standing in the houses, and how many of them were opened. */
+    boxes: boxes.length,
+    boxesRead: boxes.filter(([id]) => read.has(id)).length,
     unseen: P[city].farm.flatMap((p, i) => (p && !at.has(i) && !coming.has(i) ? [i] : []))
   }));
 }

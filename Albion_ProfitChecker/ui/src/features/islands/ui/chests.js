@@ -10,7 +10,8 @@ import { P, S, ST, inGuild, is3dOn, storeOf, ui } from "../core/state.js";
 import { loadChestItems } from "../core/items.js";
 import { q, register } from "./actions.js";
 import { clearSel, redraw, update } from "./app.js";
-import { $, blk, closeDr, facts, later, line8, openDr, row, secI, spotHead } from "./kit.js";
+import { bankSays } from "./bank.js";
+import { $, blk, closeDr, later, line8, openDr, row, secI } from "./kit.js";
 import { noteLog } from "./regears.js";
 
 /** Whether the chests on screen can be changed: one's own, or the guild's for its officers. */
@@ -51,13 +52,6 @@ export async function fillChestPrices(keys) {
   } catch {
     // no names or prices right now: the items stay without a value
   }
-}
-
-export function openBank() {
-  if (ui.visit && !inGuild()) return;
-  clearSel();
-  S.bank = true;
-  update();
 }
 
 const BANK_TIERS = [3e6, 10e6, 25e6, 60e6, 150e6];
@@ -105,20 +99,6 @@ export function chests8(key) {
 }
 
 const silverRow = (key, value) => `<div>${secI("Silver", "The silver you keep in here. It counts in the ranking, like the items in the chests.")}<div class="money"><label><input type="number" min="0" aria-label="Silver in here" value="${value || ""}" placeholder="0" data-change="setSilver('${key}',this.value)"></label></div></div>`;
-export function bankHTML() {
-  if (inGuild()) return spotHead("Bank", "Guild island") + chests8("bank");
-  const all = storedSum(S.city);
-  const bank = storeVal(storeOf("bank"));
-  return (
-    spotHead("Bank", `${S.city} island`) +
-    chests8("bank") +
-    `<div>${secI("Stored on this island")}${facts([
-      ["In the bank", fmt(bank)],
-      ["In the houses", fmt(all - bank)],
-      ["Together", `<b>${fmt(all)}</b>`]
-    ])}</div>`
-  );
-}
 function setSilver(key, value) {
   storeOf(key).silver = Math.max(0, Math.floor(+value) || 0);
   keepHouse(key);
@@ -158,6 +138,18 @@ export function addChest(key, open = true) {
   return j;
 }
 
+/** Suggested names, the chest log and removing it: in the drawer, or on the page of the bank (`where`). */
+export function chestForm(key, j, msg, where = "chest") {
+  const c = storeOf(key).chests[j];
+  const at = `'${key}',${j}`;
+  const chips = /^Chest \d+$/.test(c.n) ? `<div class="chips9" id="chips9">${NAMES.map((n) => `<button data-click="renameChest(${at},'${n}')">${n}</button>`).join("")}</div>` : "";
+  const log = blk(
+    "Paste the chest log",
+    `<textarea id="logIn" class="login" placeholder="In game: open the chest, Log, Copy. Then paste here."></textarea><div class="lg8"><button class="btn primary" data-click="addLog(${at},'${where}')">Add to chest</button>${msg ? `<span class="note">${msg}</span>` : ""}</div><div class="note">Items taken out count as minus. The same lines pasted twice count once.</div>`
+  );
+  return { chips, log, cut: `<button class="tl8 rm" data-click="cutChest(${at})">Remove chest</button>` };
+}
+
 /** What the chest drawer shows. */
 let shown = [];
 export function openChest(key, j, msg = "") {
@@ -177,19 +169,15 @@ export function openChest(key, j, msg = "") {
       : `<input class="pin" type="number" min="0" placeholder="price" aria-label="Price each" value="${S.px?.[x.k] ?? ""}" data-change="setItemPrice(${q(x.k)},this.value,${at})">`;
   const title = edit ? `<label><input id="chestN" maxlength="24" value="${esc(c.n)}" aria-label="Chest name" spellcheck="false" data-change="renameChest(${at},this.value)" data-enter=""><span class="ms">edit</span></label>` : `<b>${esc(c.n)}</b>`;
   let h = `<div class="dr-h"><img src="${icon(CHEST_IMG, 96)}" alt=""><div class="cn9">${title}<div class="s">${items.length ? `${items.length} item${items.length > 1 ? "s" : ""}, ${fmt(chestVal(c))}` : "Empty"}</div></div><button class="x" data-click="closeDr()" title="Close"><span class="ms">close</span></button></div>`;
-  if (edit && /^Chest \d+$/.test(c.n)) h += `<div class="chips9" id="chips9">${NAMES.map((n) => `<button data-click="renameChest(${at},'${n}')">${n}</button>`).join("")}</div>`;
-  if (edit)
-    h += blk(
-      "Paste the chest log",
-      `<textarea id="logIn" class="login" placeholder="In game: open the chest, Log, Copy. Then paste here."></textarea><div class="lg8"><button class="btn primary" data-click="addLog(${at})">Add to chest</button>${msg ? `<span class="note">${msg}</span>` : ""}</div><div class="note">Items taken out count as minus. The same lines pasted twice count once.</div>`
-    );
+  const form = edit ? chestForm(key, j, msg) : null;
+  if (form) h += form.chips + form.log;
   h += blk(
     "In this chest",
     items.length
       ? `<div class="list">${items.map((x) => row(x.o.img, `${x.n}× ${esc(x.o.n)}${x.o.e ? ` .${x.o.e}` : ""}`, x.p == null ? "No price yet" : !inGuild() && S.px?.[x.k] != null ? `Your price, ${fmt(x.p * x.n)} together` : `${fmt(x.p)} each`, priced(x), "")).join("")}</div>`
       : `<div class="dim">Nothing in here yet.</div>`
   );
-  openDr(h + (edit ? `<button class="tl8 rm" data-click="cutChest(${at})">Remove chest</button>` : ""));
+  openDr(h + (form?.cut ?? ""));
 }
 
 /** Books the pasted log into a chest and says what came of it. */
@@ -205,7 +193,13 @@ export function pasteLog(key, j, text) {
   void fillChestPrices();
   return `${fresh.length} of ${rows.length} lines added${fresh.length < rows.length ? " (the rest were in already)" : ""}.${regears}`;
 }
-const addLog = (key, j) => openChest(key, j, pasteLog(key, j, $("#logIn").value));
+function addLog(key, j, where) {
+  const field = $(where === "bank" ? "#bank9 #logIn" : "#drawer #logIn");
+  const msg = pasteLog(key, j, field.value);
+  field.value = "";
+  if (where === "bank") bankSays(msg);
+  else openChest(key, j, msg);
+}
 
 function cutChest(key, j) {
   const c = storeOf(key).chests[j];
@@ -228,7 +222,6 @@ function cutChest(key, j) {
 }
 
 register({
-  openBank,
   chestAt,
   renameChest,
   addLog,

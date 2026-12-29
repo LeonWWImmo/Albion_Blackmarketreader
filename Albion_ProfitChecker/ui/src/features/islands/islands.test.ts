@@ -25,6 +25,35 @@ beforeEach(() => {
   state.loadPlan("eu");
 });
 
+describe("the bank's page", () => {
+  const x = (id: string, n: number, p: number) => ({ id, n, p, key: id, raw: id });
+  it("sorts items into kinds, the most valuable first", () => {
+    const items = [x("T8_2H_CLAYMORE@2", 1, 900), x("T8_RUNE", 10, 5), x("T5_JOURNAL_MAGE_FULL", 2, 40), x("T1_CARROT", 9, 1), x("T7_FARM_HORSE_BABY", 1, 30), x("T6_MEAL_STEW", 1, 20), x("T8_HEAD_CLOTH_SET2@1", 1, 100), x("T4_PLANKS", 1, 1)];
+    expect(places.kindsOf(items).map((k: any) => [k.k, k.v])).toEqual([["gear", 1000], ["journals", 80], ["mats", 51], ["farming", 30], ["food", 20], ["other", 9]]);
+  });
+  it("finds the city that pays the most and leaves out a price far above the others", () => {
+    market.setPrices({ T4_A: [[100, 150, 9000], []], T4_B: [[10], []] }, ["Lymhurst", "Martlock", "Thetford"]);
+    const [first, second] = market.cityRows("T4_A").map(([city]: [string]) => city);
+    expect(places.itemCity("T4_A")).toEqual([[second, 150], [first, 100]]);
+    expect(places.sellAll([x("T4_A", 2, 1), x("T4_B", 3, 1)])).toEqual([{ city: second, v: 300, n: 1 }, { city: first, v: 230, n: 2 }]);
+  });
+});
+
+describe("the ranking of the best kills", () => {
+  it("holds the player's own kills at once, as they are now", async () => {
+    const { withOwn } = await load("./core/trophies.js");
+    const NOW = Date.UTC(2026, 11, 29);
+    const kill = (eid: number, n: string, fame: number, days = 0) => ({ eid, fame, at: NOW - days * 864e5, killer: { n } });
+    const rows = [{ ...kill(1, "Me", 50), isle: "abc" }, kill(2, "Venn", 40)];
+    const mine = { fighter: { name: "Me" }, kills: [kill(3, "Me", 60, 9), kill(1, "Me", 50), kill(4, "Me", 30), kill(5, "Me", 20), kill(6, "Me", 10)] };
+    const ids = (list: any[]) => list.map((k) => k.eid);
+    expect(ids(withOwn(rows, mine, "week", NOW))).toEqual([1, 2, 4, 5]);
+    expect(ids(withOwn(rows, mine, "all", NOW))).toEqual([3, 1, 2, 4]);
+    expect(withOwn(rows, mine, "all", NOW)[0].isle).toBe("abc");
+    expect(withOwn(rows, { fighter: null, kills: [] }, "all", NOW)).toBe(rows);
+  });
+});
+
 describe("actions in the page's HTML", () => {
   it("only name functions that are registered", () => {
     const files = readdirSync(new URL("./ui/", import.meta.url)).filter((f) => f.endsWith(".js"));

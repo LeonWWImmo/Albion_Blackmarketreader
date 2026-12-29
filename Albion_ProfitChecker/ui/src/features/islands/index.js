@@ -4,7 +4,7 @@ import { setToken } from "./core/api.js";
 import { ago, esc } from "./core/format.js";
 import { guild, resetGuild, sendGuild, watchGuild } from "./core/guild.js";
 import { loadPrices } from "./core/items.js";
-import { S, ST, loadPlan, setPlan, ui } from "./core/state.js";
+import { S, ST, flushSave, loadPlan, setPlan, ui } from "./core/state.js";
 import { pushNow, resync, startSync, stopSync, watchSync } from "./core/sync.js";
 import { resetTrophies } from "./core/trophies.js";
 import { listen, register } from "./ui/actions.js";
@@ -17,7 +17,7 @@ import { openGuild, redrawChannel, refreshGuild } from "./ui/guild.js";
 import { resetHall, startHall } from "./ui/hall.js";
 import { loadIsles, resetIsles } from "./ui/isles.js";
 import { $, layer, stopTimers, toast } from "./ui/kit.js";
-import { startReader, stopReader } from "./ui/live.js";
+import { settleReader, startReader, stopReader } from "./ui/live.js";
 import { resetRank } from "./ui/ranking.js";
 import { flushRemind, openRemind, resetRemind, startRemind } from "./ui/remind.js";
 import { rgGo } from "./ui/regears.js";
@@ -127,6 +127,8 @@ export function openIslands(root, bar, region, pickRegion) {
   navigator.serviceWorker?.addEventListener("message", (e) => e.data?.show === "reminders" && openRemind(), { signal });
 
   function leave() {
+    settleReader();
+    flushSave();
     void sendGuild();
     flushRemind();
     pushNow().catch(warn);
@@ -191,7 +193,7 @@ export function openIslands(root, bar, region, pickRegion) {
       resetRank();
       resetIsles();
       ui.view?.dispose();
-      Object.assign(ui, { view: null, visit: null, busy: false, trial: false, root: null, bar: null });
+      Object.assign(ui, { view: null, visit: null, busy: false, covered: false, trial: false, root: null, bar: null });
       setPlan(null);
       choice = null;
       root.innerHTML = "";

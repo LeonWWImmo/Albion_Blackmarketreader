@@ -19,6 +19,26 @@ export const TIERS = [
 /** What a kill's fame makes it. */
 export const tierOf = (kill) => TIERS.find((t) => kill.fame >= t.from);
 
+/** The ranking's length and how many of it one player may hold, as on the server (api/_lib/trophies.js). */
+const TOP_MAX = 50;
+const TOP_EACH = 3;
+const WEEK_MS = 7 * 86_400_000;
+/**
+ * The ranking with the player's own kills as they are now: the server's list may be some minutes older than the
+ * link or the last kill. `range`: "week" or "all".
+ */
+export function withOwn(rows, { fighter, kills }, range, now = Date.now()) {
+  if (!fighter) return rows;
+  const mine = (k) => k.killer.n === fighter.name;
+  const isle = rows.find(mine)?.isle;
+  const own = kills
+    .filter((k) => range === "all" || k.at >= now - WEEK_MS)
+    .sort((a, b) => b.fame - a.fame)
+    .slice(0, TOP_EACH)
+    .map((k) => ({ ...k, ...(isle && { isle }) }));
+  return [...rows.filter((k) => !mine(k)), ...own].sort((a, b) => b.fame - a.fame).slice(0, TOP_MAX);
+}
+
 const HOUR = 3600e3;
 const example = (i, fame, worth, weapon, name, guild, gear, group) => ({
   eid: -1 - i,

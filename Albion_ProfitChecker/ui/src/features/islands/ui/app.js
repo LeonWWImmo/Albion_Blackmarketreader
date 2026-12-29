@@ -1,7 +1,7 @@
 // The Islands page: what is open, what gets drawn again after a change, keys and the clock.
 import { S, TIMERS, cv, flushSave, inGuild, is3dOn, save, ui } from "../core/state.js";
 import { register } from "./actions.js";
-import { bankHTML } from "./chests.js";
+import { escapeBank, renderBank } from "./bank.js";
 import { closeCv, cvBack, cvBody, cvGo, cvHead, cvMap, openCv } from "./chestView.js";
 import { esc } from "../core/format.js";
 import { $, $$, closeDr, closePop, later, pop8, swRow, toast } from "./kit.js";
@@ -12,6 +12,7 @@ import { TAB_RENDER } from "./tables.js";
 import { renderBell, scheduleNotes } from "./remind.js";
 import { storedHTML } from "./stored.js";
 import { renderDemo, renderPointer } from "./demo.js";
+import { closeHall, stepKill } from "./hall.js";
 import { closeReader } from "./live.js";
 import { boardHTML } from "./today.js";
 import { renderHeat, renderNav, viewPop } from "./view.js";
@@ -20,7 +21,7 @@ import { afterAsk, asking, closeAsk, myName } from "./who.js";
 
 // ---- drawing
 
-const PANELS = ["merchant", "bank", "board"];
+const PANELS = ["merchant", "board"];
 /** Closes whatever the panel shows, without drawing. */
 export function clearSel() {
   S.sel = null;
@@ -64,7 +65,7 @@ export function setTab(tab) {
 }
 
 const silverList = () => S.heat === "stored" && !S.sel && !PANELS.some((k) => S[k]);
-const panelHTML = () => (silverList() ? storedHTML() : ui.visit ? visitHTML() : S.board ? boardHTML() : S.bank ? bankHTML() : S.merchant ? merchantHTML() : S.sel ? spotHTML() : islandHTML());
+const panelHTML = () => (silverList() ? storedHTML() : ui.visit ? visitHTML() : S.board ? boardHTML() : S.merchant ? merchantHTML() : S.sel ? spotHTML() : islandHTML());
 const FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
 let shown = "";
 
@@ -76,6 +77,7 @@ let stale = false;
 const CATCH_UP_MS = 400;
 /** Draws the panel. A field being typed in is left alone unless `force` is set. */
 export function renderIns(force = false) {
+  renderBank();
   const el = $("#ins");
   if (!el) return;
   const field = document.activeElement;
@@ -206,11 +208,12 @@ function onKey(e) {
     (field || $("#cvQ"))?.focus();
     return;
   }
+  if (!typing && (e.key === "ArrowLeft" || e.key === "ArrowRight") && stepKill(e.key === "ArrowLeft" ? -1 : 1)) return e.preventDefault();
   if (e.key !== "Escape") return;
   if (asking()) return closeAsk();
   if ($("#con9")) return closeReader();
-  const box = $(".exv.show");
-  if (box) return box.classList.remove("show");
+  if ($("#hall9")) return closeHall();
+  if (escapeBank()) return;
   if ($("#pop8.show")) return closePop();
   if (drawer) return closeDr();
   if (S.cv) return escapeChests(typing, e.target);
