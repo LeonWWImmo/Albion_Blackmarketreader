@@ -67,6 +67,12 @@ const panelHTML = () => (silverList() ? storedHTML() : ui.visit ? visitHTML() : 
 const FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
 let shown = "";
 
+/** The field the player is in, until its change was taken over: a redraw would throw away what they typed. */
+let editing = null;
+/** A redraw was left out because of it. */
+let stale = false;
+/** The panel catches up this long after the field is left: a button that was clicked to leave it still works. */
+const CATCH_UP_MS = 400;
 /** Draws the panel. A field being typed in is left alone unless `force` is set. */
 export function renderIns(force = false) {
   const el = $("#ins");
@@ -81,6 +87,8 @@ export function renderIns(force = false) {
   }
   if (typing && (S.sea || chests)) return;
   const key = chests ? ["cv", cv.tab, cv.house, cv.open?.j, !!cv.draft, inGuild(), S.city].join() : JSON.stringify([S.sea, S.city, S.sel, PANELS.map((k) => S[k]), !!ui.visit, silverList()]);
+  if (typing && field === editing && key === shown) return void (stale = true);
+  stale = false;
   const top = key === shown ? el.scrollTop : 0;
   shown = key;
   el.innerHTML = chests ? `${cvHead()}<div id="cvR">${cvBody()}</div>` : S.sea ? seaHTML() : panelHTML();
@@ -243,6 +251,13 @@ export function bindApp(signal) {
     ui.view?.ghostOff();
     ghostTry(btn);
   }, opts);
+  const edits = { ...opts, capture: true }; // before the change is taken over, which draws again
+  for (const type of ["focusin", "input"]) panel.addEventListener(type, (e) => (editing = FIELD.test(e.target.tagName) ? e.target : null), edits);
+  panel.addEventListener("change", () => (editing = null), edits);
+  panel.addEventListener("focusout", () => {
+    editing = null;
+    if (stale) later(() => stale && renderIns(), CATCH_UP_MS);
+  }, edits);
   for (const type of ["pointerleave", "click"]) panel.addEventListener(type, () => ui.view?.ghostOff(), opts);
   addEventListener("pagehide", flushSave, opts);
   // the timers count down once a minute, only while someone looks

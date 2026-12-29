@@ -53,19 +53,26 @@ export function createValuer(loadValues, now = Date.now, idOf = idOfName) {
     const { items, silver } = storedIn(data, idOf);
     const at = now();
     const key = (id) => `${region}|${id}`;
-    const ask = [...items.keys()].filter((id) => !(kept.get(key(id))?.until > at));
+    if (kept.size > PRICES_KEPT) kept.clear();
+    // this plan's own prices: another save may empty `kept` while this one waits
+    const prices = new Map([...items.keys()].map((id) => [id, kept.get(key(id))]));
+    const ask = [...items.keys()].filter((id) => !(prices.get(id)?.until > at));
     if (ask.length) {
-      if (kept.size > PRICES_KEPT) kept.clear();
       try {
         const { table, complete } = await loadValues(region, ask);
         // a very long list is priced in part; the rest is asked for with the next save
-        for (const id of ask) if (complete || table.has(id)) kept.set(key(id), { price: unitValue(table, id), until: at + PRICE_MS });
+        for (const id of ask) {
+          if (!complete && !table.has(id)) continue;
+          const now = { price: unitValue(table, id), until: at + PRICE_MS };
+          kept.set(key(id), now);
+          prices.set(id, now);
+        }
       } catch {
         return null;
       }
     }
     let sum = silver;
-    for (const [id, n] of items) sum += n * (kept.get(key(id))?.price ?? 0);
+    for (const [id, n] of items) sum += n * (prices.get(id)?.price ?? 0);
     return Math.round(Math.min(sum, SILVER_MAX));
   };
 }

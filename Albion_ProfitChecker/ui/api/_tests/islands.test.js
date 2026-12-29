@@ -111,6 +111,23 @@ describe("the value of a plan", () => {
     expect(await valueOf("eu", data)).toBeNull();
     expect(await valueOf("us", data)).toBe(300);
   });
+  it("counts every item, also when the prices kept so far are thrown away", async () => {
+    const all = (_, list) => ({ table: new Map(list.map((id) => [id, new Map([[1, 100]])])), complete: true });
+    const loadValues = vi.fn(async (region, list) => all(region, list));
+    const valueOf = createValuer(loadValues, () => 0, (name) => name);
+    const many = (n, tag) => stored({ farm0: chest(Object.fromEntries(Array.from({ length: n }, (_, i) => [`${tag}${i}|0`, 1]))) });
+    await valueOf("eu", many(3, "A"));
+    // another plan fills the list while this one waits for its own new item
+    let go;
+    loadValues.mockImplementationOnce(async (region, list) => (await new Promise((done) => (go = done)), all(region, list)));
+    const waiting = valueOf("eu", many(4, "A"));
+    await valueOf("eu", many(20_001, "B"));
+    await valueOf("eu", many(1, "C"));
+    go();
+    expect(await waiting).toBe(400);
+    await valueOf("eu", many(20_001, "D"));
+    expect(await valueOf("eu", many(5, "D"))).toBe(500);
+  });
   it("finds the items by the names in the game's chest log", () => {
     const names = JSON.parse(readFileSync(new URL("../../public/data/item-names-en.json", import.meta.url), "utf8"));
     expect(storedIn(stored({ bank: chest({ "Elder's Bag|1": 1 }) })).items).toEqual(new Map([[`${names["Elder's Bag"]}@1`, 1]]));

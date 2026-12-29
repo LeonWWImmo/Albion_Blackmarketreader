@@ -5,7 +5,7 @@ import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
 import { inGuild, is3dOn, ui } from "../core/state.js";
 import { EXAMPLES, TIERS, loadTrophies, tierOf, trophies, unlinkFighter, verifyFighter, watchTrophies } from "../core/trophies.js";
 import { register } from "./actions.js";
-import { redrawIns } from "./app.js";
+import { renderIns } from "./app.js";
 import { $, closeDr, inf, layer, later, more, openDr, secI, toast } from "./kit.js";
 import { REGION, onReader, readerSays } from "./live.js";
 import { finderHTML, watchFinder } from "./who.js";
@@ -76,7 +76,7 @@ const HELP = `<dl class="hw9">
   <dt>Do I have to do anything?</dt><dd>No. We look for new kills when you open Islands, every 10 minutes while you are here, and once a day otherwise.</dd>
   <dt>Which ones stay?</dt><dd>Your 24 best by kill fame. The best six hang on your island. Legendary starts at 1m fame, Gold at 250k, Silver at 75k.</dd>
   <dt>Who sees them?</dt><dd>Everyone in the ranking, like on Albion's killboard, and visitors of your island.</dd>
-  <dt>Do I need to connect the game?</dt><dd>No, the name is enough. By connecting it you can confirm once that the character is yours: then nobody else can link it, and it gets a check in the ranking.</dd>
+  <dt>Do I need to connect the game?</dt><dd>No, the name is enough. By connecting it you can confirm once that the character is yours: then nobody else can link it while you play here, and it gets a check in the ranking.</dd>
 </dl>`;
 
 function linkForm() {
@@ -89,7 +89,7 @@ function fighterHTML() {
   const facts = [REGION[ui.region], f.guild && esc(f.guild), f.checked ? `checked ${ago(f.checked)}` : "waiting for the killboard"].filter(Boolean).join(", ");
   const confirm = f.sure
     ? ""
-    : `<div class="rl9"><button class="tg8" data-click="openReader()"><span><b>Confirm that it is you</b><small>${on ? (server && server !== ui.region ? `The game says you play on ${REGION[server]}` : `Step onto your island with ${esc(f.name)}`) : "Optional, by connecting the game once"}</small></span><span class="ms">chevron_right</span></button>${inf("After that nobody else can link this character, and it gets a check in the ranking.")}</div>`;
+    : `<div class="rl9"><button class="tg8" data-click="openReader()"><span><b>Confirm that it is you</b><small>${on ? (server && server !== ui.region ? `The game says you play on ${REGION[server]}` : `Step onto your island with ${esc(f.name)}`) : "Optional, by connecting the game once"}</small></span><span class="ms">chevron_right</span></button>${inf("After that nobody else can link this character while you play here, and it gets a check in the ranking.")}</div>`;
   return `<div class="nx"><div><b>${esc(f.name)}${f.sure ? SURE : ""}</b><small>${facts}</small></div><button class="btn" data-click="changeMe(true)">Change</button></div>${confirm}`;
 }
 function mineHTML() {
@@ -180,7 +180,7 @@ function news(fresh) {
   refresh();
   void confirmMe();
   if (ui.visit) return;
-  redrawIns();
+  renderIns();
   sync3d();
   if (!fresh.length) return;
   const top = best(fresh)[0];

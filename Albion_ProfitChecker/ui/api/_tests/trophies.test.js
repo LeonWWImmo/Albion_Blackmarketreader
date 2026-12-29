@@ -71,6 +71,16 @@ describe("linking a character", () => {
     expect((await get("trophies", "ann")).body.fighter.name).toBe("Leon");
     expect((await link("bo", "leon")).status).toBe(200);
     expect((await get("trophies", "ann")).body.fighter).toBeNull();
+    // confirmed now: the code is no secret, so it does not move it once more
+    expect((await link("ann", "leon")).status).toBe(409);
+    expect((await get("trophies", "bo")).body.fighter).toMatchObject({ name: "Leon", sure: true });
+    time += 13 * DAY;
+    await get("trophies", "bo", { fresh: "1" }); // still here
+    time += 13 * DAY;
+    expect((await link("ann", "leon")).status).toBe(409);
+    time += 2 * DAY;
+    expect((await link("ann", "leon", "")).status).toBe(409);
+    expect((await link("ann", "leon")).status).toBe(200);
   });
   it("needs an account and a name that exists", async () => {
     expect((await link("ann", "nobody", shortCode("nobody"))).status).toBe(404);
@@ -88,7 +98,7 @@ describe("linking a character", () => {
     await post("fighter-link", "ann", { name: "Mira", who: shortCode("Mira") });
     expect((await get("trophies", "ann")).body.fighter.name).toBe("Mira");
     expect(await store.kills("eu", "P1")).toEqual([]);
-    await link("ann");
+    await link("ann", "leon", "");
     await link("bo");
     expect((await get("trophies", "ann")).body).toEqual({ fighter: null, kills: [], due: false });
     expect((await get("trophies", "bo")).body.kills).toHaveLength(3);
@@ -172,6 +182,17 @@ describe("the best kills of everybody", () => {
     expect((await get("kills-top", null, { range: "all" })).body.rows.map((r) => r.fame)).toEqual([90000, 70000, 65000]); // three a player
     expect((await get("kills-top", null, { region: "us" })).body.rows).toEqual([]);
     expect(JSON.stringify(week.body)).not.toMatch(/user_id|ann|player_id/);
+  });
+  it("have room for everybody, however many the strongest ones hold", async () => {
+    const rows = [];
+    for (let p = 0; p < 20; p++) {
+      await store.linkFighter({ user_id: `u${p}`, region: "eu", player_id: `F${p}`, name: `F${p}`, guild: "", linked_at: "", tried_at: "", seen_at: "", verified_at: null });
+      for (let k = 0; k < KEEP; k++) rows.push({ region: "eu", event_id: p * 100 + k, player_id: `F${p}`, at: new Date(START).toISOString(), fame: 1e6 - p * 1000 - k, worth: 0, data: { killer: {}, victim: {}, gear: [], group: 1 } });
+    }
+    await store.addKills(rows);
+    const { rows: top } = (await get("kills-top", null)).body;
+    expect(top).toHaveLength(50);
+    expect(new Set(top.map((r) => r.killer.n)).size).toBe(17);
   });
   it("hang on the island for its visitors", async () => {
     await link();

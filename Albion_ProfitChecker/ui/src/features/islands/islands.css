@@ -4616,6 +4616,9 @@
   border: 2px solid var(--accent);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
 }
+#islands #alarm9[hidden] {
+  display: none;
+}
 #islands #alarm9.in {
   animation: drop9 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
 }

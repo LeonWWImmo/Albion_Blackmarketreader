@@ -109,14 +109,14 @@ export async function applyWho(byHand = false) {
   }
   const { server, who } = readerSays();
   try {
-    if (trophies.fighter?.name !== name) await linkFighter(name, server === region ? who : "");
+    const here = trophies.fighter?.name === name || (await linkFighter(name, server === region ? who : ""));
     localStorage.removeItem(PICKED);
-    if (!ui.root) return;
+    if (!here || !ui.root) return;
     onChange(true);
     toast("Your best kills are on their way to your island.", 6000);
   } catch (error) {
     if (error.status >= 400 && error.status < 500 && error.status !== 429) localStorage.removeItem(PICKED);
-    if (ui.root) toast(esc(error.message), 9000);
+    if (ui.root && ui.region === region) toast(esc(error.message), 9000);
   }
 }
 

@@ -47,11 +47,11 @@ export function trophyStoreOn(db) {
     async removeKills(region, ids) {
       must(await kills().delete().eq("region", region).in("event_id", ids));
     },
-    /** The best kills of a server since `since` (or ever), each with its fighter and, when open to everyone, the island. */
-    async bestKills(region, since, limit) {
+    /** `limit` of the best kills of a server from the `from`th on, since `since` (or ever), each with its fighter and, when open to everyone, the island. */
+    async bestKills(region, since, from, limit) {
       let query = kills().select("*, fighter:island_fighters (user_id, name, verified_at)").eq("region", region);
       if (since) query = query.gte("at", since);
-      const rows = must(await query.order("fame", { ascending: false }).limit(limit));
+      const rows = must(await query.order("fame", { ascending: false }).order("event_id").range(from, from + limit - 1));
       const users = [...new Set(rows.map((r) => r.fighter.user_id))];
       const open = users.length ? must(await db.from("islands").select("id, user_id").eq("region", region).eq("look", "public").in("user_id", users)) : [];
       const isle = new Map(open.map((i) => [i.user_id, i.id]));
@@ -106,8 +106,8 @@ export function memoryTrophyStore(islandOf = async () => null) {
     async removeKills(region, ids) {
       kills = kills.filter((k) => k.region !== region || !ids.includes(k.event_id));
     },
-    async bestKills(region, since, limit) {
-      const rows = best(kills.filter((k) => k.region === region && (!since || k.at >= since))).slice(0, limit);
+    async bestKills(region, since, from, limit) {
+      const rows = best(kills.filter((k) => k.region === region && (!since || k.at >= since))).slice(from, from + limit);
       return Promise.all(rows.map(async (r) => ({ ...r, fighter: at(r), island: await islandOf(at(r).user_id, region) })));
     }
   };

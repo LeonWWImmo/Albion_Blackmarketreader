@@ -3,6 +3,7 @@
 import { islandTimers, rounds } from "../core/due.js";
 import { esc, icon } from "../core/format.js";
 import { q, register } from "./actions.js";
+import { ui } from "../core/state.js";
 import { $, layer } from "./kit.js";
 import { startSpots } from "./spots.js";
 
@@ -46,11 +47,15 @@ function chime() {
 }
 
 function draw() {
+  // on somebody else's island the own timers are away: the card waits until the player is back
+  if (ui.visit && !sample) return void ($("#alarm9") && ($("#alarm9").hidden = true));
   const list = sample ? SAMPLE : readyNow();
   if (!list.length) return alarmOff();
   const line = (x) =>
     `<div class="ln"><img src="${icon(x.img, 96)}" alt=""><span class="tx"><b>${esc(x.who ? `${x.city}, ${x.who}` : x.city)}</b><small>${esc(x.what.join(", "))}</small></span><button class="btn primary" data-click="${sample ? "alarmOff()" : `alarmDone(${+x.ch},${q(x.city)},'${x.keys}')`}">Harvested</button></div>`;
-  layer("alarm9", "float").innerHTML = `<div class="al9-h" role="alert"><b>${sample ? "This is how it looks" : "Time to harvest"}</b><button class="btn" data-click="alarmOff()">Later</button></div><div class="lst">${list.map(line).join("")}</div>`;
+  const card = layer("alarm9", "float");
+  card.hidden = false;
+  card.innerHTML = `<div class="al9-h" role="alert"><b>${sample ? "This is how it looks" : "Time to harvest"}</b><button class="btn" data-click="alarmOff()">Later</button></div><div class="lst">${list.map(line).join("")}</div>`;
 }
 
 /** Shows the card; `sound`: with the chime. `test`: with made-up fields. */

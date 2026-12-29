@@ -4,7 +4,9 @@
 //   GET  fighter-find    ?name: the character on every server, to pick the right one from (open)
 //   POST fighter-link    { region, name, who? }: `who` is what our Windows program says about the character
 //                        standing on its island, see shortCode(). It is optional: with it the link is
-//                        checked, and only a checked link takes a character over from another account
+//                        checked, and a checked link takes a character over from an account that did not
+//                        check it. No proof against a forged message, so a
+//                        checked one stays while its player keeps coming here (HELD_MS)
 //   POST fighter-verify  { region, who }: checks the link later, once the game is connected
 //   POST fighter-unlink  { region }
 //   GET  kills-top       ?region&range=week|all: the best kills of everybody, up to three each, the same for
@@ -25,6 +27,8 @@ const DAY_MS = 86_400_000;
 const RUN_AFTER_MS = 20 * 3600_000;
 /** The job leaves out characters whose player was not here for this long; opening the page brings them back. */
 const RUN_SEEN_MS = 30 * DAY_MS;
+/** A confirmed character is free for another account that confirms it once its player was not here for this long. */
+const HELD_MS = 14 * DAY_MS;
 const RUN_MAX = 300;
 const RUN_AT_ONCE = 6;
 /** The job starts no new character after this long (the function ends at 60 s). */
@@ -32,7 +36,9 @@ const RUN_BUDGET_MS = 35_000;
 /** The ranking: its length, how many of them one player may hold, and the rows read to fill it. */
 const TOP_MAX = 50;
 const TOP_EACH = 3;
-const TOP_READ = 150;
+const TOP_READ = 136;
+/** This many always fill it: a character has at most KEEP kills, TOP_EACH of them count. */
+const TOP_READ_MAX = Math.ceil(TOP_MAX / TOP_EACH) * KEEP;
 const TOP_CACHE_S = 1800;
 const NAME = /^[A-Za-z0-9]{2,20}$/;
 
@@ -171,6 +177,8 @@ const ACTIONS = {
     const sure = shortCode(found.name) === body.who;
     const had = await store.fighterBy(region, found.id);
     const own = had?.user_id === user.id;
+    const held = had?.verified_at && deps.now().getTime() - Date.parse(had.seen_at) < HELD_MS;
+    if (held && !own) return fail(409, `${found.name} is linked to another account and confirmed with the game there. If it is yours, tell us on Discord.`);
     if (had && !own && !sure) return fail(409, `${found.name} is linked to another account. Is it yours? Connect the game and step onto your island with ${found.name}, then try again.`);
     const at = deps.now().toISOString();
     await store.linkFighter({ user_id: user.id, region, player_id: found.id, name: found.name, guild: found.guildName ?? "", linked_at: at, tried_at: at, seen_at: at, verified_at: sure ? at : own ? had.verified_at : null });
@@ -194,13 +202,18 @@ const ACTIONS = {
 
   async "kills-top"({ region, query, deps: { store, now } }) {
     const week = query.range !== "all";
-    const rows = await store.bestKills(region, week ? new Date(now().getTime() - 7 * DAY_MS).toISOString() : null, TOP_READ);
+    const since = week ? new Date(now().getTime() - 7 * DAY_MS).toISOString() : null;
     const held = new Map();
-    const top = rows.filter((r) => {
-      const n = (held.get(r.player_id) ?? 0) + 1;
-      held.set(r.player_id, n);
-      return n <= TOP_EACH;
-    });
+    const top = [];
+    for (let from = 0; top.length < TOP_MAX && from < TOP_READ_MAX; from += TOP_READ) {
+      const rows = await store.bestKills(region, since, from, TOP_READ);
+      for (const r of rows) {
+        const n = (held.get(r.player_id) ?? 0) + 1;
+        held.set(r.player_id, n);
+        if (n <= TOP_EACH) top.push(r);
+      }
+      if (rows.length < TOP_READ) break;
+    }
     return ok({ rows: top.slice(0, TOP_MAX).map((r) => ({ ...killView(r, r.fighter), ...(r.island && { isle: r.island }) })) }, TOP_CACHE_S);
   }
 };

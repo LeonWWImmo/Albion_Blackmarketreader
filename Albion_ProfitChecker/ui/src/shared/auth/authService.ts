@@ -1,6 +1,7 @@
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import type { Region, UserProfile } from "../types";
 import { parseRegion } from "../region/regions";
+import { signOutPush } from "./pushDevice";
 
 export interface AuthServiceConfig {
   supabaseUrl: string;
@@ -95,8 +96,13 @@ export class AuthService {
   }
 
   async signOut(): Promise<void> {
-    const { error } = await this.supabase.auth.signOut();
-    if (error) throw error;
+    await signOutPush(
+      async () => (await this.supabase.auth.getSession()).data.session?.access_token ?? null,
+      async () => {
+        const { error } = await this.supabase.auth.signOut();
+        if (error) throw error;
+      }
+    );
   }
 
   async updateUserMetadata(data: Record<string, unknown>): Promise<void> {

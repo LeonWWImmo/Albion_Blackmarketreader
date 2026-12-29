@@ -92,9 +92,10 @@ export function repeats(e, quiet) {
 
 /**
  * Every message still to come: [{ at, city, who, what, img, held, again? }], soonest first. held:
- * moved out of the quiet hours. `quiet`: { from, to } or null; `again`: repeat what nobody harvested.
+ * moved out of the quiet hours. `quiet`: { from, to } or null; `again`: repeat what nobody harvested;
+ * `past`: also those of the last so many ms, as long as nobody harvested.
  */
-export function dueList(quiet, again = false) {
+export function dueList(quiet, again = false, past = 0) {
   const now = Date.now();
   return islandTimers(true)
     .flatMap(({ city, who, spots }) => together(spots.filter((x) => x.at)).map((g) => ({ ...g, city, who })))
@@ -103,6 +104,6 @@ export function dueList(quiet, again = false) {
       const first = { ...e, at, held: at !== e.at };
       return again ? [first, ...repeats(first, quiet)] : [first];
     })
-    .filter((e) => e.at > now)
+    .filter((e) => e.at > now - past)
     .sort((a, b) => a.at - b.at);
 }
