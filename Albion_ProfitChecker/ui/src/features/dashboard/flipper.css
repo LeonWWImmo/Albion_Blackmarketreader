@@ -1,0 +1,1116 @@
+/* The Blackmarket Flipper (/dashboard): the bar with view, order and filters, and under it one framed
+   board with the six cities. The header above is the one of every tool (toolNav.css).
+
+   City colours: every city is one hue on the same scale. Lightness and saturation are equal for all of
+   them, only --h (and --c for Fort Sterling, which is silver) differs, so no city shouts and the six
+   read as one set. --tone draws the crest, the pot and the best profit; --wash and --lit are the
+   panel's ground, closed and open. */
+[data-city] { --c: 1; }
+[data-city="Lymhurst"] { --h: 152; }
+[data-city="Martlock"] { --h: 250; }
+[data-city="Fort Sterling"] { --h: 240; --c: 0.16; }
+[data-city="Thetford"] { --h: 312; }
+[data-city="Bridgewatch"] { --h: 72; }
+[data-city="Caerleon"] { --h: 24; }
+
+.fl,
+.fl-sheet,
+.fl-detail,
+.fl-market,
+.fl-filters {
+  --ink: #eef1f5;
+  --soft: #a3abb7;
+  --line: rgba(255, 255, 255, 0.09);
+  --ground: #0e1115;
+  --raise: rgba(255, 255, 255, 0.055);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.fl,
+[data-city] {
+  --tone: oklch(0.78 calc(0.1 * var(--c, 0)) var(--h, 240));
+  --wash: oklch(0.195 calc(0.014 * var(--c, 0)) var(--h, 240));
+  --wash-up: oklch(0.225 calc(0.02 * var(--c, 0)) var(--h, 240));
+  --lit: oklch(0.238 calc(0.024 * var(--c, 0)) var(--h, 240));
+}
+.fl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: calc(100svh - 72px);
+  min-height: 680px;
+  padding: 4px 24px 24px;
+}
+.fl button,
+.fl-detail button,
+.fl-market button,
+.fl-filters button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.fl :focus-visible,
+.fl-detail :focus-visible,
+.fl-filters :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.fl-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- the bar ---------- */
+.fl-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+.fl-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fl-pick {
+  display: flex;
+  height: 38px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--raise);
+}
+.fl .fl-pick button,
+.fl-filters .fl-pick button,
+.fl-market .fl-pick button {
+  padding: 0 10px;
+  border-radius: 7px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s;
+}
+.fl .fl-pick button:hover {
+  color: var(--ink);
+}
+.fl .fl-pick button.is-on,
+.fl-filters .fl-pick button.is-on,
+.fl-market .fl-pick button.is-on {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.fl-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: text;
+}
+.fl-amount:hover,
+.fl-amount:focus-within {
+  background: rgba(255, 255, 255, 0.085);
+}
+.fl-amount:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.fl-amount input {
+  width: 46px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: right;
+}
+.fl-amount input:focus-visible {
+  outline: 0;
+}
+.fl-amount input::placeholder {
+  color: #7e8794;
+}
+.fl-amount i {
+  margin-left: -5px;
+  font-style: normal;
+}
+.fl-filters .fl-reset {
+  height: 38px;
+  padding: 0 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 4px;
+}
+.fl-filters .fl-reset:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- average profit ---------- */
+.fl-average {
+  position: relative;
+  margin-left: auto;
+}
+.fl .fl-average-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.fl .fl-average-btn:hover,
+.fl .fl-average-btn.is-on {
+  background: var(--raise);
+}
+.fl-average-btn svg {
+  width: 48px;
+  height: 20px;
+}
+.fl-average-btn path,
+.fl-chart-line {
+  fill: none;
+  stroke: #d7dde5;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.fl-average-btn strong {
+  color: #fff;
+  font-weight: 600;
+}
+.fl-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(620px, calc(100vw - 112px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #14181d;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  animation: fl-in 0.16s ease-out;
+}
+.fl-market-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.fl-market h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.fl-market p {
+  margin: 4px 0 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+.fl-chart {
+  position: relative;
+  margin-top: 18px;
+  touch-action: pan-y;
+}
+.fl-chart svg {
+  display: block;
+  width: 100%;
+  height: 170px;
+  border-bottom: 1px solid var(--line);
+}
+.fl-chart-line {
+  stroke-width: 2;
+}
+.fl-chart-area {
+  fill: rgba(215, 221, 229, 0.08);
+}
+.fl-chart-at {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fl-chart-at::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid #14181d;
+  border-radius: 50%;
+  background: #fff;
+}
+.fl-chart-at span {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #2a3037;
+  color: #c9d0d9;
+  font-size: 12.5px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.fl-chart-at .is-left {
+  transform: translateX(-10px);
+}
+.fl-chart-at .is-right {
+  right: 0;
+  left: auto;
+  transform: translateX(10px);
+}
+.fl-chart-at strong,
+.fl-chart-sum strong {
+  color: #fff;
+  font-weight: 600;
+}
+.fl-market .fl-chart-sum {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+}
+.fl-market .fl-chart-none {
+  padding: 40px 0;
+  text-align: center;
+}
+.fl-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.fl-figures:empty {
+  display: none;
+}
+.fl-figures dt {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.fl-figures dd {
+  margin: 5px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* low windows: it scrolls (else its explanations may stick out) */
+@media (max-height: 760px) {
+  .fl-pop {
+    max-height: calc(100svh - 150px);
+    overflow: auto;
+  }
+}
+
+/* ---------- the board ---------- */
+.fl-board {
+  display: flex;
+  flex: 1;
+  box-sizing: border-box;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--ground);
+}
+.fl-city {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
+  background: var(--wash);
+  transition: flex-grow 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s;
+}
+.fl-city + .fl-city {
+  border-left: 1px solid var(--line);
+}
+.fl-city:first-child {
+  border-radius: 15px 0 0 15px;
+}
+.fl-city:last-child {
+  border-radius: 0 15px 15px 0;
+}
+.fl-city.is-open {
+  z-index: 1; /* its explanations lie over the neighbours */
+  display: flex;
+  flex-direction: column;
+  flex-grow: 7;
+  background: var(--lit);
+}
+.fl-board.is-flat .fl-city {
+  --tone: #fff;
+  border-radius: 15px;
+  background: var(--ground);
+}
+.fl-city:not(.is-open):hover {
+  background: var(--wash-up);
+}
+.fl-crest {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: var(--tone);
+  -webkit-mask: var(--crest) center / contain no-repeat;
+  mask: var(--crest) center / contain no-repeat;
+}
+
+/* a closed city */
+.fl .fl-shut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 26px 6px 24px;
+  overflow: hidden;
+  border-radius: inherit;
+  text-align: center;
+}
+.fl .fl-shut:focus-visible {
+  outline-offset: -4px;
+}
+.fl-shut b {
+  margin: 16px 0 12px;
+  font-size: clamp(11px, 11.6cqw, 15px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.fl-pot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.fl-pot strong {
+  margin-top: 3px;
+  color: var(--tone);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.fl-pot-note {
+  font-size: 12px;
+}
+.fl-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: auto;
+}
+.fl-top .fl-icon {
+  width: min(84px, 74cqw);
+  height: auto;
+  aspect-ratio: 1;
+}
+.fl-top strong {
+  margin-top: 10px;
+  font-size: clamp(12px, 13cqw, 17px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.fl-top small {
+  max-width: 100%;
+  margin-top: 3px;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the open city */
+.fl-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 28px 20px;
+}
+.fl-head .fl-crest {
+  width: 46px;
+  height: 46px;
+}
+.fl-head h2 {
+  margin: 0;
+  font-size: clamp(26px, 5.4cqw, 40px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.fl-head .fl-pot {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 0 8px;
+  margin-left: auto;
+  text-align: right;
+}
+.fl-head .fl-pot > :first-child {
+  grid-column: 1 / -1;
+}
+.fl-head .fl-pot strong {
+  margin: 2px 0 0;
+  font-size: 26px;
+}
+.fl-head .fl-pot-note {
+  font-size: 13px;
+}
+.fl-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 14px 14px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  animation: fl-show 0.35s 0.06s both;
+}
+
+/* ---------- a deal ---------- */
+.fl-cols,
+.fl .fl-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 84px 92px 74px 100px;
+  align-items: center;
+  gap: 0 14px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 14px;
+  text-align: left;
+}
+.fl-cols {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 34px;
+  background: var(--lit);
+  color: var(--soft);
+  font-size: 12px;
+}
+.is-flat .fl-cols {
+  background: var(--ground);
+}
+.fl-cols::after {
+  content: "";
+  position: absolute;
+  inset: auto 14px 0;
+  height: 1px;
+  background: var(--line);
+}
+.fl-cols span:first-child {
+  grid-column: 1 / 3;
+}
+.fl-cols span:not(:first-child),
+.fl-num,
+.fl-gain {
+  text-align: right;
+}
+.fl .fl-row {
+  min-height: 62px;
+  border-radius: 10px;
+}
+.fl .fl-row:hover,
+.fl-deal.is-open {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.fl-deal.is-open .fl-row {
+  background: none;
+}
+.fl .fl-row:focus-visible {
+  outline-offset: -2px;
+}
+.fl-icon {
+  display: block;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.fl-what {
+  min-width: 0;
+}
+.fl-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.fl-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fl-name em,
+.fl-sheet em {
+  flex: none;
+  color: #b9c0ca;
+  font-size: 0.88em;
+  font-style: normal;
+  font-weight: 500;
+}
+/* enchantments in the game's colours, as light as the text around them */
+:is(.fl-name, .fl-sheet) em[data-enchant="1"] { color: #9fd6ae; }
+:is(.fl-name, .fl-sheet) em[data-enchant="2"] { color: #96c5ea; }
+:is(.fl-name, .fl-sheet) em[data-enchant="3"] { color: #c3a9ea; }
+:is(.fl-name, .fl-sheet) em[data-enchant="4"] { color: #e6cb85; }
+.fl-name i {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(230, 203, 133, 0.14);
+  color: #e6cb85;
+  font-size: 11.5px;
+  font-style: normal;
+}
+.fl-what small {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.fl-what small:has(.fl-from) {
+  margin-top: 3px;
+}
+.fl-from {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fl-from .fl-crest,
+.fl-sheet small .fl-crest {
+  width: 14px;
+  height: 14px;
+}
+.fl-route,
+.fl-soldnote {
+  display: none;
+  white-space: nowrap;
+}
+.fl-num {
+  color: #c8ced7;
+  font-size: 14px;
+}
+.fl-gain strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.fl-gain small {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.is-suspect .fl-icon,
+.is-suspect .fl-gain {
+  opacity: 0.5;
+}
+
+/* the best deal */
+.fl-deal.is-best {
+  margin-bottom: 6px;
+}
+.fl-deal.is-best .fl-row {
+  grid-template-columns: 116px minmax(0, 1fr) auto;
+  gap: 0 20px;
+  min-height: 146px;
+}
+.is-best .fl-icon {
+  width: 116px;
+  height: 116px;
+}
+.is-best .fl-num {
+  display: none;
+}
+.is-best .fl-name {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.is-best .fl-what small {
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  margin-top: 7px;
+  font-size: 14px;
+}
+.is-best :is(.fl-route, .fl-soldnote) {
+  display: inline;
+}
+.is-best .fl-gain strong {
+  color: var(--tone);
+  font-size: clamp(30px, 6.4cqw, 50px);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.is-best .fl-gain small {
+  font-size: 14px;
+}
+
+/* a deal's details */
+.fl-detail {
+  padding: 4px 14px 16px 74px;
+}
+.is-best .fl-detail {
+  padding-left: 14px;
+}
+.fl-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+.fl-facts dt {
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.fl-facts dd {
+  margin: 3px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.fl-warn {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(230, 203, 133, 0.12);
+  color: #ecd79f;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.fl-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.fl-ways a,
+.fl-ways button,
+.fl-more,
+.fl-none button {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.fl-detail .fl-ways button,
+.fl .fl-more,
+.fl .fl-none button {
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  font-weight: 500;
+}
+.fl-detail .fl-ways :is(a, button):hover,
+.fl .fl-none button:hover {
+  background: rgba(255, 255, 255, 0.17);
+}
+.fl-id {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 12px;
+}
+.fl-none {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 40px 20px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.fl-none p {
+  margin: 0;
+}
+
+/* a deal on a phone: the sheet */
+.fl-sheet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.fl-sheet .fl-icon {
+  width: 72px;
+  height: 72px;
+}
+.fl-sheet strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.fl-sheet small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+@container (min-width: 1000px) {
+  .fl-cols,
+  .fl .fl-row {
+    grid-template-columns: 46px minmax(0, 1fr) 130px 140px 130px 140px;
+  }
+}
+
+/* ---------- less room ---------- */
+/* no room for five columns: the prices go under the name */
+@container (max-width: 700px) {
+  .fl-cols {
+    display: none;
+  }
+  .fl .fl-row {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+  }
+  .fl-num {
+    display: none;
+  }
+  .fl-what small {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    margin-top: 3px;
+  }
+  .fl-route,
+  .fl-soldnote {
+    display: inline;
+  }
+  .fl-head {
+    padding: 20px 22px 14px;
+  }
+  .fl-deal.is-best .fl-row {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    gap: 0 14px;
+    min-height: 112px;
+  }
+  .is-best .fl-icon {
+    width: 84px;
+    height: 84px;
+  }
+  .is-best .fl-name {
+    font-size: 18px;
+  }
+  .is-best .fl-what small {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .is-best .fl-gain strong {
+    font-size: 28px;
+  }
+  .fl-detail,
+  .is-best .fl-detail {
+    padding: 4px 14px 16px;
+  }
+}
+/* a phone, or the open city on a tablet */
+@container (min-width: 200px) and (max-width: 480px) {
+  .fl-head {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 16px 10px;
+  }
+  .fl-head .fl-crest {
+    width: 34px;
+    height: 34px;
+  }
+  .fl-head h2 {
+    font-size: 30px;
+  }
+  .fl-head .fl-pot {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    font-size: 13px;
+  }
+  .fl-head .fl-pot strong {
+    margin: 0;
+    font-size: 17px;
+  }
+  /* the best deal: its profit under the name, not beside it */
+  .fl-deal.is-best .fl-row {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 4px 14px;
+    padding-bottom: 14px;
+  }
+  .is-best .fl-icon {
+    grid-row: 1 / 3;
+    width: 104px;
+    height: 104px;
+  }
+  .is-best .fl-what {
+    align-self: end;
+  }
+  .is-best .fl-gain {
+    align-self: start;
+    text-align: left;
+  }
+  .is-best .fl-gain strong {
+    display: inline;
+    margin-right: 8px;
+  }
+}
+@container (max-width: 92px) {
+  .fl-shut b,
+  .fl-shut .fl-pot-note,
+  .fl-top small {
+    display: none;
+  }
+  .fl-shut .fl-pot {
+    margin-top: 14px;
+    font-size: 11.5px;
+  }
+  .fl-shut .fl-pot strong {
+    font-size: 15px;
+  }
+  .fl-shut .fl-crest {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* two lines: view, order and average profit, then the filters */
+@media (min-width: 641px) and (max-width: 1400px) {
+  .fl-filters {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .fl-amount input {
+    width: 32px;
+  }
+}
+
+/* the Discord tile would lie on Caerleon: here it stands under the board */
+@media (min-width: 641px) {
+  .dashboard-body .rk-community-tile {
+    position: relative;
+    inset: auto;
+    width: max-content;
+    margin: 0 24px 12px auto;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+@container (max-width: 66px) {
+  .fl-top strong {
+    font-size: 11px;
+  }
+}
+
+/* ---------- phones: the cities one under the other, the page scrolls ---------- */
+@media (max-width: 640px) {
+  /* here the filter button stands in that corner; Discord is in the menu */
+  .dashboard-body .rk-community-tile {
+    display: none;
+  }
+  .fl {
+    height: auto;
+    min-height: 0;
+    padding: 4px 12px 0;
+  }
+  .fl-bar {
+    justify-content: space-between;
+    padding-bottom: 12px;
+  }
+  .fl-bar .fl-average-btn {
+    padding: 0 4px;
+  }
+  .fl-bar .fl-average-btn svg {
+    display: none;
+  }
+  .fl-bar > .fl-pick:nth-child(2) {
+    order: 3;
+    width: 100%;
+  }
+  .fl-bar > .fl-pick:nth-child(2) button {
+    flex: 1;
+  }
+  .fl-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .fl-filters .fl-pick,
+  .fl-filters .fl-amount {
+    height: 46px;
+  }
+  .fl-filters .fl-pick button {
+    flex: 1;
+    padding: 0;
+    font-size: 14px;
+  }
+  .fl-filters .fl-amount {
+    font-size: 15px;
+  }
+  .fl-filters .fl-amount input {
+    flex: 1;
+    font-size: 16px; /* smaller, and iPhones zoom into the field */
+  }
+  .fl-board {
+    flex-direction: column;
+  }
+  .fl-city,
+  .fl-city.is-open {
+    flex: none;
+    scroll-margin-top: 68px;
+  }
+  .fl-city + .fl-city {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .fl-city:first-child {
+    border-radius: 15px 15px 0 0;
+  }
+  .fl-city:last-child {
+    border-radius: 0 0 15px 15px;
+  }
+  .fl .fl-shut {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 0 14px;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  .fl-shut .fl-crest {
+    grid-row: 1 / 3;
+    width: 30px;
+    height: 30px;
+  }
+  .fl-shut b {
+    margin: 0;
+    font-size: 16px;
+  }
+  .fl-shut .fl-pot {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 7px;
+    grid-column: 2;
+  }
+  .fl-shut .fl-pot strong {
+    margin: 0;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+  .fl-shut .fl-pot-note {
+    display: none;
+  }
+  .fl-top {
+    grid-area: 1 / 3 / 3 / 4;
+    flex-direction: row;
+    gap: 10px;
+    width: auto;
+    margin: 0;
+  }
+  .fl-top .fl-icon {
+    order: 2;
+    width: 42px;
+  }
+  .fl-top strong {
+    margin: 0;
+    font-size: 14px;
+  }
+  .fl-top small {
+    display: none;
+  }
+  .fl-scroll {
+    padding: 0 4px 8px;
+    overflow: visible;
+  }
+  .fl .fl-row {
+    gap: 0 12px;
+    padding: 6px 12px;
+  }
+  .fl-more {
+    display: flex;
+    margin: 8px auto 4px;
+  }
+  .fl-detail,
+  .is-best .fl-detail {
+    padding: 0;
+  }
+  .fl-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .fl-facts dd {
+    font-size: 17px;
+  }
+  .fl-ways a,
+  .fl-ways button {
+    flex: 1 1 40%;
+    justify-content: center;
+    height: 44px;
+  }
+  .fl-id {
+    margin: 6px 0 0;
+  }
+  .fl-market-head {
+    flex-wrap: wrap;
+  }
+  .fl-figures {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .fl-none {
+    padding: 48px 20px;
+  }
+}
+
+@keyframes fl-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes fl-show {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-city,
+  .fl-scroll,
+  .fl-pop {
+    animation: none;
+    transition: none;
+  }
+}
