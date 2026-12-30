@@ -64,8 +64,12 @@
   text-align: left;
   white-space: normal;
 }
+.db-count {
+  display: none;
+}
 .fl .dt-row {
   height: var(--row);
+  scroll-margin: 110px 0 12px;
   border-top: 1px solid var(--t-line);
   border-radius: 0;
   font-size: 15px;
@@ -212,6 +216,9 @@
 @media (max-width: 640px) {
   .dt-head {
     display: none;
+  }
+  .db-count {
+    display: inline;
   }
   .fl .dt .dt-row {
     display: grid;

@@ -1,7 +1,7 @@
 /* The three servers as globes (RegionPicker.tsx): the first visit's question and the switch behind a
    tool's Region button. Sits above the other overlays: the region decides which data gets loaded. */
 .region-overlay {
-  --glow: none;
+  --glow: 92, 240, 200;
   position: fixed;
   inset: 0;
   /* above the filter button (1900), sheets (2100) and the sheet-on-sheet modals (2200) */
@@ -102,7 +102,7 @@
   background: rgba(var(--glow), 0.06);
 }
 .region-option:focus-visible {
-  outline: 2px solid rgb(var(--glow));
+  outline: 2px solid var(--t-ink);
   outline-offset: 3px;
 }
 .region-option.is-current {
@@ -169,7 +169,7 @@
   color: var(--t-soft);
 }
 .region-option.is-current .region-sub {
-  color: rgb(var(--glow));
+  color: var(--t-ink);
 }
 
 /* ---------- picked: its globe comes forward, the others step back ---------- */

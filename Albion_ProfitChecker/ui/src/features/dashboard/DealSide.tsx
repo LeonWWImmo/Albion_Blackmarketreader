@@ -97,7 +97,7 @@ export function DealSide({ deal, every, region, span, bought, onBought, onDeal, 
   };
 
   return (
-    <aside className={`pp-side ds${sheet ? " is-sheet" : ""}`} data-city={deal.city} aria-label={`${deal.name} ${deal.level}`}>
+    <aside tabIndex={-1} className={`pp-side ds${sheet ? " is-sheet" : ""}`} data-city={deal.city} aria-label={`${deal.name} ${deal.level}`}>
       <p className="ds-where"><img src={crestImage(deal.city)} alt="" />Buy in {deal.city}<b>{deal.level}</b></p>
       <div className="ds-head">
         <h2>{deal.name}</h2>

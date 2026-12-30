@@ -16,11 +16,13 @@ export const Mark = ({ market }: { market: string }) =>
 
 function Seen({ at, now }: { at: number; now: number }) {
   const minutes = now - at;
-  return <small className={isDailyAt(at) ? "is-daily" : minutes <= 60 ? "is-fresh" : minutes <= 360 ? "is-ok" : "is-old"}>{ageLabel(at, now)}</small>;
+  return <small className={isDailyAt(at) ? "is-daily" : minutes <= 60 ? "is-fresh" : minutes <= 180 ? "is-ok" : "is-old"}>{ageLabel(at, now)}</small>;
 }
 
 type FlipTableProps = {
   flips: Flip[];
+  /** what the player chose to see: only another choice starts the list at its top again, new prices do not */
+  choice: string;
   nameOf: (id: string) => string;
   now: number;
   sort: Sort;
@@ -29,10 +31,12 @@ type FlipTableProps = {
   taken: Map<string, number>;
   onLook: (flip: Flip | null) => void;
   detail?: (flip: Flip) => ReactNode;
+  /** the free preview: every line leads there */
+  href?: string;
   children?: ReactNode;
 };
 
-export function FlipTable({ flips, nameOf, now, sort, onSort, taken, onLook, detail, children }: FlipTableProps) {
+export function FlipTable({ flips, choice, nameOf, now, sort, onSort, taken, onLook, detail, href, children }: FlipTableProps) {
   const [count, setCount] = useState(BATCH);
   const [open, setOpen] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -41,7 +45,7 @@ export function FlipTable({ flips, nameOf, now, sort, onSort, taken, onLook, det
   useEffect(() => {
     setCount(BATCH);
     root.current?.scrollTo({ top: 0 });
-  }, [flips]);
+  }, [choice]);
   useEffect(() => () => window.clearTimeout(rest.current), []);
   useEffect(() => {
     if (!end.current || count >= flips.length) return;
@@ -61,10 +65,11 @@ export function FlipTable({ flips, nameOf, now, sort, onSort, taken, onLook, det
       <div className="jt-head"><span>Item</span><span>Way</span><span>Buy</span><span>Sell</span>{head("silver", "Profit")}{head("pct", "%")}{head("sold", "Sold/day")}</div>
       {flips.slice(0, count).map((flip, place) => {
         const isOpen = open === flip.id;
+        const Line = href ? "a" : "button";
         const inTrip = taken.get(`${flip.id}|${flip.from}|${flip.to}`);
         return (
           <div key={flip.id} className={`jt-item${isOpen ? " is-open" : ""}${flip.suspect ? " is-suspect" : ""}`} data-city={flip.from}>
-            <button type="button" className="jt-row" aria-expanded={detail ? isOpen : undefined} onPointerEnter={(event) => event.pointerType !== "touch" && look(flip)} onFocus={() => onLook(flip)} onClick={() => detail && setOpen(isOpen ? null : flip.id)}>
+            <Line {...(href ? { href } : { type: "button" as const, onClick: () => setOpen(isOpen ? null : flip.id) })} className="jt-row" aria-expanded={detail ? isOpen : undefined} onPointerEnter={(event) => event.pointerType !== "touch" && look(flip)} onFocus={() => onLook(flip)}>
               <CutOut id={flip.id} eager={place < 14} />
               <span className="jt-name"><b title={nameOf(flip.id)}>{nameOf(flip.id)}</b><em data-enchant={flip.id.match(/@(\d)/)?.[1] ?? 0}>{levelOf(flip.id)}</em><span className="jt-day">{flip.sold == null ? "sales unknown" : `${silver(flip.sold)} a day`}</span>{inTrip ? <span className="jt-trip">{silver(inTrip)}× in trip</span> : null}{flip.suspect ? <i>Check price</i> : null}</span>
               <span className="jt-way" title={`${flip.from} to ${flip.to}`}><Mark market={flip.from} />→<Mark market={flip.to} /></span>
@@ -73,7 +78,7 @@ export function FlipTable({ flips, nameOf, now, sort, onSort, taken, onLook, det
               <strong className="jt-gain">+{silver(flip.profit)}</strong>
               <span className="jt-pct">{Math.round(flip.profitPct)}%</span>
               <span className="jt-sold">{flip.sold == null ? "–" : silver(flip.sold)}</span>
-            </button>
+            </Line>
             {isOpen && detail ? <div className="jt-more">{detail(flip)}</div> : null}
           </div>
         );

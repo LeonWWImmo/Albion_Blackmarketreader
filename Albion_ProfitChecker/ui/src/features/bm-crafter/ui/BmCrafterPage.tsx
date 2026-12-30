@@ -168,6 +168,8 @@ export function BmCrafterPage() {
   // Crafting Calculator: the side panel sits below the whole table there, and touch has no
   // right-click to reach it the way desktop does.
   const isPhone = useMediaQuery(PHONE_QUERY);
+  // no room for the details beside the list: they open in a sheet
+  const narrow = useMediaQuery("(max-width: 1100px)");
   const [detailOpen, setDetailOpen] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
@@ -428,8 +430,8 @@ export function BmCrafterPage() {
   }
 
   useEffect(() => {
-    if (!isPhone || !rows.length) setDetailOpen(false);
-  }, [isPhone, rows.length]);
+    if (!narrow || !rows.length) setDetailOpen(false);
+  }, [narrow, rows.length]);
 
   // The phone layout drops the table's own scroll box so the page scrolls as one, which means
   // onTableScroll never fires there. Load the next batch when the end of the list comes near.
@@ -640,7 +642,7 @@ export function BmCrafterPage() {
         ) : null}
 
         <MoreFilters
-          changed={filters.minSold > 0 || filters.sortByDailyTop || filters.nonArtefactOnly || filters.onlyBonusItems || journals.enabled || !filters.usePremium}
+          changed={filters.minSold > 0 || filters.sortByDailyTop || filters.nonArtefactOnly || filters.onlyBonusItems || journals.enabled || !filters.usePremium || filters.usageFeePer100 !== 1500}
         >
           <div className="filter-block">
             <div className="filter-head">
@@ -791,21 +793,21 @@ export function BmCrafterPage() {
                   return (
                     <tr
                       key={row.rowKey}
-                      className={`high-density-row bm-clickable-row ${idx % 2 === 1 ? "alt" : ""} ${suspect ? "bm-suspect-row" : ""}${!isPhone && row.rowKey === selectedRow?.rowKey ? (holding ? " is-current is-held" : " is-current") : ""}`}
+                      className={`high-density-row bm-clickable-row ${idx % 2 === 1 ? "alt" : ""} ${suspect ? "bm-suspect-row" : ""}${!narrow && row.rowKey === selectedRow?.rowKey ? (holding ? " is-current is-held" : " is-current") : ""}`}
                       tabIndex={isPhone ? undefined : 0}
                       onClick={() => {
                         setSelectedRowKey(row.rowKey);
-                        if (isPhone) setDetailOpen(true);
+                        if (narrow) setDetailOpen(true);
                         else setHeld(holding && row.rowKey === held ? null : row.rowKey);
                       }}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter" && !isPhone) setHeld(holding && row.rowKey === held ? null : row.rowKey);
+                        if (e.key === "Enter") e.currentTarget.click();
                       }}
                       onFocus={(e) => {
-                        if (!isPhone && !holding && e.currentTarget.matches(":focus-visible")) setSelectedRowKey(row.rowKey);
+                        if (!narrow && !holding && e.currentTarget.matches(":focus-visible")) setSelectedRowKey(row.rowKey);
                       }}
                       onPointerEnter={(e) => {
-                        if (isPhone || holding || e.pointerType === "touch") return;
+                        if (narrow || holding || e.pointerType === "touch") return;
                         window.clearTimeout(look.current);
                         look.current = window.setTimeout(() => setSelectedRowKey(row.rowKey), 70);
                       }}
@@ -860,14 +862,14 @@ export function BmCrafterPage() {
           </div>
         </section>
 
-        {isPhone ? null : (
+        {narrow ? null : (
           <aside className="bm-side" aria-label="The craft's details">
             <CrafterInsight row={selectedRow} materials={materialBreakdown} artefactCost={artefactCost} sources={insightSources} held={holding} onCalculator={openInCraftingCalculator} />
           </aside>
         )}
       </main>
 
-      {isPhone ? (
+      {narrow ? (
         <BottomSheet
           open={detailOpen && Boolean(selectedRow)}
           onClose={() => setDetailOpen(false)}

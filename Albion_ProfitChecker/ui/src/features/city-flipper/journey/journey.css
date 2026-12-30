@@ -82,6 +82,19 @@
   pointer-events: auto;
   will-change: transform;
 }
+.jy-tags.is-flat {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  gap: 8px;
+  padding: 120px 16px 16px;
+}
+.jy .is-flat .jy-tag {
+  position: static;
+}
+.is-flat .jy-tag::after {
+  display: none;
+}
 .jy-tag img {
   height: 27px;
 }
@@ -860,8 +873,25 @@
   .jt {
     padding: 0 8px;
   }
+  /* only the order is left of it */
   .jt-head {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 0 4px;
+  }
+  .jt-head:not(:has(button)) {
     display: none;
+  }
+  .jt-head > span:not(:first-child) {
+    display: none;
+  }
+  .jt-head > :first-child {
+    font-size: 0;
+  }
+  .jt-head > :first-child::before {
+    content: "Sort by";
+    font-size: 13px;
   }
   .jy .jt-row {
     grid-template-columns: 44px auto auto auto minmax(0, 1fr) auto;

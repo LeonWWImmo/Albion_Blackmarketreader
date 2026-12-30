@@ -174,7 +174,7 @@ async function accountFlows(page, slug) {
   }
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL });
 try {
   const top = await (await fetch(`${BASE}/api/guild/top?region=eu&range=week`)).json();
   const guild = top.guilds?.[0];

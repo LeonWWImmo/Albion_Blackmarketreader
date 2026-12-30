@@ -32,8 +32,7 @@ body.crafting-calculator-body {
 .cc-gate-backdrop {
   position: absolute;
   inset: 0;
-  background:
-    var(--t-pop);
+  background: var(--t-dim);
 }
 
 .cc-gate-modal {
@@ -1312,7 +1311,7 @@ body.panel-open::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: var(--t-field);
+  background: var(--t-dim);
   z-index: 999;
 }
 
@@ -1497,7 +1496,7 @@ body.panel-open::before {
 }
 
 /* Today's Daily Production Bonuses under the return-bonus tiles. */
-.cc-daily {
+.cc-page .cc-daily {
   display: grid;
   gap: 2px;
   margin-top: 10px;
@@ -1891,7 +1890,7 @@ body.panel-open::before {
 .cc-picker-backdrop {
   position: absolute;
   inset: 0;
-  background: var(--t-pop);
+  background: var(--t-dim);
   animation: cc-picker-fade 160ms ease-out;
 }
 
@@ -2285,7 +2284,7 @@ body.panel-open::before {
 }
 
 /* premium live prices: the Daily / Live / Live + fill switch under the cities */
-.cc-live {
+.cc-page .cc-live {
   margin-top: 12px;
   display: flex;
   flex-direction: column;
@@ -2293,4 +2292,9 @@ body.panel-open::before {
 }
 .bonus-tile.active :is(span, strong) {
   color: inherit;
+}
+
+/* a row brought into view stops below the table's two sticky heads */
+.spreadsheet-table tr[data-row] {
+  scroll-margin: 76px 0 12px;
 }

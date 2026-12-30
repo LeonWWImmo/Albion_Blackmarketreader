@@ -52,6 +52,8 @@ type JourneyProps = {
   perDay: Map<string, number>;
   /** every flip once, from where it earns the most, in the player's order */
   rows: Flip[];
+  /** what the player chose to see (FlipTable) */
+  choice?: string;
   sort: FlipOptions["sort"];
   onSort?: (sort: FlipOptions["sort"]) => void;
   /** the page's settings: the three used most, the others, and how old the prices are */
@@ -95,7 +97,7 @@ function Row({ load, name, now, done, showTo, onTick }: { load: Load; name: stri
   );
 }
 
-export default function Journey({ flips, region, nameOf, now, to, onTo, from, onFrom, onSwap, perDay, rows, sort, onSort, settings, status, next, detail, fine, locked }: JourneyProps) {
+export default function Journey({ flips, region, nameOf, now, to, onTo, from, onFrom, onSwap, perDay, rows, choice = "", sort, onSort, settings, status, next, detail, fine, locked }: JourneyProps) {
   const phone = useMediaQuery(PHONE_QUERY);
   const stacked = useMediaQuery(STACKED);
   const [purse, setPurse] = useSessionState("jy-silver", 2_200_000);
@@ -122,6 +124,8 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
   const tags = useRef<HTMLDivElement>(null);
   const model = useRef<Island | null>(null);
   const [frame, box] = useBox<HTMLElement>();
+  // no 3D in this browser: the cities stand in rows instead of on the map
+  const [flat, setFlat] = useState(false);
   const [order, setOrder] = useState<string[]>([]);
   useEffect(() => {
     if (!sea.current) return;
@@ -144,6 +148,7 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
     } catch (error) {
       // no WebGL: the planner and the list work without the picture
       console.warn("The island could not be drawn", error);
+      setFlat(true);
     }
     return () => {
       model.current?.stop();
@@ -222,12 +227,13 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
   const markets = ["ALL", BLACK_MARKET, ...PLACES];
   const canSwap = from !== "ALL" && to !== "ALL" && to !== BLACK_MARKET;
   const potential = [...perDay.values()].reduce((sum, value) => sum + value, 0);
+  const worth = from === "ALL" ? potential : (perDay.get(from) ?? 0);
 
   return (
     <section className={`jy is-${tab}`} ref={frame} aria-label="City Flipper">
       <div className="jy-map">
         <div className="jy-sea" ref={sea} role="img" aria-label="The continent with your way on it" />
-        <div className="jy-tags" ref={tags}>
+        <div className={`jy-tags${flat ? " is-flat" : ""}`} ref={tags}>
           {PLACES.filter((city) => city !== to).map((city) => {
             const place = placeOf(city);
             const below = city === "Caerleon" && to === BLACK_MARKET ? "1" : undefined;
@@ -250,9 +256,9 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
             </>
           ) : (
             <>
-              <b><Count value={from === "ALL" ? potential : (perDay.get(from) ?? 0)} format={short} /></b>
+              <b>{rows.length && !worth ? "–" : <Count value={worth} format={short} />}</b>
               <p>
-                potential silver a day {from === "ALL" ? "from every city" : <>out of <strong>{from}</strong></>}
+                {rows.length && !worth ? "no sales known for these flips" : "potential silver a day"} {from === "ALL" ? "from every city" : <>out of <strong>{from}</strong></>}
                 <InfoTip label="About the potential">Profit per item times pieces a day, of the 10 best items of each city. Pieces: what the target market sells a day, but never more than the city you buy in trades. With other flippers it is less.</InfoTip>
               </p>
               {next ? <p>{next}</p> : null}
@@ -315,8 +321,8 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
         ) : null}
 
         {isTrip ? null : (
-          <FlipTable flips={rows} nameOf={nameOf} now={now} sort={sort} onSort={onSort} taken={taken} onLook={lookAt} detail={detail}>
-            {!rows.length ? <p className="jy-none">No flip matches these settings right now. Try a lower profit % or another city.</p> : null}
+          <FlipTable flips={rows} choice={`${region}|${from}|${to}|${sort}|${choice}`} href={locked?.href} nameOf={nameOf} now={now} sort={sort} onSort={onSort} taken={taken} onLook={lookAt} detail={detail}>
+            {rows.length ? null : <p className="jy-none">{locked ? `Nothing in ${from} pays right now. New prices come every 30 minutes.` : "No flip matches these settings right now. Try a lower profit % or another city."}</p>}
             {lock}
             {fine ? <p className="jy-fine">{fine}</p> : null}
           </FlipTable>

@@ -31,8 +31,10 @@ export const countsHere = (b: Pick<Browser, "host" | "agent" | "webdriver">): bo
 
 const LOOK_KEY = "bmr-look-week";
 
-/** This browser's look, once in every week (from Monday, UTC); else nothing. */
+/** The look this browser's player picked, once in every week (from Monday, UTC); else nothing. */
 export function lookOfWeek(now = Date.now()): { look: string; own: boolean } | null {
+  // not asked yet: the answer counts, not the system's look
+  if (!hasPickedTheme()) return null;
   // 1970-01-05 was a Monday
   const week = String(Math.floor((now / 864e5 - 4) / 7));
   try {

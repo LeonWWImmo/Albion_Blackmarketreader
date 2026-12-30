@@ -78,7 +78,7 @@
   --tag: color-mix(in oklab, var(--t-good) 24%, var(--t-panel));
 }
 .pl li.is-best small {
-  color: var(--t-good);
+  color: var(--t-ink);
   font-weight: 650;
 }
 .pl li.is-sell {

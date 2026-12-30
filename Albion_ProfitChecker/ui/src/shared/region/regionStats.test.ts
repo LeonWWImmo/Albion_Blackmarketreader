@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setTheme } from "@shared/theme/theme";
 import { countRegionPick, countsHere, countVisit, lookOfWeek, resetRegionCount } from "./regionStats";
 
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36";
@@ -38,10 +39,11 @@ describe("region stats", () => {
     expect(countsHere(live("eu", { agent: "Mozilla/5.0 HeadlessChrome/141.0" }))).toBe(false);
   });
 
-  it("counts a page load once, with the stored region", async () => {
+  it("counts a page load once, with the stored region and the picked look", async () => {
+    setTheme("city");
     countVisit(live("asia"));
     countVisit(live("asia"));
-    expect(await sent()).toEqual([{ url: "/api/stats", body: { region: "asia", pick: false, look: "dark", own: false } }]);
+    expect(await sent()).toEqual([{ url: "/api/stats", body: { region: "asia", pick: false, look: "city", own: true } }]);
     resetRegionCount();
     countVisit(live("asia"));
     expect((await sent())[1].body).toEqual({ region: "asia", pick: false });
@@ -56,11 +58,12 @@ describe("region stats", () => {
   });
 
   it("says the look once in a week, from Monday on", () => {
+    setTheme("city");
     const sunday = Date.parse("2027-01-10T23:59:00Z");
-    expect(lookOfWeek(sunday)).toEqual({ look: "dark", own: false });
+    expect(lookOfWeek(sunday)).toEqual({ look: "city", own: true });
     expect(lookOfWeek(sunday)).toBeNull();
     expect(lookOfWeek(sunday - 6 * 864e5)).toBeNull();
-    expect(lookOfWeek(sunday + 60_000)).toEqual({ look: "dark", own: false });
+    expect(lookOfWeek(sunday + 60_000)).toEqual({ look: "city", own: true });
   });
 
   it("never throws when storage is blocked", () => {

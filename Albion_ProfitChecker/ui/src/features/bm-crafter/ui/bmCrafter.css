@@ -28,7 +28,7 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--t-pop);
+  background: var(--t-dim);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1539,7 +1539,7 @@ body.panel-open::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: var(--t-field);
+  background: var(--t-dim);
   z-index: 999;
 }
 

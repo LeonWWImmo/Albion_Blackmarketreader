@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RegionId } from "@shared/region/regions";
 import { useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { CityTabs } from "@shared/paper/CityTabs";
-import { useBought } from "@shared/paper/kit";
+import { toDetails, useBought } from "@shared/paper/kit";
 import { BottomSheet } from "@shared/ui/BottomSheet";
 import { InfoTip } from "@shared/ui/InfoTip";
 import { CITIES, short, signed, silver, silverInPot, type City, type Deal, type Sort } from "./deals";
@@ -57,7 +57,10 @@ export function DealBoard({ deals, every, city, onCity, sort, onSort, region, sp
     if (narrow) return;
     const onKey = (event: KeyboardEvent) => {
       if ((event.target as HTMLElement).closest?.("input, select, textarea, [role=dialog], .account-panel")) return;
-      if (event.key === "Escape") return setHeld(null);
+      if (event.key === "Escape") {
+        if (document.activeElement?.closest(".pp-side")) document.querySelector<HTMLElement>(".dt-row.is-current")?.focus();
+        return setHeld(null);
+      }
       const by = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
       const next = by ? list[place + by] : undefined;
       if (!next) return;
@@ -98,8 +101,11 @@ export function DealBoard({ deals, every, city, onCity, sort, onSort, region, sp
             choice={`${choice}|${city}`}
             empty={empty}
             bought={bought}
-            onOpen={(one) => {
-              if (!narrow) return setHeld(held === one.key ? null : one.key);
+            onOpen={(one, event) => {
+              if (!narrow) {
+                if (held !== one.key) toDetails(event);
+                return setHeld(held === one.key ? null : one.key);
+              }
               setSheet(one);
               setSheetOpen(true);
             }}
@@ -109,6 +115,7 @@ export function DealBoard({ deals, every, city, onCity, sort, onSort, region, sp
           />
         )}
         <p className="db-pot">
+          {loading ? null : <span className="db-count">{silver(list.length)} deal{list.length === 1 ? "" : "s"}. </span>}
           Under each city: silver in the pot a day
           <InfoTip label="About the silver a day">
             What is in the pot in theory: the profit of every deal times the pieces the Black Market buys of it a day, on average. An item that several cities offer counts once under All. You share it with every other player.
@@ -116,7 +123,7 @@ export function DealBoard({ deals, every, city, onCity, sort, onSort, region, sp
         </p>
         {done.length ? <p className="db-done">Bought today: <b>{done.length}</b> for {silver(done.reduce((sum, one) => sum + one.cost, 0))}, <b>{signed(done.reduce((sum, one) => sum + one.gain, 0))}</b> profit</p> : null}
       </section>
-      {deal && !narrow ? side(deal, false) : null}
+      {deal && !narrow && !loading ? side(deal, false) : null}
       {inSheet ? <BottomSheet open={narrow && sheetOpen} onClose={() => setSheetOpen(false)} label={`${inSheet.name} ${inSheet.level}`} accent="var(--t-ink)">{side(inSheet, true)}</BottomSheet> : null}
     </div>
   );

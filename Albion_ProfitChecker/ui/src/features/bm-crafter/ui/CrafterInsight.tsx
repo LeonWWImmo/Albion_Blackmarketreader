@@ -58,7 +58,8 @@ export function CrafterInsight({ row, materials, artefactCost, sources, held, on
     ...(artefact ? [{ id: artefact.match(/^T\d_/) ? artefact : `${tier}_${artefact}`, name: "Artefact", qty: 1, unit: artefactCost, total: artefactCost, source: sources?.artefact }] : [])
   ];
   const journal = row.journalProfit ?? 0;
-  const costs = [economics.craftCost, economics.stationFee, economics.salesTax].map((value) => Math.max(0, value ?? 0));
+  // the craft cost has the station's fee in it already
+  const costs = [(economics.craftCost ?? 0) - (economics.stationFee ?? 0), economics.stationFee, economics.salesTax].map((value) => Math.max(0, value ?? 0));
   // the whole width: the price, or what it costs when that is more
   const whole = Math.max(item.bm ?? 0, costs.reduce((a, b) => a + b, 0), 1);
   const [craft, fee, tax] = costs.map((value) => (value / whole) * 100);

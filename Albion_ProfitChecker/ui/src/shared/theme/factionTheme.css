@@ -8,11 +8,6 @@
   --fx-accent2-rgb: 125, 211, 255;
   --fx-backdrop: linear-gradient(var(--t-ground) 0 0);
 }
-:root[data-theme] body {
-  background: var(--t-ground);
-  color: var(--t-ink);
-  font-family: var(--t-font);
-}
 /* a custom property is worked out where it is set: the picked city sits on <body> */
 :root[data-theme="city"] body[data-city] {
   --t-ground: oklch(0.27 calc(0.062 * var(--rail-c)) var(--rail-h));

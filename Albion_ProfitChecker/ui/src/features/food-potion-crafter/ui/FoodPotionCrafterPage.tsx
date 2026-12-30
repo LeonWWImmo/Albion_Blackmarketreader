@@ -31,6 +31,7 @@ import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { useRailCity } from "@shared/theme/useRailCity";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
+import { short } from "../../city-crafter/kit";
 import { Shelf, type ShelfItem } from "./Shelf";
 import { ItemSearch } from "../../price-checker/ui/ItemSearch";
 
@@ -511,7 +512,7 @@ export function FoodPotionCrafterPage() {
       const family = familyBase(itemId);
       const day = gain * sold;
       if (day <= (best.get(family)?.day ?? 0)) continue;
-      best.set(family, { day, item: { key: row.rowKey, id: itemId, name, level: `T${tier}.${itemId.split("@")[1] ?? 0}`, gain: `+${formatNumber(gain)}`, note: `${formatNumber(sold)} a day`, spare: iconUrl(itemId) } });
+      best.set(family, { day, item: { key: row.rowKey, id: itemId, name, level: `T${tier}.${itemId.split("@")[1] ?? 0}`, gain: `+${short(day)}`, note: `+${formatNumber(gain)} each`, sold: `${formatNumber(sold)} sold a day`, spare: iconUrl(itemId) } });
     }
     return [...best.values()].sort((a, b) => b.day - a.day).slice(0, 8).map(({ item }) => item);
   }, [visibleRows, soldByItemId]); // eslint-disable-line react-hooks/exhaustive-deps

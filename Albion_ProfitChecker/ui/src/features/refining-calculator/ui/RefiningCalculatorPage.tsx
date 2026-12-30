@@ -657,11 +657,6 @@ export function RefiningCalculatorPage() {
   const focusSpecsValidationError = useMemo(() => getFocusSpecValidationError(focusSpecsDraft), [focusSpecsDraft]);
 
   useEffect(() => {
-    if (!rows.length) return;
-    if (!rows.some((row) => row.rowKey === selectedRowKey)) setSelectedRowKey(rows[0].rowKey);
-  }, [rows, selectedRowKey]);
-
-  useEffect(() => {
     setVisibleRowCount(ROW_BATCH_SIZE);
   }, [amount, editorMaterial, focusSpecs, customMarketTaxRate, region, resultSearchTerm, returnRatePreset, selectedBuyCity, selectedRefineCity, selectedSellCity, taxMode, usageFeePer100]);
 
@@ -1098,7 +1093,7 @@ export function RefiningCalculatorPage() {
       </div>
 
       <SmelterLine
-        rows={rows}
+        rows={hasDisplayData ? rows : []}
         material={editorMaterial}
         onMaterial={pickMaterial}
         picked={selectedRow?.rowKey}
@@ -1181,7 +1176,7 @@ export function RefiningCalculatorPage() {
                 {visibleRows.map((row, index) => {
                   const suspect = row.grossMaterialCost > 0 && row.netRevenue >= 10 * row.grossMaterialCost;
                   return (
-                  <tr key={row.rowKey} className={`high-density-row ${index % 2 === 1 ? "alt" : ""} ${selectedRowKey === row.rowKey ? "selected-row" : ""} ${suspect ? "rc-suspect-row" : ""} ${row.logic === "stacking" ? "rc-stack-row" : ""}`} onClick={() => { setSelectedRowKey(row.rowKey); if (isPhone) { setDetailOpen(true); return; } if (row.logic === "stacking") setStackModalKey(row.rowKey); }}>
+                  <tr key={row.rowKey} className={`high-density-row ${index % 2 === 1 ? "alt" : ""} ${selectedRow?.rowKey === row.rowKey ? "selected-row" : ""} ${suspect ? "rc-suspect-row" : ""} ${row.logic === "stacking" ? "rc-stack-row" : ""}`} onClick={() => { setSelectedRowKey(row.rowKey); if (isPhone) { setDetailOpen(true); return; } if (row.logic === "stacking") setStackModalKey(row.rowKey); }}>
                     <td className="rc-cell-variant"><div className="item"><div className="item-info"><div className="item-icon"><img loading="lazy" src={row.variant.icon} alt={formatVariantName(row.variant)} onError={onRefiningIconError} /></div><div><div className="item-name">{formatVariantName(row.variant)}{row.missingInputCost ? " *" : ""}<span className={`rc-logic-chip rc-logic-${row.logic}`}>{row.logic === "stacking" ? "Stacking" : "Standard"}</span>{returnRatePreset !== "custom" ? <DailyBonusTag percent={dailyBonusByMaterial[row.variant.materialKey]} /> : null}{suspect ? <span className="rc-suspect-chip">Check price</span> : null}</div>{suspect ? <div className="rc-suspect-note">This profit looks unrealistic — market price probably not real</div> : null}{row.logic === "stacking" && row.stack && row.stack.selfRefinedTiers.length > 0 ? (<div className="rc-stack-flow">{stackFlowNodes(row.variant, row.stack.selfRefinedTiers).map((n, i) => (<span key={i} className={`rc-flow-node rc-flow-${n.kind}`}>{n.kind === "buy" ? "Buy " : ""}{tierEnchLabel(n.tier, n.enchant)}</span>))}</div>) : null}<div className="item-meta">{row.variant.ingredients.map((ingredient) => `${ingredient.quantity}x ${formatIngredientName({ ...ingredient, variant: row.variant })}`).join(" + ")}</div></div></div></div></td>
                     <td className="num">{formatPct(row.returnRate * 100)}</td>
                     <td className="num">{formatNumber(row.grossMaterialCost)}</td>

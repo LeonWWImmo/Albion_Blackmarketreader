@@ -15,6 +15,7 @@ import {
   useFactionTheme
 } from "../index";
 import type { Faction } from "../theme/factions";
+import { hasOwnLook } from "../theme/theme";
 import { RegionButton } from "@shared/ui/RegionButton";
 import { RegionSwitch } from "@shared/ui/RegionSwitch";
 import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
@@ -75,7 +76,8 @@ export function useToolAccount(
   const profileChannelRef = useRef<BroadcastChannel | null>(null);
 
   useEffect(() => {
-    if (user && !hasChosenFaction()) setShowStylePicker(true);
+    // not on a page with a look of its own: there the choice would show nothing
+    if (user && !hasChosenFaction() && !hasOwnLook(window.location.pathname)) setShowStylePicker(true);
   }, [user]);
 
   useEffect(() => {
@@ -257,10 +259,12 @@ export function useToolAccount(
           <button className="close-btn" aria-label="Close" onClick={() => setShowAccount(false)}>X</button>
         </div>
 
-        <div className="panel-section">
-          <h4>Look</h4>
-          <ThemePicker />
-        </div>
+        {hasOwnLook(window.location.pathname) ? null : (
+          <div className="panel-section">
+            <h4>Look</h4>
+            <ThemePicker />
+          </div>
+        )}
 
         <div className="panel-section">
           <h4>Select profile avatar</h4>

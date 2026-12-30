@@ -17,7 +17,7 @@ export function CutOut({ id, large, eager, spare, className = "" }: { id: string
     img.classList.add("is-framed");
     img.src = next;
   };
-  return <img key={kindOf(id)} className={`cut ${className}`} src={cutOut(id, large)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} onError={onError} />;
+  return <img key={id} className={`cut ${className}`} src={cutOut(id, large)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} onError={onError} />;
 }
 
 export const crestImage = (city: string) => `/picture/crests/${city.toLowerCase().replace(/ /g, "-")}.webp`;
@@ -28,6 +28,11 @@ export function CityMark({ city, size = 22 }: { city: string; size?: number }) {
     return <i className={`city-mark${city === "Brecilien" ? "" : " is-bm"}`} data-city={city} style={{ width: size, height: size, fontSize: size * (city === "Brecilien" ? 0.62 : 0.48) }} aria-hidden="true">{city === "Brecilien" ? "B" : "BM"}</i>;
   return <img className="city-mark" src={crestImage(city)} alt="" style={{ width: size, height: size * 1.12 }} loading="lazy" />;
 }
+
+/** Opened with a key, not the mouse: the focus goes on to the details beside the list (side.css). */
+export const toDetails = (event: { detail: number }) => {
+  if (event.detail === 0) requestAnimationFrame(() => document.querySelector<HTMLElement>(".pp > .pp-side")?.focus());
+};
 
 export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -77,24 +82,28 @@ export function useBox<T extends Element>() {
 export type Bought = Record<string, { cost: number; gain: number }>;
 export function useBought(region: string) {
   const key = `bmr-bought:${region}`;
-  const day = new Date().toISOString().slice(0, 10);
+  const today = () => new Date().toISOString().slice(0, 10);
+  const day = today();
   const read = (): Bought => {
     try {
       const saved = JSON.parse(localStorage.getItem(key) ?? "null") as { day: string; items: Bought } | null;
-      return saved?.day === day ? saved.items : {};
+      return saved?.day === today() ? saved.items : {};
     } catch {
       return {};
     }
   };
-  const [bought, setBought] = useState(read);
-  useEffect(() => setBought(read()), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  // what is on screen belongs to one server and one day: a page left open starts empty on the next
+  const [list, setList] = useState(() => ({ of: key + day, items: read() }));
+  useEffect(() => setList({ of: key + day, items: read() }), [key, day]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bought = list.of === key + day ? list.items : {};
   const mark = (item: string, entry: { cost: number; gain: number } | null) => {
-    const next = { ...bought };
+    const now = today();
+    const next = list.of === key + now ? { ...list.items } : read();
     if (entry) next[item] = entry;
     else delete next[item];
-    setBought(next);
+    setList({ of: key + now, items: next });
     try {
-      localStorage.setItem(key, JSON.stringify({ day, items: next }));
+      localStorage.setItem(key, JSON.stringify({ day: now, items: next }));
     } catch {
       // private mode: it stays for this visit
     }

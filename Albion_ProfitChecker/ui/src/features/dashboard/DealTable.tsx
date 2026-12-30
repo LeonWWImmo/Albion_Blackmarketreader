@@ -19,7 +19,7 @@ type TableProps = {
   choice: string;
   empty: ReactNode;
   bought: Bought;
-  onOpen: (deal: Deal) => void;
+  onOpen: (deal: Deal, event: { detail: number }) => void;
   /** the pointer rests on a line, or the keyboard reached it */
   onLook?: (deal: Deal) => void;
   current?: string;
@@ -64,7 +64,8 @@ export function DealTable({ deals, sort, onSort, withCity, choice, empty, bought
           type="button"
           className={`dt-row${deal.key === current ? (held ? " is-current is-held" : " is-current") : ""}${deal.suspect ? " is-suspect" : ""}${deal.key in bought ? " is-bought" : ""}`}
           data-city={deal.city}
-          onClick={() => onOpen(deal)}
+          aria-pressed={current ? deal.key === current && Boolean(held) : undefined}
+          onClick={(event) => onOpen(deal, event)}
           onFocus={() => onLook?.(deal)}
           onPointerEnter={(event) => {
             if (!onLook || event.pointerType === "touch") return;

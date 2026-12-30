@@ -2,6 +2,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { fetchGoldHistory, type GoldRegion } from "../features/gold-tracker/useGoldHistory";
 import { REGION_IDS, regionName } from "@shared/region/regions";
+import { useSeo } from "@shared/seo/useSeo";
 import { DiscordIcon } from "@shared/ui/DiscordIcon";
 import { SiteShell } from "@shared/ui/SiteShell";
 import "./discord.css";
@@ -139,6 +140,12 @@ function GoldChannel({ region, points }: { region: GoldRegion; points?: Points }
 }
 
 export function CommunityPage() {
+  // the same words as in scripts/prerender-seo.mjs
+  useSeo({
+    title: "Community | Blackmarket Reader — Albion Online Tools",
+    description: "Join the Blackmarket Reader community for Albion Online crafting, refining, and Black Market trading tools, tips, and updates.",
+    canonical: "https://blackmarketreader.com/community"
+  });
   const [active, setActive] = useState(0);
   const [touched, setTouched] = useState(false);
   const [gold, setGold] = useState<Gold>({});

@@ -288,7 +288,7 @@ mkdirSync(TMP, { recursive: true });
 mkdirSync(PICS, { recursive: true });
 mkdirSync(CLIPS, { recursive: true });
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SCENES);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL });
 for (const key of keys) {
   try {
     await record(browser, key);

@@ -275,6 +275,7 @@ export function CityFlipperPage() {
             onSwap={() => setOpts((o) => ({ ...o, from: o.to, to: o.from }))}
             perDay={new Map(cities.map((c) => [c.city, c.perDay]))}
             rows={flips}
+            choice={`${JSON.stringify(picks)}|${search}|${dataMode}`}
             sort={opts.sort}
             onSort={(sort) => set("sort", sort)}
             settings={{ main: <>{pricesSetting}{tierSetting}</>, more: <>{saleSettings}{limits}</>, changed: hasMoreFilters }}
@@ -457,6 +458,8 @@ function Teaser({ region, guest, nameOf, onTime }: { region: string; guest: bool
         perDay={new Map(data.cities.map((c) => [c.city, c.perDay]))}
         rows={data.top}
         sort="silver"
+        status={<span className="cf-status">Free preview: the best {data.top.length} of {here?.count ?? 0} flips out of {data.city}</span>}
+        next={<NextPrices pricesAt={Date.parse(data.pricesAt)} />}
         fine={<>The preview uses the standard settings: bought at the cheapest listing, sold into the Black Market&rsquo;s buy orders, 4 % tax. Live prices, and the daily data (marked daily) where there is none.</>}
         locked={{ href, title: more > 0 ? `${more} more flips out of ${data.city}, and every other city` : "Every flip between all 8 markets", cta: guest ? TRIAL_CTA_GUEST : TRIAL_CTA }}
       />

@@ -20,7 +20,7 @@ html body.bsheet-scroll-lock {
 .bsheet-backdrop {
   position: absolute;
   inset: 0;
-  background: var(--t-field);
+  background: var(--t-dim);
   animation: bsheet-fade-in 220ms ease-out;
   transition: opacity 220ms ease;
 }

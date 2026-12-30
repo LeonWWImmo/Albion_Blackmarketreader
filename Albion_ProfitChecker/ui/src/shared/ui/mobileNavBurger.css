@@ -31,7 +31,7 @@
 .mnav-overlay {
   position: fixed;
   inset: 0;
-  background: var(--t-field);
+  background: var(--t-dim);
   z-index: 2100;
   display: flex;
 }

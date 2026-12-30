@@ -3,7 +3,7 @@
 import { CutOut, kindOf } from "@shared/paper/kit";
 import "./shelf.css";
 
-export type ShelfItem = { key: string; id: string; name: string; level: string; gain: string; note: string; spare: string };
+export type ShelfItem = { key: string; id: string; name: string; level: string; gain: string; note: string; sold: string; spare: string };
 
 export function Shelf({ kind, items, picked, onPick }: { kind: "food" | "potion"; items: ShelfItem[]; picked?: string | null; onPick: (item: ShelfItem) => void }) {
   if (!items.length) return null;
@@ -16,9 +16,10 @@ export function Shelf({ kind, items, picked, onPick }: { kind: "food" | "potion"
             <button type="button" className={item.key === picked ? "is-on" : ""} title={`${item.name} ${item.level}: open its calculator`} onClick={() => onPick(item)}>
               <CutOut key={kindOf(item.id)} id={item.id} spare={item.spare} eager />
               <span className="sh-tag">
-                <strong>{item.gain}</strong>
+                <strong>{item.gain} <i>a day</i></strong>
                 <b>{item.name}</b>
                 <small>{item.level} · {item.note}</small>
+                <small>{item.sold}</small>
               </span>
             </button>
           </li>

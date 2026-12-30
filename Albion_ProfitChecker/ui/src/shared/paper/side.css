@@ -37,6 +37,9 @@
   --t-ground: oklch(0.335 calc(0.062 * var(--city-c, 0)) var(--city-h, 80));
   --t-panel: oklch(0.4 calc(0.066 * var(--city-c, 0)) var(--city-h, 80));
 }
+.pp-side:focus {
+  outline: none;
+}
 .pp-side.is-sheet {
   position: static;
   height: auto;
@@ -47,7 +50,7 @@
   .pp {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pp > .pp-side {
+  .pp > .pp-side:not(.is-sheet) {
     display: none;
   }
 }

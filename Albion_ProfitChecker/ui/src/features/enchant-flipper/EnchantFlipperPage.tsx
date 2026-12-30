@@ -13,7 +13,7 @@ import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { useRailCity } from "@shared/theme/useRailCity";
 import { useMediaQuery } from "@shared/hooks/useMediaQuery";
-import { CityMark } from "@shared/paper/kit";
+import { CityMark, toDetails } from "@shared/paper/kit";
 import { CityPick } from "@shared/paper/CityPick";
 import { BottomSheet } from "@shared/ui/BottomSheet";
 import { InfoTip } from "@shared/ui/InfoTip";
@@ -458,8 +458,11 @@ export function EnchantFlipperPage() {
                       picked={!narrow && f === hero}
                       held={held !== null}
                       onLook={narrow ? undefined : (on) => look(on ? flipKey(f) : null)}
-                      onOpen={() => {
-                        if (!narrow) return setHeld(held === flipKey(f) ? null : flipKey(f));
+                      onOpen={(event) => {
+                        if (!narrow) {
+                          if (held !== flipKey(f)) toDetails(event);
+                          return setHeld(held === flipKey(f) ? null : flipKey(f));
+                        }
                         setSheet(f);
                         setSheetOpen(true);
                       }}
@@ -485,13 +488,13 @@ export function EnchantFlipperPage() {
           {hero && market ? (
             narrow ? null : side(hero, false)
           ) : teaser && teaser !== "failed" && teaser.top[0] && teaser.ladder ? (
-            <EnchantSide flip={teaser.top[0]} nameOf={nameOf} now={nowMinute()} steps={teaser.ladder}>
+            <EnchantSide flip={teaser.top[0]} nameOf={nameOf} now={nowMinute()} steps={teaser.ladder} sheet={narrow}>
               <p>
                 Buy {silver(teaser.top[0].buy)} and materials {silver(teaser.top[0].materialCost)}, sell for {silver(teaser.top[0].sell)}.
               </p>
             </EnchantSide>
           ) : market ? null : (
-            <aside className="pp-side ef-side" data-city="Lymhurst">
+            <aside className={`pp-side ef-side${narrow ? " is-sheet" : ""}`} data-city="Lymhurst">
               <Ladder base="T6_MAIN_SWORD" from={1} to={2} quality={1} city="" steps={null} nameOf={nameOf} now={now} />
             </aside>
           )}
@@ -516,7 +519,7 @@ type RowProps = {
   picked: boolean;
   held?: boolean;
   onLook?: (on: boolean) => void;
-  onOpen?: () => void;
+  onOpen?: (event: { detail: number }) => void;
   /** the free preview's rows lead to sign in or premium */
   href?: string;
 };
@@ -698,7 +701,7 @@ function EnchantDetail({ flip, snap, now, albionPremium }: { flip: EnchantFlip; 
 /** One enchant beside the list: what it is, what it brings, the ladder, and the math as children. */
 function EnchantSide({ flip, nameOf, now, steps, sheet, children }: { flip: EnchantFlip; nameOf: (id: string) => string; now: number; steps: LadderStep[]; sheet?: boolean; children: ReactNode }) {
   return (
-    <aside className={`pp-side ef-side${sheet ? " is-sheet" : ""}`} data-city={flip.buyCity} aria-label={nameOf(flip.base)}>
+    <aside tabIndex={-1} className={`pp-side ef-side${sheet ? " is-sheet" : ""}`} data-city={flip.buyCity} aria-label={nameOf(flip.base)}>
       <p className="ef-where">
         <CityMark city={flip.buyCity} size={24} />
         Buy in {flip.buyCity}{flip.sellCity === flip.buyCity ? ", sell there" : `, sell in ${flip.sellCity}`}

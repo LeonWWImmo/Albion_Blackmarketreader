@@ -704,7 +704,7 @@
   }
 }
 @container (max-width: 1100px) {
-  .fl-bar > .fl-pick:nth-child(3) {
+  .fl-bar > .fl-pick:nth-child(2) {
     display: none;
   }
   .fl-open-tiers {
@@ -753,11 +753,11 @@
   .fl-bar .fl-average-btn svg {
     display: none;
   }
-  .fl-bar > .fl-pick:nth-child(2) {
+  .fl-bar > .fl-pick:nth-child(1) {
     order: 3;
     width: 100%;
   }
-  .fl-bar > .fl-pick:nth-child(2) button {
+  .fl-bar > .fl-pick:nth-child(1) button {
     flex: 1;
   }
   .fl-bar .lv-switch {

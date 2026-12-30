@@ -13,6 +13,8 @@
   color: #fff;
   font-family: var(--t-font);
   font-variant-numeric: tabular-nums;
+  --t-ink: #fff;
+  --t-edge: rgba(224, 236, 255, 0.6);
   --t-gold: #ffd98c;
   --t-good: #97efb9;
 }

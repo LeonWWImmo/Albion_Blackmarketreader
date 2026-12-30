@@ -12,7 +12,9 @@
   font-display: swap;
 }
 
+/* --t-dim: what lies between the page and a dialog */
 :root {
+  --t-dim: rgba(0, 0, 0, 0.58);
   --t-font: "Instrument Look", Inter, system-ui, sans-serif;
   color-scheme: dark;
   --t-ground: #151311;
@@ -79,4 +81,11 @@ i.city-mark {
 i.city-mark.is-bm {
   background: var(--t-ink);
   color: var(--t-on);
+}
+
+/* the page itself: here and not with the tools' CSS, so its colour is there from the first paint on */
+:root[data-theme] body {
+  background: var(--t-ground);
+  color: var(--t-ink);
+  font-family: var(--t-font);
 }
