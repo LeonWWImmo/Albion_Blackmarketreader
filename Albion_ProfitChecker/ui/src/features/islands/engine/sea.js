@@ -1,16 +1,16 @@
 // The sea map: every island in small, from its own terrain.
 import * as T from "three";
-import { MAPS, SEA_AT, loadMap } from "../core/data.js";
+import { MAPS, PSIZE, SEA_AT } from "../core/data.js";
 import { goIsland } from "../ui/sea.js";
-import { E, HIT, PV, SEA, box, clamp, gIco, lerp, mat, mesh, parse, prism } from "./base.js";
+import { E, HIT, PV, SEA, bake, box, clamp, freeTree, lerp, mat } from "./base.js";
 import { flyRaw, flyTo, orbitAt, panelWidth, phone, resetCam } from "./camera.js";
 import { LAND_LIMITS, wake } from "./index.js";
 import { aim, ray, showCard } from "./input.js";
 import { CL, sunLight } from "./light.js";
-import { ROOF } from "./houses.js";
+import { landModel, landOf, spotInSmall } from "./mini.js";
 import { skyDome } from "./sky.js";
-import { groundColors, groundTypes, paintTerrain } from "./terrain.js";
-import { SHALLOW, depthByte, rasterField, seaDisc, waterOf } from "./world.js";
+import { groundColors } from "./terrain.js";
+import { SHALLOW, depthByte, seaDisc, waterOf } from "./world.js";
 
 const SK = 0.235;
 
@@ -127,77 +127,11 @@ async function seaBuild() {
   }
   await Promise.all(
     Object.entries(SEA_AT).map(async ([city, [px, pz]]) => {
-      const m = await loadMap(city),
-        [h, types] = await Promise.all([rasterField(m), groundTypes(m)]),
-        paint = paintTerrain(m, types, 1),
-        at = (x, z) =>
-          h.h[
-            clamp(Math.round(((h.z1 - z) / (h.z1 - h.z0)) * (h.Hh - 1)), 0, h.Hh - 1) * h.W +
-              clamp(Math.round(((x - h.x0) / (h.x1 - h.x0)) * (h.W - 1)), 0, h.W - 1)
-          ];
-      const tex = new T.CanvasTexture(paint);
-      tex.colorSpace = T.SRGBColorSpace;
-      tex.anisotropy = 4;
-      /* middle of the land, so the island sits on its spot */
-      let ax = 1e9,
-        bx = -1e9,
-        az = 1e9,
-        bz = -1e9;
-      for (let z = h.z0; z < h.z1; z += 5)
-        for (let x = h.x0; x < h.x1; x += 5)
-          if (at(x, z) > 0.4) {
-            ax = Math.min(ax, x);
-            bx = Math.max(bx, x);
-            az = Math.min(az, z);
-            bz = Math.max(bz, z);
-          }
-      const cx = (ax + bx) / 2,
-        cz = (az + bz) / 2,
-        rad = (Math.max(bx - ax, bz - az) / 2) * SK,
-        g = new T.Group();
+      const land = await landOf(city),
+        { h, at, cx, cz } = land,
+        rad = land.half * SK,
+        { g, ground: tm, crowns: cm } = landModel(land, SK, SY);
       g.position.set(px, 0, pz);
-      const st = 3,
-        nx = Math.ceil((h.x1 - h.x0) / st) + 1,
-        nz = Math.ceil((h.z1 - h.z0) / st) + 1,
-        P3 = new Float32Array(nx * nz * 3),
-        UV = new Float32Array(nx * nz * 2),
-        hh = new Float32Array(nx * nz),
-        idx = [];
-      for (let j = 0; j < nz; j++)
-        for (let i = 0; i < nx; i++) {
-          const x = Math.min(h.x1, h.x0 + i * st),
-            z = Math.max(h.z0, h.z1 - j * st),
-            k = j * nx + i,
-            y = (hh[k] = at(x, z));
-          P3.set([(x - cx) * SK, y * SY, -(z - cz) * SK], k * 3);
-          UV.set([(x - h.x0) / (h.x1 - h.x0), (z - h.z0) / (h.z1 - h.z0)], k * 2);
-        }
-      for (let j = 0; j < nz - 1; j++)
-        for (let i = 0; i < nx - 1; i++) {
-          const a = j * nx + i,
-            b = a + 1,
-            d = a + nx,
-            e = d + 1;
-          if (Math.max(hh[a], hh[b], hh[d], hh[e]) > -2) idx.push(a, d, b, b, d, e);
-        }
-      const geo = new T.BufferGeometry();
-      geo.setAttribute("position", new T.BufferAttribute(P3, 3));
-      geo.setAttribute("uv", new T.BufferAttribute(UV, 2));
-      geo.setIndex(idx);
-      geo.computeVertexNormals();
-      const tm = new T.MeshLambertMaterial({ map: tex }),
-        land = mesh(geo, tm, 0, 0, 0, true);
-      g.add(land);
-      const tr = parse(m.tree).filter(([x, z], i) => i % 2 === 0 && at(x, z) > 1.2),
-        cm = new T.MeshLambertMaterial({ flatShading: true, color: groundColors(m.biome)[6] }),
-        im = new T.InstancedMesh(gIco(1, 0), cm, tr.length),
-        M = new T.Matrix4();
-      tr.forEach(([x, z, r], i) => {
-        const s = clamp(r, 2.6, 4.4) * SK * 1.5;
-        im.setMatrixAt(i, M.makeScale(s, s * 1.15, s).setPosition((x - cx) * SK, at(x, z) * SY + s * 0.8, -(z - cz) * SK));
-      });
-      im.castShadow = true;
-      g.add(im);
       const hit = new T.Mesh(new T.CylinderGeometry(rad * 0.95, rad * 0.95, 10, 12), HIT);
       hit.visible = false;
       hit.position.y = 3;
@@ -301,35 +235,18 @@ export function seaSet(d) {
     }
     if (sg === o.sig) continue;
     o.sig = sg;
+    freeTree(o.b);
     o.b.clear();
     o.tm.color.set(x.own ? "#ffffff" : "#b3c0c8");
     o.cm.color.set(groundColors(MAPS[c].biome)[6]);
     if (!x.own) o.cm.color.multiply(CL("#b3c0c8"));
-    for (const s of x.spots) {
-      const g = new T.Group(),
-        y = Math.max(0, o.at(s.x, s.z)) * SY,
-        w = s.s * SK * 1.08;
-      g.position.set((s.x - o.cx) * SK, y, -(s.z - o.cz) * SK);
-      g.scale.setScalar(w);
-      if (s.t === "house") {
-        g.add(box(0.8, 0.62, 0.8, "#e6dac2", 0, 0.3, 0));
-        const r = prism(1, 0.5, 0.96, ROOF[s.l] ?? ROOF[6]);
-        r.position.y = 0.6;
-        g.add(r);
-      } else {
-        g.add(box(1, 0.22, 1, s.t === "field" ? "#6d5236" : "#7a5534", 0, 0.08, 0));
-        g.add(box(0.86, 0.12, 0.86, s.c, 0, 0.2, 0));
-        if (s.t === "field") for (const k of [-0.29, 0, 0.29]) g.add(box(0.1, 0.18, 0.8, CL(s.c).multiplyScalar(0.8).getStyle(), k, 0.28, 0));
-        else
-          for (const [a, b] of [
-            [-0.2, 0.1],
-            [0.18, -0.2],
-            [0.12, 0.24]
-          ])
-            g.add(box(0.2, 0.18, 0.3, "#f3eee2", a, 0.34, b));
-      }
+    for (const { p, x: X, z: Z } of x.spots) {
+      const g = spotInSmall(p);
+      g.position.set((X - o.cx) * SK, Math.max(0, o.at(X, Z)) * SY, -(Z - o.cz) * SK);
+      g.scale.setScalar(PSIZE.farm * SK * 1.08);
       o.b.add(g);
     }
+    bake(o.b);
   }
   const rs = JSON.stringify(d.routes);
   if (rs !== SEA.rs) {

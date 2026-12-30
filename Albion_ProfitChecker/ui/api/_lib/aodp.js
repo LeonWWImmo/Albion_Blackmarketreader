@@ -10,6 +10,7 @@
 
 import { gzipSync } from "node:zlib";
 import { islandPriceIds } from "./islandData.js";
+import { needsSales } from "./worth.js";
 import { REGION_IDS, aodpBase, isRegionId } from "./regions.js";
 
 export const USER_AGENT = "BlackmarketReader/1.0 (+https://blackmarketreader.com)";
@@ -363,6 +364,59 @@ export async function getHistory(regionInput, idInput, scaleInput, now = new Dat
   });
 }
 
+/** The last sales count for this long, and are asked for in lists of this length (AODP takes 4096 characters). */
+const SALES_DAYS = 60;
+const SALES_CHUNK = 60;
+
+/**
+ * AODP history of several items -> { [itemId]: [price, pieces sold] }: the middle of what was paid per piece, over
+ * all cities and qualities. The middle, not the average: one piece "sold" to a friend for a billion changes nothing.
+ */
+export function parseSales(raw) {
+  const days = new Map();
+  for (const series of Array.isArray(raw) ? raw : []) {
+    const id = String(series?.item_id || "");
+    if (!ITEM_ID.test(id) || !Array.isArray(series.data)) continue;
+    for (const { avg_price, item_count } of series.data) {
+      const [price, n] = [Math.round(Number(avg_price) || 0), Math.round(Number(item_count) || 0)];
+      if (price > 0 && n > 0) days.set(id, [...(days.get(id) ?? []), [price, n]]);
+    }
+  }
+  const out = {};
+  for (const [id, list] of days) {
+    const sold = list.reduce((sum, [, n]) => sum + n, 0);
+    let left = sold / 2;
+    const [price] = list.sort((a, b) => a[0] - b[0]).find(([, n]) => (left -= n) <= 0);
+    out[id] = [price, sold];
+  }
+  return out;
+}
+async function fetchSales(region, ids, now) {
+  const from = aodpDate(new Date(now.getTime() - SALES_DAYS * 24 * 3600 * 1000));
+  const cities = encodeURIComponent(QUOTE_CITIES.slice(1).join(","));
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += SALES_CHUNK) chunks.push(ids.slice(i, i + SALES_CHUNK));
+  const answers = await Promise.all(
+    chunks.map((chunk) => fetchJson(`${aodpBase(region)}/history/${chunk.map(encodeURIComponent).join(",")}.json?locations=${cities}&date=${from}&time-scale=24`))
+  );
+  if (answers.some(({ status, body }) => status !== 200 || !Array.isArray(body))) throw new Error("sales unavailable");
+  return parseSales(answers.flatMap(({ body }) => body));
+}
+/** What rarely offered items really sold for in the last weeks: { sales: { id: [price, sold] } }. */
+export async function getSales(regionInput, idsInput, now = new Date()) {
+  const region = normalizeRegion(regionInput);
+  if (!region) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
+  const ids = parseItemIds(idsInput);
+  if (!ids) return { status: 400, body: { error: `ids must be 1-${PRICE_MAX_IDS} item ids` }, maxAge: 0 };
+  return remembered(`sales:${region}:${ids.join(",")}`, async () => {
+    try {
+      return { status: 200, body: { sales: await fetchSales(region, ids, now) }, maxAge: 21600 };
+    } catch {
+      return { status: 502, body: { error: "sales unavailable" }, maxAge: 0 };
+    }
+  });
+}
+
 /** The markets of the island prices: MARKET_CITIES first, so both price lists have the same order. */
 const ISLAND_CITIES = [...MARKET_CITIES, "Brecilien"];
 /** Seeds and journals sell slowly: a price counts for this long when nobody saw a newer one. */
@@ -371,8 +425,8 @@ const ISLAND_OLD_MS = 14 * 24 * 3600 * 1000;
 const middle = (sorted) => sorted[Math.floor((sorted.length - 1) / 2)];
 
 /**
- * AODP rows of normal quality -> { [itemId]: [sells, buys] }, one price per city in ISLAND_CITIES
- * order (0 = none). Fresh prices (72 h) count as they are; older ones only near the middle of the
+ * AODP rows -> { [itemId]: [sells, buys] }, one price per city in ISLAND_CITIES
+ * order (0 = none); of things with a quality (mounts) the cheapest one counts. Fresh prices (72 h) count as they are; older ones only near the middle of the
  * fresh ones. Sell orders far below the middle (typos) or far above it, and buy orders far above
  * what the item sells for, are left out.
  */
@@ -388,7 +442,10 @@ export function parseIslandPrices(raw, now = new Date()) {
       [row.buy_price_max, row.buy_price_max_date]
     ].forEach(([price, stamp], side) => {
       const age = now.getTime() - unixSeconds(stamp) * 1000;
-      if (Number(price) > 0 && age <= ISLAND_OLD_MS) cells.get(id)[side][city] = { p: Math.round(Number(price)), fresh: age <= PRICE_FRESH_MS };
+      if (!(Number(price) > 0) || age > ISLAND_OLD_MS) return;
+      const [had, next] = [cells.get(id)[side][city], { p: Math.round(Number(price)), fresh: age <= PRICE_FRESH_MS }];
+      const better = !had || (had.fresh === next.fresh ? (side ? next.p > had.p : next.p < had.p) : next.fresh);
+      if (better) cells.get(id)[side][city] = next;
     });
   }
   const out = {};
@@ -406,7 +463,9 @@ export function parseIslandPrices(raw, now = new Date()) {
   return out;
 }
 
-/** Everything the Islands tool needs a price of, one list for everybody: { cities, prices }. */
+/** Mounts are hardly ever listed in normal quality; everything else on an island has none. */
+const HAS_QUALITY = /_MOUNT_/;
+/** Everything the Islands tool needs a price of, one list for everybody: { cities, prices }; a price list is [sells, buys, sales?]. */
 export async function getIslandPrices(regionInput, now = new Date()) {
   const region = normalizeRegion(regionInput);
   if (!region) return { status: 400, body: { error: REGION_ERROR }, maxAge: 0 };
@@ -415,10 +474,15 @@ export async function getIslandPrices(regionInput, now = new Date()) {
     try {
       const ids = islandPriceIds();
       const chunks = [];
-      for (let i = 0; i < ids.length; i += PRICE_CHUNK) chunks.push(ids.slice(i, i + PRICE_CHUNK));
-      const answers = await Promise.all(chunks.map((chunk) => fetchJson(`${aodpBase(region)}/prices/${chunk.map(encodeURIComponent).join(",")}.json?locations=${locations}&qualities=1`)));
+      for (const [list, qualities] of [[ids.filter((id) => !HAS_QUALITY.test(id)), "1"], [ids.filter((id) => HAS_QUALITY.test(id)), "1,2,3,4,5"]])
+        for (let i = 0; i < list.length; i += PRICE_CHUNK) chunks.push([list.slice(i, i + PRICE_CHUNK), qualities]);
+      const answers = await Promise.all(chunks.map(([chunk, qualities]) => fetchJson(`${aodpBase(region)}/prices/${chunk.map(encodeURIComponent).join(",")}.json?locations=${locations}&qualities=${qualities}`)));
       if (answers.some(({ status, body }) => status !== 200 || !Array.isArray(body))) return { status: 502, body: { error: "prices unavailable" }, maxAge: 0 };
-      return { status: 200, body: { cities: ISLAND_CITIES, prices: parseIslandPrices(answers.flatMap(({ body }) => body), now) }, maxAge: 1800 };
+      const prices = parseIslandPrices(answers.flatMap(({ body }) => body), now);
+      const rare = ids.filter((id) => needsSales(prices[id]?.[0] ?? []));
+      const sales = rare.length ? await fetchSales(region, rare, now).catch(() => ({})) : {};
+      for (const [id, sold] of Object.entries(sales)) prices[id] = [...(prices[id] ?? [ISLAND_CITIES.map(() => 0), ISLAND_CITIES.map(() => 0)]), sold];
+      return { status: 200, body: { cities: ISLAND_CITIES, prices }, maxAge: 1800 };
     } catch {
       return { status: 502, body: { error: "prices unavailable" }, maxAge: 0 };
     }
@@ -433,6 +497,7 @@ export async function getIslandPrices(regionInput, now = new Date()) {
  *   prices       ?region&ids (<= 300)     Loot Split: best order per city and quality
  *   quotes       ?region&ids (<= 5)       Price Checker: every market's orders with their age
  *   island       ?region                  Islands: seeds, animals, journals and materials per city
+ *   sales        ?region&ids (<= 300)     Islands: what rarely offered items sold for lately
  *   history      ?region&id&scale (6|24)  Price Checker: average price and items sold over time
  */
 export const AODP_ENDPOINTS = {
@@ -441,6 +506,7 @@ export const AODP_ENDPOINTS = {
   prices: (query) => getPrices(query.region, query.ids),
   quotes: (query) => getQuotes(query.region, query.ids),
   island: (query) => getIslandPrices(query.region),
+  sales: (query) => getSales(query.region, query.ids),
   history: (query) => getHistory(query.region, query.id, query.scale)
 };
 

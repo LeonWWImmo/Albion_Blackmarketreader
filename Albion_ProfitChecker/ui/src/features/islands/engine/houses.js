@@ -20,6 +20,10 @@ const LOOK = {
 /** The colour of each tier's roof, for the small island on the sea map. */
 export const ROOF = Object.fromEntries(Object.entries(LOOK).map(([t, { roof }]) => [t, roof[0]]));
 
+/** And its walls and chimneys. */
+export const WALL = Object.fromEntries(Object.entries(LOOK).map(([t, { wall }]) => [t, wall]));
+export const CHIMNEYS = Object.fromEntries(Object.entries(LOOK).map(([t, { chimneys = 0 }]) => [t, chimneys]));
+
 /** The same crooked tiles every time a house is drawn. */
 function dice(seed) {
   let a = seed * 7919 + 1;

@@ -8,6 +8,7 @@ import { worthDays } from "../core/ledger.js";
 import { S, save, ui } from "../core/state.js";
 import { pushNow } from "../core/sync.js";
 import { register } from "./actions.js";
+import { avatarHTML } from "./avatar.js";
 import { bindCurves, curveHTML, dayText, sinceHTML } from "./curve.js";
 import { $, copyTxt, inf, later, more, runNumbers } from "./kit.js";
 import { REGION } from "./live.js";
@@ -23,7 +24,8 @@ export const LEAGUES = [
   ["iron", "Settlers", "Settler", 0]
 ].map(([k, many, one, from]) => ({ k, many, one, from }));
 export const leagueOf = (v) => LEAGUES.find((l) => v >= l.from);
-const medal = (l, cls = "ml9") => `<img class="${cls}" src="/picture/islands/league-${l.k}.webp" alt="" loading="lazy">`;
+/** The league as a small mark on the player's picture. */
+const faceHTML = (x) => avatarHTML(x.look, x.n, { small: `<img class="ml9" src="/picture/islands/league-${leagueOf(x.v).k}.webp" alt="" loading="lazy">` });
 
 const LOOK = {
   private: ["Nobody", "Nobody can open your island."],
@@ -59,7 +61,7 @@ export const myRank = () => state.me?.r ?? "";
 /** One of the three on the podium: name and wealth stand on the front of the stone. */
 function standHTML(x, i) {
   if (!x) return `<div class="pd9 p${i + 1}"><b>${i ? "" : "Still free"}</b></div>`;
-  const inner = `<em>${x.r}</em><b>${esc(x.n)}</b><span data-n="${+x.v}" data-key="p${i}" data-as="short">${fmt(x.v)}</span>`;
+  const inner = `${avatarHTML(x.look, x.n)}<em>${x.r}</em><b>${esc(x.n)}</b><span data-n="${+x.v}" data-key="p${i}" data-as="short">${fmt(x.v)}</span>`;
   return x.open && !x.me ? `<button class="pd9 p${i + 1}" data-click="rankVisit('${esc(x.id)}')" title="Visit ${esc(x.n)}'s island">${inner}</button>` : `<div class="pd9 p${i + 1}">${inner}</div>`;
 }
 
@@ -86,7 +88,7 @@ function rowHTML(x) {
   const visit = x.me ? "" : x.open ? `<button class="btn" data-click="rankVisit('${esc(x.id)}')">Visit</button>` : '<span class="ms" title="Private island">lock</span>';
   const league = leagueOf(x.v);
   return `<div class="rk-row ${x.me ? "me" : ""} ${on ? "on" : ""}" id="rk-${esc(x.id)}"><button class="rk-go" aria-expanded="${on}" data-click="rankPick('${esc(x.id)}')" title="${on ? "Close the history" : "Show the history"}">
-      <span class="num rt">${fmtInt(x.r)}</span><span class="ch">${climbHTML(x)}</span>${medal(league)}<span class="tx"><b>${esc(x.n)}${x.me ? " <i>You</i>" : ""}</b><small>${[league.one, x.g && esc(x.g)].filter(Boolean).join(", ")}</small></span>
+      <span class="num rt">${fmtInt(x.r)}</span><span class="ch">${climbHTML(x)}</span>${faceHTML(x)}<span class="tx"><b>${esc(x.n)}${x.me ? " <i>You</i>" : ""}</b><small>${[league.one, x.g && esc(x.g)].filter(Boolean).join(", ")}</small></span>
       <span class="num gn ${gain > 0 ? "up" : ""}">${state.since && x.v0 !== undefined ? (gain ? `${gain > 0 ? "+" : "−"}${fmt(Math.abs(gain))}` : "±0") : ""}</span><b class="num">${fmt(x.v)}</b><span class="ms ex">expand_more</span></button><span class="vs">${visit}</span></div>${on ? pastHTML(x) : ""}`;
 }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -151,7 +153,7 @@ function ownHTML() {
   return more("Your name and who can visit you", `<section class="rk-own"><div><h3>Your name</h3><input class="inp" maxlength="24" placeholder="Your name" aria-label="Your name" value="${esc(S.shareName || "")}" data-change="setShareName(this.value)" data-enter=""></div>
     <div><h3>Who can open your island ${inf("Your name and the total stay in the ranking. What lies in your chests and how much silver you carry is never shown.")}</h3><div class="seg">${seg}</div><small>${LOOK[look()][1]}</small></div>${state.me && look() !== "private" ? '<button class="btn" data-click="copyMine(this)">Copy link to my island</button>' : ""}</section>`);
 }
-const HELP = `<dl class="hw9"><dt>Who is in here?</dt><dd>Only players who use Islands here, are signed in and connected the game or noted what they own. It is no list of all players of Albion.</dd><dt>What counts?</dt><dd>The items in all your chests at today's prices and the silver of all your characters. With the game connected both are read by themselves, else what you typed in counts. What your buildings cost does not count.</dd><dt>What do others see?</dt><dd>Your name, your guild island, the total and how total and place changed day by day. Never what it is made of.</dd><dt>When does it change?</dt><dd>As soon as your plan is saved. Prices are today's, so your total moves with the market. The history notes every day once.</dd></dl>`;
+const HELP = `<dl class="hw9"><dt>Where does my picture come from?</dt><dd>From your avatar and ring in Albion, once you linked your character under battle trophies and it has a kill of the last two months. Albion does not give out the pictures themselves, so we show the item that comes closest.</dd><dt>Who is in here?</dt><dd>Only players who use Islands here, are signed in and connected the game or noted what they own. It is no list of all players of Albion.</dd><dt>What counts?</dt><dd>The items in all your chests at today's prices and the silver of all your characters. With the game connected both are read by themselves, else what you typed in counts. What your buildings cost does not count.</dd><dt>What do others see?</dt><dd>Your name, your guild island, the total and how total and place changed day by day. Never what it is made of.</dd><dt>When does it change?</dt><dd>As soon as your plan is saved. Prices are today's, so your total moves with the market. The history notes every day once.</dd></dl>`;
 
 function draw() {
   const el = $("#rank9");

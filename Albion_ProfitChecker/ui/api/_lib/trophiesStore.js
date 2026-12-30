@@ -1,7 +1,7 @@
 // The tables of the battle trophies (supabase/migrations/*_battle_trophies.sql), service role only,
 // and the same in memory for the tests and `npm run dev`.
 import { rowsOrNone } from "./islandsStore.js";
-import { KEEP } from "./trophies.js";
+import { KEEP, lookOf } from "./trophies.js";
 
 function must({ data, error }) {
   if (error) throw Object.assign(new Error(`database: ${error.message}`), { code: error.code });
@@ -30,6 +30,16 @@ export function trophyStoreOn(db) {
     },
     async changeFighter({ region, player_id }, change) {
       must(await fighters().update(change).match({ region, player_id }));
+    },
+    /** The avatar and ring; an extra, left out until supabase/migrations/*_island_avatars.sql ran. */
+    async changeLook({ region, player_id }, look) {
+      await rowsOrNone(fighters().update(look).match({ region, player_id }));
+    },
+    /** Player -> { a: avatar, r: ring }, for those whose linked character is known. */
+    async looks(userIds, region) {
+      if (!userIds.length) return new Map();
+      const rows = await rowsOrNone(fighters().select("user_id, avatar, ring").eq("region", region).in("user_id", userIds));
+      return new Map(rows.filter(lookOf).map((f) => [f.user_id, lookOf(f)]));
     },
     /** Changes a row that is still the one read; false when somebody was faster. */
     async claimFighter({ region, player_id, tried_at }, change) {
@@ -98,13 +108,19 @@ export function memoryTrophyStore(islandOf = async () => null) {
     async linkFighter(row) {
       drop((f) => f.user_id === row.user_id && f.region === row.region && f.player_id !== row.player_id);
       if (at(row)) Object.assign(at(row), row);
-      else fighters.push({ checked_at: null, ...row });
+      else fighters.push({ checked_at: null, avatar: null, ring: null, ...row });
     },
     async unlinkFighter(userId, region) {
       drop((f) => f.user_id === userId && f.region === region);
     },
     async changeFighter(fighter, change) {
       Object.assign(at(fighter) ?? {}, change);
+    },
+    async changeLook(fighter, look) {
+      Object.assign(at(fighter) ?? {}, look);
+    },
+    async looks(userIds, region) {
+      return new Map(fighters.filter((f) => f.region === region && userIds.includes(f.user_id) && lookOf(f)).map((f) => [f.user_id, lookOf(f)]));
     },
     async claimFighter(fighter, change) {
       const now = at(fighter);

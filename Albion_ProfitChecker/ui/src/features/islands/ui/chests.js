@@ -4,6 +4,7 @@ import { CHEST_IMG } from "../core/data.js";
 import { chestVal, storeVal, storedSum } from "../core/calc.js";
 import { esc, fmt, icon } from "../core/format.js";
 import { canEdit, chestRef, editGuild } from "../core/guild.js";
+import { noteGuildLog } from "../core/guildStats.js";
 import { itemOf, itemPrice } from "../core/market.js";
 import { noteMove } from "../core/ledger.js";
 import { bookLog, parseChestLog } from "../core/places.js";
@@ -58,7 +59,7 @@ export async function fillChestPrices(keys) {
 const BANK_TIERS = [3e6, 10e6, 25e6, 60e6, 150e6];
 /** How much gold lies in front of the bank in the 3D view, 0 to 5. */
 export function bankTier() {
-  if (ui.visit) return 0;
+  if (ui.visit && !inGuild()) return 0;
   const v = storedSum(S.city);
   return BANK_TIERS.filter((x) => v >= x).length;
 }
@@ -189,8 +190,10 @@ export function pasteLog(key, j, text) {
   let regears = "";
   editChest(key, j, (c, at, s, doc) => {
     fresh = bookLog(c, rows);
-    if (doc) regears = noteLog(doc, key, at, fresh);
-    else for (const r of fresh) if (r.at) noteMove(r.k, r.n, { ch: S.ch, c: S.city, h: key, b: c.n }, r.at);
+    if (doc) {
+      regears = noteLog(doc, key, at, fresh);
+      noteGuildLog(doc, key, c.n, fresh);
+    } else for (const r of fresh) if (r.at) noteMove(r.k, r.n, { ch: S.ch, c: S.city, h: key, b: c.n }, r.at);
   });
   void fillChestPrices();
   return `${fresh.length} of ${rows.length} lines added${fresh.length < rows.length ? " (the rest were in already)" : ""}.${regears}`;

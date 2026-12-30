@@ -70,6 +70,31 @@ describe("the kill fame day by day", () => {
   });
 });
 
+describe("the avatar", () => {
+  const worn = (id, avatar, ring) => ({ ...kill(id, 5000), look: { avatar, ring } });
+  it("is the one of the newest kill, looked for in two months the first time", async () => {
+    feed.week = [worn(8, "AVATAR_WOLF_01", "RING1"), worn(9, "AVATAR_BEAR_01", "")];
+    expect((await link()).body.fighter.look).toEqual({ a: "AVATAR_BEAR_01" });
+    expect(await store.looks(["ann", "bo"], "eu")).toEqual(new Map([["ann", { a: "AVATAR_BEAR_01" }]]));
+    deps.topKills.mockClear();
+    feed.week = [];
+    time += 11 * MIN;
+    expect((await get("trophies", "ann", { fresh: "1" })).body.fighter.look).toEqual({ a: "AVATAR_BEAR_01" });
+    expect(deps.topKills).toHaveBeenCalledTimes(2);
+  });
+  it("is asked for once more for a character linked before avatars were kept, then not again", async () => {
+    await link();
+    await store.changeLook({ region: "eu", player_id: "P1" }, { avatar: null, ring: null });
+    // on a Monday the last week is asked for too
+    for (const times of [4, 2]) {
+      deps.topKills.mockClear();
+      time += 11 * MIN;
+      expect((await get("trophies", "ann", { fresh: "1" })).body.fighter).not.toHaveProperty("look");
+      expect(deps.topKills).toHaveBeenCalledTimes(times);
+    }
+  });
+});
+
 describe("the database without the history's tables", () => {
   it("answers with nothing instead of an error", async () => {
     expect(await rowsOrNone({ data: null, error: { code: "PGRST205", message: "no table" } })).toEqual([]);

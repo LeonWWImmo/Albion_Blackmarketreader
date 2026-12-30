@@ -12,6 +12,7 @@ import { TAB_RENDER } from "./tables.js";
 import { renderBell, scheduleNotes } from "./remind.js";
 import { storedHTML } from "./stored.js";
 import { renderDemo, renderPointer } from "./demo.js";
+import { closeGuildHall, renderGuildHall } from "./guildHall.js";
 import { closeHall, stepKill } from "./hall.js";
 import { closeReader } from "./live.js";
 import { closeRank } from "./ranking.js";
@@ -79,6 +80,7 @@ const CATCH_UP_MS = 400;
 /** Draws the panel. A field being typed in is left alone unless `force` is set. */
 export function renderIns(force = false) {
   renderBank();
+  renderGuildHall();
   const el = $("#ins");
   if (!el) return;
   const field = document.activeElement;
@@ -202,7 +204,7 @@ function onKey(e) {
   const typing = FIELD.test(e.target.tagName || "");
   const drawer = $("#drawer").classList.contains("show");
   if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
-    const field = S.tab !== "island" ? $(`#view-${S.tab} input.search`) : null;
+    const field = $("#bankQ, #rankQ") ?? (S.tab !== "island" ? $(`#view-${S.tab} input.search`) : null);
     if (!field && (S.tab !== "island" || S.sea || drawer)) return;
     e.preventDefault();
     if (!field && !S.cv) openCv();
@@ -214,6 +216,7 @@ function onKey(e) {
   if (asking()) return closeAsk();
   if ($("#con9")) return closeReader();
   if ($("#hall9")) return closeHall();
+  if ($("#guild9")) return closeGuildHall();
   if (escapeBank()) return;
   if ($("#rank9")) return closeRank();
   if ($("#pop8.show")) return closePop();

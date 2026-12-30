@@ -1,8 +1,10 @@
 // The 16 farm spots and the stations, built from the plan.
 import * as T from "three";
-import { EMPTY_HOUSE, LIVE, MAPS, PSIZE, SEEDS } from "../core/data.js";
+import { spotIcon } from "../core/calc.js";
+import { LIVE, MAPS, PSIZE, SEEDS } from "../core/data.js";
 import { icon } from "../core/format.js";
-import { P, S, pos, unlocked } from "../core/state.js";
+import { canEdit } from "../core/guild.js";
+import { P, S, inGuild, pos, ui, unlocked } from "../core/state.js";
 import { islandReady, selectSpot } from "../ui/app.js";
 import { houseName } from "../ui/guild.js";
 import { heatOf } from "../ui/view.js";
@@ -18,21 +20,18 @@ import { ANI, aniKey, animal, fence, laborerFig, plant, station } from "./models
 import { dropRoom, treesBack } from "./rooms.js";
 import { buildWorld, hAt, wx, wz } from "./world.js";
 
-/** What makes a spot look the way it does; another text builds it again. */
-const sig = (kind, i) => JSON.stringify([P[S.city][kind][i], unlocked(kind, i), E.heat ? heatOf(kind, i, E.heat) : 0, houseName(kind, i)]);
+/** Whether an empty spot asks to be built on: one's own, on the guild's island for its officers. */
+const buildable = (kind) => !ui.visit || (kind === "farm" && inGuild() && canEdit());
 
-function spotIcon(p) {
-  if (p.type === "farm" || p.type === "herb") return SEEDS.find((x) => x.k === p.k).id;
-  if (p.type === "pasture") return LIVE.find((x) => x.k === p.k).g;
-  if (p.type === "kennel") return p.id;
-  return p.lab ? `T${Math.max(2, p.t - 1)}_JOURNAL_${p.lab}_FULL` : EMPTY_HOUSE;
-}
+/** What makes a spot look the way it does; another text builds it again. */
+const sig = (kind, i) => JSON.stringify([buildable(kind), P[S.city][kind][i], unlocked(kind, i), E.heat ? heatOf(kind, i, E.heat) : 0, houseName(kind, i)]);
 
 /** The sign over a spot: a plus, a name, its number while coloured, or its picture when it is ready. */
 function spotLabel(kind, i, p) {
   const name = p && houseName(kind, i);
   if (name) return mkLabel("ghl", name);
   if (!unlocked(kind, i)) return mkLabel("", "");
+  if (!p && !buildable(kind)) return mkLabel("", "");
   if (!p) {
     const e = mkLabel("fr8", '<span class="ms">add</span>');
     e.onclick = () => selectSpot(kind, i);
@@ -168,6 +167,7 @@ export function spotModel(kind, i) {
     g = new T.Group(),
     u = {};
   g.userData = u;
+  if (!p && !buildable(kind)) return g;
   if (kind === "small") {
     g.add(box(s, 2.4, s, "#9a8c80", 0, -1.1, 0));
     if (!p) {

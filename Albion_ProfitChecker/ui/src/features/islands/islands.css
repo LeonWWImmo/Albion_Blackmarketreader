@@ -3036,6 +3036,40 @@
     background 0.12s,
     color 0.12s;
 }
+#islands .l3.sg8 .av9 {
+  width: 22px;
+  margin-left: -3px;
+  box-shadow: none;
+}
+#islands .l3.sg8.mn .av9 {
+  width: 24px;
+  margin: 0;
+}
+/* what grows on somebody's isle */
+#islands .card3d .ig9 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  max-width: 230px;
+  margin: 8px 0;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+#islands .ig9 span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#islands .ig9 img {
+  width: 32px;
+  height: 32px;
+}
+#islands .ig9 em {
+  color: var(--dim);
+  font-style: normal;
+}
 #islands .l3.sg8 b {
   all: unset;
   font-size: 12.5px;
@@ -5486,7 +5520,7 @@
   --room: min(clamp(560px, 86vh, 820px), 56vw);
   --wide: calc(var(--room) * 2.5806);
 }
-#islands :is(#bank9, #rank9) {
+#islands :is(#bank9, #rank9, #guild9) {
   --room: min(clamp(500px, 74vh, 700px), 56vw);
 }
 #islands .room9 {
@@ -5856,6 +5890,87 @@
   color: var(--muted);
   font-size: 14.5px;
 }
+/* a player's round picture in its ring (ui/avatar.js); --r1 to --r2 is the metal of the ring */
+#islands .av9 {
+  --r1: #6c7480;
+  --r2: #2e333b;
+  position: relative;
+  display: grid;
+  place-content: center;
+  grid-template: 87% / 87%;
+  flex: none;
+  width: 44px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--r1), var(--r2) 46%, var(--r1) 62%, var(--r2));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+#islands .av9 > i {
+  display: block;
+  overflow: hidden;
+  height: 100%;
+  border-radius: 50%;
+  background: #14181e;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+#islands .av9 > i img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  scale: 1.45;
+}
+#islands .av9 .ml9 {
+  position: absolute;
+  right: -14%;
+  bottom: -10%;
+  width: 46%;
+  height: auto;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+#islands .av9.none {
+  --r1: #3a4049;
+  --r2: #262b32;
+}
+#islands .av9.bronze {
+  --r1: #d08a58;
+  --r2: #6d3d20;
+}
+#islands .av9.silver {
+  --r1: #e4e8ec;
+  --r2: #7b838d;
+}
+#islands .av9.gold {
+  --r1: #f3d27a;
+  --r2: #93691c;
+}
+#islands .av9.crystal {
+  --r1: #a8ecff;
+  --r2: #3a7fb0;
+}
+#islands .av9.first {
+  --r1: #ffe9a8;
+  --r2: #c2401f;
+}
+#islands .av9.fire {
+  --r1: #ff9a4d;
+  --r2: #7d1f10;
+}
+#islands .av9.red {
+  --r1: #d8574a;
+  --r2: #5b1712;
+}
+#islands .av9.green {
+  --r1: #8cc06a;
+  --r2: #2c5126;
+}
+#islands .av9.blue {
+  --r1: #6fa8dc;
+  --r2: #1f416b;
+}
+#islands .av9.violet {
+  --r1: #b58be0;
+  --r2: #432a6b;
+}
 #islands .me9 b {
   margin-right: 8px;
   color: var(--text);
@@ -6089,6 +6204,132 @@
   height: 42px;
   font-size: 15px;
 }
+/* the search of the bank: what one can open right away hangs below the field while one types */
+#islands .bq9 {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+#islands .bq9 > .ms {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  color: var(--dim);
+  font-size: 22px;
+  pointer-events: none;
+}
+#islands .bq9 .search {
+  width: 100%;
+  height: 46px;
+  padding: 0 44px;
+  font-size: 16px;
+}
+#islands .bq9 kbd {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--dim);
+  font: inherit;
+  font-size: 12px;
+  pointer-events: none;
+}
+#islands .bq9 .search:focus ~ kbd,
+#islands .bq9 .search:not(:placeholder-shown) ~ kbd {
+  display: none;
+}
+#islands #bankH {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  display: none;
+  max-height: min(560px, 62vh);
+  padding: 6px 6px 8px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--s2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  scrollbar-width: thin;
+}
+#islands .bq9:focus-within #bankH:not(:empty) {
+  display: block;
+}
+#islands #bankH h5 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 12px 12px 5px;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+#islands #bankH h5 small {
+  font-size: 13px;
+}
+#islands #bankH button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+#islands #bankH button:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+#islands #bankH button.on {
+  background: var(--s3);
+}
+#islands #bankH :is(img, i.ms) {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+#islands #bankH i.ms {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 20px;
+}
+#islands #bankH button span {
+  flex: 1;
+  min-width: 0;
+}
+#islands #bankH button b {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#islands #bankH button small {
+  color: var(--dim);
+  font-size: 13px;
+}
+#islands #bankH button em {
+  font-size: 14.5px;
+  font-style: normal;
+  font-weight: 550;
+}
+#islands #bankH p {
+  margin: 0;
+  padding: 14px 12px;
+  color: var(--dim);
+  font-size: 14.5px;
+}
 #islands .bc9 {
   display: flex;
   flex-wrap: wrap;
@@ -6127,7 +6368,18 @@
   margin-left: 10px;
 }
 #islands .bh9 {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
   padding-left: 22px;
+  border-radius: 9px;
+  text-align: left;
+}
+#islands .bh9:is(:hover, .on) {
+  color: var(--text);
+}
+#islands .bh9 small {
+  font-size: 13px;
 }
 #islands .bn9:is(.new, .old) small {
   color: var(--warn);
@@ -6420,6 +6672,28 @@
   color: var(--dim);
   font-size: 14px;
 }
+/* where a price comes from, and the player's own */
+#islands .gs9 {
+  font-style: normal;
+  text-decoration: underline dotted var(--dim);
+  text-underline-offset: 4px;
+}
+#islands .bi9 header small.hw {
+  color: var(--dim);
+  font-size: 13.5px;
+}
+#islands .bi9 header small.bid {
+  color: var(--warn);
+}
+#islands .op9 {
+  display: grid;
+  flex: none;
+  align-self: start;
+  width: 172px;
+  gap: 6px;
+  color: var(--dim);
+  font-size: 13px;
+}
 /* the ranking: the three richest on the stones of the picture */
 #islands :is(.pds9, .tz9) {
   pointer-events: none; /* only what stands on it, the page below reaches into the picture */
@@ -6466,6 +6740,18 @@
 }
 #islands .pd9:not(.p1) em {
   display: none;
+}
+/* the player's picture stands on the stone */
+#islands .pd9 .av9 {
+  position: absolute;
+  bottom: calc(100% + 1.1vw);
+  left: 50%;
+  width: clamp(64px, 6vw, 96px);
+  translate: -50%;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75);
+}
+#islands .pd9.p1 .av9 {
+  width: clamp(76px, 7.4vw, 118px);
 }
 #islands .pd9 b {
   overflow: hidden;
@@ -6623,9 +6909,8 @@
 #islands .rk-go .ch .ms {
   font-size: 16px;
 }
-#islands .rk-go .ml9 {
-  width: 46px;
-  height: 46px;
+#islands .rk-go .av9 {
+  width: 48px;
 }
 #islands .rk-go .tx {
   min-width: 0;
@@ -6903,7 +7188,7 @@
     background: #07090c;
     padding: 0;
   }
-  #islands :is(#bank9, #rank9) {
+  #islands :is(#bank9, #rank9, #guild9) {
     --room: clamp(340px, 48vh, 440px);
   }
   /* the hall has an upright picture of its own: the niches side by side, the shield above them */
@@ -7057,10 +7342,9 @@
     gap: 2px 10px;
     padding: 9px 4px;
   }
-  #islands .rk-go .ml9 {
+  #islands .rk-go .av9 {
     grid-area: 1 / 2 / 3 / 3;
-    width: 38px;
-    height: 38px;
+    width: 40px;
   }
   #islands .rk-go .rt {
     grid-area: 1 / 1;
@@ -7203,6 +7487,20 @@
   }
   #islands .hl9 .tg9 {
     grid-template-columns: 1fr 1fr;
+  }
+  #islands .bq9 kbd {
+    display: none;
+  }
+  #islands #bankH {
+    right: auto;
+    width: calc(100vw - 36px);
+  }
+  #islands .bi9 header {
+    flex-wrap: wrap;
+  }
+  #islands .op9 {
+    order: 1;
+    width: 100%;
   }
   #islands .bf9 {
     display: grid;
@@ -7420,6 +7718,284 @@
   }
   #islands .pg9 span {
     font-size: 11.5px;
+  }
+}
+/* the guild hall: how the guild stands, on one page */
+#islands #guild9 .room9::after {
+  background:
+    linear-gradient(transparent 62%, rgba(7, 9, 12, 0.6) 84%, #07090c 100%),
+    radial-gradient(60% 34% at 12% 8%, rgba(7, 9, 12, 0.86), transparent),
+    linear-gradient(rgba(7, 9, 12, 0.72), transparent 18%);
+}
+#islands .gh9 section {
+  min-width: 0;
+  margin-top: 44px;
+}
+#islands .hd10 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  min-height: 38px;
+  margin-bottom: 12px;
+}
+#islands .hd10 h3 {
+  margin: 0 auto 0 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#islands .hd10 > span {
+  color: var(--muted);
+  font-size: 14px;
+}
+#islands .hd10 .search {
+  width: 230px;
+}
+#islands .nn9 {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+#islands .gs9s {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 14px;
+}
+#islands .gs10 {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px 20px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+}
+#islands .gs10 header,
+#islands .gs10 footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 22px;
+}
+#islands .gs10 header b {
+  font-size: 16px;
+  font-weight: 600;
+}
+#islands .gs10 footer small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+#islands .gs10 .ct {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 15px;
+}
+#islands .gs10 .ct > b {
+  color: var(--text);
+  font-size: 40px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+#islands .gs10 .ct > label {
+  margin-left: auto;
+}
+#islands .gs10 .ct input {
+  width: 52px;
+  height: 32px;
+  padding: 0 6px;
+  font: inherit;
+  text-align: center;
+}
+#islands .gh9 .up {
+  color: var(--pos);
+}
+#islands .gs10 .br9 {
+  overflow: hidden;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.09);
+}
+#islands .gs10 .br9 i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+#islands .gs10 .br9 i.up {
+  background: var(--pos);
+}
+#islands .gs10 .pc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#islands .gs10 .pc span {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+}
+#islands .gs10 .pc img {
+  width: 100%;
+  height: 100%;
+}
+#islands .gs10 .pc i {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+#islands .gs10 .pc .no {
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+}
+#islands .gh9-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 0 52px;
+}
+#islands .mv10,
+#islands .mb10 {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font-size: 15px;
+  text-align: left;
+}
+#islands .mv10 {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) 66px;
+}
+#islands .mb10 {
+  grid-template-columns: 36px minmax(0, 1fr) 100px 100px;
+}
+#islands button.mb10:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+#islands .mb10.hd {
+  padding: 0 0 4px;
+  color: var(--dim);
+  font-size: 13px;
+}
+#islands :is(.mv10, .mb10) b {
+  display: block;
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#islands :is(.mv10, .mb10) small {
+  color: var(--muted);
+  font-size: 13px;
+}
+#islands .mv10 > span:not(.nr) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#islands .mv10 > span > span:last-child {
+  min-width: 0;
+}
+#islands .mv10 .it img {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+#islands :is(.mv10, .mb10) .av9 {
+  width: 34px;
+}
+#islands .mv10 .nr {
+  text-align: right;
+}
+#islands .mb10 .sb9 {
+  display: grid;
+  gap: 4px;
+}
+#islands .mb10 .sb9 i {
+  height: 3px;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+#islands .mb10 .sb9 i.up {
+  background: var(--pos);
+}
+#islands .mb10 .sb9 em {
+  grid-row: 1;
+  font-size: 14px;
+  font-style: normal;
+}
+#islands #guildM .btn.wide {
+  margin-top: 14px;
+}
+#islands .sp10 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 34px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+#islands .sp10 li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#islands .sp10 li.on {
+  color: var(--muted);
+}
+#islands .sp10 li > i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 13.5px;
+  font-style: normal;
+}
+#islands .sp10 li > i .ms {
+  color: var(--pos);
+  font-size: 17px;
+}
+#islands .sp10 button {
+  color: var(--accent);
+  font: inherit;
+}
+@media (max-width: 900px) {
+  #islands .gh9-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #islands .gh9 section {
+    margin-top: 32px;
+  }
+  #islands .hd10 .search {
+    width: 100%;
+  }
+  #islands .mb10 {
+    grid-template-columns: 34px minmax(0, 1fr) 72px 72px;
+    gap: 10px;
+  }
+  #islands .mv10 {
+    gap: 10px;
+  }
+  #islands .mv10 .wh .av9 {
+    display: none;
   }
 }
 @media (max-height: 760px) {

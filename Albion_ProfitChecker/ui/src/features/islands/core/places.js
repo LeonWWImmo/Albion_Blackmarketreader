@@ -3,7 +3,7 @@
 // work on this list; it is the same for a player's own island and for the guild's.
 import { MAPS, marketId } from "./data.js";
 import { esc } from "./format.js";
-import { cityRows, idByName, itemOf, itemPrice } from "./market.js";
+import { cityRows, idByName, itemOf, itemWorth } from "./market.js";
 import { labOf } from "./calc.js";
 import { P, ST, inGuild, openSpots } from "./state.js";
 
@@ -26,7 +26,7 @@ function chestsOf(store, house, regears) {
       if (n <= 0) continue;
       const o = itemOf(key);
       const raw = o.n + (o.e ? ` .${o.e}` : "");
-      items.push({ key, id: o.id || key, img: o.img, n, raw, name: esc(raw), p: itemPrice(key) || 0 });
+      items.push({ key, id: o.id || key, img: o.img, n, raw, name: esc(raw), ...itemWorth(key) });
     }
     items.sort((a, b) => b.n * b.p - a.n * a.p);
     const b = regears.filter((r) => r.st !== "taken" && r.h === house && r.j === j);

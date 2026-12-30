@@ -172,6 +172,14 @@ export function spotName(p) {
   return `T${p.t} house · ${laborersOf(labOf(p.lab))}`;
 }
 
+/** The item whose picture stands for a spot. */
+export function spotIcon(p) {
+  if (p.type === "farm" || p.type === "herb") return seedOf(p.k).id;
+  if (p.type === "pasture") return liveOf(p.k).g;
+  if (p.type === "kennel") return p.id;
+  return p.lab ? `T${Math.max(2, p.t - 1)}_JOURNAL_${p.lab}_FULL` : EMPTY_HOUSE;
+}
+
 /** Silver and focus a day of what stands on a spot. */
 export function spotRes(p, water, city = S.city) {
   if (p.type === "farm" || p.type === "herb") {

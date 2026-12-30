@@ -5,6 +5,7 @@ import { signedIn } from "../core/api.js";
 import { esc, fmt } from "../core/format.js";
 import { canEdit, editGuild, guild, guildDo, loadGuild, openRegears, setGuild } from "../core/guild.js";
 import { exampleGuild } from "../core/guildExample.js";
+import { setState, stockOf } from "../core/guildStats.js";
 import { P, S, inGuild, openSpots, save, ui } from "../core/state.js";
 import { q, register } from "./actions.js";
 import { clearSel, redraw, selectSpot, update } from "./app.js";
@@ -59,6 +60,8 @@ export function guildHTML() {
   const list = places();
   const chests = list.reduce((n, h) => n + h.chests.length, 0);
   const waiting = openRegears().length;
+  const stock = stockOf(list);
+  const ready = guild.doc.sets.reduce((n, set) => n + setState(set, stock).ready, 0);
   const free = openSpots(S.city) - (list.length - 1);
   const houses = list.map(
     (h) =>
@@ -66,7 +69,8 @@ export function guildHTML() {
   );
   if (canEdit() && free > 0) houses.push('<button class="ln fr" data-click="addHouse()"><span class="pl"><span class="ms">add</span></span><span class="tx"><b>Add a house</b></span></button>');
   return `<div class="top8"><span class="city8">${esc(guild.info.name)}</span><span class="lv8">Guild island</span></div><div class="big8"><b>${fmt(list.reduce((a, h) => a + h.v, 0))}</b><span>in ${plural(chests, "chest")}</span></div>
-    <div class="pls">${link8("Regears", waiting ? `${waiting} waiting` : "", "openCv();cvTab('regear')")}${link8("All chests at a glance", "", "openCv()")}${link8("Members and invites", guild.info.members.length, "openGuild()")}</div><div class="lst">${houses.join("")}</div>`;
+    <button class="btn primary wide" data-click="openGuildHall()">Open the guild hall</button>
+    <div class="pls">${link8("Full sets of gear", `${ready} ready`, "openGuildHall()")}${link8("Bank and every item", "", "openBank()")}${link8("Regears", waiting ? `${waiting} waiting` : "", "openCv();cvTab('regear')")}${link8("All chests at a glance", "", "openCv()")}${link8("Members and invites", guild.info.members.length, "openGuild()")}</div><div class="lst">${houses.join("")}</div>`;
 }
 
 function spotHTML(kind, i) {

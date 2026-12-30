@@ -4,8 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 
 const UNIQUE_VIOLATION = "23505";
 const RANK_FIELDS = "id, user_id, name, look, value";
-/** What the database says when a table or function is not there (yet). */
-const MISSING = new Set(["42P01", "42883", "PGRST202", "PGRST205"]);
+/** What the database says when a table, function or column is not there (yet). */
+const MISSING = new Set(["42P01", "42703", "42883", "PGRST202", "PGRST204", "PGRST205"]);
 
 /** Throws on a Supabase error, returns the data otherwise. */
 function must({ data, error }) {

@@ -57,6 +57,7 @@ const REGEARS_MAX = 300;
 const SETS_MAX = 30;
 const PLACE = /^(bank|farm\d{1,2})$/;
 const ITEM_KEY = /^[^|<>\n]{1,80}\|[0-4]$/;
+const GUILD_MOVES_MAX = 600;
 const REGEAR_STATES = new Set(["open", "taken", "wrong"]);
 
 function cleanChest(c) {
@@ -83,6 +84,9 @@ function cleanRegear(r) {
   };
 }
 
+/** One line of who put in or took out what, from a chest log. */
+const cleanMove = (m) => (text(m?.w, 24) && ITEM_KEY.test(m.k) && PLACE.test(m.h) && whole(m.n, -1e7, 1e7) ? { at: whole(m.at, 0, 1e13), w: text(m.w, 24), k: m.k, n: whole(m.n, -1e7, 1e7), h: m.h, b: text(m.b, 24) || "Chest" } : null);
+
 /** The shared plan with only the fields the tool knows, every list cut at a size nobody reaches. */
 export function cleanGuildDoc(doc) {
   if (!isObject(doc)) return null;
@@ -91,11 +95,13 @@ export function cleanGuildDoc(doc) {
   const craft = {};
   for (const [id, n] of Object.entries(isObject(doc.craft) ? doc.craft : {}).slice(0, 100)) if (/^[A-Z0-9_@]{2,80}$/.test(id) && safeKey(id) && whole(n, 0, 9999)) craft[id] = whole(n, 0, 9999);
   const rg = list(doc.rg).map(cleanRegear).filter(Boolean).slice(-REGEARS_MAX);
+  const mv = list(doc.mv).slice(0, GUILD_MOVES_MAX).map(cleanMove).filter(Boolean);
   return {
     farm: list(doc.farm).slice(0, FARM_SPOTS).map((p) => (p?.type === "house" ? { type: "house", t: whole(p.t, 2, 8), lab: null, n: text(p.n, 24) || "House" } : null)),
     st,
     rg,
-    sets: list(doc.sets).slice(0, SETS_MAX).filter((s) => text(s?.n, 20)).map((s) => ({ n: text(s.n, 20), items: list(s.items).filter((k) => ITEM_KEY.test(k)).slice(0, 12) })),
+    sets: list(doc.sets).slice(0, SETS_MAX).filter((s) => text(s?.n, 20)).map((s) => ({ n: text(s.n, 20), items: list(s.items).filter((k) => ITEM_KEY.test(k)).slice(0, 12), ...(whole(s.want, 0, 999) && { want: whole(s.want, 0, 999) }) })),
+    ...(mv.length && { mv }),
     craft,
     id: Math.max(whole(doc.id, 1, 1e9), ...rg.map((r) => r.id + 1))
   };

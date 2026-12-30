@@ -165,7 +165,7 @@ function setForm(d) {
   ${d.items.length < SET_ITEMS_MAX ? `<input class="inp" id="setQ" type="search" autocomplete="off" placeholder="Add an item, like Elder's Mace .1" data-input="setFind(this.value)"><div class="lst" id="setHits"></div>` : ""}</div>
   <div class="ac10"><button class="btn primary" data-click="setSave()" ${d.items.length && d.n.trim() ? "" : "disabled"}>Save set</button>${d.was ? `<button class="tl8 rm" data-click="setDrop()">Delete set</button>` : ""}</div>`;
 }
-async function editSet(name) {
+export async function editSet(name) {
   const old = guild.doc.sets.find((s) => s.n === name);
   cv.draft.edit = { was: name, n: name, items: [...(old?.items ?? [])] };
   redrawIns();
@@ -218,6 +218,7 @@ export function rgGo(id) {
   if (!inGuild()) return toGuild(() => rgGo(id));
   cv.tab = "regear";
   if (whereOf(r)) cvGo(r.h, r.j, null, r.id);
+  else renderIns();
 }
 
 const link = (r) => `${location.origin}/islands?regear=${r.id}&server=${ui.region}`;

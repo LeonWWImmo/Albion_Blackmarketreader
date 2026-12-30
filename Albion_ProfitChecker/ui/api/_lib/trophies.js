@@ -73,12 +73,14 @@ const killView = (row, fighter) => ({
   gear: row.data.gear,
   group: row.data.group
 });
+/** What the page draws a player's round picture from (core/avatar.js), or null while nothing is known. */
+export const lookOf = (row) => (row.avatar ? { a: row.avatar, ...(row.ring && { r: row.ring }) } : null);
 /** How long until the killboard may be asked for this character again. */
 const waitFor = (fighter, now) => Math.max(0, Date.parse(fighter.tried_at) + (fighter.checked_at ? AGAIN_MS : FIRST_AGAIN_MS) - now);
 const answerFor = (fighter, rows, now, days = []) =>
   fighter
     ? {
-        fighter: { name: fighter.name, guild: fighter.guild, sure: !!fighter.verified_at, checked: fighter.checked_at && Date.parse(fighter.checked_at) },
+        fighter: { name: fighter.name, ...(lookOf(fighter) && { look: lookOf(fighter) }), guild: fighter.guild, sure: !!fighter.verified_at, checked: fighter.checked_at && Date.parse(fighter.checked_at) },
         kills: rows.map((r) => killView(r, fighter)),
         days,
         due: !waitFor(fighter, now),
@@ -110,7 +112,7 @@ async function refresh(fighter, { store, topKills, killFame, values, now }) {
   const had = await store.kills(region, player_id);
   // kills from before both sets were kept get them now, from the lists of the last two months
   const bare = had.filter((k) => !k.data.killer.set);
-  const lists = await Promise.all(rangesFor(bare.length ? null : fighter.checked_at, at.getTime()).map((range) => topKills(region, player_id, range)));
+  const lists = await Promise.all(rangesFor(bare.length || fighter.avatar === null ? null : fighter.checked_at, at.getTime()).map((range) => topKills(region, player_id, range)));
   const events = new Map(lists.flat().filter((e) => e.killer.id === player_id && e.fame > 0).map((e) => [e.id, e]));
   const known = new Set(had.map((k) => Number(k.event_id)));
   // the best KEEP of old and new; only the new ones among them need a price and a row
@@ -150,7 +152,9 @@ async function refresh(fighter, { store, topKills, killFame, values, now }) {
   const latest = [...events.values()].sort((a, b) => b.id - a.id)[0];
   const change = { checked_at: at.toISOString(), ...(latest && { guild: latest.killer.guildName ?? "" }) };
   await store.changeFighter(fighter, change);
-  return { ...fighter, ...change };
+  const look = { avatar: latest?.look?.avatar || fighter.avatar || "", ring: latest?.look?.avatar ? latest.look.ring : fighter.ring || "" };
+  if (look.avatar !== fighter.avatar || look.ring !== fighter.ring) await store.changeLook(fighter, look);
+  return { ...fighter, ...change, ...look };
 }
 
 /** One request at a time per character: only who moves `tried_at` asks. */

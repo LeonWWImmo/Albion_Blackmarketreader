@@ -1,9 +1,10 @@
 // Prices and names, loaded when needed: today's prices of everything an island uses, for the server
 // shown, and for what lies in chests the full item list and more prices.
 import { normalizeRecipesPayload } from "../../bm-crafter/data/normalizers";
+import { plainRow } from "../../../../api/_lib/worth.js";
 import { marketId } from "./data.js";
 import { nm } from "./format.js";
-import { addNames, hasPrice, idByName, setPrices } from "./market.js";
+import { addNames, hasPrice, idByName, isRare, setPrices } from "./market.js";
 import { storedIds } from "./places.js";
 
 const json = async (url) => {
@@ -50,10 +51,16 @@ export async function loadChestItems(region, stores, keys = []) {
   });
   const more = {};
   for (const [id, rows] of Object.entries(prices)) {
-    const [, , buys, sells] = rows[0]; // the lowest quality on offer
+    const [, , buys, sells] = plainRow(rows);
     more[id] = [sells, buys];
   }
   setPrices(more, null, { add: true });
+  const rare = ids.filter(isRare);
+  if (rare.length) {
+    // rarely offered: what they really sold for; without it the few orders have to do
+    const { sales } = await json(`/api/aodp/sales?region=${region}&ids=${rare.sort().map(encodeURIComponent).join(",")}`).catch(() => ({ sales: {} }));
+    setPrices(Object.fromEntries(Object.entries(sales).map(([id, sold]) => [id, [...(more[id] ?? [[], []]), sold]])), null, { add: true });
+  }
   return true;
 }
 
