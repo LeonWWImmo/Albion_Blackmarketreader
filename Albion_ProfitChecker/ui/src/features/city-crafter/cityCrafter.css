@@ -384,6 +384,13 @@ a.cc-row {
   .cc-item > .cc-row > .cc-name {
     grid-column: 1 / -1;
   }
+  .cc-item > .cc-row > span[data-label] {
+    align-self: start;
+  }
+  .cc-item > .cc-row > span[data-label] > small {
+    display: inline;
+    margin-left: 5px;
+  }
   .cc-item > .cc-row > span[data-label]::before {
     content: attr(data-label);
     display: block;
@@ -407,8 +414,13 @@ a.cc-row {
   .cc-seg {
     flex-wrap: wrap;
   }
-  .cc-name b {
+  .cc-name b,
+  .cc-name .cc-chip {
     white-space: normal;
+  }
+  .cc-name,
+  .cc-name > * {
+    min-width: 0;
   }
 }
 
@@ -467,7 +479,9 @@ a.cc-row {
 }
 /* below the list, not on its numbers */
 body.city-crafter-body .rk-community-tile {
-  position: static;
+  position: relative;
+  right: auto;
+  bottom: auto;
   width: fit-content;
   margin: 0 auto 40px;
 }

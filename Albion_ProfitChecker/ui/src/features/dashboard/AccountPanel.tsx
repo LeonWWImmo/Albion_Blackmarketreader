@@ -7,6 +7,7 @@ import { isGuest } from "@shared/auth/guestMode";
 import { PremiumSection } from "@shared/premium/PremiumSection";
 import type { RegionId } from "@shared/region/regions";
 import { crestPicture } from "@shared/theme/factions";
+import { ThemePicker } from "@shared/theme/ThemePicker";
 import { GuestSignInLink } from "@shared/ui/GuestSignInLink";
 import { RegionSwitch } from "@shared/ui/RegionSwitch";
 import "./accountPanel.css";
@@ -82,6 +83,11 @@ export function AccountPanel({ open: wanted, onClose, opener, user, region, clie
           )}
         </div>
         <button className="close-btn" aria-label="Close" onClick={() => onClose()}>X</button>
+      </div>
+
+      <div className="panel-section">
+        <h4>Look</h4>
+        <ThemePicker />
       </div>
 
       <div className="panel-section">

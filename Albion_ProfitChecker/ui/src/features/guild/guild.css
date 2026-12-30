@@ -24,7 +24,7 @@ body.guild-body {
   --gd-text: var(--t-ink);
   --gd-muted: var(--t-soft);
   --gd-line: var(--t-line);
-  --gd-panel: var(--t-ground);
+  --gd-panel: var(--t-panel);
   min-height: 100vh;
   color: var(--gd-text);
   overflow-x: clip;
@@ -52,8 +52,8 @@ body.guild-body {
 }
 
 .gd-card {
-  background: var(--gd-panel);
-  border: 1px solid var(--gd-line);
+  background: var(--t-panel);
+  border: 0;
   border-radius: 10px;
 }
 
@@ -74,8 +74,8 @@ body.guild-body {
   gap: 6px;
   padding: 9px 14px;
   border-radius: 7px;
-  border: 1px solid var(--gd-line);
-  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
+  border: 1px solid transparent;
+  background: var(--t-field);
   color: var(--t-ink);
   font-weight: 650;
   font-size: 14px;
@@ -107,8 +107,8 @@ body.guild-body {
 .gd-chip {
   padding: 6px 12px;
   border-radius: 7px;
-  border: 1px solid var(--gd-line);
-  background: transparent;
+  border: 1px solid transparent;
+  background: var(--t-field);
   color: var(--t-ink);
   font-weight: 650;
   font-size: 13px;
@@ -116,9 +116,9 @@ body.guild-body {
 }
 
 .gd-chip.is-on {
-  border-color: var(--gd-accent);
-  background: color-mix(in srgb, var(--t-ink) 7.5%, transparent);
-  color: var(--t-ink);
+  border-color: transparent;
+  background: var(--t-ink);
+  color: var(--t-on);
 }
 
 .gd-note {
@@ -299,8 +299,9 @@ div.gd-error p {
 }
 
 .gd-top li:first-child .gd-top-rank {
-  border-color: var(--gd-accent);
-  color: var(--gd-accent);
+  border-color: transparent;
+  color: var(--t-ground);
+  background: var(--gd-gold);
 }
 
 .gd-top-name {
@@ -2705,10 +2706,9 @@ h2.gd-guild-name {
   box-sizing: border-box;
   padding: 18px 20px 16px;
   border-radius: 8px;
-  border: 1px solid var(--t-edge);
-  background: var(--gd-panel);
-  background-color: var(--t-panel);
-  box-shadow: none;
+  border: 0;
+  background: var(--t-pop);
+  box-shadow: 0 0 0 1px var(--t-line), 0 24px 60px -20px var(--t-shadow);
   color: var(--gd-text);
   font-size: 14px;
   line-height: 1.5;
@@ -2780,8 +2780,8 @@ h2.gd-guild-name {
 }
 
 .gd-chip.is-pro.is-on {
-  border-color: var(--gd-gold);
-  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
+  border-color: transparent;
+  background: var(--t-ink);
 }
 
 .gd-pro-note {

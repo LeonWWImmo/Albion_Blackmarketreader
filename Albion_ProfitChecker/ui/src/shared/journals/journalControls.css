@@ -26,12 +26,13 @@
   font-size: 13px;
   font-weight: 600;
   padding: 5px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--t-ink);
-  background: var(--t-ink);
-  color: var(--t-on);
+  border-radius: 7px;
+  border: 0;
+  background: var(--t-field);
+  color: var(--t-ink);
   cursor: pointer;
   transition: background 0.12s ease, box-shadow 0.12s ease;
+  height: 32px;
 }
 
 .jrnl-edit-btn svg {
@@ -44,8 +45,7 @@
 }
 
 .jrnl-edit-btn:not(:disabled):hover {
-  background: var(--t-ink);
-  box-shadow: 0 0 0 2px var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 14%, transparent);
 }
 
 .jrnl-explain {

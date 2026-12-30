@@ -13,7 +13,7 @@
     display: none;
   }
 
-  .resp-filters-fab {
+  button.resp-filters-fab.resp-filters-fab {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -22,11 +22,11 @@
     bottom: 16px;
     width: 52px;
     height: 52px;
+    border: 0;
     border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 30%, transparent);
-    background: color-mix(in srgb, var(--tool-accent, var(--t-ink)) 15%, var(--t-panel));
-    color: color-mix(in srgb, var(--tool-accent, var(--t-gold)) 85%, var(--t-ink));
-    box-shadow: none;
+    background: var(--t-ink);
+    color: var(--t-on);
+    box-shadow: 0 8px 22px -6px var(--t-shadow);
     cursor: pointer;
     z-index: 1900;
   }

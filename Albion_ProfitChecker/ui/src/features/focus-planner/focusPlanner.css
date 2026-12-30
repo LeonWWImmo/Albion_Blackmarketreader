@@ -69,7 +69,12 @@ a.fp-specs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .fp-city {
+    flex-wrap: wrap;
+    gap: 0 6px;
     justify-content: flex-start;
+  }
+  .cc-item > .cc-row > .fp-city[data-label]::before {
+    flex: 0 0 100%;
   }
   .fp-specs {
     margin-left: 0;

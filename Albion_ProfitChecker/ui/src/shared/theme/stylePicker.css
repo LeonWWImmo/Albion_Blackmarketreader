@@ -1,200 +1,94 @@
-/* First-visit faction picker. Own class prefix so it can sit on any tool page without
-   colliding with that page's own modal rules. */
-
+/* The first visit's choice of a look. Own class prefix, so it can sit on any tool's page. */
 .fx-picker-overlay {
   position: fixed;
   inset: 0;
   z-index: 1500;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: var(--t-ground);
-  animation: fx-picker-fade 220ms ease both;
+  padding: 20px;
+  background: color-mix(in srgb, var(--t-ground) 78%, transparent);
+  animation: fx-picker-fade 0.2s ease both;
 }
-
-.fx-picker-card {
-  position: relative;
-  width: min(880px, 100%);
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  padding: 34px 34px 26px;
-  border-radius: 10px;
-  border: 1px solid rgba(var(--fx-preview-rgb), 0.28);
-  background:
-    var(--t-panel);
-  box-shadow: none;
-  color: var(--t-ink);
-  text-align: center;
-  transition: border-color 260ms ease, box-shadow 260ms ease, background 260ms ease;
-  animation: fx-picker-rise 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-/* Banner rail along the top edge, painted in the hovered faction. */
-.fx-picker-card::before {
-  content: "";
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  top: 0;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(90deg, transparent, var(--fx-preview), var(--fx-preview2), transparent);
-  transition: background 260ms ease;
-}
-
-.fx-picker-eyebrow {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--fx-preview);
-  transition: color 260ms ease;
-}
-
-.fx-picker-card h3 {
-  margin: 10px 0 0;
-  font-size: clamp(24px, 3.4vw, 34px);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-.fx-picker-lead {
-  margin: 10px auto 24px;
-  max-width: 54ch;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--t-soft);
-}
-
-.fx-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.fx-picker-option {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 20px 14px 16px;
-  border-radius: 8px;
-  border: 1px solid var(--t-line);
-  background: color-mix(in srgb, var(--t-ink) 3.9%, transparent);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1), border-color 200ms ease,
-    box-shadow 200ms ease, background 200ms ease;
-}
-
-.fx-picker-option:hover,
-.fx-picker-option:focus-visible {
-  transform: translateY(-3px);
-  border-color: rgba(var(--fx-option-rgb), 0.55);
-  background:
-    color-mix(in srgb, var(--t-ink) 5.5%, transparent);
-  box-shadow: none;
-  outline: none;
-}
-
-.fx-picker-crest {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  border-radius: 8px;
-  border: 1px solid rgba(var(--fx-option-rgb), 0.3);
-  background: rgba(var(--fx-option-rgb), 0.08);
-  transition: border-color 200ms ease, background 200ms ease;
-}
-
-.fx-picker-crest img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-
-.fx-picker-option:hover .fx-picker-crest,
-.fx-picker-option:focus-visible .fx-picker-crest {
-  border-color: rgba(var(--fx-option-rgb), 0.6);
-  background: rgba(var(--fx-option-rgb), 0.16);
-}
-
-.fx-picker-name {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.fx-picker-tagline {
-  font-size: 12px;
-  color: var(--t-soft);
-}
-
-.fx-picker-swatch {
-  width: 46px;
-  height: 3px;
-  margin-top: 6px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--fx-option), var(--fx-option2));
-}
-
-.fx-picker-skip {
-  margin-top: 20px;
-  padding: 8px 4px;
-  border: none;
-  background: none;
-  color: var(--t-soft);
-  font: inherit;
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-.fx-picker-skip:hover {
-  color: var(--t-soft);
-}
-
 @keyframes fx-picker-fade {
   from { opacity: 0; }
-  to { opacity: 1; }
 }
-
-@keyframes fx-picker-rise {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
-  to { opacity: 1; transform: none; }
+.fx-picker-card {
+  box-sizing: border-box;
+  width: min(560px, 100%);
+  max-height: calc(100svh - 40px);
+  padding: 28px 30px 24px;
+  overflow-y: auto;
+  border-radius: 10px;
+  background: var(--t-pop);
+  box-shadow: 0 0 0 1px var(--t-line), 0 30px 70px -20px var(--t-shadow);
+  color: var(--t-ink);
+  font-family: var(--t-font);
 }
-
-@media (max-width: 720px) {
+.fx-picker-card h3 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.fx-picker-card p {
+  margin: 4px 0 18px;
+  color: var(--t-soft);
+  font-size: 15px;
+}
+.fx-picker-card .tp i {
+  height: 92px;
+  padding: 0 18px;
+}
+.fx-picker-go {
+  width: 100%;
+  height: 48px;
+  margin: 20px 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--t-ink);
+  color: var(--t-on);
+  font: 700 16px var(--t-font);
+  cursor: pointer;
+}
+.fx-picker-card .fx-picker-or {
+  margin: 22px 0 10px;
+}
+.fx-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.fx-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--t-field);
+  color: inherit;
+  font: 600 14.5px var(--t-font);
+  text-align: left;
+  cursor: pointer;
+}
+.fx-picker-option:hover {
+  background: color-mix(in srgb, var(--t-ink) 14%, transparent);
+}
+.fx-picker-card :focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: 2px;
+}
+.fx-picker-option img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+@media (max-width: 520px) {
   .fx-picker-card {
-    padding: 26px 18px 20px;
+    padding: 22px 18px;
   }
-
   .fx-picker-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-  }
-
-  .fx-picker-crest {
-    width: 54px;
-    height: 54px;
-  }
-
-  .fx-picker-crest img {
-    width: 34px;
-    height: 34px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fx-picker-overlay,
-  .fx-picker-card,
-  .fx-picker-option {
-    animation: none;
-    transition: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

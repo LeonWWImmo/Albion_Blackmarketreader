@@ -112,11 +112,18 @@
 
 /* Trigger pill in toolbar */
 .fp-specs-trigger {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 14px; border-radius: 999px;
-  border: 1px solid var(--t-edge);
-  background: color-mix(in srgb, var(--t-ink) 8%, transparent);
-  color: var(--t-ink); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 7px;
+  border: 0;
+  background: var(--t-field);
+  color: var(--t-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
 }
 .fp-specs-trigger:hover { border-color: var(--t-ink); }
 .fp-specs-trigger .badge { padding: 2px 8px; border-radius: 999px; background: var(--t-field); color: var(--t-ink); font-size: 12px; }

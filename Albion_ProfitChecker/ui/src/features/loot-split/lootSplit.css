@@ -22,7 +22,7 @@ body.loot-split-body {
   --ls-text: var(--t-ink);
   --ls-muted: var(--t-soft);
   --ls-line: var(--t-line);
-  --ls-panel: var(--t-ground);
+  --ls-panel: var(--t-panel);
   min-height: 100vh;
   color: var(--ls-text);
   overflow-x: clip;
@@ -89,25 +89,14 @@ body.loot-split-body {
   box-sizing: border-box;
   border-radius: 10px;
   cursor: pointer;
-  background: var(--ls-panel);
-  box-shadow: 0 30px 80px var(--t-shadow), inset 0 1px 0 var(--t-line);
+  background: var(--t-panel);
+  box-shadow: none;
   transition: transform 0.2s ease;
+  outline: 2px dashed var(--t-edge);
+  outline-offset: -12px;
 }
 
 /* a slowly turning gold edge */
-.ls-drop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--ls-angle, 0deg), var(--t-ink), color-mix(in srgb, var(--t-ink) 2.5%, transparent) 25%, oklch(var(--tf) 0.159 294 / 60%) 50%, color-mix(in srgb, var(--t-ink) 2.5%, transparent) 75%, var(--t-ink));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: ls-turn 6s linear infinite;
-  pointer-events: none;
-}
 
 @property --ls-angle {
   syntax: "<angle>";
@@ -122,13 +111,12 @@ body.loot-split-body {
 }
 
 .ls-drop:hover {
-  transform: translateY(-3px);
+  outline-color: var(--t-ink);
 }
 
 .ls-drop-icon {
   font-size: 46px;
   color: var(--ls-gold);
-  filter: drop-shadow(0 0 18px rgba(var(--ls-gold-rgb), 0.45));
 }
 
 .ls-drop b {

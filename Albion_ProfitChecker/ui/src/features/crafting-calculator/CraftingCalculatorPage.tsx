@@ -15,7 +15,7 @@ import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { useRailCity } from "@shared/theme/useRailCity";
 import { useSeo } from "../../shared/seo/useSeo";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
-import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, NumberStepper, professionForItem, resolveJournalProfit, useJournals, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, ResponsiveFilters, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, craftBonusPercentFor, craftCategoryOf, craftCategoryLabel, nextDailyReset } from "../../shared";
+import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, NumberStepper, professionForItem, resolveJournalProfit, useJournals, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, ThemePicker, RegionPicker, needsRegionChoice, ResponsiveFilters, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, craftBonusPercentFor, craftCategoryOf, craftCategoryLabel, nextDailyReset } from "../../shared";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./craftingCalculator.css";
 import {
@@ -1639,6 +1639,11 @@ export function CraftingCalculatorPage() {
             )}
           </div>
           <button className="close-btn" aria-label="Close" onClick={() => setShowAccount(false)}>X</button>
+        </div>
+
+        <div className="panel-section">
+          <h4>Look</h4>
+          <ThemePicker />
         </div>
 
         <div className="panel-section">

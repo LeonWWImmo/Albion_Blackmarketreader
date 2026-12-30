@@ -22,10 +22,10 @@
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--t-edge);
-  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--t-field);
   color: var(--t-gold);
   font-size: 13px;
   font-weight: 600;
@@ -71,9 +71,9 @@
   display: inline-block;
   margin-left: 6px;
   padding: 1px 6px;
-  border-radius: 999px;
-  border: 1px solid var(--t-edge);
-  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
+  border-radius: 4px;
+  border: 0;
+  background: var(--t-field);
   color: var(--t-gold);
   font-size: 12px;
   font-weight: 800;

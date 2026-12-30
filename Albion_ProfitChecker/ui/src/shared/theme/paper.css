@@ -7,7 +7,7 @@
    its lightness follows the theme. Islands has its own look and none of these. */
 @font-face {
   font-family: "Instrument Look";
-  src: url("/fonts/instrument-sans.woff2") format("woff2");
+  src: url("./instrument-sans.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
 }

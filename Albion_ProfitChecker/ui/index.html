@@ -3,6 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- the look before the first paint (src/shared/theme/theme.ts) -->
+    <script>
+      (function () {
+        if (/^\/($|islands|premium|guides|login|account|community|legal)/.test(location.pathname)) return;
+        var t;
+        try { t = localStorage.getItem("bmr-theme"); } catch (e) {}
+        document.documentElement.dataset.theme = /^(light|dark|city)$/.test(t) ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      })();
+    </script>
     <meta name="theme-color" content="#020205" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

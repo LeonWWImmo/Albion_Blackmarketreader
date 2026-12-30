@@ -278,9 +278,9 @@ body.crafting-calculator-body {
   height: 84px;
   object-fit: contain;
   border-radius: 7px;
-  border: 1px solid var(--t-line);
-  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
-  padding: 8px;
+  border: 0;
+  background: none;
+  padding: 0;
 }
 
 .search-card {
@@ -398,7 +398,7 @@ body.crafting-calculator-body {
   min-height: 50px;
   padding: 7px 8px;
   border-radius: 7px;
-  border: 1px solid var(--t-line);
+  border: 0;
   background: var(--t-field);
   color: var(--t-ink);
   cursor: pointer;
@@ -420,13 +420,13 @@ body.crafting-calculator-body {
 
 .bonus-tile:hover {
   border-color: var(--t-edge);
-  background: var(--t-ground);
+  background: color-mix(in srgb, var(--t-ink) 13%, transparent);
 }
 
 .bonus-tile.active {
-  border-color: var(--t-ink);
-  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
-  box-shadow: inset 0 0 0 1px var(--t-line);
+  background: var(--t-ink);
+  box-shadow: none;
+  color: var(--t-on);
 }
 
 .bonus-tile span {
@@ -505,6 +505,7 @@ body.crafting-calculator-body {
 .item-preview-card {
   align-items: center;
   justify-content: center;
+  border: 0;
 }
 
 .focus-layout {
@@ -543,8 +544,8 @@ body.crafting-calculator-body {
   justify-content: center;
   min-height: 64px;
   padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--t-line);
+  border-radius: 7px;
+  border: 0;
   background: var(--t-field);
 }
 
@@ -708,8 +709,8 @@ body.crafting-calculator-body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--t-pop);
-  border-bottom: 1px solid var(--cc-border-soft);
+  background: var(--t-ground);
+  border-bottom: 1px solid var(--t-edge);
   padding: 8px 10px;
   font-size: 12px;
   line-height: 1.25;
@@ -767,6 +768,7 @@ body.crafting-calculator-body {
   position: relative;
   cursor: pointer;
   transition: all 0.1s ease;
+  border-bottom: 1px solid var(--t-line);
 }
 
 .sub-row td:first-child {
@@ -819,7 +821,7 @@ body.crafting-calculator-body {
 }
 
 .sub-row.fog-t7 td:first-child::before {
-  background: var(--t-ink);
+  background: oklch(var(--tf) 0.142 95);
 }
 
 .sub-row.fog-t8 td:first-child::before {
@@ -827,25 +829,23 @@ body.crafting-calculator-body {
 }
 
 .sub-row:hover {
-  background: color-mix(in srgb, var(--t-ink) 2.5%, transparent);
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
 }
 
 .sub-row.selected {
-  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
-  box-shadow: inset 0 0 0 1px var(--t-edge);
+  background: var(--t-field);
+  box-shadow: none;
   z-index: 10;
 }
 
 .sub-row td.value-positive {
   color: var(--t-good);
   font-weight: 700;
-  background: color-mix(in srgb, var(--t-ink) 3.5%, transparent);
 }
 
 .sub-row td.value-negative {
   color: var(--t-bad);
   font-weight: 700;
-  background: oklch(var(--tf) 0.170 25 / 8%);
 }
 
 .editable-cell {
@@ -871,51 +871,37 @@ body.crafting-calculator-body {
 }
 
 .fog-t4 {
-  background: oklch(var(--tf) 0.170 260 / 11%);
+  background: none;
 }
 
 .fog-t5 {
-  background: oklch(var(--tf) 0.170 25 / 11%);
+  background: none;
 }
 
 .fog-t6 {
-  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
+  background: none;
 }
 
 .fog-t7 {
-  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
+  background: none;
 }
 
 .fog-t8 {
-  background: color-mix(in srgb, var(--t-ink) 12.1%, transparent);
+  background: none;
 }
 
 .bento-card {
-  border: 1px solid var(--t-line);
-  border-radius: 0.9rem;
-  padding: 0.62rem 0.68rem;
+  border: 0;
+  border-radius: 0;
+  padding: 14px 0;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  background: var(--t-ground);
-  box-shadow:
-    none;
-}
-
-.bento-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.12;
-  transition: opacity 0.2s ease;
-  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
-}
-
-.bento-card:hover::after {
-  opacity: 0.24;
+  background: none;
+  box-shadow: none;
+  border-top: 1px solid var(--t-line);
 }
 
 .profit-cell {
@@ -930,13 +916,13 @@ body.crafting-calculator-body {
 
 .detail-side .detail-input {
   width: 100%;
-  border: 1px solid var(--t-edge) !important;
-  border-radius: 0.6rem;
-  padding: 0.38rem 0.5rem;
-  font-size: 12px;
+  border: 0 !important;
+  border-radius: 7px;
+  padding: 0.5rem 0.6rem;
+  font-size: 13px;
   color: var(--t-ink) !important;
   font-family: var(--t-font);
-  background: var(--t-ground) !important;
+  background: var(--t-field) !important;
   box-shadow: none !important;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
@@ -948,8 +934,8 @@ body.crafting-calculator-body {
 .detail-side .detail-input:focus {
   outline: none;
   border-color: var(--t-ink) !important;
-  background: var(--t-ground) !important;
-  box-shadow: 0 0 0 3px var(--t-line) !important;
+  background: var(--t-field) !important;
+  box-shadow: 0 0 0 2px var(--t-ink) !important;
 }
 
 .detail-side .detail-input:disabled {
@@ -1301,11 +1287,11 @@ body.crafting-calculator-body {
 
 .badge-chip {
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: 5px;
   font-size: 12px;
   background: color-mix(in srgb, var(--t-ink) 6%, transparent);
   color: var(--fx-accent);
-  border: 1px solid var(--t-edge);
+  border: 0;
 }
 
 .badge-chip.muted {
@@ -1429,10 +1415,11 @@ body.panel-open::before {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 8px;
-  border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
-  border: 1px solid var(--t-line);
+  padding: 8px 0;
+  border-radius: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--t-line);
 }
 
 .materials-row-artefact {
@@ -2283,9 +2270,9 @@ body.panel-open::before {
   position: absolute;
   top: 0;
   right: 0;
-  width: 84px;
+  width: 52px;
   height: var(--cc-head-h, 44px);
-  background: var(--t-panel);
+  background: linear-gradient(90deg, transparent, var(--t-ground) 45%);
   pointer-events: none;
 }
 
@@ -2307,9 +2294,9 @@ body.panel-open::before {
   width: 38px;
   height: 38px;
   padding: 0;
-  border: 1px solid var(--t-edge);
+  border: 0;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
+  background: var(--t-field);
   color: var(--t-ink);
   font: inherit;
   cursor: pointer;
@@ -2425,4 +2412,7 @@ body.panel-open::before {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.bonus-tile.active :is(span, strong) {
+  color: inherit;
 }

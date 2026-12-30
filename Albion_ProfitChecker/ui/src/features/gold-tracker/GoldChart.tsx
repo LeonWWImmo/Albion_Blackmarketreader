@@ -174,9 +174,6 @@ export function GoldChart({ points, range, height }: GoldChartProps) {
               <stop offset="70%" stopColor="var(--t-gold)" stopOpacity="0.05" />
               <stop offset="100%" stopColor="var(--t-gold)" stopOpacity="0" />
             </linearGradient>
-            <filter id={`${gradientId}-glow`} x="-5%" y="-20%" width="110%" height="140%">
-              <feGaussianBlur stdDeviation="4" />
-            </filter>
           </defs>
 
           {geometry.yTicks.map((tick) => (
@@ -201,7 +198,6 @@ export function GoldChart({ points, range, height }: GoldChartProps) {
             y1={geometry.y(geometry.stats.avg)}
             y2={geometry.y(geometry.stats.avg)}
           />
-          <path d={geometry.line} className="gt-line-glow" filter={`url(#${gradientId}-glow)`} />
           <path d={geometry.line} className="gt-line" />
 
           {/* the current price: a dashed line to the axis, a tag on it and a pulsing dot */}

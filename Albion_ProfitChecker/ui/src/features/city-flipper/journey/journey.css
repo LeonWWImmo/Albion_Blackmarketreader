@@ -41,13 +41,13 @@
   overflow: hidden;
   pointer-events: none;
 }
-.jy :is(button:not(.cp *), select, input) {
+.jy :is(button:where(:not(.cp *)), select, input) {
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
 }
-.jy button:not(.cp *) {
+.jy button:where(:not(.cp *)) {
   padding: 0;
   cursor: pointer;
 }
@@ -302,8 +302,7 @@
   color: var(--t-ink);
 }
 .jy-paper .cc-live {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--t-good) 14%, transparent);
+  background: none;
 }
 .jy-paper .cc-live i {
   box-shadow: none;

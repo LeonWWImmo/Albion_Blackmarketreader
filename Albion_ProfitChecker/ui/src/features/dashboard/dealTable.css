@@ -173,7 +173,16 @@
     font-size: 13.5px;
   }
 }
+/* beside the details on a small screen the crest alone says the city: the name of the item needs the room */
 @container (min-width: 500px) and (max-width: 760px) {
+  .has-city .dt-head,
+  .fl .has-city .dt-row {
+    grid-template-columns: 44px minmax(0, 1fr) 30px 78px 92px 88px 92px 78px;
+  }
+  .dt-city span,
+  .has-city .dt-head > :nth-child(2) {
+    font-size: 0;
+  }
   .dt-name b {
     font-size: 14px;
     letter-spacing: -0.015em;

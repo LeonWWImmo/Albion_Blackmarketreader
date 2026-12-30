@@ -435,8 +435,8 @@
 
 .specs-trigger {
   width: 100%;
-  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
-  border: 1px solid var(--t-edge);
+  background: var(--t-field);
+  border: 0;
   color: var(--t-ink);
   border-radius: 7px;
   padding: 10px 14px;
@@ -578,4 +578,3 @@
     flex: 1;
   }
 }
-

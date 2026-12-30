@@ -52,9 +52,9 @@
 
 .rc-top-panel {
   margin-bottom: 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--t-ground);
+  border: 0;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
   overflow: hidden;
 }
@@ -64,7 +64,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px;
+  padding: 4px 24px 12px;
 }
 
 .rc-top-panel-header span {
@@ -92,11 +92,13 @@
 
 .rc-price-editor,
 .rc-fixed-filters {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--t-panel);
+  padding: 18px;
   box-shadow: none;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .rc-panel-toggle {
@@ -133,30 +135,26 @@
 }
 
 .rc-arrow-toggle {
-  min-width: 108px;
-  height: 42px;
+  min-width: 0;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid var(--t-edge);
-  border-radius: 999px;
-  background: var(--t-panel);
+  border: 0;
+  border-radius: 7px;
+  background: var(--t-field);
   color: var(--t-ink);
   padding: 0 16px;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 var(--t-line), 0 0 0 1px var(--t-line);
 }
 
 .rc-arrow-toggle:hover {
-  border-color: var(--t-ink);
-  background: var(--t-panel);
-  box-shadow: inset 0 1px 0 var(--t-line), 0 0 0 1px var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 14%, transparent);
 }
 
 .rc-arrow-toggle.open {
-  background: oklch(var(--tf) 0.046 187 / 98%);
-  border-color: var(--t-ink);
+  background: var(--t-field);
 }
 
 .rc-arrow-label {
@@ -191,33 +189,33 @@
 .rc-tab-nav {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
-  gap: 6px;
+  gap: 2px;
   width: 100%;
   min-width: 0;
-  padding: 6px;
-  border: 1px solid var(--border);
+  padding: 3px;
+  border: 0;
   border-radius: 8px;
-  background: var(--bg);
-  box-shadow: inset 0 1px 0 var(--t-line);
+  background: var(--t-field);
 }
 
 .rc-tab {
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: transparent;
   color: var(--t-ink);
   padding: 11px 10px;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
   transition: background 0.12s ease, color 0.12s ease;
 }
 
 .rc-tab.active {
-  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
-  color: var(--t-ink);
-  box-shadow: 0 0 0 1px var(--t-line);
+  background: var(--t-ink);
+  color: var(--t-on);
+  box-shadow: none;
+  border-color: transparent;
 }
 
 .rc-tab:hover {
@@ -225,31 +223,6 @@
 }
 
 /* Per-material tab accent colors */
-.rc-tab[data-material="metal"].active {
-  background: oklch(var(--tf) 0.159 56 / 18%);
-  box-shadow: 0 0 0 1px oklch(var(--tf) 0.159 56 / 20%);
-  color: var(--t-gold);
-}
-.rc-tab[data-material="wood"].active {
-  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
-  box-shadow: 0 0 0 1px var(--t-line);
-  color: var(--t-ink);
-}
-.rc-tab[data-material="fiber"].active {
-  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
-  box-shadow: 0 0 0 1px var(--t-line);
-  color: var(--t-ink);
-}
-.rc-tab[data-material="hide"].active {
-  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
-  box-shadow: 0 0 0 1px var(--t-line);
-  color: oklch(var(--tl) 0.124 102);
-}
-.rc-tab[data-material="stone"].active {
-  background: color-mix(in srgb, var(--t-ink) 17.6%, transparent);
-  box-shadow: 0 0 0 1px var(--t-line);
-  color: var(--t-ink);
-}
 
 /* Profit column highlight in results table */
 .rc-profit-col {
@@ -265,10 +238,10 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 8px 18px;
+  padding: 8px 0 12px;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 12px;
+  background: none;
+  font-size: 13px;
   color: var(--text-muted);
   flex-wrap: wrap;
 }
@@ -295,24 +268,24 @@
 }
 
 .rc-price-table-wrap {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--t-ground);
-  box-shadow: inset 0 1px 0 var(--t-line);
+  border: 0;
+  border-radius: 0;
+  background: none;
   overflow-x: auto;
   min-width: 0;
-  padding: 12px 12px 10px;
+  padding: 12px 0 4px;
 }
 
 .rc-return-card {
   margin-top: 12px;
-  border: 1px solid var(--t-edge);
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
-  padding: 12px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 14px 0 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 14px;
+  border-top: 1px solid var(--t-line);
 }
 
 .rc-return-stat {
@@ -341,7 +314,7 @@
 .rc-price-table {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0 8px;
+  border-spacing: 0 6px;
   table-layout: fixed;
   min-width: 1050px;
 }
@@ -545,18 +518,17 @@
 
 .rc-input {
   width: 100%;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 7px;
-  background: var(--bg);
+  background: var(--t-field);
   color: var(--t-ink);
-  padding: 6px 8px;
+  padding: 7px 9px;
   font-size: 12px;
   outline: none;
 }
 
 .rc-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--t-line);
+  box-shadow: 0 0 0 2px var(--t-ink);
 }
 
 .rc-main {
@@ -709,8 +681,8 @@
 }
 
 .selected-row {
-  border-left: 2px solid var(--primary);
-  background: color-mix(in srgb, var(--t-ink) 5.5%, transparent);
+  border-left: 0;
+  background: var(--t-field);
 }
 
 /* Suspect price (sell >= 10x material cost): grey the row out, keep it visible, with a yellow note. */
@@ -729,27 +701,27 @@
 .rc-logic-seg {
   display: inline-flex;
   gap: 2px;
-  padding: 2px;
-  background: color-mix(in srgb, var(--t-ink) 5.5%, transparent);
-  border: 1px solid var(--t-line);
+  padding: 3px;
+  background: var(--t-field);
+  border: 0;
   border-radius: 7px;
 }
 .rc-logic-seg button {
   background: transparent;
   border: none;
   color: var(--text-secondary, var(--t-soft));
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0.02em;
   padding: 4px 12px;
-  border-radius: 7px;
+  border-radius: 5px;
   cursor: pointer;
   transition: background 0.12s ease, color 0.12s ease;
 }
 .rc-logic-seg button:hover { color: var(--text-primary, var(--t-ink)); }
 .rc-logic-seg button.active {
-  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
-  color: var(--primary, var(--fx-accent));
+  background: var(--t-ink);
+  color: var(--t-on);
 }
 
 .rc-logic-hint {
@@ -763,31 +735,39 @@
   display: inline-block;
   margin: 0 4px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 800;
 }
-.rc-logic-hint-tag.standard { background: color-mix(in srgb, var(--t-ink) 17.6%, transparent); color: var(--t-soft); border: 1px solid var(--t-edge); }
-.rc-logic-hint-tag.stacking { background: color-mix(in srgb, var(--t-ink) 8%, transparent); color: var(--primary, var(--fx-accent)); border: 1px solid var(--t-edge); }
+.rc-logic-hint-tag.standard {
+  background: var(--t-field);
+  color: var(--t-soft);
+  border: 0;
+}
+.rc-logic-hint-tag.stacking {
+  background: var(--t-ink);
+  color: var(--t-on);
+  border: 0;
+}
 
 .rc-logic-chip {
   display: inline-block;
   margin-left: 8px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 800;
   vertical-align: middle;
 }
 .rc-logic-standard {
-  background: color-mix(in srgb, var(--t-ink) 17.6%, transparent);
+  background: var(--t-field);
   color: var(--t-soft);
-  border: 1px solid var(--t-edge);
+  border: 0;
 }
 .rc-logic-stacking {
-  background: color-mix(in srgb, var(--t-ink) 8%, transparent);
-  color: var(--primary, var(--fx-accent));
-  border: 1px solid var(--t-edge);
+  background: var(--t-ink);
+  color: var(--t-on);
+  border: 0;
 }
 .rc-logic-stacking-text { color: var(--primary, var(--fx-accent)); }
 
@@ -819,7 +799,10 @@
 }
 .rc-flow-buy { color: var(--t-ink); background: color-mix(in srgb, var(--t-ink) 15.4%, transparent); }
 .rc-flow-refine { color: var(--primary, var(--fx-accent)); background: color-mix(in srgb, var(--t-ink) 6%, transparent); }
-.rc-flow-target { color: var(--primary, var(--fx-accent)); background: color-mix(in srgb, var(--t-ink) 9%, transparent); box-shadow: 0 0 0 1px var(--t-edge); }
+.rc-flow-target {
+  color: var(--primary, var(--fx-accent));
+  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
+}
 
 /* "View step-by-step path" button in the insight panel. */
 .rc-show-path-btn {
@@ -992,11 +975,11 @@
 
 .execute-btn {
   width: 100%;
-  border: 1px solid var(--primary);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
+  border: 0;
+  border-radius: 7px;
+  background: var(--t-field);
   color: var(--primary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   height: 36px;
   cursor: pointer;
@@ -1009,7 +992,7 @@
 }
 
 .execute-btn:hover {
-  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
+  background: color-mix(in srgb, var(--t-ink) 14%, transparent);
 }
 
 .ghost-btn {

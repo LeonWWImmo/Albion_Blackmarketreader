@@ -17,17 +17,18 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 13px 18px;
-  border: 1px solid var(--t-line);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--t-ink) 2.2%, transparent);
+  padding: 16px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   text-decoration: none;
   transition: border-color 0.18s ease, background 0.18s ease;
+  border-top: 1px solid var(--t-line);
 }
 
 .tool-guide-link:hover {
-  border-color: var(--t-line);
-  background: color-mix(in srgb, var(--t-ink) 2%, transparent);
+  border-color: var(--t-ink);
+  background: none;
 }
 
 .tool-guide-link-tag {

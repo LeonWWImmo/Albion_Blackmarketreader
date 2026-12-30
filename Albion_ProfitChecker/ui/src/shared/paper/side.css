@@ -44,6 +44,11 @@
   margin: 0;
   padding: 14px 16px 24px;
 }
+/* Brecilien's mark is the colour of this ground */
+.pp-side i.city-mark {
+  background: var(--t-ink);
+  color: var(--t-on);
+}
 @media (max-width: 1180px) {
   .pp {
     grid-template-columns: minmax(0, 1fr);

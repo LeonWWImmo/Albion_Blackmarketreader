@@ -64,38 +64,14 @@
   isolation: isolate;
   overflow: hidden;
   padding: 26px 26px 0;
-  border: 1px solid var(--t-line);
+  border: 0;
   border-radius: 10px;
-  background:
-    var(--t-panel);
-  box-shadow: inset 0 1px 0 var(--t-line);
+  background: var(--t-panel);
 }
 
 /* a faint chart-paper grid that fades out from the top-left glow */
-.gt-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    color-mix(in srgb, var(--t-ink) 3.3%, transparent);
-  background-size: 46px 46px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 20% 0%, #000 0%, transparent 80%);
-  mask-image: radial-gradient(ellipse 80% 70% at 20% 0%, #000 0%, transparent 80%);
-  pointer-events: none;
-}
 
 /* gold hairline along the top edge */
-.gt-stage::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 8%;
-  right: 8%;
-  height: 1px;
-  background: var(--t-ink);
-  pointer-events: none;
-}
 
 .gt-stage-top {
   display: flex;
@@ -127,10 +103,8 @@
   height: 26px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 30%, var(--t-ink) 0 14%, transparent 15%),
-    conic-gradient(from 200deg, var(--t-ink), var(--t-ink), var(--t-ink), var(--t-ink), var(--t-ink));
-  box-shadow: 0 0 0 1.5px var(--t-edge);
+  background: radial-gradient(circle at 35% 30%, oklch(0.93 0.09 95) 0 14%, transparent 15%), oklch(0.8 0.14 88);
+  box-shadow: none;
 }
 
 .gt-coin::after {
@@ -138,7 +112,7 @@
   position: absolute;
   inset: 5px;
   border-radius: 50%;
-  border: 1.5px solid oklch(var(--tf) 0.097 66 / 45%);
+  border: 1.5px solid oklch(0.6 0.12 75);
 }
 
 .gt-price-row {
@@ -180,11 +154,11 @@
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  padding: 5px 12px;
+  padding: 0;
   border-radius: 999px;
-  border: 1px solid var(--gt-line);
-  background: color-mix(in srgb, var(--t-ink) 8.8%, transparent);
-  font-size: 13px;
+  border: 0;
+  background: none;
+  font-size: 15px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -202,14 +176,10 @@
 }
 
 .gt-change.is-up {
-  border-color: var(--t-edge);
-  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
   color: var(--gt-up);
 }
 
 .gt-change.is-down {
-  border-color: oklch(var(--tf) 0.166 22 / 35%);
-  background: oklch(var(--tf) 0.166 22 / 10%);
   color: var(--gt-down);
 }
 
@@ -231,34 +201,29 @@
 .gt-segment {
   display: inline-flex;
   padding: 3px;
-  border: 1px solid var(--gt-line);
-  border-radius: 999px;
-  background: var(--t-ground);
+  border: 0;
+  border-radius: 7px;
+  background: var(--t-field);
 }
 
 .gt-segment button {
   min-height: 32px;
   padding: 0 15px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 5px;
   background: none;
-  color: var(--gt-muted);
+  color: var(--t-ink);
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.gt-segment button:hover {
-  color: var(--gt-text);
-}
-
 .gt-segment button.active {
-  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
-  color: var(--gt-gold-hi);
-  box-shadow: inset 0 0 0 1px var(--t-edge);
+  background: var(--t-ink);
+  color: var(--t-on);
 }
 
 .gt-segment button:focus-visible,
@@ -304,7 +269,7 @@
 }
 
 .gt-gridline line {
-  stroke: var(--t-soft);
+  stroke: var(--t-line);
   stroke-width: 1;
 }
 
@@ -321,13 +286,6 @@
   stroke-width: 2.2;
   stroke-linejoin: round;
   stroke-linecap: round;
-}
-
-.gt-line-glow {
-  fill: none;
-  stroke: var(--gt-gold);
-  stroke-width: 6;
-  opacity: 0.45;
 }
 
 .gt-avg {
@@ -456,7 +414,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 4px -26px 0;
   border-top: 1px solid var(--gt-line);
-  background: var(--t-field);
+  background: none;
 }
 
 .gt-ticker div {
@@ -494,9 +452,9 @@
 .gt-panel {
   min-width: 0;
   padding: 22px;
-  border: 1px solid var(--gt-line);
+  border: 0;
   border-radius: 10px;
-  background: var(--gt-panel);
+  background: var(--t-panel);
   box-shadow: none;
 }
 
@@ -506,16 +464,8 @@
   gap: 8px;
   margin: 0 0 14px;
   color: var(--t-ink);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.gt-panel-title::before {
-  content: "";
-  width: 14px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gt-gold);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .gt-placeholder {
@@ -568,8 +518,7 @@
 .gt-scale-bar {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, oklch(var(--tf) 0.170 150) 0%, oklch(var(--tf) 0.170 129) 28%, var(--t-ink) 52%, oklch(var(--tf) 0.159 56) 78%, oklch(var(--tf) 0.170 25) 100%);
-  box-shadow: inset 0 1px 2px var(--t-line);
+  background: linear-gradient(90deg, oklch(0.66 0.15 150), oklch(0.8 0.15 100) 50%, oklch(0.62 0.19 28));
 }
 
 .gt-scale-marker {
@@ -579,7 +528,7 @@
   height: 24px;
   border-radius: 3px;
   background: var(--t-ink);
-  box-shadow: 0 0 0 2px var(--t-line);
+  box-shadow: 0 0 0 2px var(--t-panel);
   transform: translateX(-50%);
   transition: left 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -710,9 +659,9 @@
 .gt-chip {
   min-height: 30px;
   padding: 0 12px;
-  border: 1px solid var(--gt-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--t-ink) 6.6%, transparent);
+  border: 0;
+  border-radius: 6px;
+  background: var(--t-field);
   color: var(--t-ink);
   font: inherit;
   font-size: 13px;
@@ -726,9 +675,7 @@
 }
 
 .gt-chip:hover {
-  border-color: var(--t-edge);
-  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
-  color: var(--gt-gold-hi);
+  background: color-mix(in srgb, var(--t-ink) 14%, transparent);
 }
 
 .gt-link-btn {
@@ -746,14 +693,10 @@
 /* --- folds ------------------------------------------------------------------ */
 
 .gt-fold {
-  border: 1px solid var(--gt-line);
+  border: 0;
   border-radius: 10px;
-  background: var(--gt-panel);
+  background: var(--t-panel);
   transition: border-color 0.2s ease;
-}
-
-.gt-fold[open] {
-  border-color: var(--t-line);
 }
 
 .gt-fold summary {
@@ -780,9 +723,9 @@
   width: 40px;
   height: 40px;
   flex: 0 0 auto;
-  border: 1px solid var(--t-line);
+  border: 0;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
+  background: var(--t-field);
   color: var(--gt-gold);
   transition: border-color 0.15s ease;
 }
@@ -808,10 +751,9 @@
   width: 30px;
   height: 30px;
   flex: 0 0 auto;
-  border: 1px solid var(--gt-line);
+  border: 0;
   border-radius: 50%;
-  background:
-    linear-gradient(-45deg, transparent 46%, currentColor 46% 54%, transparent 54%) 15px 13px / 6px 6px no-repeat;
+  background: linear-gradient(-45deg, transparent 46%, currentColor 46% 54%, transparent 54%) 15px 13px / 6px 6px no-repeat;
   color: var(--gt-muted);
   transition: transform 0.2s ease;
 }
@@ -841,7 +783,7 @@
 .gt-sub {
   min-width: 0;
   padding: 16px 18px;
-  border: 1px solid var(--gt-line);
+  border: 0;
   border-radius: 8px;
   background: var(--t-field);
 }
@@ -970,7 +912,7 @@
   display: grid;
   gap: 3px;
   padding: 12px 14px;
-  border: 1px solid var(--gt-line);
+  border: 0;
   border-radius: 8px;
   background: var(--t-field);
 }
@@ -987,7 +929,7 @@
 }
 
 .gt-compare-cell.is-current {
-  border-color: var(--t-edge);
+  background: color-mix(in srgb, var(--t-ink) 13%, transparent);
 }
 
 .gt-compare-cell.is-current strong {

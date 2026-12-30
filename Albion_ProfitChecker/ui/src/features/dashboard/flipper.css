@@ -210,6 +210,7 @@
   padding: 2px;
   border: 0;
   border-radius: 8px;
+  background: none;
 }
 .fl .lv-seg button {
   padding: 3px 9px;
@@ -656,7 +657,8 @@
     flex: none;
   }
   .fl-bar .lv-switch {
-    flex-wrap: nowrap;
+    display: flex;
+    align-items: center;
   }
   /* when the prices are from stands in the header; what the switch needs, or that it loads, in a note under it */
   .fl-bar .lv-status[data-status="ok"] {

@@ -2,9 +2,8 @@
 
 /* The side rail (ToolRail.tsx). Closed: a strip of icons. Under the pointer, or when the keyboard is in
    it: open over the page, the names slide in. Pinned (from 1440px): open beside the page. Closed or
-   pinned it has no ground of its own: the page's runs through under it, with a wash of the city's colour
-   (--rail-h, --rail-c: cityColors.css) that fades out towards the page. Open over the page it stands on
-   that city's dark ground. Its width is --rail-w, which the page keeps free. Phones (768px and down) have no rail but MobileNavBurger. */
+   pinned it has no ground of its own: the page's runs through under it. Open over the page it stands on
+   the theme's ground. Its width is --rail-w, which the page keeps free. Phones (768px and down) have no rail but MobileNavBurger. */
 
 .tool-rail {
   display: none;
@@ -29,7 +28,7 @@
     background: none;
     --gold-rgb: 224, 178, 82;
     /* logo, 16 rows and 5 group gaps fill the window's height, so a laptop needs no scrolling */
-    --row: clamp(28px, calc((100vh - 80px) / 19.4), 42px);
+    --row: clamp(28px, calc((100vh - 80px) / 20.6), 42px);
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 65; /* above the pages' sticky bars, below their dialogs */
@@ -320,7 +319,7 @@
   }
   /* with a pointer but no room beside the page, there is nothing to keep open */
   @media (hover: hover) and (max-width: 1439px) {
-    .tool-rail-pin {
+    .tool-rail-pin:not(.is-look) {
       display: none;
     }
   }
@@ -454,5 +453,10 @@
   .tool-rail *,
   body.with-rail > #root {
     transition: none !important;
+  }
+}
+@media (min-width: 769px) {
+  .tool-rail-pin.is-look {
+    margin-bottom: 0;
   }
 }
