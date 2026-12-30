@@ -2,7 +2,7 @@
 // the request to the pick-up. The buttons are answered in regearButtons.js.
 import { button, row } from "./discordBits.js";
 import { itemType } from "./itemNames.js";
-import { QUALITY_NAMES, given, isComplete, isThere, keyName, killLink, missingOf, placeOf } from "./regears.js";
+import { QUALITY_NAMES, countOf, given, isCrafted, isComplete, isThere, keyName, killLink, missingOf, placeOf } from "./regears.js";
 
 const SITE = "https://blackmarketreader.com";
 const COLOR = { asked: 0xe5b84b, ok: 0x5b9cf0, open: 0x5cf0c8, wrong: 0xe06c5a, taken: 0x6b7280, no: 0x6b7280 };
@@ -25,14 +25,14 @@ const at = (doc, x) => {
   const place = placeOf(doc, x);
   return place && `${plain(place.house, 24)}, chest "${plain(place.chest, 24)}"`;
 };
-const count = (keys) => {
+const count = (pieces) => {
   const n = new Map();
-  for (const k of keys) n.set(k, (n.get(k) ?? 0) + 1);
+  for (const p of pieces) n.set(p.k, (n.get(p.k) ?? 0) + countOf(p));
   return [...n].map(([k, m]) => (m > 1 ? `${m}x ` : "") + itemText(k)).join(", ");
 };
 
 /** What was lost, better qualities by name. */
-const lostGear = (r) => given(r).map((p) => `${itemText(p.k)}${p.q > 1 ? ` (${QUALITY_NAMES[p.q]})` : ""}`).join(", ") || "nothing picked yet";
+const lostGear = (r) => given(r).map((p) => `${countOf(p) > 1 ? `${countOf(p)}x ` : ""}${itemText(p.k)}${p.q > 1 ? ` (${QUALITY_NAMES[p.q]})` : ""}`).join(", ") || "nothing picked yet";
 /** What is known about the death, as lines. */
 function deathLines(region, r) {
   const { d } = r;
@@ -53,12 +53,15 @@ function pieceLines(doc, r) {
   const lies = new Map();
   for (const p of given(r)) if (isThere(p)) {
     const place = p.h ? at(doc, p) : `brought by ${plain(p.y, 24)}`;
-    lies.set(place, [...(lies.get(place) ?? []), p.k]);
+    lies.set(place, [...(lies.get(place) ?? []), p]);
   }
-  for (const [place, keys] of lies) lines.push(`**${place}:** ${count(keys)}`);
+  for (const [place, list] of lies) lines.push(`**${place}:** ${count(list)}`);
   const makers = new Map();
-  for (const p of missingOf(r)) makers.set(p.c ?? "", [...(makers.get(p.c ?? "") ?? []), p.k]);
-  for (const [who, keys] of [...makers].sort((a, b) => !!a[0] - !!b[0])) lines.push(who ? `**${plain(who, 24)} crafts:** ${count(keys)}` : `**To craft or buy:** ${count(keys)}`);
+  for (const p of missingOf(r)) {
+    const who = p.c ? `${plain(p.c, 24)} ${p.cb ? "buys" : "crafts"}` : isCrafted(doc, p.k) ? "To craft" : "To buy";
+    makers.set(who, [...(makers.get(who) ?? []), p]);
+  }
+  for (const [who, list] of [...makers].sort((a, b) => !!a[1][0].c - !!b[1][0].c)) lines.push(`**${who}:** ${count(list)}`);
   return lines;
 }
 
@@ -68,21 +71,23 @@ export function cardMessage(guild, members, r, ping = [], { buttons = true } = {
   const who = plain(r.w, 24);
   const by = plain(r.ab, 24);
   const calls = ping.slice(0, 20).map((id) => `<@${id}>`).join(" ");
-  const pieces = count(given(r).map((p) => p.k)) || "nothing picked yet";
+  const pieces = count(given(r)) || "nothing picked yet";
+  const set = r.gs ? [`**Set:** ${plain(r.r, 40)}, instead of what was lost`] : [];
+  const said = r.say ? [`**${by || "An officer"} says:** ${quiet(r.say, 200)}`] : [];
   const [title, lines, actions] = {
     asked: () => [
       `${who} asks for a regear`,
       [...deathLines(region, r), `**Gear:** ${lostGear(r)}`],
-      given(r).length ? [button(`regear:yes:${r.id}`, "Approve", 3), button(`regear:no:${r.id}`, "Decline", 4)] : [siteLink("Pick the gear", region, r), button(`regear:no:${r.id}`, "Decline", 4)]
+      given(r).length ? [button(`regear:yes:${r.id}`, "Approve", 3), button(`regear:say:${r.id}`, "Approve with a comment", 2), button(`regear:no:${r.id}`, "Decline", 4)] : [siteLink("Pick the gear", region, r), button(`regear:no:${r.id}`, "Decline", 4)]
     ],
     ok: () => [
       isComplete(r) ? `Everything for ${who}'s regear is there` : `${who}'s regear is being put together`,
-      [...pieceLines(doc, r), `-# Approved by ${by || "an officer"}`],
-      [button(`regear:in:${r.id}`, "It is in the chest", isComplete(r) ? 3 : 1), ...(missingOf(r).some((p) => !p.c) ? [button(`regear:craft:${r.id}`, "I craft something", 2)] : [])]
+      [...set, ...pieceLines(doc, r), ...said, `-# Approved by ${by || "an officer"}`],
+      [button(`regear:in:${r.id}`, "It is in the chest", isComplete(r) ? 3 : 1), ...(missingOf(r).some((p) => !p.c) ? [button(`regear:craft:${r.id}`, "I get something", 2)] : [])]
     ],
-    open: () => [`${who}, your regear is ready`, [`**Where:** ${at(doc, r) ?? "ask an officer"}`, `**In it:** ${pieces}`], [button(`regear:got:${r.id}`, "I have it", 3)]],
+    open: () => [`${who}, your regear is ready`, [`**Where:** ${at(doc, r) ?? "ask an officer"}`, ...set, `**In it:** ${pieces}`, ...said], [button(`regear:got:${r.id}`, "I have it", 3)]],
     wrong: () => [`${who}'s regear was taken by ${plain(r.by, 24) || "somebody else"}`, [`**It was in:** ${at(doc, r) ?? "a chest that is gone"}`, `**In it:** ${pieces}`], [button(`regear:in:${r.id}`, "It is in the chest again", 1)]],
-    taken: () => [`${who} has their regear`, [`**In it:** ${pieces}`], []],
+    taken: () => [`${who} has their regear`, [...set, `**In it:** ${pieces}`, ...(r.tb ? [`-# Marked by ${plain(r.tb, 24)}`] : [])], []],
     no: () => [`${who}'s regear was declined`, [...(r.why ? [`**Why:** ${quiet(r.why, 200)}`] : []), `-# Declined by ${by || "an officer"}`], []]
   }[r.st]();
   const over = r.st === "taken" || r.st === "no";
@@ -137,21 +142,27 @@ export function fightMessage(guild, list) {
   };
 }
 
-/** What has to be crafted or bought, for everybody in the channel. */
+/** What has to be bought and crafted, for everybody in the channel. */
 export function listMessage(guild, rows) {
-  const line = (x) => `- ${x.n}x **${itemText(x.k)}**${x.who.length ? ` for ${x.who.slice(0, 4).map((w) => plain(w, 24)).join(", ")}${x.who.length > 4 ? ` and ${x.who.length - 4} more` : ""}` : ""}${x.c ? `, ${plain(x.c, 24)} crafts it` : ""}`;
-  const rest = rows.length - LINES_MAX;
+  const names = (list) => `${list.slice(0, 4).map((w) => plain(w, 24)).join(", ")}${list.length > 4 ? ` and ${list.length - 4} more` : ""}`;
+  const line = (x) => `- ${x.up ? "**Urgent** " : ""}${x.n}x **${itemText(x.k)}**${x.who.length ? ` for ${names(x.who)}` : ""}${x.no.length ? ` (${quiet(x.no[0], 60)})` : ""}${x.c ? `, ${plain(x.c, 24)} ${x.buy ? "buys" : "crafts"} it` : ""}`;
+  const part = (name, list) => {
+    const rest = list.length - LINES_MAX;
+    return list.length ? [{ name, value: list.slice(0, LINES_MAX).map(line).join("\n") + (rest > 0 ? `\nAnd ${rest} more` : "") }] : [];
+  };
+  const parts = [...part("To buy", rows.filter((x) => x.buy)), ...part("To craft", rows.filter((x) => !x.buy && !x.f)), ...part("To craft for the Black Market", rows.filter((x) => !x.buy && x.f))];
   return {
     username: "Blackmarket Reader",
     avatar_url: `${SITE}/apple-touch-icon.png`,
     allowed_mentions: { parse: [] },
-    embeds: [{ title: "The guild needs", color: COLOR.ok, description: rows.slice(0, LINES_MAX).map(line).join("\n") + (rest > 0 ? `\nAnd ${rest} more` : ""), footer: { text: `${plain(guild.name, 32)} guild island` } }],
-    components: [row(link("Craft something", `${SITE}/islands?guild=hall&server=${guild.region}`))]
+    embeds: [{ title: "The guild needs", color: COLOR.ok, description: parts.map((x) => `**${x.name}**\n${x.value}`).join("\n\n").slice(0, 4000), footer: { text: `${plain(guild.name, 32)} guild island` } }],
+    components: [row(link("Take something", `${SITE}/islands?guild=hall&server=${guild.region}`))]
   };
 }
 
 /** The same news for a browser. */
 export function playerMessage(guild, r) {
   if (r.st === "no") return { title: "Your regear was declined", body: r.why || `${guild.name} guild island` };
+  if (r.st === "ok") return { title: "Your regear was approved", body: r.say || "You hear again when it lies in the chest." };
   return { title: "Your regear is ready", body: `${guild.name}: ${at(guild.data, r) ?? "ask an officer"}` };
 }

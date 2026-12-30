@@ -1,10 +1,12 @@
 // What the pages of the guild hall share: item pictures with their quality, and doing something about a regear.
-import { QUALITY_NAMES } from "../../../../api/_lib/regears.js";
-import { esc, fmtInt } from "../core/format.js";
+import { QUALITY_NAMES, countOf, keyName, slotOf } from "../../../../api/_lib/regears.js";
+import { esc, fmtInt, icon } from "../core/format.js";
 import { doRegear, guild, lookGuild, me } from "../core/guild.js";
-import { itemOf, itemPrice } from "../core/market.js";
+import { loadNames } from "../core/items.js";
+import { itemOf, itemPrice, matchNames } from "../core/market.js";
 import { ui } from "../core/state.js";
-import { toast } from "./kit.js";
+import { q } from "./actions.js";
+import { $, toast } from "./kit.js";
 
 /** Draws the hall again; set by guildHall.js. */
 export const hall = { draw() {} };
@@ -27,6 +29,24 @@ export const pic = (key, q = 1, size = 96) => {
   const { id, img } = itemOf(key);
   return `<img src="https://render.albiononline.com/v1/item/${encodeURIComponent(id ?? img)}.png?size=${size}${q > 1 ? `&quality=${+q}` : ""}" alt="" loading="lazy">`;
 };
+/** The picture of a piece with how many of it. */
+export const pieceHTML = (p, size = 96) => `<span class="n12" title="${esc(`${countOf(p) > 1 ? `${countOf(p)}x ` : ""}${nameOf(p.k)}${p.q > 1 ? `, ${qualityOf(p.q)}` : ""}`)}">${pic(p.k, p.q, size)}${countOf(p) > 1 ? `<i>${countOf(p)}</i>` : ""}</span>`;
+/** "Head", "Potion"…: where an item is worn; "" for anything else. */
+export const slotName = (key) => slotOf(itemOf(key).id);
+/**
+ * Items for what somebody typed ("elder mace .1") as lines into #${into}; a click calls the registered `go`(…args, key).
+ * `only`: just items of this slot.
+ */
+export async function findItems(text, into, go, { max = 6, only = "", args = "" } = {}) {
+  await loadNames().catch(() => {});
+  const el = $(`#${into}`);
+  if (!el) return;
+  const e = /\s?[.@]([1-4])\s*$/.exec(text);
+  const names = matchNames(e ? text.slice(0, e.index) : text, only ? 400 : max);
+  const keys = names.map((n) => `${n}|${e ? e[1] : 0}`).filter((k) => !only || slotName(k) === only).slice(0, max);
+  el.innerHTML = keys.map((k) => `<button class="ln" data-click="${go}(${args}${q(k)})"><img src="${icon(itemOf(k).img, 64)}" alt=""><span class="tx"><b>${esc(keyName(k))}</b></span><span class="ms">add</span></button>`).join("") || (text.trim().length > 2 ? '<p class="nn9">No item with this name.</p>' : "");
+  if (keys.length) el.scrollIntoView({ block: "nearest" }); // else they come up behind the buttons at the panel's bottom
+}
 export const isMine = (r) => (r.u ? r.u === me().id : r.w.toLowerCase() === me().name.toLowerCase());
 export const lookOf = (name) => guild.info.members.find((m) => m.name.toLowerCase() === name.toLowerCase())?.look;
 /** Time since, short: "5 m", "3 h", "2 d". */
@@ -41,7 +61,8 @@ function reached(what, data, did, r) {
   const many = what === "many";
   const step = many ? data.what : what;
   const n = did.n ?? 1;
-  if (did.example) return { ready: `<b>In your own guild ${many ? `${n} players get` : `${who} gets`} a ping now.</b> Here on the example nobody does.`, ping: "<b>In your own guild a ping goes out now.</b>", list: "<b>In your own guild this goes into your Discord channel.</b>", yes: many ? `<b>${plural(n, "regear")} approved.</b>` : "", fight: `<b>${plural(n, "regear")} approved.</b>` }[step] ?? "";
+  const said = typeof data === "object" && data.say && what === "yes" && !isMine(r);
+  if (did.example) return { ready: `<b>In your own guild ${many ? `${n} players get` : `${who} gets`} a ping now.</b> Here on the example nobody does.`, ping: "<b>In your own guild a ping goes out now.</b>", list: "<b>In your own guild this goes into your Discord channel.</b>", yes: many ? `<b>${plural(n, "regear")} approved.</b>` : said ? `<b>In your own guild ${who} reads your comment now.</b>` : "", fight: `<b>${plural(n, "regear")} approved.</b>` }[step] ?? "";
   if (what === "list") return "<b>Posted in your Discord channel.</b>";
   if (what === "fight" || (many && step !== "ready")) return `<b>${plural(n, "regear")} ${{ no: "declined", take: "picked up" }[step] ?? "approved"}.</b>${did.post ? " Your Discord channel says so, too." : ""}`;
   if (many || (what === "ping" && !r)) return did.ping ? `<b>${many ? plural(n, "player") : "Everybody waiting"} got a ping.</b> Who has not connected Discord is named there without one.` : did.post ? "<b>Posted in your Discord channel.</b> Nobody of them has connected their Discord yet, so nobody was pinged." : `<b>${plural(n, "regear")} ready.</b> Your guild has no Discord channel, so tell the players yourself.`;

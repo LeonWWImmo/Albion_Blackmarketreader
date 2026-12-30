@@ -5,9 +5,10 @@
 // deps.regear { channels (remindersStore.js) | null, fighterOf(userId, region), findPlayer, playerDeaths(region, id, { fresh }),
 //               getKill(region, id), getBattleReport(region, id), itemKey(type), values(region, types), messages (webhookMessages), push?(device, message), postOwn(url, message) }
 import { ITEM_KEY } from "./islandPlan.js";
+import { itemType } from "./itemNames.js";
 import { unitValue } from "./itemValue.js";
 import { cardMessage, fightMessage, listMessage, playerMessage, waitingMessage } from "./regearCards.js";
-import { MANY_MAX, REGEAR_ACTIONS, Refused, SLOT_NAMES, freshDoc, inChest, isComplete, isLive, need, needsOf, readKill } from "./regears.js";
+import { COUNT_MAX, MANY_MAX, REGEAR_ACTIONS, Refused, SLOT_NAMES, freshDoc, inChest, isComplete, isLive, need, needsOf, readKill, slotOf } from "./regears.js";
 
 const TRIES = 6;
 const DAY_MS = 86_400_000;
@@ -46,7 +47,7 @@ const tableOf = (region, types, { values }) => (types.length ? values(region, ty
 const piecesOf = (gear, table, itemKey) =>
   Object.entries(gear).filter(([slot]) => slot in SLOT_NAMES).map(([s, g]) => {
     const v = Math.round(unitValue(table, g.type, g.quality) * g.count);
-    return { k: itemKey(g.type), s, q: g.quality || 1, ...(v > 0 && { v }) };
+    return { k: itemKey(g.type), s, q: g.quality || 1, ...(g.count > 1 && { n: Math.min(g.count, COUNT_MAX) }), ...(v > 0 && { v }) };
   });
 const sumOf = (pieces) => pieces.reduce((sum, p) => sum + (p.v ?? 0), 0);
 
@@ -182,7 +183,7 @@ async function tellMany(what, at, list, me, deps) {
     await showCards(at, list.filter((r) => r.m), channel, deps);
     return did;
   }
-  if (what === "no") await pushAll(at, list, deps);
+  if (what === "no" || what === "yes") await pushAll(at, list, deps);
   await showCards(at, list.filter((r) => r.m), await channelFor(channels, guild.id), deps);
   return {};
 }
@@ -215,7 +216,8 @@ async function tell(what, at, list, me, deps) {
     await showCards(at, list.filter((r) => r.m), channel, deps);
     return { post: status === "ok" };
   }
-  if (what === "ready" || what === "ping" || what === "no") {
+  // a yes with a word for the player calls them, one without only changes the message in the channel
+  if (what === "ready" || what === "ping" || what === "no" || (what === "yes" && list[0].say)) {
     const [r] = list;
     const user = ownerOf(r, members);
     const discord = user && channels ? (await channels.discordOf([user])).get(user) : null;
@@ -229,6 +231,7 @@ async function tell(what, at, list, me, deps) {
     }
     return { ping: post && !!discord, own, post, push: await push };
   }
+  if (what === "yes") await pushAll(at, list, deps);
   // the rest only changes what the messages say
   const full = what === "bring" ? list.filter((r) => r.st === "ok" && isComplete(r)) : [];
   if (list.length > CARDS_MAX) return void (await showCards(at, list.filter((r) => r.m), channel, deps));
@@ -250,7 +253,7 @@ async function read(what, body, member, guild, deps) {
   const id = Number.isInteger(body.id) ? body.id : undefined;
   if (what === "ask") {
     const more = { pl: typed(body.pl, 40), no: typed(body.no, 200), now };
-    if (!body.event) return { ...more, p: (Array.isArray(body.items) ? body.items : []).filter((k) => typeof k === "string" && ITEM_KEY.test(k)).slice(0, 12).map((k) => ({ k })) };
+    if (!body.event) return { ...more, p: (Array.isArray(body.items) ? body.items : []).filter((k) => typeof k === "string" && ITEM_KEY.test(k)).slice(0, 12).map(pieceOf) };
     const { e: event, other } = readKill(body.event, guild.region);
     need(event, 400, "This is not a link to a kill on Albion's killboard.");
     need(!other, 400, "This kill is on another server than your guild island.");
@@ -267,17 +270,32 @@ async function read(what, body, member, guild, deps) {
     const { members } = await deps.store.guildById(guild.id);
     return { now, pl: enemy ? `Fight against ${enemy}`.slice(0, 40) : "Guild fight", list: deaths.filter((x) => wanted.has(x.d.e)).map(({ d, p }) => ({ d, p, u: members.find((m) => m.name.toLowerCase() === d.n.toLowerCase())?.user_id })) };
   }
-  if (what === "yes") return { id, now, off: Array.isArray(body.off) ? body.off : undefined, set: typed(body.set, 20) || undefined };
+  if (what === "yes")
+    return {
+      id,
+      now,
+      off: Array.isArray(body.off) ? body.off : undefined,
+      set: typed(body.set, 20) || undefined,
+      qty: body.qty && typeof body.qty === "object" ? body.qty : undefined,
+      add: (Array.isArray(body.add) ? body.add : []).filter((x) => typeof x?.k === "string" && ITEM_KEY.test(x.k)).slice(0, 12).map((x) => ({ ...pieceOf(x.k), n: x.n })),
+      say: typed(body.say, 200),
+      again: !!body.again
+    };
   if (what === "no") return { id, now, why: typed(body.why, 200) };
   if (what === "ready") return { id, now, h: typeof body.h === "string" ? body.h : undefined, j: body.j };
   if (what === "take") return { id, now, on: !!body.on };
-  if (what === "craft" || what === "bring" || what === "order") {
+  if (what === "craft" || what === "bring" || what === "order" || what === "side") {
     need(typeof body.k === "string" && ITEM_KEY.test(body.k), 400, "Unknown item.");
-    return { id, now, k: body.k, n: body.n, on: !!body.on, cu: typeof body.cu === "string" ? body.cu : "" };
+    return { id, now, k: body.k, n: body.n, on: !!body.on, buy: !!body.buy, cu: typeof body.cu === "string" ? body.cu : "", ...(body.f === "bm" && { f: "bm" }), no: typed(body.no, 60), up: !!body.up, ...(typeof body.craft === "boolean" && { craft: body.craft }) };
   }
   return { id, now };
 }
 const LEAD = "Only leaders and officers can do this.";
+/** A piece told by its name only: its slot says whether the guild replaces it, and how many of it. */
+const pieceOf = (k) => {
+  const s = slotOf(itemType(k));
+  return { k, ...(s && { s }) };
+};
 
 /**
  * One action of a member about the guild's regears; answers what was reached, { id, ping?, own?, post?, push? }.

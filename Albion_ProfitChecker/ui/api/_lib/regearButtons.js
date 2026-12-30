@@ -4,7 +4,7 @@
 import { EPHEMERAL, NO_PINGS, askCode } from "./discordBits.js";
 import { button, cardMessage, itemText, link, plain, row, silver } from "./regearCards.js";
 import { deathsOf, doRegear } from "./regearDo.js";
-import { Refused, freshDoc, missingOf } from "./regears.js";
+import { Refused, countOf, freshDoc, isCrafted, missingOf } from "./regears.js";
 
 const SITE = "https://blackmarketreader.com";
 const HAND = "hand";
@@ -84,6 +84,7 @@ export async function handleRegearInteraction(interaction, deps) {
   // forms have to be the first answer
   if (what === "me") return askCode("Who you are", "Your code from the site");
   if (what === "pick") return whereForm(String(data.values?.[0] ?? HAND));
+  if (what === "say") return form(`regear:said:${arg}`, "Approve the regear", field("say", "A word for the player", { max_length: 200, style: 2, placeholder: "Next time..." }));
   if (what === "no") return form(`regear:why:${arg}`, "Decline the regear", field("why", "Why? The player reads it", { required: false, max_length: 200, style: 2 }));
 
   const alone = what === "ask" || what === "where" || what === "craft" || what === "crafts";
@@ -105,14 +106,17 @@ export async function handleRegearInteraction(interaction, deps) {
       await tell("**Sent.** Your officers see it in this channel. You are called here when your gear lies in the chest.");
     } else if (what === "craft") {
       const r = guild.data.rg.find((x) => x.id === id);
-      const free = r?.st === "ok" ? [...new Set(missingOf(r).filter((p) => !p.c).map((p) => p.k))] : [];
-      if (!free.length) await tell("Nothing is left to craft for this one.");
-      else await tell("What do you craft?", [row({ type: 3, custom_id: `regear:crafts:${id}`, placeholder: "Pick one or more", min_values: 1, max_values: free.length, options: free.map((k) => ({ value: k, label: cut(itemText(k)) })) })]);
+      const open = r?.st === "ok" ? missingOf(r).filter((p) => !p.c) : [];
+      const free = [...new Set(open.map((p) => p.k))];
+      const many = (k) => open.filter((p) => p.k === k).reduce((n, p) => n + countOf(p), 0);
+      if (!free.length) await tell("Nothing is left to craft or buy for this one.");
+      else await tell("What do you take care of?", [row({ type: 3, custom_id: `regear:crafts:${id}`, placeholder: "Pick one or more", min_values: 1, max_values: free.length, options: free.map((k) => ({ value: k, label: cut(`${many(k) > 1 ? `${many(k)}x ` : ""}${itemText(k)}`), description: isCrafted(guild.data, k) ? "To craft" : "To buy" })) })]);
     } else if (what === "crafts") {
       const taken = [];
-      for (const k of data.values ?? []) await act("craft", { k, id, on: true }).then(() => taken.push(itemText(k)));
-      await tell(`**You craft:** ${taken.join(", ")}.\nPut it in a chest of the guild island when it is done and say so on the site, under **To craft or buy**.`, [row(link("Materials and more", `${SITE}/islands?guild=hall&server=${guild.region}`))]);
+      for (const k of data.values ?? []) await act("craft", { k, id, on: true, buy: !isCrafted(guild.data, k) }).then(() => taken.push(itemText(k)));
+      await tell(`**You take care of:** ${taken.join(", ")}.\nPut it in a chest of the guild island and say so on the site, under **Craft and buy**.`, [row(link("Materials and more", `${SITE}/islands?guild=hall&server=${guild.region}`))]);
     } else if (what === "yes") await act("yes", { id });
+    else if (what === "said") await act("yes", { id, say: valuesOf(interaction).say });
     else if (what === "why") await act("no", { id, why: valuesOf(interaction).why });
     else if (what === "in") {
       const reached = await act("ready", { id });

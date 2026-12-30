@@ -2,7 +2,7 @@
 // joined with the invite link. Leaders and officers change it, members look and mark their regear as
 // picked up. Every change is a function on the plan: when somebody else saved in between, the newest
 // plan is loaded and the change is made on that one again.
-import { REGEAR_ACTIONS, fillRegears, freshDoc, inChest } from "../../../../api/_lib/regears.js";
+import { REGEAR_ACTIONS, fillRegears, freshDoc, inChest, isMine } from "../../../../api/_lib/regears.js";
 import { api } from "./api.js";
 import { ui } from "./state.js";
 
@@ -10,8 +10,8 @@ import { ui } from "./state.js";
 export const guild = { info: null, doc: null, v: 0, loaded: false };
 
 export const canEdit = () => guild.info?.role === "leader" || guild.info?.role === "officer";
-/** The regears that lie in a chest. */
-export const openRegears = () => (guild.doc?.rg ?? []).filter(inChest);
+/** The regears that lie in a chest; a member looks after their own only. */
+export const openRegears = () => (guild.doc?.rg ?? []).filter((r) => inChest(r) && (canEdit() || isMine(r, me())));
 
 /** Puts what the server says about the guild in place; null = not in one. */
 export function setGuild(answer) {

@@ -64,9 +64,12 @@ export async function loadChestItems(region, stores, keys = []) {
   return true;
 }
 
-/** Everything a station crafts from materials: id -> { name, mats: [[id, amount]] }, T4 to T8, .0 to .3. */
+/** What makes potions and food better, by the enchantment. */
+const EXTRA = { arcaneExtractQty: "T1_ALCHEMY_EXTRACT_LEVEL", fishSauceQty: "T1_FISHSAUCE_LEVEL" };
+/** Everything a station crafts from materials: id -> { name, mats: [[id, amount]], out?: how many one craft makes }: gear T4 to T8, .0 to .3, potions and food. */
 export const loadRecipes = once(async () => {
-  const { items } = normalizeRecipesPayload(await json("/items-categorized-crafting.json"));
+  const [gear, potions, food] = await Promise.all(["/items-categorized-crafting.json", "/data/recipes-potions.json", "/data/recipes-food.json"].map(json));
+  const { items } = normalizeRecipesPayload(gear);
   await loadNames();
   const out = new Map();
   for (const r of items)
@@ -77,12 +80,23 @@ export const loadRecipes = once(async () => {
         if (r.artifactId) mats.push([`T${t}_${r.artifactId}`, 1]);
         out.set(id, { name: nm(id), mats });
       }
+  for (const r of [...potions.recipes, ...food.recipes]) {
+    if (!/_(POTION|MEAL)_/.test(r.itemId)) continue;
+    const [extra] = Object.entries(EXTRA).filter(([key]) => r[key] > 0);
+    for (let e = 0; e <= (extra ? 3 : 0); e++) {
+      const id = marketId(r.itemId, e);
+      out.set(id, { name: nm(id), mats: [...r.ingredients.map((m) => [m.itemId, m.qty]), ...(e ? [[extra[1] + e, r[extra[0]]]] : [])], out: r.outputQty });
+    }
+  }
   return out;
 });
 
 /** What the crafting list needs altogether: { material id: amount }. */
 export function materialsFor(recipes, list) {
   const need = {};
-  for (const [id, n] of Object.entries(list)) for (const [mat, k] of recipes.get(id)?.mats ?? []) need[mat] = (need[mat] || 0) + k * n;
+  for (const [id, n] of Object.entries(list)) {
+    const { mats = [], out = 1 } = recipes.get(id) ?? {};
+    for (const [mat, k] of mats) need[mat] = (need[mat] || 0) + k * Math.ceil(n / out);
+  }
   return need;
 }

@@ -6,7 +6,7 @@ import { itemKey, itemType } from "../_lib/itemNames.js";
 import { handleRegearInteraction, isRegearInteraction } from "../_lib/regearButtons.js";
 import { cardMessage } from "../_lib/regearCards.js";
 import { remindRegears } from "../_lib/regearDo.js";
-import { KEEP_MS, REGEARS_MAX, doubtsOf, fillRegears, freshDoc, gotLately, needsOf, readKill } from "../_lib/regears.js";
+import { KEEP_MS, REGEARS_MAX, doubtsOf, fillRegears, freshDoc, gotLately, needsOf, readKill, slotOf } from "../_lib/regears.js";
 import { memoryReminderStore } from "../_lib/remindersStore.js";
 
 const DAY = 86_400_000;
@@ -176,7 +176,7 @@ describe("putting a regear together", () => {
     await ask();
     const { body } = await act("ann", "yes", { id: 1 });
     expect(body.doc.rg[0].p).toEqual([expect.objectContaining({ k: MACE, h: "farm0", j: 0 }), { k: SHIELD, s: "OffHand", q: 2 }, expect.objectContaining({ k: CAPE, h: "farm0" }), { k: BAG, s: "Bag", q: 2, x: true }]);
-    expect(needsOf(body.doc)).toEqual([{ k: SHIELD, c: "", cu: "", n: 1, who: ["Bo"], own: 0, q: { 2: 1 } }]);
+    expect(needsOf(body.doc)).toEqual([{ k: SHIELD, c: "", cu: "", buy: true, f: "", n: 1, who: ["Bo"], own: 0, q: { 2: 1 }, no: [], up: false }]);
     // the only mace is taken: the next one has to be made
     await ask(500002);
     expect(needsOf((await act("ann", "yes", { id: 2 })).body.doc)).toEqual([expect.objectContaining({ k: SHIELD, n: 2, who: ["Bo"] }), expect.objectContaining({ k: MACE, n: 1 })]);
@@ -191,7 +191,7 @@ describe("putting a regear together", () => {
     expect(own.body.doc.rg[0].p.map((p) => !!p.x)).toEqual([false, true, true, false]);
     expect((await act("ann", "yes", { id: 2, off: [0, 1, 2, 3] })).status).toBe(400);
     expect((await act("ann", "yes", { id: 2, set: "Nope" })).status).toBe(404);
-    expect((await act("ann", "yes", { id: 2, set: "Healer" })).body.doc.rg[1]).toMatchObject({ r: "Healer", p: [{ k: "Elder's Great Holy Staff|0" }, {}, {}, {}] });
+    expect((await act("ann", "yes", { id: 2, set: "Healer" })).body.doc.rg[1]).toMatchObject({ r: "Healer", gs: true, p: [{ k: "Elder's Great Holy Staff|0" }, {}, {}, {}, { k: "Major Energy Potion|0", n: 10 }, { n: 5 }] });
   });
   it("needs pieces when it was told without any", async () => {
     await act("bo", "ask", { pl: "Mists", no: "all gone" });
@@ -221,7 +221,7 @@ describe("putting a regear together", () => {
     expect((await act("bo", "order", { k: BAG, n: 5 })).status).toBe(403);
     await act("ann", "order", { k: BAG, n: 5 });
     await act("ann", "order", { k: BAG, n: 7.9 });
-    expect(needsOf(await docOf())).toEqual([{ k: BAG, c: "", cu: "", n: 7, who: [], own: 7, q: {} }]);
+    expect(needsOf(await docOf())).toEqual([{ k: BAG, c: "", cu: "", buy: true, f: "", n: 7, who: [], own: 7, q: {}, no: [], up: false }]);
     await act("bo", "craft", { k: BAG, on: true });
     await act("ann", "order", { k: BAG, n: 2 }); // more of it, next to the ones Bo makes
     expect(needsOf(await docOf()).map((x) => [x.c, x.n])).toEqual([["", 2], ["Bo", 7]]);
@@ -277,6 +277,118 @@ describe("putting a regear together", () => {
     const doc = await docOf();
     expect(doc.rg.map((r) => r.pl).sort()).toEqual(["A", "B"]);
     expect(new Set([...doc.rg, ...doc.od].map((x) => x.id)).size).toBe(3);
+  });
+});
+
+describe("potions and food", () => {
+  const HEAL = "Major Healing Potion|1";
+  const STEW = "Beef Stew|0";
+  const drunk = { MainHand: "T8_MAIN_MACE@1", Potion: "T6_POTION_HEAL@1", Food: "T8_MEAL_STEW" };
+  const ask = () => act("bo", "ask", { event: 500001, pl: "Mists" });
+  it("belong to a regear, in the amount the guild gives", async () => {
+    deaths = [death(500001, "Bo", drunk)];
+    await ask();
+    expect((await regear(1)).p).toEqual([expect.objectContaining({ k: MACE }), { k: HEAL, s: "Potion", q: 2, n: 10 }, { k: STEW, s: "Food", q: 2, n: 5 }]);
+    await stock({ [HEAL]: 9, [STEW]: 5 });
+    const { doc } = (await act("ann", "yes", { id: 1 })).body;
+    // nine are not ten: the whole lot is missing
+    expect(needsOf(doc).map((x) => [x.k, x.n])).toEqual([[HEAL, 10], [MACE, 1]]);
+    await stock({ [HEAL]: 10, [STEW]: 5 });
+    await act("ann", "order", { k: BAG, n: 1 });
+    expect(needsOf({ ...(await docOf()), od: [] }).map((x) => x.k)).toEqual([HEAL, MACE]); // nothing filled them yet
+    const later = await docOf();
+    fillRegears(later);
+    expect(needsOf(later).map((x) => x.k)).toEqual([BAG, MACE]);
+  });
+  it("are given when they were used up before the death", async () => {
+    await stock({}, { ru: { pk: HEAL, fk: STEW, po: 5, fo: 1 } });
+    await ask();
+    expect((await regear(1)).p.slice(-2)).toEqual([{ k: HEAL, s: "Potion", n: 5 }, { k: STEW, s: "Food" }]);
+    await stock({}, { sl: ["MainHand"], ru: { pk: HEAL } });
+    await act("bo", "ask", { event: 500002, pl: "Mists" });
+    expect((await regear(2)).p.some((p) => p.k === HEAL)).toBe(false);
+  });
+  it("can be changed and added by the officer", async () => {
+    await ask();
+    await act("ann", "yes", { id: 1, qty: { 2: 3, 9: 5 }, add: [{ k: HEAL, n: 7 }, { k: "<b>", n: 1 }] });
+    expect((await regear(1)).p.map((p) => [p.k, p.n])).toEqual([[MACE, undefined], [SHIELD, undefined], [CAPE, 3], [BAG, undefined], [HEAL, 7]]);
+    expect((await regear(1)).p.at(-1).s).toBe("Potion");
+  });
+  it("are told by hand, too", async () => {
+    await act("bo", "ask", { pl: "Mists", items: [MACE, HEAL, BAG] });
+    expect((await regear(1)).p).toEqual([{ k: MACE, s: "MainHand" }, { k: HEAL, s: "Potion", n: 10 }, { k: BAG, s: "Bag", x: true }]);
+  });
+  it("knows the slot of an item", () => {
+    expect(["T8_2H_BOW@1", "T4_OFF_SHIELD", "T8_CAPEITEM_FW_MARTLOCK", "T6_POTION_HEAL", "T8_MEAL_STEW_AVALON@2", "T5_MOUNT_HORSE", "T4_BAG", "T4_METALBAR", null].map(slotOf)).toEqual(["MainHand", "OffHand", "Cape", "Potion", "Food", "Mount", "Bag", "", ""]);
+  });
+});
+
+describe("a word, a set, a list for the crafters", () => {
+  const ask = (event = 500001) => act("bo", "ask", { event, pl: "Mists" });
+  it("says something when it is approved, and forgets it when it is declined after all", async () => {
+    await ask();
+    expect((await act("ann", "yes", { id: 1, say: " Next time\nbring food " })).body.doc.rg[0].say).toBe("Next time bring food");
+    const { doc } = (await act("ann", "no", { id: 1, why: "wrong gear" })).body;
+    expect([doc.rg[0].say, doc.rg[0].why]).toEqual([undefined, "wrong gear"]);
+    await act("ann", "many", { ids: [1], what: "yes", why: "All fine" });
+    expect((await regear(1)).say).toBe("All fine");
+  });
+  it("gives a set for an approved one, with its amounts, and keeps its place in the queue", async () => {
+    await stock({}, { sets: [{ n: "Brawl", items: [MACE, "Beef Stew|0"], c: { "Beef Stew|0": 3 } }] });
+    await ask();
+    await act("ann", "yes", { id: 1 });
+    time += DAY;
+    expect((await act("cy", "yes", { id: 1, set: "Brawl" })).status).toBe(409);
+    expect((await act("cy", "yes", { id: 1, set: "Brawl", again: true })).status).toBe(200);
+    expect(await regear(1)).toMatchObject({ r: "Brawl", gs: true, ot: START, st: "ok", p: [{ k: MACE }, { k: "Beef Stew|0", n: 3 }] });
+    await act("cy", "ready", { id: 1 });
+    expect((await act("cy", "yes", { id: 1, again: true })).status).toBe(409);
+    // the player says that they have it; an officer who does it for them is named
+    await act("cy", "take", { id: 1, on: true });
+    expect((await regear(1)).tb).toBe("Cy");
+    await act("cy", "take", { id: 1, on: false });
+    await act("bo", "take", { id: 1, on: true });
+    expect((await regear(1)).tb).toBeUndefined();
+  });
+  it("splits a big order between crafters", async () => {
+    await act("ann", "order", { k: BAG, n: 10, f: "bm" });
+    await act("bo", "craft", { k: BAG, f: "bm", n: 4, on: true });
+    await act("cy", "craft", { k: BAG, f: "bm", n: 5, on: true });
+    expect(needsOf(await docOf()).map((x) => [x.c, x.n, x.f, x.buy])).toEqual([["", 1, "bm", false], ["Cy", 5, "bm", false], ["Bo", 4, "bm", false]]);
+    await act("bo", "bring", { k: BAG, cu: "bo", f: "bm", n: 3 });
+    await act("bo", "craft", { k: BAG, f: "bm", on: false });
+    const doc = await docOf();
+    expect(needsOf(doc).map((x) => [x.c, x.n])).toEqual([["", 2], ["Cy", 5]]);
+    expect(doc.dn).toEqual([{ k: BAG, n: 3, w: "Bo", u: "bo", f: "bm", at: START }]);
+    // the rest and what was given back are one order again
+    await act("ann", "order", { k: BAG, n: 6, f: "bm", no: "for Friday", up: true });
+    expect((await docOf()).od.filter((o) => !o.c)).toEqual([expect.objectContaining({ n: 6, no: "for Friday", up: true })]);
+  });
+  it("keeps what is bought and what is crafted apart", async () => {
+    await act("ann", "order", { k: BAG, n: 2 });
+    expect((await act("bo", "side", { k: BAG, on: true })).status).toBe(403);
+    await act("ann", "side", { k: BAG, on: true });
+    expect(needsOf(await docOf())[0]).toMatchObject({ buy: false });
+    await act("bo", "craft", { k: BAG, on: true, buy: true });
+    expect(needsOf(await docOf())[0]).toMatchObject({ buy: true, c: "Bo" });
+    await act("ann", "order", { k: MACE, n: 1, craft: true });
+    expect(needsOf(await docOf()).find((x) => x.k === MACE).buy).toBe(false);
+    const doc = await docOf();
+    expect(cleanGuildDoc(doc)).toEqual({ ...doc, farm: expect.anything() });
+  });
+});
+
+describe("what a member sees of the others", () => {
+  it("is what lies in the chests and what is missing, not who asked for what and why", async () => {
+    await act("bo", "ask", { event: 500001, pl: "Mists", no: "secret" });
+    await act("bo", "ask", { event: 500002, pl: "Mists" });
+    await act("ann", "yes", { id: 1, say: "well done" });
+    await guildDo("ann", "role", { user: "cy", role: "member" });
+    const { doc } = (await api("guild", "cy")).body;
+    expect(doc.rg).toEqual([{ id: 1, w: "Bo", u: "bo", r: "Elder's Mace", p: expect.any(Array), at: START, ot: START, st: "ok" }]);
+    expect(needsOf(doc)).toHaveLength(3);
+    expect((await api("guild", "bo")).body.doc.rg.map((r) => [r.id, r.no, r.say])).toEqual([[1, "secret", "well done"], [2, undefined, undefined]]);
+    expect((await api("guild", "ann")).body.doc.rg).toHaveLength(2);
   });
 });
 
@@ -356,7 +468,8 @@ describe("a guild with many of them", () => {
   it("makes room by itself: finished ones go, open ones stay", async () => {
     const one = (id, st, at) => ({ id, w: "Cy", r: "Tank", st, at, p: [{ k: MACE }] });
     await stock({}, { id: 2000, rg: [one(1, "taken", START - KEEP_MS - DAY), one(2, "asked", START - KEEP_MS - DAY), ...Array.from({ length: REGEARS_MAX - 1 }, (_, i) => one(i + 3, "taken", START - DAY + i))] });
-    const { doc } = (await act("bo", "ask", { event: 500001, pl: "Mists" })).body;
+    await act("bo", "ask", { event: 500001, pl: "Mists" });
+    const doc = await docOf();
     expect([doc.rg.length, doc.rg[0].id, doc.rg[1].id, doc.rg.at(-1).w]).toEqual([REGEARS_MAX, 2, 4, "Bo"]);
   });
   it("keeps the rules and the guild an officer picked, and nothing else in them", () => {
@@ -374,7 +487,7 @@ describe("on Discord", () => {
     await act("bo", "ask", { event: 500001, pl: "Mists" });
     expect(last()).toMatchObject({ do: "send", content: "<@11> <@33> **Bo asks for a regear**", allowed_mentions: { parse: [], users: ["11", "33"] } });
     expect(last().embeds[0].description).toMatch(/Grim \(Bad Guys\), 3 players[\s\S]*1300 against 1400[\s\S]*900k silver[\s\S]*Elder's Mace \.1 \(Good\), Elder's Shield \(Good\), Elder's Cape \(Good\)$/);
-    expect(ids(last())).toEqual(["regear:yes:1", "regear:no:1"]);
+    expect(ids(last())).toEqual(["regear:yes:1", "regear:say:1", "regear:no:1"]);
     const first = last().id;
     expect((await regear(1)).m).toBe(first);
     await act("cy", "yes", { id: 1 });
@@ -466,7 +579,11 @@ describe("on Discord", () => {
     expect((await act("cy", "list")).status).toBe(404);
     await act("cy", "order", { k: BAG, n: 3 });
     await act("cy", "list");
-    expect(last().embeds[0].description).toBe("- 3x **Elder's Bag**");
+    expect(last().embeds[0].description).toBe("**To buy**\n- 3x **Elder's Bag**");
+    await act("cy", "order", { k: MACE, n: 2, f: "bm", up: true, no: "before reset" });
+    await act("bo", "craft", { k: MACE, f: "bm", on: true });
+    await act("cy", "list");
+    expect(last().embeds[0].description).toBe("**To buy**\n- 3x **Elder's Bag**\n\n**To craft for the Black Market**\n- **Urgent** 2x **Elder's Mace .1** (before reset), Bo crafts it");
   });
   it("reminds once of a regear nobody picked up", async () => {
     await act("bo", "ask", { event: 500001, pl: "Mists" });
@@ -548,6 +665,13 @@ describe("the buttons on Discord", () => {
     expect(said()).toBe("Cy approved this already.");
     expect(last()).toMatchObject({ do: "edit", id: "9" }); // the old message is brought up to date
   });
+  it("approves with a word for the player", async () => {
+    await act("bo", "ask", { event: 500001, pl: "Mists" });
+    expect(await press("regear:say:1", "33")).toMatchObject({ type: 9, data: { custom_id: "regear:said:1" } });
+    await press("regear:said:1", "33", filled({ say: "Next time bring food" }));
+    expect(await regear(1)).toMatchObject({ st: "ok", say: "Next time bring food", ab: "Cy" });
+    expect(posts.findLast((x) => x.do === "send")).toMatchObject({ content: "<@22> **Bo's regear is being put together**", embeds: [{ description: expect.stringContaining("**Cy says:** Next time bring food") }] });
+  });
   it("declines with a reason", async () => {
     await act("bo", "ask", { event: 500001, pl: "Mists" });
     expect(await press("regear:no:1", "33")).toMatchObject({ type: 9, data: { custom_id: "regear:why:1" } });
@@ -560,7 +684,8 @@ describe("the buttons on Discord", () => {
     await press("regear:craft:1", "22");
     expect(calls.at(-1).body.components[0].components[0].options.map((o) => o.value)).toEqual([MACE, SHIELD, CAPE]);
     await press("regear:crafts:1", "22", { values: [MACE, CAPE] });
-    expect(said()).toMatch(/You craft:\*\* Elder's Mace \.1, Elder's Cape/);
+    expect(said()).toMatch(/You take care of:\*\* Elder's Mace \.1, Elder's Cape/);
+    expect((await regear(1)).p[0]).toMatchObject({ c: "Bo", cb: true });
     await press("regear:in:1", "33");
     expect((await regear(1)).st).toBe("open");
     await press("regear:got:1", "22");

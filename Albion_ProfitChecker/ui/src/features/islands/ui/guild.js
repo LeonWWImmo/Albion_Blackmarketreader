@@ -4,15 +4,17 @@ import { chestGone } from "../../../../api/_lib/regears.js";
 import { CITY_NAMES } from "../core/data.js";
 import { signedIn } from "../core/api.js";
 import { esc, fmt } from "../core/format.js";
-import { canEdit, editGuild, guild, guildDo, loadGuild, lookGuild, openRegears, setGuild } from "../core/guild.js";
+import { canEdit, editGuild, guild, guildDo, loadGuild, lookGuild, setGuild } from "../core/guild.js";
 import { exampleGuild } from "../core/guildExample.js";
 import { P, S, inGuild, openSpots, save, ui } from "../core/state.js";
 import { q, register } from "./actions.js";
 import { clearSel, redraw, selectSpot, update } from "./app.js";
 import { chests8, fillChestPrices } from "./chests.js";
 import { places } from "./chestView.js";
+import { needs } from "./guildCraft.js";
 import { channelHTML, drawerOpen, look } from "./guildChannel.js";
 import { $, closeDr, copyTxt, link8, more, openDr, secI, spotHead, toast } from "./kit.js";
+import { myOpen, myReady, sayWhere } from "./regearMine.js";
 import { travel } from "./sea.js";
 import { enterVisit, exitVisit, showVisit } from "./visit.js";
 
@@ -56,13 +58,27 @@ export function houseName(kind, i) {
   return p ? `<b>${esc(p.n || "House")}</b>` : null;
 }
 
+/** What the island is for: regears and crafting, each with what is to do right now. */
+function tilesHTML() {
+  const { rg } = guild.doc;
+  const lead = canEdit();
+  const count = (st) => rg.filter((r) => r.st === st).length;
+  const ready = myReady();
+  const { rows, mine } = needs();
+  const pieces = (list) => list.reduce((n, x) => n + x.n, 0);
+  const tile = (n, title, sub, go, hot) => `<button class="${hot ? "hot" : ""}" data-click="${go}"><b class="num">${n}</b><span>${title}</span><small>${sub}</small></button>`;
+  const own = myOpen().length;
+  const regears = lead
+    ? tile(count("asked"), "Regears to decide", [count("ok") && `${count("ok")} being put together`, count("open") && `${count("open")} ready`].filter(Boolean).join(", ") || "Nothing else open", "openGuildHall('regears')", count("asked"))
+    : tile(own, own === 1 ? "Regear of yours" : "Regears of yours", ready.length ? `${ready.length} to pick up` : own ? "On the way" : "Nothing open", "openGuildHall('regears')", ready.length);
+  const craft = tile(pieces(rows), "To craft and buy", mine.length ? `${pieces(mine)} of them yours` : rows.length ? "Take something" : "Nothing is missing", "openGuildHall('needs')", mine.length);
+  const pick = ready.map((r) => `<div class="rd12"><span class="tx"><b>Your regear is ready</b><small>${esc(sayWhere(r))}</small></span><button class="btn primary" data-click="hallDo('take',${r.id},true)">I have it</button><button class="btn" data-click="rgGo(${r.id})">Show me the way</button></div>`).join("");
+  return `<div class="ti12">${regears}${craft}</div>${pick}<button class="btn wide" data-click="askRegear()">Ask for a regear</button>`;
+}
 export function guildHTML() {
   if (S.sel) return spotHTML(...S.sel);
   const list = places();
   const chests = list.reduce((n, h) => n + h.chests.length, 0);
-  const waiting = openRegears().length;
-  const asked = canEdit() ? guild.doc.rg.filter((r) => r.st === "asked").length : 0;
-  const says = [asked && `${asked} to decide`, waiting && `${waiting} ready`].filter(Boolean).join(", ");
   const free = openSpots(S.city) - (list.length - 1);
   const houses = list.map(
     (h) =>
@@ -70,8 +86,8 @@ export function guildHTML() {
   );
   if (canEdit() && free > 0) houses.push('<button class="ln fr" data-click="addHouse()"><span class="pl"><span class="ms">add</span></span><span class="tx"><b>Add a house</b></span></button>');
   return `<div class="top8"><span class="city8">${esc(guild.info.name)}</span><span class="lv8">Guild island</span></div><div class="big8"><b>${fmt(list.reduce((a, h) => a + h.v, 0))}</b><span>in ${plural(chests, "chest")}</span></div>
-    <div class="ac10"><button class="btn primary" data-click="openGuildHall()">Open the guild hall</button><button class="btn" data-click="askRegear()">Ask for a regear</button></div>
-    <div class="pls">${link8("Regears", says, "openGuildHall()")}${link8("Bank and every item", "", "openBank()")}${link8("All chests at a glance", "", "openCv()")}${link8("Members and invites", guild.info.members.length, "openGuild()")}</div><div class="lst">${houses.join("")}</div>`;
+    ${tilesHTML()}
+    <div class="pls">${link8("Bank and every item", "", "openBank()")}${link8("All chests at a glance", "", "openCv()")}${link8("Members and invites", guild.info.members.length, "openGuild()")}</div><div class="lst">${houses.join("")}</div>`;
 }
 
 function spotHTML(kind, i) {
@@ -149,7 +165,7 @@ function membersHTML() {
   return `${head(esc(name), `Guild island in ${city}, ${plural(members.length, "member")}`)}
     ${inGuild() ? "" : '<button class="btn primary wide" data-click="visitGuild()">Visit the island</button>'}${code ? invite : ""}
     ${channelHTML()}
-    <div>${secI("Members", "Leaders and officers change the chests and decide about regears. Members ask for theirs, craft what is missing and say when they have it.")}<div class="lst">${members.map(line).join("")}</div></div>
+    <div>${secI("Members", "Leaders and officers change the chests and decide about regears. Members see their own regears, craft and buy what is missing and say when they have it.")}<div class="lst">${members.map(line).join("")}</div></div>
     ${example ? "" : `<button class="tl8 rm" data-click="leaveGuild()">${role === "leader" ? "Delete this guild island" : "Leave this guild island"}</button>`}`;
 }
 

@@ -86,10 +86,12 @@ export function LegalPage() {
                   A guild island: its chests, sets of gear and regears, and from the chest logs its officers paste who put in or
                   took out what and when (the in-game name, the newest 600 lines). Everyone on that guild island sees this.
                   A regear says when, where and to whom your character died, both sides' item power, what you wore and its value,
-                  the killer's weapon (from Albion's public killboard) and what you wrote; a declined one the reason. Officers can
+                  the killer's weapon (from Albion's public killboard) and what you wrote, the officer's comment, what you get
+                  and who marked it as picked up. These details of your regear only you and the officers see. Officers can
                   also give regears for a whole fight, to players of the guild who did not ask. If the guild has a Discord channel, it is
                   posted there too. Finished ones are removed after 30 days, and leaving the guild island removes your open
-                  requests. If officers connect the guild, its members, activity and fights are shown from Albion's killboard. Deleting the guild island removes all of it on this site.
+                  requests. The list of what the guild needs shows everyone there who ordered something, who crafts or buys it, and who
+                  brought what (the newest 300 entries). If officers connect the guild, its members, activity and fights are shown from Albion's killboard. Deleting the guild island removes all of it on this site.
                 </li>
               </>
             ) : null}

@@ -11,7 +11,7 @@ import { CITY_NAMES } from "./islandData.js";
 import { cleanGuildDoc, publicPlan } from "./islandPlan.js";
 import { isRegionId } from "./regions.js";
 import { changeGuild, deathsOf, doRegear, fightOf, isLead, killOf, tellSaved } from "./regearDo.js";
-import { Refused, forgetMember, freshDoc, need, readKill } from "./regears.js";
+import { Refused, forgetMember, freshDoc, inChest, isMine, need, readKill } from "./regears.js";
 
 const LOOKS = new Set(["private", "guild", "public"]);
 const RANKING_MAX = 100;
@@ -37,6 +37,14 @@ const looksOf = (deps, userIds, region) => Promise.resolve(deps.looksOf?.(userId
 /** An answer's part with somebody's avatar, when it is known. */
 const lookPart = (looks, userId) => (looks.has(userId) ? { look: looks.get(userId) } : {});
 
+/** A member gets their own regears whole; of the others' only what the chests and the list to craft and buy need. */
+function forMember(data, { user_id, name: called }) {
+  if (!data?.rg) return data;
+  const mine = (r) => isMine(r, { id: user_id, name: called });
+  const others = ({ id, w, u, r, p, h, j, at, ot, rt, st, by }) => ({ id, w, ...(u && { u }), r, p, ...(h && { h, j }), at, ...(ot && { ot }), ...(rt && { rt }), st, ...(by && { by }) });
+  const { ev: _, ...rest } = data;
+  return { ...rest, rg: data.rg.flatMap((r) => (mine(r) ? [r] : r.st === "ok" || inChest(r) ? [others(r)] : [])) };
+}
 /** The guild island as one member sees it. */
 async function guildAnswer(found, userId, deps) {
   if (!found) return { info: null, doc: null, v: 0 };
@@ -53,7 +61,7 @@ async function guildAnswer(found, userId, deps) {
       members: members.map((m) => ({ id: m.user_id, name: m.name, role: m.role, ...lookPart(looks, m.user_id) })).sort((a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name)),
       ...(isLead(role) && { code: guild.code })
     },
-    doc: guild.data,
+    doc: isLead(role) ? guild.data : forMember(guild.data, members.find((m) => m.user_id === userId)),
     v: guild.v
   };
 }

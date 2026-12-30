@@ -1,6 +1,6 @@
 // A made-up guild island to look at before starting one, and to try everything on: a big guild the evening after a
 // lost fight. It lives only while one is on it. Everything is worked out from numbers, so it always looks the same.
-import { fillRegears, freshDoc } from "../../../../api/_lib/regears.js";
+import { fillRegears, freshDoc, setPieces } from "../../../../api/_lib/regears.js";
 
 const HOUR = 3600e3;
 const DAY = 24 * HOUR;
@@ -24,6 +24,9 @@ const BUILDS = [
   { MainHand: [T8("Hallowfall"), 1900e3], OffHand: [T8("Torch"), 170e3], Head: [T8("Cleric Cowl"), 260e3], Armor: [T8("Cleric Robe"), 480e3], Shoes: [T8("Scholar Sandals"), 210e3] }
 ];
 const MORE = { Cape: [T8("Cape"), 160e3], Bag: [T8("Bag"), 240e3], Mount: [T8("Riding Horse"), 130e3] };
+/** Silver of one, how many the example's guild gives. */
+const DRINKS = [["Major Healing Potion", 5200], ["Major Resistance Potion", 4100], ["Major Energy Potion", 3900]];
+const FOOD = [["Beef Stew", 21e3], ["Pork Omelette", 17e3], ["Beef Sandwich", 19e3]];
 const ENCHANTED = [1, 1.7, 3.1, 6.4];
 const BETTER = [1, 1, 1.06, 1.15, 1.45, 3.2];
 /** What somebody wears: { ip, p }. */
@@ -34,6 +37,16 @@ function wear(seed, build = Math.floor(dice(seed) * BUILDS.length)) {
     return { k: `${name}|${e}`, s, q, v: Math.round(silver * ENCHANTED[e] * BETTER[q]) };
   });
   const worn = p.filter((x) => !["Mount", "Bag"].includes(x.s));
+  // some drank and ate all of it before they died
+  const pack = (s, list, n) => {
+    const roll = dice(seed * 23 + n);
+    if (roll > 0.8) return;
+    const [name, silver] = list[Math.floor(roll * 10) % list.length];
+    const e = Math.floor(roll * 40) % 2;
+    p.push({ k: `${name}|${e}`, s, q: 1, n, v: Math.round(silver * (e ? 1.8 : 1) * n) });
+  };
+  pack("Potion", DRINKS, 10);
+  pack("Food", FOOD, 5);
   const mean = (of) => worn.reduce((n, x) => n + of(x), 0) / worn.length;
   return { p, ip: Math.round(1185 + mean((x) => +x.k.split("|")[1]) * 98 + mean((x) => x.q) * 17 + dice(seed * 7) * 40) };
 }
@@ -114,8 +127,8 @@ export function exampleRoster() {
 export function exampleGuild(city) {
   const doc = freshDoc();
   const now = Date.now();
-  const [tank, healer, dps] = doc.sets.map((s) => s.items);
-  const stock = (list, n) => Object.fromEntries(list.map((k, i) => [k, n + ((i * 2) % 3)]));
+  const [tank, healer, dps] = doc.sets;
+  const stock = ({ items, c }, n) => Object.fromEntries(items.map((k, i) => [k, (n + ((i * 2) % 3)) * (c[k] ?? 1)]));
   const slots = { Bag: true, Mount: true };
   let id = 1;
   const add = (w, x, hours, more) => {
@@ -139,8 +152,13 @@ export function exampleGuild(city) {
   ["Ragnild", "Perrin", "Ulfric"].forEach((w, i) => add(w, death(-151 - i, w, 49, 9003), 48, { ...ok(47), pl: "Fight against Example Raiders", st: "open", h: "farm0", j: 0, rt: now - (30 + i * 9) * HOUR }));
   NAMES.slice(0, 18).forEach((w, i) => add(w, death(-161 - i, w, 100 + i * 7, i % 2 ? 9005 : 0), 99 + i * 7, { ...ok(98 + i * 7), pl: i % 2 ? "Fight against Example Raiders" : "Mists", st: "taken", tk: now - (80 + i * 7) * HOUR }));
   add("Quenby", death(-191, "Quenby", 60, 0, 3), 59, { st: "no", ab: "Hilda", au: "Hilda", ot: now - 58 * HOUR, pl: "Yellow zone", why: "Not a guild fight" });
+  // the player's own: one of each kind
+  add("You", death(-201, "You", 30, 9002, 4), 29, { ...ok(28), pl: "Fight against Night Example", say: "Well played. Next time bring food." });
+  add("You", death(-202, "You", 52, 9003, 0), 51, { ...ok(50), pl: "Fight against Example Raiders", st: "open", h: "farm0", j: 0, rt: now - 3 * HOUR });
+  Object.assign(doc.rg.at(-1), { r: "Tank", gs: true, p: setPieces(tank), say: "Wrong helmet for our group. You get the full set instead." });
+  add("You", death(-203, "You", 75, 0, 3), 74, { st: "no", ab: "Hilda", au: "Hilda", ot: now - 73 * HOUR, pl: "Mists", why: "Only guild fights are replaced. Come along on Friday!" });
   // half of what is missing for the approved ones lies in the chests
-  const kept = Object.fromEntries(doc.rg.filter((r) => r.st === "ok").flatMap((r, n) => r.p.filter((p, i) => !p.x && (n === 0 || n === 2 || (n + i) % 3 > 0)).map((p) => [p.k, 1])));
+  const kept = Object.fromEntries(doc.rg.filter((r) => r.st === "ok").flatMap((r, n) => r.p.filter((p, i) => !p.x && (n === 0 || n === 2 || (n + i) % 3 > 0)).map((p) => [p.k, p.n ?? 1])));
   doc.st = {
     bank: { chests: [chest("Loot", { "Elder's Bag|1": 3, "Elder's Cape|0": 6, "Rune|0": 420 })] },
     farm0: { chests: [chest("Pick up here", stock(tank, 2)), chest("Healer", stock(healer, 3)), chest("DPS", stock(dps, 9))] },
@@ -148,10 +166,20 @@ export function exampleGuild(city) {
     farm2: { chests: [chest("Plate", { "Elder's Guardian Armor|1": 4, "Elder's Soldier Helmet|1": 5, ...kept }), chest("Cloth", { "Elder's Scholar Sandals|0": 8 })] },
     farm3: { chests: [chest("Bars and planks", { "Runite Steel Bar|0": 900, "Pine Planks|0": 1200 }), chest("Leather and cloth", { "Hardened Leather|0": 640, "Ornate Cloth|0": 780 })] }
   };
-  doc.od = [{ id: id++, k: "Elder's Bag|1", n: 5, at: now }, { id: id++, k: "Elder's Cleric Robe|1", n: 3, c: "Osric", cu: "Osric", at: now }];
+  doc.od = [
+    { id: id++, k: "Elder's Bag|1", n: 5, no: "For the new members", by: "Hilda", at: now },
+    { id: id++, k: "Elder's Cleric Robe|1", n: 3, c: "Osric", cu: "Osric", at: now },
+    { id: id++, k: "Major Healing Potion|1", n: 50, up: true, no: "Before Friday's fight", by: "Hilda", at: now },
+    { id: id++, k: "Master's Soldier Helmet|1", n: 12, f: "bm", by: "Brann", at: now },
+    { id: id++, k: "Expert's Bag|0", n: 20, f: "bm", by: "Brann", at: now },
+    { id: id++, k: "Expert's Bag|0", n: 10, f: "bm", by: "Brann", c: "Katla", cu: "Katla", at: now },
+    { id: id++, k: "Elder's Hunter Jacket|0", n: 2, c: "You", cu: "You", at: now }
+  ];
+  doc.wy = { "Elder's Bag|1": 1, "Major Healing Potion|1": 1 };
+  doc.dn = [["Katla", "Expert's Bag|0", 25, "bm"], ["Osric", "Elder's Cleric Robe|1", 4], ["Jorund", "Elder's Great Holy Staff|0", 2], ["Katla", "Major Energy Potion|0", 60], ["Thora", "Elder's Cape|0", 9, "", true]].map(([w, k, n, f, b], i) => ({ k, n, w, u: w, ...(b && { b }), ...(f && { f }), at: now - (i + 1) * 30 * HOUR }));
   doc.id = id;
   doc.rc = { h: "farm0", j: 0 };
-  doc.ru = { ip: 1300, wk: 3 };
+  doc.ru = { ip: 1300, wk: 3, pk: "Major Healing Potion|0", fk: "Beef Stew|0" };
   doc.g = { id: "example-guild", n: "Example guild", s: "example" };
   fillRegears(doc);
   const looks = { Hilda: { a: "AVATAR_WOLF_01", r: "RING1" }, Brann: { a: "AVATAR_BEAR_01" }, Mira: { a: "AVATAR_MORGANA_01" } };

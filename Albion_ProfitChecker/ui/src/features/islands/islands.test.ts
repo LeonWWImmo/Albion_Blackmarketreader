@@ -586,6 +586,33 @@ describe("the search of the bank", () => {
   });
 });
 
+describe("what is worth crafting for the Black Market", () => {
+  it("counts materials, what a station gives back, the artefact and the tax", async () => {
+    const { materialCost, worthCrafting, bestOf } = await load("./core/bmCraft.js");
+    const { names } = await load("./core/data.js");
+    Object.assign(names, { T4_BAG: "Adept's Bag", T5_BAG: "Expert's Bag" });
+    const recipes = new Map<string, any>([
+      ["T4_BAG", { mats: [["T4_CLOTH", 10]] }],
+      ["T5_BAG", { mats: [["T4_CLOTH", 10], ["T5_ARTEFACT_BAG", 1]] }],
+      ["T6_POTION_HEAL", { mats: [["T4_CLOTH", 10]], out: 5 }],
+      ["T5_HEAD_CLOTH_ROYAL", { mats: [["T4_CLOTH", 1]] }],
+      ["T7_BAG", { mats: [["T7_CLOTH", 8]] }]
+    ]);
+    const prices = new Map([["T4_CLOTH", 100], ["T5_ARTEFACT_BAG", 500]]);
+    expect(materialCost({ prices, recipes }, "T4_BAG")).toBeCloseTo(848);
+    expect(materialCost({ prices, recipes }, "T5_BAG")).toBeCloseTo(1348); // the artefact does not come back
+    expect(materialCost({ prices, recipes }, "T6_POTION_HEAL")).toBeCloseTo(169.6);
+    // royal gear needs sigils our recipes do not know; a missing price is not free
+    expect(materialCost({ prices, recipes }, "T5_HEAD_CLOTH_ROYAL")).toBeNull();
+    expect(materialCost({ prices, recipes }, "T7_BAG")).toBeNull();
+    const table = worthCrafting({ market: [["T4_BAG", 2000, 50], ["T5_BAG", 2000, 4], ["T5_HEAD_CLOTH_ROYAL", 9e5, 24], ["T7_BAG", 9e5, 24], ["T4_UNKNOWN", 5, 5]], prices, recipes, tax: 0.04 });
+    expect(table.get("T4_BAG").gain).toBeCloseTo(1072);
+    expect(table.has("T4_UNKNOWN")).toBe(false);
+    // 50 a day count as 20, so nobody floods the market
+    expect(bestOf(table).map((x: any) => [x.key, Math.round(x.day)])).toEqual([["Adept's Bag|0", 21440], ["Expert's Bag|0", 2288]]);
+  });
+});
+
 describe("the guild hall", () => {
   it("writes down the lines of a log, the same ones together, the newest first", () => {
     const doc: any = {};

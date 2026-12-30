@@ -6,7 +6,7 @@ import { doRegear, guild } from "../core/guild.js";
 import { EXAMPLE_DEATHS } from "../core/guildExample.js";
 import { loadNames } from "../core/items.js";
 import { itemOf, matchNames } from "../core/market.js";
-import { pic as itemPic, nameOf, qualityOf } from "./hallKit.js";
+import { pic as itemPic, nameOf, qualityOf, slotName } from "./hallKit.js";
 import { ui } from "../core/state.js";
 import { SLOTS_FIRST, isLive, keyName } from "../../../../api/_lib/regears.js";
 import { q, register } from "./actions.js";
@@ -123,7 +123,7 @@ async function send() {
   form.busy = true;
   draw();
   try {
-    if (guild.info.example) await doRegear("ask", { pl, no, ...(death ? { d: death.d, p: death.p } : { p: items.map((k) => ({ k })) }) });
+    if (guild.info.example) await doRegear("ask", { pl, no, ...(death ? { d: death.d, p: death.p } : { p: items.map((k) => ({ k, ...(slotName(k) && { s: slotName(k) }) })) }) });
     else await doRegear("ask", { pl, no, ...(death ? { event: pick } : { items }) });
   } catch (error) {
     Object.assign(form, { busy: false, msg: error.message });

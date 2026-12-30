@@ -1,7 +1,7 @@
 // What the server makes of the plans players send to /api/islands: the part others may see and
 // the guild's shared plan cut down to what the tool writes. Pure functions.
 import { ANIMALS, CITY_NAMES, LAB, PLOTS, SEEDS, STATIONS } from "./islandData.js";
-import { EVENTS_MAX, LABEL_MAX, ORDERS_MAX, REGEARS_MAX, SLOT_NAMES, fillRegears, isLive } from "./regears.js";
+import { COUNT_MAX, DONE_MAX, EVENTS_MAX, LABEL_MAX, ORDERS_MAX, REGEARS_MAX, SLOT_NAMES, fillRegears, isLive } from "./regears.js";
 
 const FARM_SPOTS = PLOTS.farm.at(-1);
 const SMALL_SPOTS = PLOTS.small.at(-1);
@@ -58,6 +58,7 @@ const SETS_MAX = 30;
 const PLACE = /^(bank|farm\d{1,2})$/;
 export const ITEM_KEY = /^[^|<>\n]{1,80}\|[0-4]$/;
 const GUILD_MOVES_MAX = 600;
+const SIDES_MAX = 300;
 const REGEAR_STATES = new Set(["asked", "ok", "no", "open", "taken", "wrong"]);
 const isSlot = (s) => Object.hasOwn(SLOT_NAMES, s ?? "");
 const ACCOUNT = /^[\w-]{1,40}$/;
@@ -74,7 +75,9 @@ function cleanChest(c) {
 }
 const at = (o) => (PLACE.test(o?.h) ? { h: o.h, j: whole(o.j, 0, CHESTS_MAX) } : {});
 /** Who crafts it. */
-const crafter = (o) => (text(o.c, 24) ? { ...words("c", o.c, 24), ...account("cu", o.cu) } : {});
+const crafter = (o) => (text(o.c, 24) ? { ...words("c", o.c, 24), ...account("cu", o.cu), ...(o.cb && { cb: true }) } : {});
+/** How many of it, when it is more than one. */
+const more = (n) => (whole(n, 0, COUNT_MAX) > 1 ? { n: whole(n, 0, COUNT_MAX) } : {});
 /** A number that is only kept when it says something. */
 const some = (key, x, max) => (whole(x, 0, max) ? { [key]: whole(x, 0, max) } : {});
 const cleanDeath = (d) =>
@@ -83,7 +86,7 @@ const cleanDeath = (d) =>
     : null;
 function cleanRegear(r) {
   if (!isObject(r) || !text(r.w, 24)) return null;
-  const pieces = list(r.p).slice(0, 14).filter((p) => ITEM_KEY.test(p?.k)).map((p) => ({ k: p.k, ...(isSlot(p.s) && { s: p.s }), ...some("q", p.q, 5), ...some("v", p.v, 1e12), ...(p.x && { x: true }), ...at(p), ...words("y", p.y, 24), ...crafter(p) }));
+  const pieces = list(r.p).slice(0, 14).filter((p) => ITEM_KEY.test(p?.k)).map((p) => ({ k: p.k, ...(isSlot(p.s) && { s: p.s }), ...some("q", p.q, 5), ...some("v", p.v, 1e12), ...more(p.n), ...(p.x && { x: true }), ...at(p), ...words("y", p.y, 24), ...crafter(p) }));
   const d = cleanDeath(r.d);
   return {
     id: whole(r.id, 1, 1e9),
@@ -103,6 +106,9 @@ function cleanRegear(r) {
     ...words("ab", r.ab, 24),
     ...account("au", r.au),
     ...words("why", r.why, 200),
+    ...words("say", r.say, 200),
+    ...words("tb", r.tb, 24),
+    ...(r.gs && { gs: true }),
     ...time("ot", r.ot),
     ...time("rt", r.rt),
     ...time("rm", r.rm),
@@ -110,7 +116,14 @@ function cleanRegear(r) {
   };
 }
 
-const cleanOrder = (o) => (ITEM_KEY.test(o?.k) && whole(o.n, 0, 999) ? { id: whole(o.id, 1, 1e9), k: o.k, n: whole(o.n, 1, 999), at: whole(o.at, 0, 1e13), ...crafter(o) } : null);
+const cleanOrder = (o) => (ITEM_KEY.test(o?.k) && whole(o.n, 0, 999) ? { id: whole(o.id, 1, 1e9), k: o.k, n: whole(o.n, 1, COUNT_MAX), at: whole(o.at, 0, 1e13), ...(o.f === "bm" && { f: "bm" }), ...words("no", o.no, 60), ...(o.up && { up: true }), ...words("by", o.by, 24), ...crafter(o) } : null);
+/** One line of who crafted or bought what. */
+const cleanDone = (d) => (ITEM_KEY.test(d?.k) && text(d.w, 24) && whole(d.n, 0, COUNT_MAX) ? { k: d.k, n: whole(d.n, 1, COUNT_MAX), w: text(d.w, 24), ...account("u", d.u), ...(d.b && { b: true }), ...(d.f === "bm" && { f: "bm" }), at: whole(d.at, 0, 1e13) } : null);
+function cleanSet(s) {
+  const items = list(s.items).filter((k) => ITEM_KEY.test(k)).slice(0, 12);
+  const c = Object.fromEntries(items.map((k) => [k, whole(isObject(s.c) ? s.c[k] : 0, 0, COUNT_MAX)]).filter(([k, n]) => n > 1 && safeKey(k)));
+  return { n: text(s.n, 20), items, ...(Object.keys(c).length && { c }) };
+}
 
 /** One line of who put in or took out what, from a chest log. */
 const cleanMove = (m) => (text(m?.w, 24) && ITEM_KEY.test(m.k) && PLACE.test(m.h) && whole(m.n, -1e7, 1e7) ? { at: whole(m.at, 0, 1e13), w: text(m.w, 24), k: m.k, n: whole(m.n, -1e7, 1e7), h: m.h, b: text(m.b, 24) || "Chest" } : null);
@@ -130,15 +143,19 @@ export function cleanGuildDoc(doc) {
   const od = list(doc.od).slice(0, ORDERS_MAX).map(cleanOrder).filter(Boolean);
   const ev = list(doc.ev).filter((e) => Number.isSafeInteger(e) && e > 0).slice(-EVENTS_MAX);
   const rc = at(doc.rc);
-  const ru = { ...some("ip", doc.ru?.ip, 3000), ...some("wk", doc.ru?.wk, 99) };
+  const ru = { ...some("ip", doc.ru?.ip, 3000), ...some("wk", doc.ru?.wk, 99), ...some("po", doc.ru?.po, 99), ...some("fo", doc.ru?.fo, 99), ...(ITEM_KEY.test(doc.ru?.pk) && { pk: doc.ru.pk }), ...(ITEM_KEY.test(doc.ru?.fk) && { fk: doc.ru.fk }), ...(doc.ru?.cr && { cr: 1 }), ...(doc.ru?.oa && { oa: 1 }) };
+  const wy = Object.fromEntries(Object.entries(isObject(doc.wy) ? doc.wy : {}).filter(([k]) => ITEM_KEY.test(k) && safeKey(k)).slice(-SIDES_MAX).map(([k, on]) => [k, on ? 1 : 0]));
+  const dn = list(doc.dn).slice(0, DONE_MAX).map(cleanDone).filter(Boolean);
   const g = isObject(doc.g) && GUILD_ID.test(doc.g.id) && /^[a-z0-9-]{1,90}$/.test(doc.g.s) && text(doc.g.n, 40) ? { id: doc.g.id, n: text(doc.g.n, 40), s: doc.g.s } : null;
   const clean = {
     farm: list(doc.farm).slice(0, FARM_SPOTS).map((p) => (p?.type === "house" ? { type: "house", t: whole(p.t, 2, 8), lab: null, n: text(p.n, 24) || "House" } : null)),
     st,
     rg,
-    sets: list(doc.sets).slice(0, SETS_MAX).filter((s) => text(s?.n, 20)).map((s) => ({ n: text(s.n, 20), items: list(s.items).filter((k) => ITEM_KEY.test(k)).slice(0, 12) })),
+    sets: list(doc.sets).slice(0, SETS_MAX).filter((s) => text(s?.n, 20)).map(cleanSet),
     ...(mv.length && { mv }),
     ...(od.length && { od }),
+    ...(Object.keys(wy).length && { wy }),
+    ...(dn.length && { dn }),
     ...(ev.length && { ev }),
     ...(rc.h && { rc }),
     ...(Object.keys(ru).length && { ru }),
