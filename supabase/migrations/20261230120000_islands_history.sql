@@ -30,6 +30,8 @@ alter table public.island_days enable row level security;
 alter table public.island_fame_days enable row level security;
 revoke all on public.island_days from anon, authenticated;
 revoke all on public.island_fame_days from anon, authenticated;
+-- since 2026-10-30 Supabase does not give a new table's rights to the server by itself any more
+grant select, insert, update, delete on public.island_days, public.island_fame_days to service_role;
 
 -- Notes today's total and place of everybody in the ranking, and lets go of what is older than 400 days.
 create or replace function public.note_island_days() returns void
@@ -48,3 +50,4 @@ revoke execute on function public.note_island_days() from public, anon, authenti
 grant execute on function public.note_island_days() to service_role;
 
 commit;
+notify pgrst, 'reload schema';

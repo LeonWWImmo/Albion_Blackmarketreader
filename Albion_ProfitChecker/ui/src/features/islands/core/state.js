@@ -20,7 +20,7 @@ export const ST = {};
 export const ui = { view: null, visit: null, busy: false, covered: false, trial: false, region: "eu", root: null, bar: null, pickRegion: () => {} };
 
 /** The chest view: search text, tab, house, chest, new regear, message, collected stops. */
-export const cv = { q: "", tab: "chests", house: null, open: null, draft: null, msg: "", done: {} };
+export const cv = { q: "", tab: "chests", house: null, open: null, draft: null, msg: "", done: {}, from: null };
 
 const FRESH = {
   tab: "island",

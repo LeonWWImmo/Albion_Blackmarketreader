@@ -11,7 +11,7 @@ The user writes German; answer in German, short. Code, comments, commits and UI 
   comment `# user-approved-main`. Earlier approval does not carry over to a later push.
 - **Migrations:** the user runs them in the Supabase SQL editor. Write them in `supabase/migrations/`,
   tell the user the file, and do not ship code that needs them before they ran (the Vercel preview
-  uses the production database). Never ask for the service role key. The Supabase MCP is for
+  uses the production database). A new table needs its own `grant ... to service_role`: Supabase gives none by itself since 2026-10-30. Never ask for the service role key. The Supabase MCP is for
   read-only checks; ask before anything else.
 - **Test account:** only through the env vars `TEST_EMAIL` / `TEST_PASSWORD`, given inline to the
   command. Never write it into a file or a commit.

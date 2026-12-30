@@ -12,7 +12,7 @@ import { P, S, ST, chOf, chars, inGuild, save, setCh, storeOf as storeOwn, ui, w
 import { q, register } from "./actions.js";
 import { clearSel, redraw, switchCity } from "./app.js";
 import { addChest, canChange, chestForm, fillChestPrices } from "./chests.js";
-import { cvGo, openCv, places } from "./chestView.js";
+import { cameFrom, cvGo, openCv, places } from "./chestView.js";
 import { $, copyTxt, inf, later, more, runNumbers } from "./kit.js";
 import { DOWNLOAD, onReader, readerSays } from "./live.js";
 import { changeStill, closeStage, furnish, openStage } from "./stage.js";
@@ -473,9 +473,15 @@ register({
     $("#bank9 .bm9 input")?.select();
   },
   bankMap(key, j) {
+    const was = { ...view };
     closeBank();
     openCv();
     cvGo(key, j);
+    cameFrom("bank", () => {
+      openBank();
+      Object.assign(view, was);
+      draw();
+    });
   },
   bankFind(text) {
     look({ q: text, hit: 0 });

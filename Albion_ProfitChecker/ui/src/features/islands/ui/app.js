@@ -2,7 +2,7 @@
 import { S, TIMERS, cv, flushSave, inGuild, is3dOn, save, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { escapeBank, renderBank } from "./bank.js";
-import { closeCv, cvBack, cvBody, cvGo, cvHead, cvMap, openCv } from "./chestView.js";
+import { closeCv, cvBack, cvBody, cvFrom, cvGo, cvHead, cvMap, openCv } from "./chestView.js";
 import { esc } from "../core/format.js";
 import { $, $$, closeDr, closePop, later, pop8, swRow, toast } from "./kit.js";
 import { islandHTML, merchantHTML, spotHTML } from "./panel.js";
@@ -242,6 +242,7 @@ function escapeChests(typing, field) {
     cv.draft = null;
     renderIns();
   } else if (cv.open || cv.house) cvBack();
+  else if (cv.from) cvFrom();
   else closeCv();
 }
 

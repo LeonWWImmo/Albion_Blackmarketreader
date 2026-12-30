@@ -9,7 +9,7 @@ import { loadNames } from "../core/items.js";
 import { inGuild, ui } from "../core/state.js";
 import { q, register } from "./actions.js";
 import { avatarHTML } from "./avatar.js";
-import { openCv } from "./chestView.js";
+import { cameFrom, openCv } from "./chestView.js";
 import { fillChestPrices } from "./chests.js";
 import { boardBack, boardHTML, boardKey, boardKeys, dayText, resetBoard, showPlayer, waiting } from "./regearBoard.js";
 import { craftBack, craftHTML, craftKeys, needs, resetCraft } from "./guildCraft.js";
@@ -159,11 +159,14 @@ function lookOn() {
     if (mine === looking) lookOn();
   }, LOOK_MS);
 }
-export function openGuildHall(tab = "regears") {
+/** `keep`: as it was left, for the way back from the chests. */
+export function openGuildHall(tab = "regears", keep = false) {
   if (!inGuild()) return;
-  Object.assign(view, structuredClone(FRESH), { tab });
-  resetBoard();
-  resetCraft();
+  if (!keep) {
+    Object.assign(view, structuredClone(FRESH), { tab });
+    resetBoard();
+    resetCraft();
+  }
   if (!$("#guild9")) {
     const el = openStage("guild9", "Guild hall", { full: true });
     if (!entered) {
@@ -192,11 +195,17 @@ export const leaveGuildHall = () => (view.tab === "regears" && canEdit() && boar
 /** A key pressed while the hall is open and nobody types; true when it did something. */
 export const hallKey = (e) => !!$("#guild9") && view.tab === "regears" && canEdit() && boardKey(e);
 
-/** Over to the chests on the island with something open there. */
+/** Over to the chests on the island with something open there; from there it goes back to the same place in the hall. */
 function away(then) {
+  const top = $("#guild9")?.scrollTop ?? 0;
   closeGuildHall();
   openCv();
   then();
+  cameFrom("guild hall", () => {
+    openGuildHall(view.tab, true);
+    const el = $("#guild9");
+    if (el) el.scrollTop = top;
+  });
 }
 async function lookForGuilds(text) {
   view.gq = text;

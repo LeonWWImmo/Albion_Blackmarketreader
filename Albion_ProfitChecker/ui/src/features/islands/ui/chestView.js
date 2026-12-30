@@ -35,6 +35,7 @@ function enterCv(house) {
   clearSel();
   S.cv = true;
   forget();
+  cv.from = null;
   cv.tab = "chests";
   cv.house = house;
   ui.root.classList.add("cv");
@@ -59,6 +60,7 @@ export function leaveCv() {
   if (!S.cv) return;
   S.cv = false;
   forget();
+  cv.from = null;
   ui.root.classList.remove("cv");
   ui.view?.cvOff();
 }
@@ -87,7 +89,22 @@ export function cvGo(key, j = null, item = null, regear = null) {
   $("#ins").scrollTop = 0;
   void lookAt(key);
 }
+/** Another page brought the player here: `go` opens it again. The header and the arrow at the chest it showed lead back there. */
+export function cameFrom(name, go) {
+  if (!S.cv) return;
+  cv.from = { name, go, at: spotNow() };
+  redrawIns();
+}
+const spotNow = () => (cv.open ? `${cv.open.key} ${cv.open.j}` : "");
+const atStart = () => !!cv.from?.at && cv.from.at === spotNow();
+export function cvFrom() {
+  const { from } = cv;
+  closeCv();
+  from?.go();
+}
+
 export function cvBack() {
+  if (atStart()) return cvFrom();
   const house = places().find((h) => h.key === cv.house);
   const stay = cv.open && cv.tab === "chests" && house?.chests.length > 1;
   cv.open = null;
@@ -136,7 +153,7 @@ export function cvHead() {
   const sides = guild.info
     ? `<div class="seg fill"><button class="${g ? "" : "on"}" data-click="cvSide(false)">${g ? "My islands" : S.city}</button><button class="${g ? "on" : ""}" data-click="cvSide(true)">${esc(guild.info.name)}</button></div>`
     : "";
-  return `<div class="top8"><span class="city8">Chests</span><button class="tl8" data-click="closeCv()">Back to the island</button></div>${sides}
+  return `<div class="top8">${cv.from ? `<button class="tl8 bk12" data-click="cvFrom()"><span class="ms">arrow_back</span>Back to the ${cv.from.name}</button>` : '<span class="city8">Chests</span>'}<button class="tl8" data-click="closeCv()">${cv.from ? "To the island" : "Back to the island"}</button></div>${sides}
   <label class="sr10"><span class="ms">search</span><input id="cvQ" type="search" autocomplete="off" spellcheck="false" placeholder="${g ? "Item, chest or player" : "Item or chest"}" aria-label="Search the chests" value="${esc(cv.q)}" data-input="cvType(this.value)" data-enter="cvFirst()"><kbd>/</kbd></label>`;
 }
 
@@ -210,7 +227,7 @@ function chestHTML(h, c) {
   const log = edit
     ? `<div class="lgp"><textarea id="gLogIn" class="login" aria-label="Chest log" placeholder="In game: open the chest, Log, Copy. Then paste here."></textarea><button class="btn wide" data-click="cvLog(${at})">Add the chest log</button><div class="sub8">${cv.msg || (inGuild() ? "Fills the chest, and shows who picked up a regear or took one that was not theirs." : "Fills the chest. The same lines pasted twice count once.")}</div></div>`
     : "";
-  return `<div class="hd8"><button class="ib" data-click="cvBack()" title="Back"><span class="ms">arrow_back</span></button><div class="cn9">${name}<small>${h.n}, chest ${c.j + 1} of ${h.chests.length}</small></div></div><div class="big8"><b>${fmt(c.v)}</b><span>in this chest</span></div>${regears.map(rgCard).join("")}
+  return `<div class="hd8"><button class="ib" data-click="cvBack()" title="${atStart() ? `Back to the ${cv.from.name}` : "Back"}"><span class="ms">arrow_back</span></button><div class="cn9">${name}<small>${h.n}, chest ${c.j + 1} of ${h.chests.length}</small></div></div><div class="big8"><b>${fmt(c.v)}</b><span>in this chest</span></div>${regears.map(rgCard).join("")}
   ${items.length ? `<div class="lst">${inside.join("")}</div>` : regears.length ? "" : '<div class="sub8">Nothing in here yet.</div>'}${inGuild() && canEdit() ? `<button class="btn wide" data-click="cvNew('',${at})">Put a regear in here</button>` : ""}${log}${edit ? `<button class="tl8" data-click="openChest(${at})">Prices and more</button>` : ""}`;
 }
 
@@ -439,6 +456,7 @@ register({
   closeCv,
   cvGo,
   cvBack,
+  cvFrom,
   cvSide,
   cvType,
   cvFirst,

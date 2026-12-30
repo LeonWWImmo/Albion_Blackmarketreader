@@ -8,7 +8,7 @@ import { chestAt } from "../core/places.js";
 import { S, cv, inGuild, ui } from "../core/state.js";
 import { q, register } from "./actions.js";
 import { redrawIns, renderIns } from "./app.js";
-import { cvGo, places, toGuild } from "./chestView.js";
+import { cvGo, openCv, places, toGuild } from "./chestView.js";
 import { fillChestPrices } from "./chests.js";
 import { sayReady } from "./hallKit.js";
 import { $, copyTxt, more, secI, toast } from "./kit.js";
@@ -46,7 +46,7 @@ export function rgCard(r) {
   const pieces = given(r).map((p) => `<span class="${isThere(p) ? "" : "no"}" title="${esc(nameOf(p.k))}${isThere(p) ? "" : ", not in any chest"}"><img src="${icon(itemOf(p.k).img, 64)}" alt="${esc(nameOf(p.k))}"></span>`).join("");
   const lead = canEdit();
   const own = isMine(r, me());
-  return `<div class="rg10"><div class="hd"><b>${esc(r.w)}'s regear</b><small class="${r.st === "wrong" ? "wrn" : ""}">${r.st === "wrong" ? `Taken by ${esc(r.by)}` : `${esc(r.r)}, ${ago(r.at)}`}</small></div><div class="pcs">${pieces}</div>${
+  return `<div class="rg10"><div class="hd"><b>${own ? "Your" : `${esc(r.w)}'s`} regear</b><small class="${r.st === "wrong" ? "wrn" : ""}">${r.st === "wrong" ? `Taken by ${esc(r.by)}` : `${esc(r.r)}, ${ago(r.at)}`}</small></div><div class="pcs">${pieces}</div>${
     gone.length ? `<small class="wrn">Missing: ${gone.map((p) => esc(pieceName(p))).join(", ")}, ${fmt(sum(gone))} to buy</small>` : ""
   }<div class="ac">${lead && r.st === "open" ? `<button class="btn primary" data-click="hallDo('ping',${r.id})">Ping ${esc(r.w)}</button><button class="btn" data-click="copyRegear(${r.id},this)">Copy message</button>` : ""}${own || lead ? `<button class="btn ${own ? "primary" : ""}" data-click="setTaken(${r.id},true)">${own ? "I have it" : "They have it"}</button>` : ""}${lead ? `<button class="tl8 rm" data-click="cutRegear(${r.id})">Put back</button>` : ""}</div></div>`;
 }
@@ -173,6 +173,8 @@ export function rgGo(id) {
   const r = guild.doc?.rg.find((x) => x.id === id);
   if (!r) return toast("This regear is not on the list any more.");
   if (!inGuild()) return toGuild(() => rgGo(id));
+  if (!S.cv) openCv();
+  if (!S.cv) return;
   cv.tab = "regear";
   if (whereOf(r)) cvGo(r.h, r.j, null, r.id);
   else renderIns();

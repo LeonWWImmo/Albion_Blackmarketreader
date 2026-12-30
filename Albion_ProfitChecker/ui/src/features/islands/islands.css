@@ -9672,3 +9672,20 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
+
+/* the way back from the chests to the page that led there */
+#islands .top8 .bk12 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+#islands .top8 .bk12 .ms {
+  color: inherit;
+}
+#islands .top8 .bk12:hover {
+  text-decoration: underline;
+}

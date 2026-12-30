@@ -16,5 +16,8 @@ create table if not exists public.discord_links (
 
 alter table public.discord_links enable row level security;
 revoke all on public.discord_links from anon, authenticated;
+-- since 2026-10-30 Supabase does not give a new table's rights to the server by itself any more
+grant select, insert, update, delete on public.discord_links to service_role;
 
 commit;
+notify pgrst, 'reload schema';
