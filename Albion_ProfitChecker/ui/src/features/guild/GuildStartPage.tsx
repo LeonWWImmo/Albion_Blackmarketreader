@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import type { Region } from "@shared/types";
 import { REGIONS, regionName } from "@shared/region/regions";
 import { useSeo } from "../../shared/seo/useSeo";
+import { Banner } from "./Banner";
 import { shortPrice } from "../price-checker/ui/format";
 import { fetchTopGuilds, guildPath, normalizeQuery, searchGuilds, type GuildHit, type TopGuild, type TopRange } from "./api";
 import { loadOnce, peek } from "./core/cache";
@@ -356,6 +357,9 @@ function GuildSearch({ region, setRegion }: { region: Region; setRegion: (next: 
   );
 }
 
+/** This many of the top guilds fly a banner, the others follow as a list. */
+const BANNERS = 5;
+
 /** The guilds with the most kill fame this week or month: one click opens their page. */
 function TopGuilds({ region, setRegion }: { region: Region; setRegion: (next: Region) => void }) {
   const [range, setRange] = useState<TopRange>("week");
@@ -393,8 +397,27 @@ function TopGuilds({ region, setRegion }: { region: Region; setRegion: (next: Re
         </div>
       </div>
       {guilds?.length ? (
-        <ol className="gd-card gd-top">
-          {guilds.map((g, i) => (
+        <>
+        <ol className="bn-row">
+          {guilds.slice(0, BANNERS).map((g, i) => (
+            <li key={g.id}>
+              <Link
+                to={guildPath({ region, slug: g.slug })}
+                state={{ id: g.id }}
+                aria-label={`${i + 1}. ${g.name}`}
+                onPointerEnter={() => hover.start(g.slug, g.id)}
+                onPointerLeave={hover.end}
+                onFocus={() => prefetchGuild(region, g.slug, g.id)}
+                onTouchStart={() => prefetchGuild(region, g.slug, g.id)}
+              >
+                <Banner guild={g} rank={i + 1} />
+              </Link>
+            </li>
+          ))}
+        </ol>
+        {guilds.length > BANNERS ? (
+        <ol className="gd-card gd-top" start={BANNERS + 1}>
+          {guilds.slice(BANNERS).map((g, i) => (
             <li key={g.id}>
               <Link
                 className="gd-top-row"
@@ -405,7 +428,7 @@ function TopGuilds({ region, setRegion }: { region: Region; setRegion: (next: Re
                 onFocus={() => prefetchGuild(region, g.slug, g.id)}
                 onTouchStart={() => prefetchGuild(region, g.slug, g.id)}
               >
-                <span className="gd-top-rank">{i + 1}</span>
+                <span className="gd-top-rank">{BANNERS + i + 1}</span>
                 <span className="gd-top-name">
                   <b className="gd-guild-name">{g.name}</b>
                   <small>
@@ -421,6 +444,8 @@ function TopGuilds({ region, setRegion }: { region: Region; setRegion: (next: Re
             </li>
           ))}
         </ol>
+        ) : null}
+        </>
       ) : error ? (
         <ErrorNote error={error} setRegion={setRegion} />
       ) : guilds ? (

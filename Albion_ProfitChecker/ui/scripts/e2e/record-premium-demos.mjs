@@ -223,7 +223,7 @@ const SCENES = {
   },
   async focus(p) {
     await p.goto(`${BASE}/focus-planner`, { waitUntil: "domcontentloaded" });
-    await p.locator(".fp-hero").first().waitFor({ timeout: 60000 });
+    await p.locator(".fh").first().waitFor({ timeout: 60000 });
     await tidy(p);
     await p.waitForTimeout(1500);
     return async () => {
@@ -234,7 +234,7 @@ const SCENES = {
       await focus.fill("");
       await focus.pressSequentially("30000", { delay: 160 });
       await p.waitForTimeout(900);
-      await ring(p, p.locator(".fp-hero").first(), 2600);
+      await ring(p, p.locator(".fh").first(), 2600);
       await caption(p, "Silver from today's focus", "Every craft ranked by silver per focus point");
       await p.waitForTimeout(2600);
       await bringUp(p, p.locator(".cc-results").first(), 80);
@@ -288,7 +288,7 @@ mkdirSync(TMP, { recursive: true });
 mkdirSync(PICS, { recursive: true });
 mkdirSync(CLIPS, { recursive: true });
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SCENES);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL });
 for (const key of keys) {
   try {
     await record(browser, key);

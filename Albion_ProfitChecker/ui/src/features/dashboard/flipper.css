@@ -5,17 +5,15 @@
    panel's ground, closed and open. The open city is on <body> too (DashboardPage): its hue lights the
    page's ground, which runs through under the closed side rail. */
 .fl,
-.fl-sheet,
-.fl-detail,
 .fl-market,
 .fl-filters {
-  --ink: #eef1f5;
-  --soft: #a3abb7;
-  --line: rgba(255, 255, 255, 0.09);
-  --ground: #0e1115;
-  --raise: rgba(255, 255, 255, 0.055);
+  --ink: var(--t-ink);
+  --soft: var(--t-soft);
+  --line: var(--t-line);
+  --ground: var(--t-pop);
+  --raise: color-mix(in srgb, var(--t-ink) 6.1%, transparent);
   color: var(--ink);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--t-font);
   font-variant-numeric: tabular-nums;
 }
 .fl,
@@ -30,12 +28,10 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  height: calc(100svh - 72px);
-  min-height: 560px;
+  min-height: calc(100svh - 72px);
   padding: 4px 24px 16px;
 }
 .fl button,
-.fl-detail button,
 .fl-market button,
 .fl-filters button {
   border: 0;
@@ -45,7 +41,6 @@
   cursor: pointer;
 }
 .fl :focus-visible,
-.fl-detail :focus-visible,
 .fl-filters :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -56,33 +51,6 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-/* ---------- the page's ground ---------- */
-.fl-glow {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-color: oklch(0.158 calc(0.018 * var(--city-c, 0)) var(--city-h, 240));
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s ease, background-color 0s 0.5s;
-}
-.fl-glow::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: oklch(0.5 calc(0.09 * var(--city-c, 0)) var(--city-h, 240));
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 8% 14%, rgba(0, 0, 0, 0.34), transparent 70%), radial-gradient(ellipse 60% 60% at 96% 92%, rgba(0, 0, 0, 0.2), transparent 70%);
-  mask-image: radial-gradient(ellipse 75% 65% at 8% 14%, rgba(0, 0, 0, 0.34), transparent 70%), radial-gradient(ellipse 60% 60% at 96% 92%, rgba(0, 0, 0, 0.2), transparent 70%);
-  transition: background-color 0s 0.5s;
-}
-[data-city] .fl-glow {
-  opacity: 1;
-  transition: opacity 0.5s ease, background-color 0.5s ease;
-}
-[data-city] .fl-glow::before {
-  transition: background-color 0.5s ease;
 }
 
 /* ---------- the bar ---------- */
@@ -106,7 +74,7 @@
   gap: 2px;
   height: 38px;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--raise);
 }
 .fl .fl-pick button,
@@ -122,20 +90,18 @@
 }
 /* the explanations: quiet until they are needed */
 .fl .itip > .itip-btn,
-.fl-detail .itip > .itip-btn,
 .fl-market .itip > .itip-btn,
 .fl-filters .itip > .itip-btn {
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  color: #aeb6c2;
-  font: italic 700 10px/1 Georgia, "Times New Roman", serif;
+  border: 1px solid var(--t-edge);
+  color: var(--t-soft);
+  font: italic 700 12px/1 Georgia, "Times New Roman", serif;
 }
 .fl .itip > .itip-btn:hover,
-.fl-detail .itip > .itip-btn:hover,
 .fl-market .itip > .itip-btn:hover,
 .fl-filters .itip > .itip-btn:hover {
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  border-color: var(--t-ink);
+  background: color-mix(in srgb, var(--t-ink) 11%, transparent);
+  color: var(--t-ink);
 }
 .fl-pick .itip {
   align-self: center;
@@ -155,8 +121,8 @@
 .fl .fl-pick button.is-on,
 .fl-filters .fl-pick button.is-on,
 .fl-market .fl-pick button.is-on {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--t-ink);
+  color: var(--t-on);
 }
 .fl-amount {
   display: flex;
@@ -164,7 +130,7 @@
   gap: 8px;
   height: 38px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--raise);
   color: var(--soft);
   font-size: 13px;
@@ -180,10 +146,10 @@
 }
 .fl-amount:hover,
 .fl-amount:focus-within {
-  background: rgba(255, 255, 255, 0.085);
+  background: color-mix(in srgb, var(--t-ink) 9.4%, transparent);
 }
 .fl-amount:focus-within {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 0 1px var(--t-edge);
 }
 .fl-amount input {
   width: 46px;
@@ -192,7 +158,7 @@
   border: 0;
   outline: 0;
   background: none;
-  color: #fff;
+  color: var(--t-ink);
   font: inherit;
   text-align: right;
 }
@@ -200,7 +166,7 @@
   outline: 0;
 }
 .fl-amount input::placeholder {
-  color: #7e8794;
+  color: var(--t-soft);
 }
 .fl-amount i {
   margin-left: -5px;
@@ -213,7 +179,7 @@
   font-size: 13px;
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-color: color-mix(in srgb, var(--t-ink) 30%, transparent);
   text-underline-offset: 4px;
 }
 .fl-filters .fl-reset:hover {
@@ -226,12 +192,14 @@
   box-sizing: border-box;
   min-height: 38px;
   padding: 3px 12px 3px 12px;
-  border-radius: 10px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--t-field);
   box-shadow: none;
 }
 .fl-bar .lv-title {
   flex-basis: auto;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -241,10 +209,11 @@
   padding: 2px;
   border: 0;
   border-radius: 8px;
+  background: none;
 }
 .fl .lv-seg button {
   padding: 3px 9px;
-  font-size: 12.5px;
+  font-size: 13px;
   border-radius: 6px;
   font-weight: 600;
 }
@@ -253,12 +222,6 @@
 }
 .fl-bar .lv-status {
   margin-left: 9px;
-}
-.fl-facts dd small {
-  margin-left: 8px;
-  color: var(--soft);
-  font-size: 12px;
-  font-weight: 400;
 }
 
 /* ---------- average profit ---------- */
@@ -272,7 +235,7 @@
   gap: 10px;
   height: 38px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 7px;
   color: var(--soft);
   font-size: 13px;
   font-weight: 500;
@@ -289,13 +252,13 @@
 .fl-average-btn path,
 .fl-chart-line {
   fill: none;
-  stroke: #d7dde5;
+  stroke: var(--t-ink);
   stroke-width: 1.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 .fl-average-btn strong {
-  color: #fff;
+  color: var(--t-ink);
   font-weight: 600;
 }
 .fl-pop {
@@ -305,9 +268,9 @@
   width: min(620px, calc(100vw - 112px));
   padding: 22px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #14181d;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+  border-radius: 8px;
+  background: var(--t-pop);
+  box-shadow: 0 24px 70px var(--t-shadow);
   animation: fl-in 0.16s ease-out;
 }
 .fl-market-head {
@@ -342,7 +305,7 @@
   stroke-width: 2;
 }
 .fl-chart-area {
-  fill: rgba(215, 221, 229, 0.08);
+  fill: color-mix(in srgb, var(--t-ink) 8%, transparent);
 }
 .fl-chart-at {
   position: absolute;
@@ -354,9 +317,9 @@
   content: "";
   position: absolute;
   inset: -5px;
-  border: 2px solid #14181d;
+  border: 2px solid var(--t-line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--t-ink);
 }
 .fl-chart-at span {
   position: absolute;
@@ -364,9 +327,9 @@
   left: 0;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #2a3037;
-  color: #c9d0d9;
-  font-size: 12.5px;
+  background: var(--t-panel);
+  color: var(--t-soft);
+  font-size: 13px;
   white-space: nowrap;
   transform: translateX(-50%);
 }
@@ -380,7 +343,7 @@
 }
 .fl-chart-at strong,
 .fl-chart-sum strong {
-  color: #fff;
+  color: var(--t-ink);
   font-weight: 600;
 }
 .fl-market .fl-chart-sum {
@@ -405,7 +368,7 @@
 }
 .fl-figures dt {
   color: var(--soft);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .fl-figures dd {
   margin: 5px 0 0;
@@ -422,161 +385,12 @@
   }
 }
 
-/* ---------- the board ---------- */
-.fl-board {
-  display: flex;
-  flex: 1;
-  box-sizing: border-box;
-  min-height: 0;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--ground);
-}
-.fl-city {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  container-type: inline-size;
-  background: var(--wash);
-  transition: flex-grow 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s;
-}
-.fl-city + .fl-city {
-  border-left: 1px solid var(--line);
-}
-.fl-city:first-child {
-  border-radius: 15px 0 0 15px;
-}
-.fl-city:last-child {
-  border-radius: 0 15px 15px 0;
-}
-.fl-city.is-open {
-  z-index: 1; /* its explanations lie over the neighbours */
-  display: flex;
-  flex-direction: column;
-  flex-grow: 7;
-  background: var(--lit);
-}
-.fl-board.is-flat .fl-city {
-  --tone: #fff;
-  border-radius: 15px;
-  background: var(--ground);
-}
-.fl-city:not(.is-open):hover {
-  background: var(--wash-up);
-}
-.fl-pot.is-loading > * {
-  visibility: hidden;
-}
-.fl-crest {
-  display: block;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  background: var(--tone);
-  -webkit-mask: var(--crest) center / contain no-repeat;
-  mask: var(--crest) center / contain no-repeat;
-}
-
 /* a closed city */
-.fl .fl-shut {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 26px 6px 24px;
-  overflow: hidden;
-  border-radius: inherit;
-  text-align: center;
-}
-.fl .fl-shut:focus-visible {
-  outline-offset: -4px;
-}
-.fl-shut b {
-  margin: 16px 0 12px;
-  font-size: clamp(11px, 11.6cqw, 15px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-.fl-pot {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  color: var(--soft);
-  font-size: 13px;
-}
-.fl-pot strong {
-  margin-top: 3px;
-  color: var(--tone);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
 .fl-pot-note {
-  font-size: 12px;
-}
-.fl-top {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  margin-top: auto;
-}
-.fl-top .fl-icon {
-  width: min(96px, 74cqw);
-  height: auto;
-  aspect-ratio: 1;
-}
-.fl-top strong {
-  margin-top: 10px;
-  font-size: clamp(12px, 13cqw, 17px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.fl-top small {
-  max-width: 100%;
-  margin-top: 3px;
-  overflow: hidden;
-  color: var(--soft);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* all six closed: room for more */
-@container (min-width: 150px) {
-  .fl .fl-shut {
-    padding: 34px 14px 30px;
-  }
-  .fl-shut .fl-crest {
-    width: 48px;
-    height: 48px;
-  }
-  .fl-shut b {
-    margin: 18px 0 14px;
-    font-size: 18px;
-    letter-spacing: -0.02em;
-  }
-  .fl-shut .fl-pot strong {
-    font-size: 24px;
-  }
-  .fl-top strong {
-    font-size: 19px;
-  }
-  .fl-top small {
-    font-size: 13px;
-  }
+  font-size: 13px;
 }
 
 /* the open city */
-.fl-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 24px 28px 20px;
-}
 .fl .fl-name-btn {
   display: flex;
   align-items: center;
@@ -585,328 +399,27 @@
   padding: 0;
   text-align: left;
 }
-.fl .fl-close {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-right: -8px;
-  border-radius: 9px;
-  color: var(--soft);
-}
-.fl .fl-close:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-.fl-close svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-.fl-head .fl-crest {
-  width: 46px;
-  height: 46px;
-}
-.fl-head h2 {
-  margin: 0;
-  font-size: clamp(26px, 5.4cqw, 40px);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-}
-.fl-head .fl-pot {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: baseline;
-  gap: 0 8px;
-  margin-left: auto;
-  text-align: right;
-}
-.fl-head .fl-pot > :first-child {
-  grid-column: 1 / -1;
-}
-.fl-head .fl-pot strong {
-  margin: 2px 0 0;
-  font-size: 26px;
-}
-.fl-head .fl-pot-note {
-  font-size: 13px;
-}
-.fl-scroll {
-  flex: 1;
-  min-height: 0;
-  padding: 0 14px 14px;
-  overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-  animation: fl-show 0.35s 0.06s both;
-}
-
-/* ---------- a deal ---------- */
-.fl-cols,
-.fl .fl-row {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 84px 92px 94px 100px;
-  align-items: center;
-  gap: 0 14px;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0 14px;
-  text-align: left;
-}
-.fl-cols {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  height: 34px;
-  background: var(--lit);
-  color: var(--soft);
-  font-size: 12px;
-}
-/* the list would cut an explanation above its first line off */
-.fl-cols .itip > .itip-text {
-  top: calc(100% + 8px);
-  bottom: auto;
-}
-.is-flat .fl-cols {
-  background: var(--ground);
-}
-.fl-cols::after {
-  content: "";
-  position: absolute;
-  inset: auto 14px 0;
-  height: 1px;
-  background: var(--line);
-}
-.fl-cols span:first-child {
-  grid-column: 1 / 3;
-}
-.fl-cols > span {
-  white-space: nowrap;
-}
-.fl-cols span:first-child {
-  text-align: left;
-}
-.fl-cols > span:not(:first-child),
-.fl-num,
-.fl-gain {
-  text-align: right;
-}
-.fl .fl-row {
-  min-height: 62px;
-  border-radius: 10px;
-}
-.fl .fl-row:hover,
-.fl-deal.is-open {
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-}
-.fl-deal.is-open .fl-row {
-  background: none;
-}
-.fl .fl-row:focus-visible {
-  outline-offset: -2px;
-}
-.fl-icon {
-  display: block;
-  width: 46px;
-  height: 46px;
-  object-fit: contain;
-}
-.fl-what {
-  min-width: 0;
-}
-.fl-name {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-.fl-name > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.fl-name em,
-.fl-sheet em {
-  flex: none;
-  color: #b9c0ca;
-  font-size: 0.88em;
-  font-style: normal;
-  font-weight: 500;
-}
-/* enchantments in the game's colours, as light as the text around them */
-:is(.fl-name, .fl-sheet) em[data-enchant="1"] { color: #9fd6ae; }
-:is(.fl-name, .fl-sheet) em[data-enchant="2"] { color: #96c5ea; }
-:is(.fl-name, .fl-sheet) em[data-enchant="3"] { color: #c3a9ea; }
-:is(.fl-name, .fl-sheet) em[data-enchant="4"] { color: #e6cb85; }
-.fl-name i {
-  flex: none;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(230, 203, 133, 0.14);
-  color: #e6cb85;
-  font-size: 11.5px;
-  font-style: normal;
-}
-.fl-what small {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  color: var(--soft);
-  font-size: 13px;
-}
-.fl-what small:has(.fl-from) {
-  margin-top: 3px;
-}
-.fl-from {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.fl-from .fl-crest,
-.fl-sheet small .fl-crest {
-  width: 14px;
-  height: 14px;
-}
-.fl-route,
-.fl-soldnote {
-  display: none;
-  white-space: nowrap;
-}
-.fl-num {
-  color: #c8ced7;
-  font-size: 14px;
-}
-.fl-gain strong {
-  display: block;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-.fl-gain small {
-  color: var(--soft);
-  font-size: 12.5px;
-}
-.is-suspect .fl-icon,
-.is-suspect .fl-gain {
-  opacity: 0.5;
-}
-
-/* the best deal */
-.fl-deal.is-best {
-  margin-bottom: 6px;
-}
-.fl-deal.is-best .fl-row {
-  grid-template-columns: 116px minmax(0, 1fr) auto;
-  gap: 0 20px;
-  min-height: 146px;
-}
-.is-best .fl-icon {
-  width: 116px;
-  height: 116px;
-}
-.is-best .fl-num {
-  display: none;
-}
-.is-best .fl-name {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-.is-best .fl-what small {
-  flex-wrap: wrap;
-  gap: 3px 16px;
-  margin-top: 7px;
-  font-size: 14px;
-}
-.is-best :is(.fl-route, .fl-soldnote) {
-  display: inline;
-}
-.is-best .fl-gain strong {
-  color: var(--tone);
-  font-size: clamp(30px, 6.4cqw, 50px);
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-}
-.is-best .fl-gain small {
-  font-size: 14px;
-}
 
 /* a deal's details */
-.fl-detail {
-  padding: 4px 14px 16px 74px;
-}
-.is-best .fl-detail {
-  padding-left: 14px;
-}
-.fl-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px 20px;
-  margin: 0;
-}
-.fl-facts dt {
-  color: var(--soft);
-  font-size: 12.5px;
-}
-.fl-facts dd {
-  margin: 3px 0 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-.fl-warn {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(230, 203, 133, 0.12);
-  color: #ecd79f;
-  font-size: 13px;
-  line-height: 1.45;
-}
-.fl-ways {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-.fl-ways a,
-.fl-ways button,
-.fl-more,
 .fl-none button {
   display: inline-flex;
   align-items: center;
   height: 34px;
   padding: 0 13px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--t-ink) 11%, transparent);
+  color: var(--t-ink);
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
 }
-.fl-detail .fl-ways button,
-.fl .fl-more,
 .fl .fl-none button {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--t-ink) 11%, transparent);
   font-size: 13px;
   font-weight: 500;
 }
-.fl-detail .fl-ways :is(a, button):hover,
 .fl .fl-none button:hover {
-  background: rgba(255, 255, 255, 0.17);
-}
-.fl-id {
-  margin-left: auto;
-  color: var(--soft);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--t-ink) 18.7%, transparent);
 }
 .fl-none {
   display: grid;
@@ -921,171 +434,17 @@
 .fl-none p {
   margin: 0;
 }
-
-/* a deal on a phone: the sheet */
-.fl-sheet {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.fl-sheet .fl-icon {
-  width: 72px;
-  height: 72px;
-}
-.fl-sheet strong {
-  display: block;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.fl-sheet small {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  color: var(--soft);
-  font-size: 14px;
-}
-
-@container (min-width: 1000px) {
-  .fl-cols,
-  .fl .fl-row {
-    grid-template-columns: 46px minmax(0, 1fr) 130px 140px 130px 140px;
-  }
-}
-
-/* ---------- less room ---------- */
 /* no room for five columns: the prices go under the name */
 @container (max-width: 660px) {
   .fl-bar .fl-average {
     display: none;
   }
 }
-@container (max-width: 700px) {
-  .fl-cols {
-    display: none;
-  }
-  .fl .fl-row {
-    grid-template-columns: 46px minmax(0, 1fr) auto;
-  }
-  .fl-num {
-    display: none;
-  }
-  .fl-what small {
-    flex-wrap: wrap;
-    gap: 0 12px;
-    margin-top: 3px;
-  }
-  .fl-route,
-  .fl-soldnote {
-    display: inline;
-  }
-  .fl-head {
-    padding: 20px 22px 14px;
-  }
-  .fl-deal.is-best .fl-row {
-    grid-template-columns: 84px minmax(0, 1fr) auto;
-    gap: 0 14px;
-    min-height: 112px;
-  }
-  .is-best .fl-icon {
-    width: 84px;
-    height: 84px;
-  }
-  .is-best .fl-name {
-    font-size: 18px;
-  }
-  .is-best .fl-what small {
-    margin-top: 4px;
-    font-size: 13px;
-  }
-  .is-best .fl-gain strong {
-    font-size: 28px;
-  }
-  .fl-detail,
-  .is-best .fl-detail {
-    padding: 4px 14px 16px;
-  }
-}
 /* a phone, or the open city on a tablet */
 @container (min-width: 200px) and (max-width: 480px) {
-  .fl-head {
-    flex-wrap: wrap;
-    gap: 12px;
-    position: relative;
-    padding: 18px 16px 10px;
-  }
-  .fl-head .fl-crest {
-    width: 34px;
-    height: 34px;
-  }
-  .fl-head h2 {
-    font-size: 30px;
-  }
   .fl .fl-name-btn {
     gap: 12px;
     padding-right: 40px;
-  }
-  .fl .fl-close {
-    position: absolute;
-    top: 14px;
-    right: 10px;
-    width: 40px;
-    height: 40px;
-    margin: 0;
-  }
-  .fl-head .fl-pot {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-    width: 100%;
-    margin: 0;
-    font-size: 13px;
-  }
-  .fl-head .fl-pot strong {
-    margin: 0;
-    font-size: 17px;
-  }
-  /* the best deal: its profit under the name, not beside it */
-  .fl-deal.is-best .fl-row {
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 4px 14px;
-    padding-bottom: 14px;
-  }
-  .is-best .fl-icon {
-    grid-row: 1 / 3;
-    width: 104px;
-    height: 104px;
-  }
-  .is-best .fl-what {
-    align-self: end;
-  }
-  .is-best .fl-gain {
-    align-self: start;
-    text-align: left;
-  }
-  .is-best .fl-gain strong {
-    display: inline;
-    margin-right: 8px;
-  }
-}
-@container (max-width: 92px) {
-  .fl-shut b,
-  .fl-shut .fl-pot-note,
-  .fl-top small {
-    display: none;
-  }
-  .fl-shut .fl-pot {
-    margin-top: 14px;
-    font-size: 11.5px;
-  }
-  .fl-shut .fl-pot strong {
-    font-size: 15px;
-  }
-  .fl-shut .fl-crest {
-    width: 32px;
-    height: 32px;
   }
 }
 
@@ -1095,7 +454,7 @@
   display: flex;
   align-items: center;
   height: 38px;
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--raise);
   color: var(--soft);
   font-size: 13px;
@@ -1109,17 +468,17 @@
   height: 100%;
   padding: 0 30px 0 7px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 7px;
   outline: 0;
   appearance: none;
   background: none;
-  color: #fff;
+  color: var(--t-ink);
   font: inherit;
   cursor: pointer;
 }
 .fl-sort option {
-  background: #14181d;
-  color: #fff;
+  background: var(--t-panel);
+  color: var(--t-ink);
 }
 .fl-sort::after {
   content: "";
@@ -1134,42 +493,46 @@
   pointer-events: none;
 }
 .fl-sort:hover {
-  background: rgba(255, 255, 255, 0.085);
+  background: color-mix(in srgb, var(--t-ink) 9.4%, transparent);
 }
 .fl-sort:has(:focus-visible) {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 0 1px var(--t-edge);
 }
 /* the filters: the one light button of the line, nobody has to look for it */
 .fl-open {
   position: relative;
   display: flex;
   height: 38px;
-  border-radius: 10px;
-  background: #e8ecf1;
-  color: #10141a;
+  border-radius: 7px;
+  background: var(--t-field);
+  color: var(--t-ink);
+}
+.fl-open.is-set {
+  background: var(--t-ink);
+  color: var(--t-on);
 }
 .fl .fl-open-btn {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 7px;
   color: inherit;
   font-size: 13.5px;
   font-weight: 650;
 }
-.fl-open:hover {
-  background: #fff;
+.fl-open:not(.is-set):hover {
+  background: var(--t-line);
 }
 .fl-open-btn b {
   min-width: 19px;
   height: 19px;
   box-sizing: border-box;
   padding: 0 5px;
-  border-radius: 10px;
-  background: #10141a;
-  color: #fff;
-  font-size: 11.5px;
+  border-radius: 7px;
+  background: var(--t-panel);
+  color: var(--t-ink);
+  font-size: 12px;
   font-weight: 700;
   line-height: 19px;
   text-align: center;
@@ -1177,13 +540,13 @@
 .fl .fl-open-clear {
   width: 30px;
   margin-left: -8px;
-  border-radius: 10px;
+  border-radius: 7px;
   color: inherit;
   font-size: 19px;
   line-height: 1;
 }
 .fl .fl-open-clear:hover {
-  background: rgba(16, 20, 26, 0.12);
+  background: var(--t-field);
 }
 .fl-open-pop {
   right: auto;
@@ -1202,14 +565,14 @@
   cursor: text;
 }
 .fl-open-pop strong {
-  color: #fff;
+  color: var(--t-ink);
   font-size: 14px;
   font-weight: 600;
 }
 .fl-open-pop small {
   grid-column: 1 / -1;
   color: var(--soft);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 .fl-open-field {
@@ -1218,14 +581,14 @@
   gap: 5px;
   height: 38px;
   padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--t-line);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--t-ink) 5.5%, transparent);
   color: var(--soft);
   font-size: 13.5px;
 }
 .fl-open-field:focus-within {
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: var(--t-edge);
 }
 .fl-open-field input {
   flex: 1;
@@ -1234,7 +597,7 @@
   border: 0;
   outline: 0;
   background: none;
-  color: #fff;
+  color: var(--t-ink);
   font: inherit;
   text-align: right;
 }
@@ -1242,7 +605,7 @@
   outline: 0;
 }
 .fl-open-field input::placeholder {
-  color: #7e8794;
+  color: var(--t-soft);
 }
 .fl-open-field i {
   font-style: normal;
@@ -1261,7 +624,7 @@
 }
 .fl .fl-open-foot button {
   height: 38px;
-  border-radius: 9px;
+  border-radius: 7px;
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -1270,16 +633,16 @@
   color: var(--ink);
 }
 .fl .fl-open-foot .fl-reset:disabled {
-  opacity: 0.35;
+  opacity: 0.55;
   cursor: default;
 }
 .fl .fl-open-foot .fl-open-done {
   padding: 0 18px;
-  background: #e8ecf1;
-  color: #10141a;
+  background: var(--t-ink);
+  color: var(--t-on);
 }
 .fl .fl-open-foot .fl-open-done:hover {
-  background: #fff;
+  background: var(--t-ink);
 }
 .fl-average-btn em {
   font-style: normal;
@@ -1293,7 +656,8 @@
     flex: none;
   }
   .fl-bar .lv-switch {
-    flex-wrap: nowrap;
+    display: flex;
+    align-items: center;
   }
   /* when the prices are from stands in the header; what the switch needs, or that it loads, in a note under it */
   .fl-bar .lv-status[data-status="ok"] {
@@ -1305,10 +669,10 @@
     left: 0;
     margin: 0;
     padding: 10px 14px;
-    border: 1px solid rgba(245, 201, 106, 0.45);
-    border-radius: 10px;
-    background: #1b1811;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--t-edge);
+    border-radius: 7px;
+    background: var(--t-panel);
+    box-shadow: none;
     white-space: nowrap;
   }
   .fl-bar .lv-status:is([data-status="guest"], [data-status="locked"], [data-status="error"]) {
@@ -1340,7 +704,7 @@
   }
 }
 @container (max-width: 1100px) {
-  .fl-bar > .fl-pick:nth-child(3) {
+  .fl-bar > .fl-pick:nth-child(2) {
     display: none;
   }
   .fl-open-tiers {
@@ -1372,55 +736,10 @@
   }
 }
 
-/* The Discord tile would lie on Caerleon: here it is a slim line of its own under the board, always
-   inside the first screen. Hidden with its cross, the board takes the room. */
-@media (min-width: 641px) {
-  .fl > .rk-community-tile {
-    position: relative;
-    inset: auto;
-    flex: none;
-    align-self: flex-end;
-    margin-top: 12px;
-    padding: 4px 14px 4px 5px;
-    border-color: var(--line);
-    border-radius: 11px;
-    background: var(--raise);
-    backdrop-filter: none;
-    box-shadow: none;
-  }
-  .fl > .rk-community-tile:hover {
-    transform: none;
-    background: rgba(88, 101, 242, 0.2);
-  }
-  .fl > .rk-community-tile .rk-community-icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-  }
-  .fl > .rk-community-tile .rk-community-icon svg {
-    width: 15px;
-    height: 15px;
-  }
-  .fl > .rk-community-tile strong {
-    font-size: 13px;
-    font-weight: 600;
-  }
-}
-
-@container (max-width: 66px) {
-  .fl-top strong {
-    font-size: 11px;
-  }
-}
 
 /* ---------- phones: the cities one under the other, the page scrolls ---------- */
 @media (max-width: 640px) {
-  /* here the filter button stands in that corner; Discord is in the menu */
-  .fl > .rk-community-tile {
-    display: none;
-  }
   .fl {
-    height: auto;
     min-height: 0;
     padding: 4px 12px 0;
   }
@@ -1434,11 +753,11 @@
   .fl-bar .fl-average-btn svg {
     display: none;
   }
-  .fl-bar > .fl-pick:nth-child(2) {
+  .fl-bar > .fl-pick:nth-child(1) {
     order: 3;
     width: 100%;
   }
-  .fl-bar > .fl-pick:nth-child(2) button {
+  .fl-bar > .fl-pick:nth-child(1) button {
     flex: 1;
   }
   .fl-bar .lv-switch {
@@ -1478,105 +797,7 @@
   }
   .fl-filters .fl-amount input {
     flex: 1;
-    font-size: 16px; /* smaller, and iPhones zoom into the field */
-  }
-  .fl-board {
-    flex-direction: column;
-  }
-  .fl-city,
-  .fl-city.is-open {
-    flex: none;
-    scroll-margin-top: 68px;
-  }
-  .fl-city + .fl-city {
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-  .fl-city:first-child {
-    border-radius: 15px 15px 0 0;
-  }
-  .fl-city:last-child {
-    border-radius: 0 0 15px 15px;
-  }
-  .fl .fl-shut {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) auto;
-    gap: 0 14px;
-    padding: 12px 16px;
-    text-align: left;
-  }
-  .fl-shut .fl-crest {
-    grid-row: 1 / 3;
-    width: 30px;
-    height: 30px;
-  }
-  .fl-shut b {
-    margin: 0;
     font-size: 16px;
-  }
-  .fl-shut .fl-pot {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 7px;
-    grid-column: 2;
-  }
-  .fl-shut .fl-pot strong {
-    margin: 0;
-    font-size: 14px;
-    letter-spacing: -0.01em;
-  }
-  .fl-shut .fl-pot-note {
-    display: none;
-  }
-  .fl-top {
-    grid-area: 1 / 3 / 3 / 4;
-    flex-direction: row;
-    gap: 10px;
-    width: auto;
-    margin: 0;
-  }
-  .fl-top .fl-icon {
-    order: 2;
-    width: 42px;
-  }
-  .fl-top strong {
-    margin: 0;
-    font-size: 14px;
-  }
-  .fl-top small {
-    display: none;
-  }
-  .fl-scroll {
-    padding: 0 4px 8px;
-    overflow: visible;
-  }
-  .fl .fl-row {
-    gap: 0 12px;
-    padding: 6px 12px;
-  }
-  .fl-more {
-    display: flex;
-    margin: 8px auto 4px;
-  }
-  .fl-detail,
-  .is-best .fl-detail {
-    padding: 0;
-  }
-  .fl-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .fl-facts dd {
-    font-size: 17px;
-  }
-  .fl-ways a,
-  .fl-ways button {
-    flex: 1 1 40%;
-    justify-content: center;
-    height: 44px;
-  }
-  .fl-id {
-    margin: 6px 0 0;
   }
   .fl-market-head {
     flex-wrap: wrap;
@@ -1601,8 +822,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fl-city,
-  .fl-scroll,
   .fl-pop {
     animation: none;
     transition: none;

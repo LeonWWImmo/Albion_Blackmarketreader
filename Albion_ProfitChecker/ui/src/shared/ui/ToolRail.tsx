@@ -1,9 +1,13 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useMediaQuery } from "@shared/hooks/useMediaQuery";
-import { currentTool, leavesDashboard, toolTabs } from "./toolTabs";
+import { currentTool, leavesDashboard, sitePage, toolTabs } from "./toolTabs";
 import { TOOL_ICONS } from "./toolIcons";
+import { ThemeIcon, useNextTheme } from "@shared/theme/ThemePicker";
+import { hasOwnLook } from "@shared/theme/theme";
+import { DiscordIcon } from "./DiscordIcon";
 import "./toolRail.css";
+import "@shared/premium/premiumTool.css";
 
 const PIN_KEY = "bmr-rail-open";
 /** From here on the page has room beside the pinned rail (the same width in toolRail.css). */
@@ -24,10 +28,12 @@ function readPinned(): boolean {
  * Narrower touch screens have no pointer to open it: there the button at the foot opens it over the page.
  */
 export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
+  const look = useNextTheme();
   const aim = useRef(0);
   const { pathname } = useLocation();
   const active = currentTool(pathname);
-  const shown = Boolean(active);
+  const beside = sitePage(pathname);
+  const shown = Boolean(active || beside);
   const [pinned, setPinned] = useState(readPinned);
   const wide = useMediaQuery(PIN_QUERY);
   const [peek, setPeek] = useState(false);
@@ -41,6 +47,13 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
     document.body.classList.toggle("rail-pinned", shown && wide && pinned);
     return () => document.body.classList.remove("with-rail", "rail-pinned");
   }, [shown, wide, pinned]);
+
+  // a premium tool wears gold (premiumTool.css)
+  const gold = Boolean(active?.premium && active.group);
+  useLayoutEffect(() => {
+    document.body.classList.toggle("premium-tool", gold);
+    return () => document.body.classList.remove("premium-tool");
+  }, [gold]);
 
   useLayoutEffect(() => {
     const place = () => {
@@ -79,7 +92,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [peek]);
 
-  if (!active) return null;
+  if (!shown) return null;
 
   const open = wide ? pinned : peek;
   const toggle = () => {
@@ -103,7 +116,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
         <span className="tool-rail-label">Blackmarket Reader</span>
       </Link>
       <nav className="tool-rail-list" aria-label="Tools">
-        {mark ? (
+        {mark && active ? (
           <span
             className={`tool-rail-mark${active.to === "/premium" ? " is-premium" : ""}`}
             style={{ height: mark.height, transform: `translateY(${mark.top}px)` }}
@@ -111,7 +124,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
           />
         ) : null}
         {tools.map((tab, i) => {
-          const on = tab.to === active.to;
+          const on = tab.to === active?.to;
           return (
             <Fragment key={tab.to}>
               {tab.group !== tools[i - 1]?.group ? (
@@ -148,6 +161,16 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
           );
         })}
       </nav>
+      <Link className={`tool-rail-pin is-discord${beside?.to === "/community" ? " is-here" : ""}`} to="/community" aria-current={beside?.to === "/community" ? "page" : undefined} reloadDocument={leavesDashboard(pathname)} title="Our Discord">
+        <span className="tool-rail-icon"><DiscordIcon /></span>
+        <span className="tool-rail-label">Discord</span>
+      </Link>
+      {hasOwnLook(pathname) ? null : (
+        <button type="button" className="tool-rail-pin is-look" aria-label={`Look: ${look.name}. Switch to ${look.next}`} title={`Switch to ${look.next}`} onClick={look.go}>
+          <span className="tool-rail-icon"><ThemeIcon /></span>
+          <span className="tool-rail-label">{look.name}</span>
+        </button>
+      )}
       <button type="button" className="tool-rail-pin" aria-expanded={open} onClick={toggle}>
         <span className="tool-rail-icon">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

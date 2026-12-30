@@ -1,80 +1,23 @@
-/* ===========================================================================
-   Faction theme layer
-
-   Loaded by every tool page (never the landing, legal or community pages).
-
-   The city tints the page *backdrop* only. Accents, buttons, profit colours and
-   every other piece of chrome keep the palette the tools have always had — colouring
-   those too was loud and cost the tools their composure.
-
-   --fx-accent / --fx-accent2 are therefore constants. They exist because the tool
-   stylesheets now reference them instead of repeating the same teal by hand; they are
-   deliberately not redefined per faction.
-   =========================================================================== */
-
+/* The page's ground in every tool. In the city look it wears the city the tool has picked (body[data-city]), else the
+   account's crest: --rail-h / --rail-c from cityColors.css give the hue of --t-ground (paper.css). */
 :root {
-  --fx-accent: #5cf0c8;
+  --fx-accent: var(--t-ink);
+  --fx-accent2: var(--t-ink);
+  /* triples for the pages with a look of their own (Islands, landing) */
   --fx-accent-rgb: 92, 240, 200;
-  --fx-accent2: #7dd3ff;
   --fx-accent2-rgb: 125, 211, 255;
-  --fx-backdrop:
-    radial-gradient(circle at 20% 30%, rgba(92, 240, 200, 0.14), transparent 40%),
-    radial-gradient(circle at 80% 20%, rgba(125, 211, 255, 0.12), transparent 35%),
-    radial-gradient(circle at 60% 80%, rgba(92, 240, 200, 0.1), transparent 40%),
-    linear-gradient(180deg, #0a0d14, #080b12);
+  --fx-backdrop: linear-gradient(var(--t-ground) 0 0);
 }
-
-/* --- the ground in a city's colour ------------------------------------------
-   The page and the side rail (toolRail.css) always wear the same city: the one the tool has picked
-   (body[data-city]), else the account's crest. Both take its hue from --rail-h / --rail-c
-   (cityColors.css): a wash from the upper left and a fainter one below on the right, over a
-   near-black ground of the same hue, as the Blackmarket Flipper's open city (flipper.css). */
-
-/* the body's own colours, so they can fade from city to city like the rail's */
-@property --fx-ground {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: #080b10;
+/* a custom property is worked out where it is set: the picked city sits on <body> */
+:root[data-theme="city"] body[data-city] {
+  --t-ground: oklch(0.27 calc(0.062 * var(--rail-c)) var(--rail-h));
+  --t-panel: oklch(0.31 calc(0.066 * var(--rail-c)) var(--rail-h));
+  --t-pop: oklch(0.355 calc(0.066 * var(--rail-c)) var(--rail-h));
+  --t-on: oklch(0.27 calc(0.062 * var(--rail-c)) var(--rail-h));
+  --t-soft: color-mix(in srgb, var(--t-ink) 72%, var(--t-ground));
 }
-@property --fx-wash {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: transparent;
-}
-
-:root[data-faction] body,
-:root body[data-city] {
-  --fx-ground: oklch(0.158 calc(0.018 * var(--rail-c)) var(--rail-h));
-  --fx-wash: oklch(0.5 calc(0.09 * var(--rail-c)) var(--rail-h));
-  /* for the grounds that are not the body's (the flipper's .static-bg) */
-  --fx-backdrop:
-    radial-gradient(ellipse 75% 65% at 8% 14%, oklch(0.5 calc(0.09 * var(--rail-c)) var(--rail-h) / 0.34), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 96% 92%, oklch(0.5 calc(0.09 * var(--rail-c)) var(--rail-h) / 0.2), transparent 70%),
-    linear-gradient(oklch(0.158 calc(0.018 * var(--rail-c)) var(--rail-h)) 0 0);
-  background-color: #080b10;
-  background-image:
-    radial-gradient(ellipse 75% 65% at 8% 14%, color-mix(in oklab, var(--fx-wash) 34%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 96% 92%, color-mix(in oklab, var(--fx-wash) 20%, transparent), transparent 70%),
-    linear-gradient(var(--fx-ground) 0 0);
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-size: cover;
-  transition: --fx-ground 0.5s ease, --fx-wash 0.5s ease;
-}
-
-/* The tool wrappers paint their own opaque ground, so they step aside for it; everything layered on
-   top keeps its own surfaces and borders. */
-:is(:root[data-faction] body, body[data-city]) :is(.cc-page, .fp-page, .rc-page, .cc-root) {
+/* the wrappers' own grounds step aside */
+:root[data-theme] :is(.cc-page, .fp-page, .rc-page, .cc-root, .workbench-container, .matrix-side, .detail-side) {
   background: transparent;
   box-shadow: none;
-}
-/* the Crafting Calculator's two halves cover the whole page: the ground shines through them */
-:is(:root[data-faction] body, body[data-city]) .workbench-container {
-  background: transparent;
-}
-:is(:root[data-faction] body, body[data-city]) .matrix-side {
-  background: rgba(10, 15, 18, 0.5);
-}
-:is(:root[data-faction] body, body[data-city]) .detail-side {
-  background: rgba(10, 15, 18, 0.35);
 }

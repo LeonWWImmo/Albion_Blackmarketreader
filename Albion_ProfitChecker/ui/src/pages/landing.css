@@ -1,4 +1,4 @@
-:root {
+body.landing-body {
   --primary: #ffffff;
   --accent: #d9a441;
   --cosmic: #4a74c9;
@@ -1576,7 +1576,7 @@ body {
    touching any of the layout or responsive rules.
    =========================================================================== */
 
-:root {
+body.landing-body {
   --albion-gold: #d9a441;
   --albion-gold-bright: #f5cf7a;
   --albion-ember: #ff7a2f;

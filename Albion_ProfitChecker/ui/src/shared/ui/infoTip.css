@@ -12,11 +12,11 @@
   width: 16px;
   height: 16px;
   padding: 0;
-  border: 1px solid rgba(var(--fx-accent-rgb, 227, 180, 90), 0.55);
+  border: 1px solid var(--t-edge);
   border-radius: 50%;
   background: transparent;
-  color: var(--fx-accent2, #e3b45a);
-  font: italic 700 10px/1 Georgia, "Times New Roman", serif;
+  color: var(--t-soft);
+  font: italic 700 12px/1 Georgia, "Times New Roman", serif;
   text-transform: none;
   letter-spacing: 0;
   cursor: help;
@@ -24,7 +24,7 @@
 .itip-btn:hover,
 .itip-btn:focus-visible,
 .itip.is-pinned .itip-btn {
-  background: rgba(var(--fx-accent-rgb, 227, 180, 90), 0.16);
+  background: color-mix(in srgb, var(--t-ink) 8%, transparent);
   outline: none;
 }
 .itip > .itip-text {
@@ -35,27 +35,29 @@
   width: max-content;
   max-width: min(280px, 80vw);
   padding: 9px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  background: #11161f;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-  color: #d7dce6;
-  font: 400 12.5px/1.45 Inter, system-ui, sans-serif;
+  border: 1px solid var(--t-line);
+  border-radius: 7px;
+  background: var(--t-pop);
+  box-shadow: 0 12px 30px var(--t-shadow);
+  color: var(--t-ink);
+  font: 400 13px/1.45 var(--t-font);
   letter-spacing: 0;
   text-align: left;
   text-transform: none;
   white-space: normal;
   transform: translateX(calc(-50% + var(--itip-shift, 0px)));
-  opacity: 0;
-  visibility: hidden;
+  /* not only invisible: a hidden bubble at the right edge would make the page wider than the screen */
+  display: none;
   pointer-events: none;
-  transition: opacity 120ms ease, visibility 120ms;
 }
 .itip:hover .itip-text,
 .itip-btn:focus-visible + .itip-text,
 .itip.is-pinned .itip-text {
-  opacity: 1;
-  visibility: visible;
+  display: block;
+  animation: itip-in 120ms ease;
+}
+@keyframes itip-in {
+  from { opacity: 0; }
 }
 /* near the top of the screen: under the "i" (InfoTip.tsx place) */
 .itip.is-below > .itip-text {

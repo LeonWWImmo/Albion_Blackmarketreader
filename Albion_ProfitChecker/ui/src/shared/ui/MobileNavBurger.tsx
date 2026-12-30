@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { isActiveTab, leavesDashboard, toolTabs } from "./toolTabs";
 import { TOOL_ICONS } from "./toolIcons";
+import { ThemePicker } from "@shared/theme/ThemePicker";
+import { hasOwnLook } from "@shared/theme/theme";
 import "./mobileNavBurger.css";
 
 /**
@@ -54,6 +56,13 @@ export function MobileNavBurger({ accent }: { accent?: string }) {
                     </Link>
                   </Fragment>
                 ))}
+                {hasOwnLook(pathname) ? null : (
+                  <>
+                    <div className="mnav-divider" role="separator" />
+                    <span className="mnav-group">Look</span>
+                    <div className="mnav-look"><ThemePicker /></div>
+                  </>
+                )}
                 {/* Tool pages hide the floating Discord tile on phones (it shares the corner with the
                     filter button), so the community link lives here instead. */}
                 <div className="mnav-divider" role="separator" />

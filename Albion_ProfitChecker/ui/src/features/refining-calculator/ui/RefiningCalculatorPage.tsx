@@ -10,11 +10,12 @@ import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { useSeo } from "../../../shared/seo/useSeo";
 import { SeoHeading } from "../../../shared/seo/SeoHeading";
-import { MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useSessionState, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag, craftBonusPercentFor } from "../../../shared";
+import { MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useSessionState, GuestSignInLink, exitGuestToLogin, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, ThemePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag, craftBonusPercentFor } from "../../../shared";
 import { createStackingContext, getReturnRatePresetConfig, makeRefiner, type Enchant, type MarketRegion, type MaterialKey, type RefineTierInput, type RefineVariant, type ReturnRatePreset, type StackedRefining, type Tier } from "../core";
 import { buildRefiningLiveSnapshot, DEFAULT_PRICE_BY_ITEM_ID, ENCHANTS, MATERIAL_BY_KEY, MATERIAL_DEFINITIONS, REFINE_VARIANTS, TIERS, isEnchantAvailable, rawItemIdFor, refinedItemIdFor } from "../data";
 import "../../bm-crafter/ui/bmCrafter.css";
 import "./refiningCalculator.css";
+import { SmelterLine } from "./SmelterLine";
 import { RefiningRowDetail } from "./RefiningRowDetail";
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
 import { RegionSwitch } from "@shared/ui/RegionSwitch";
@@ -327,7 +328,7 @@ export function RefiningCalculatorPage() {
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
-  const [selectedRowKey, setSelectedRowKey] = useState(`${REFINE_VARIANTS[0].id}:standard`);
+  const [selectedRowKey, setSelectedRowKey] = useState("");
   const [logicFilter, setLogicFilter] = useSessionState<"all" | "standard" | "stacking">("rc:logicFilter", "all");
   const [stackModalKey, setStackModalKey] = useState<string | null>(null);
   const [returnRatePreset, setReturnRatePreset] = useSessionState<ReturnRatePreset>("rc:returnRatePreset", "focus");
@@ -627,8 +628,8 @@ export function RefiningCalculatorPage() {
     }).sort((left, right) => right.profit - left.profit);
   }, [displayedPriceByItemId, refineEngine, tierInputs]);
 
-  const selectedRow = rows.find((row) => row.rowKey === selectedRowKey) || rows[0];
-  const selectedEditorRow = rows.find((row) => row.variant.materialKey === editorMaterial) || selectedRow;
+  const selectedEditorRow = rows.find((row) => row.variant.materialKey === editorMaterial) || rows[0];
+  const selectedRow = rows.find((row) => row.rowKey === selectedRowKey) || selectedEditorRow;
   const selectedPath = useMemo(
     () => (selectedRow && selectedRow.logic === "stacking" ? refineEngine.ctx.pathFor(selectedRow.variant) : null),
     [refineEngine, selectedRow]
@@ -654,11 +655,6 @@ export function RefiningCalculatorPage() {
   const profitableCount = filteredRows.filter((row) => row.positive).length;
   const hasDisplayData = hasLiveData || hasManualOverrideValues(manualOverrides);
   const focusSpecsValidationError = useMemo(() => getFocusSpecValidationError(focusSpecsDraft), [focusSpecsDraft]);
-
-  useEffect(() => {
-    if (!rows.length) return;
-    if (!rows.some((row) => row.rowKey === selectedRowKey)) setSelectedRowKey(rows[0].rowKey);
-  }, [rows, selectedRowKey]);
 
   useEffect(() => {
     setVisibleRowCount(ROW_BATCH_SIZE);
@@ -743,6 +739,13 @@ export function RefiningCalculatorPage() {
     setShowFocusSpecs(false);
   }, [authService, focusSpecsDraft, user]);
 
+  // its best row comes along: the details and the editor stay on one material
+  const pickMaterial = useCallback((material: MaterialKey) => {
+    setEditorMaterial(material);
+    const best = rows.find((row) => row.variant.materialKey === material);
+    if (best) setSelectedRowKey(best.rowKey);
+  }, [rows]);
+
   const priceControls = useMemo(() => (
     <div className="rc-filters-shell rc-filters">
       <div className="rc-price-editor">
@@ -753,11 +756,7 @@ export function RefiningCalculatorPage() {
           </div>
           <div className="rc-tab-nav">
             {MATERIAL_DEFINITIONS.map((material) => (
-              <button key={material.key} type="button" data-material={material.key} className={`rc-tab ${editorMaterial === material.key ? "active" : ""}`} onClick={() => {
-                setEditorMaterial(material.key);
-                const firstMaterialRow = rows.find((row) => row.variant.materialKey === material.key);
-                if (firstMaterialRow) setSelectedRowKey(firstMaterialRow.variant.id);
-              }}>
+              <button key={material.key} type="button" data-material={material.key} className={`rc-tab ${editorMaterial === material.key ? "active" : ""}`} onClick={() => pickMaterial(material.key)}>
                 {materialDisplayName(material.key)}
               </button>
             ))}
@@ -1056,6 +1055,11 @@ export function RefiningCalculatorPage() {
           <button className="close-btn" aria-label="Close" onClick={() => setShowAccount(false)}>X</button>
         </div>
         <div className="panel-section">
+          <h4>Look</h4>
+          <ThemePicker />
+        </div>
+
+        <div className="panel-section">
           <h4>Select profile avatar</h4>
           <div className="avatar-grid">{allowedAvatars.filter((src) => !src.includes("accountsymbol")).map((src) => (<img key={src} src={assetUrl(src.replace(/^\//, ""))} alt="" onClick={() => void onAvatarChange(src)} />))}</div>
         </div>
@@ -1087,6 +1091,18 @@ export function RefiningCalculatorPage() {
           )}
         </div>
       </div>
+
+      <SmelterLine
+        rows={hasDisplayData ? rows : []}
+        material={editorMaterial}
+        onMaterial={pickMaterial}
+        picked={selectedRow?.rowKey}
+        onPick={(row) => {
+          setSelectedRowKey(row.rowKey);
+          if (isPhone) setDetailOpen(true);
+        }}
+        note={`${formatPct((selectedEditorRow?.returnRate || 0) * 100)} comes back in ${selectedRefineCity}`}
+      />
 
       <section className={`rc-top-panel ${isTopSectionExpanded ? "expanded" : "collapsed"}`}>
         <div className="rc-top-panel-header">
@@ -1160,7 +1176,7 @@ export function RefiningCalculatorPage() {
                 {visibleRows.map((row, index) => {
                   const suspect = row.grossMaterialCost > 0 && row.netRevenue >= 10 * row.grossMaterialCost;
                   return (
-                  <tr key={row.rowKey} className={`high-density-row ${index % 2 === 1 ? "alt" : ""} ${selectedRowKey === row.rowKey ? "selected-row" : ""} ${suspect ? "rc-suspect-row" : ""} ${row.logic === "stacking" ? "rc-stack-row" : ""}`} onClick={() => { setSelectedRowKey(row.rowKey); if (isPhone) { setDetailOpen(true); return; } if (row.logic === "stacking") setStackModalKey(row.rowKey); }}>
+                  <tr key={row.rowKey} className={`high-density-row ${index % 2 === 1 ? "alt" : ""} ${selectedRow?.rowKey === row.rowKey ? "selected-row" : ""} ${suspect ? "rc-suspect-row" : ""} ${row.logic === "stacking" ? "rc-stack-row" : ""}`} onClick={() => { setSelectedRowKey(row.rowKey); if (isPhone) { setDetailOpen(true); return; } if (row.logic === "stacking") setStackModalKey(row.rowKey); }}>
                     <td className="rc-cell-variant"><div className="item"><div className="item-info"><div className="item-icon"><img loading="lazy" src={row.variant.icon} alt={formatVariantName(row.variant)} onError={onRefiningIconError} /></div><div><div className="item-name">{formatVariantName(row.variant)}{row.missingInputCost ? " *" : ""}<span className={`rc-logic-chip rc-logic-${row.logic}`}>{row.logic === "stacking" ? "Stacking" : "Standard"}</span>{returnRatePreset !== "custom" ? <DailyBonusTag percent={dailyBonusByMaterial[row.variant.materialKey]} /> : null}{suspect ? <span className="rc-suspect-chip">Check price</span> : null}</div>{suspect ? <div className="rc-suspect-note">This profit looks unrealistic — market price probably not real</div> : null}{row.logic === "stacking" && row.stack && row.stack.selfRefinedTiers.length > 0 ? (<div className="rc-stack-flow">{stackFlowNodes(row.variant, row.stack.selfRefinedTiers).map((n, i) => (<span key={i} className={`rc-flow-node rc-flow-${n.kind}`}>{n.kind === "buy" ? "Buy " : ""}{tierEnchLabel(n.tier, n.enchant)}</span>))}</div>) : null}<div className="item-meta">{row.variant.ingredients.map((ingredient) => `${ingredient.quantity}x ${formatIngredientName({ ...ingredient, variant: row.variant })}`).join(" + ")}</div></div></div></div></td>
                     <td className="num">{formatPct(row.returnRate * 100)}</td>
                     <td className="num">{formatNumber(row.grossMaterialCost)}</td>
@@ -1242,7 +1258,6 @@ export function RefiningCalculatorPage() {
           }}
         />
       ) : null}
-      <CommunityTile />
       <ToolGuideLink slug="refining-calculator" authService={authService} />
 
       {isPhone && selectedRow ? (

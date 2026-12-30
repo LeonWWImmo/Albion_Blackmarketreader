@@ -10,12 +10,20 @@ Keep them short and player-friendly (not technical), and without emoji.
 
 ## Unreleased
 
-- The Blackmarket Flipper has a new look: all six cities side by side, each in its own color. Click a city and its deals open, the best one on top. Every city shows how many deals it has and how much silver is in the pot a day.
-- Blackmarket Flipper: the page takes the color of the city you open, every filter has a short explanation, and it loads up to six times less data, which you feel most on a phone.
+- A new look for every tool: clean, flat and easy to read, as light or dark as you like, or in the colours of your city. Switch at the foot of the bar on the left, in the phone menu or in your account.
+- The Blackmarket Flipper, Enchant Flipper and Blackmarket Crafter now show the list and, right beside it, everything about the line you point at. On the Flipper you type in your own prices and pieces, see what is left after tax and up to which price it is worth it, and tick off what you bought.
+- Blackmarket Flipper: every city stands above the list with the silver in its pot a day, click one to see only its deals. It loads up to six times less data than before, which you feel most on a phone.
+- City Flipper: all of Albion as an island. Pick where you buy and where you sell, swap the two with one click, and the map shows what every city is worth a day.
+- City Crafter: the cities stand on a horizon with what each one earns, click one to work there. Focus Planner: what you spend and what it earns on top, then the day's plan as numbered steps: what to craft, where and how often. The tables use the whole width of the page.
+- Every tool has a face of its own. Refining: a line of crucibles from T2 to T8, each filled as high as it pays. Food & Potion: the best recipes stand on a shelf with their price tags. Crafting Calculator: a map of every tier and enchantment, green where it pays. Blackmarket Crafter: the craft as a blueprint, shown for the line you point at; a click holds it, a button opens it in the Crafting Calculator.
+- Price Checker: every city's price hangs on a line, the cheaper the lower. Gold Tracker: the price poured in gold over the whole page. Loot Split: drop your log into the chest and see the silver cut into everybody's piece. Guild: the five strongest guilds fly their banners.
+- The first time you open a tool you are asked once how you like it: light, dark or your city. Everything else is where it was.
+- Our Discord has a new page: see what lands in every channel, with the gold price of all three servers live.
+- The premium tools wear gold. The guide and our Discord have a fixed place in every tool, and nothing floats over the page any more.
 - Blackmarket Flipper, more to filter: pick several tiers at once, set how many of an item have to sell a day, and sort by it. Everything sits on one line now: the Filters button explains each filter in plain words, counts what is set and shows how many deals are left. The average profit moved next to it, and a click on a deal leads to its price or to crafting it yourself.
 - Premium, live prices in the Blackmarket Flipper: switch from the daily deals to the deals as they stand now, fresh every 30 minutes. Every price is marked live or daily and says when it was last seen.
 - City Flipper and Enchant Flipper always have something to show, on every server: live prices where there are any, the daily data for the rest, each price marked. Switch to only live or only daily whenever you like. The free previews of all premium tools use both too.
-- The bar on the left and the whole page wear your city: the one you picked in the tool, else the crest of your account.
+- With the city colours on, the bar on the left and the whole page wear your city: the one you picked in the tool, else the crest of your account.
 - New prices show up by themselves: come back to a page you left open and it has the newest ones, and one reload is always enough. What did not change is not loaded again.
 - New navigation: every tool now sits in a bar on the left. Move over it to see the names, or keep it open on a big screen. The top of the page is one clean line again.
 - Search sits at the top of every tool now, press / to jump into it. In tools without a list of their own it finds the price of any item.

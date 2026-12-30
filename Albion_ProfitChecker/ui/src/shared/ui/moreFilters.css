@@ -1,0 +1,30 @@
+.more-filters {
+  position: relative;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t-ink);
+  font: 650 15px var(--t-font);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.more-filters i {
+  position: absolute;
+  top: 5px;
+  right: -9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--t-ink);
+}
+.more-filters-row {
+  display: grid;
+  flex: 1 0 100%;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--t-line);
+}

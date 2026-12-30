@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { countRegionPick, countsHere, countVisit, resetRegionCount } from "./regionStats";
+import { setTheme } from "@shared/theme/theme";
+import { countRegionPick, countsHere, countVisit, lookOfWeek, resetRegionCount } from "./regionStats";
 
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36";
 const live = (stored: string | null = "eu", more: Partial<{ host: string; agent: string; webdriver: boolean }> = {}) => ({
@@ -13,6 +14,9 @@ const live = (stored: string | null = "eu", more: Partial<{ host: string; agent:
 let beacons: { url: string; body: unknown }[];
 beforeEach(() => {
   resetRegionCount();
+  const kept = new Map<string, string>();
+  vi.stubGlobal("window", {});
+  vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) });
   beacons = [];
   vi.stubGlobal("navigator", {
     ...navigator,
@@ -35,10 +39,14 @@ describe("region stats", () => {
     expect(countsHere(live("eu", { agent: "Mozilla/5.0 HeadlessChrome/141.0" }))).toBe(false);
   });
 
-  it("counts a page load once, with the stored region", async () => {
+  it("counts a page load once, with the stored region and the picked look", async () => {
+    setTheme("city");
     countVisit(live("asia"));
     countVisit(live("asia"));
-    expect(await sent()).toEqual([{ url: "/api/stats", body: { region: "asia", pick: false } }]);
+    expect(await sent()).toEqual([{ url: "/api/stats", body: { region: "asia", pick: false, look: "city", own: true } }]);
+    resetRegionCount();
+    countVisit(live("asia"));
+    expect((await sent())[1].body).toEqual({ region: "asia", pick: false });
   });
 
   it("does not count a first visit before the choice, then counts the choice as a pick", async () => {
@@ -47,6 +55,15 @@ describe("region stats", () => {
     expect(beacons).toHaveLength(0);
     countRegionPick("us", live(null));
     expect(await sent()).toEqual([{ url: "/api/stats", body: { region: "us", pick: true } }]);
+  });
+
+  it("says the look once in a week, from Monday on", () => {
+    setTheme("city");
+    const sunday = Date.parse("2027-01-10T23:59:00Z");
+    expect(lookOfWeek(sunday)).toEqual({ look: "city", own: true });
+    expect(lookOfWeek(sunday)).toBeNull();
+    expect(lookOfWeek(sunday - 6 * 864e5)).toBeNull();
+    expect(lookOfWeek(sunday + 60_000)).toEqual({ look: "city", own: true });
   });
 
   it("never throws when storage is blocked", () => {

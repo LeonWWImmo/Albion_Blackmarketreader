@@ -68,7 +68,7 @@ async function smoothScroll(p, dy, ms = 1200) {
   }), [dy, ms]);
 }
 
-  const b = await chromium.launch();
+  const b = await chromium.launch({ channel: process.env.E2E_CHANNEL });
   const init = () => {
     localStorage.setItem("region", "eu");
     localStorage.setItem("factionChosenV1", "1");

@@ -6,11 +6,9 @@
   width: 340px;
   height: 100vh;
   background:
-    radial-gradient(circle at 20% 20%, rgba(var(--fx-accent-rgb),0.12), transparent 45%),
-    radial-gradient(circle at 80% 30%, rgba(var(--fx-accent2-rgb),0.12), transparent 50%),
-    linear-gradient(180deg, #0f1624, #0a0f18);
-  border-left: 1px solid rgba(255,255,255,0.08);
-  box-shadow: -24px 0 60px rgba(0,0,0,0.55);
+    var(--t-panel);
+  border-left: 1px solid var(--t-line);
+  box-shadow: -24px 0 60px var(--t-shadow);
   padding: 26px 24px;
   display: flex;
   flex-direction: column;
@@ -26,8 +24,8 @@
   height: 68px;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(135deg, rgba(var(--fx-accent-rgb),0.4), rgba(var(--fx-accent2-rgb),0.4));
-  box-shadow: 0 0 18px rgba(var(--fx-accent-rgb),0.25);
+  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -36,7 +34,7 @@
   width: 62px;
   height: 62px;
   border-radius: 50%;
-  border: 2px solid rgba(15, 23, 42, 0.9);
+  border: 2px solid var(--t-line);
   object-fit: cover;
 }
 .status-dot {
@@ -47,12 +45,12 @@
   height: 10px;
   border-radius: 50%;
   background: var(--fx-accent);
-  box-shadow: 0 0 10px rgba(var(--fx-accent-rgb),0.8);
-  border: 2px solid #0a0f18;
+  box-shadow: none;
+  border: 2px solid var(--t-line);
 }
 .user-info { flex: 1; display: flex; flex-direction: column; }
-.email { font-weight: 600; color: #fff; font-size: 14px; }
-.status { font-size: 12px; color: var(--fx-accent2); }
+.email { font-weight: 600; color: var(--t-ink); font-size: 14px; }
+.status { font-size: 13px; color: var(--fx-accent2); }
 .badge-row {
   display: flex;
   gap: 6px;
@@ -61,31 +59,27 @@
 .badge-chip {
   padding: 4px 8px;
   border-radius: 999px;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  background: rgba(var(--fx-accent-rgb),0.12);
+  font-size: 12px;
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
   color: var(--fx-accent);
-  border: 1px solid rgba(var(--fx-accent-rgb),0.4);
+  border: 1px solid var(--t-edge);
 }
 .badge-chip.muted {
-  background: rgba(255,255,255,0.06);
-  border-color: rgba(255,255,255,0.1);
-  color: rgba(255,255,255,0.6);
+  background: color-mix(in srgb, var(--t-ink) 6.6%, transparent);
+  border-color: var(--t-line);
+  color: var(--t-soft);
 }
 .close-btn {
   background: none;
   border: none;
-  color: #888;
+  color: var(--t-soft);
   font-size: 18px;
   cursor: pointer;
 }
 .panel-section h4 {
   margin: 0 0 12px;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.45);
+  font-size: 12px;
+  color: var(--t-soft);
 }
 
 /* Always-available route to the guides from inside the account panel. */
@@ -94,9 +88,9 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(var(--fx-accent-rgb), 0.22);
-  background: rgba(var(--fx-accent-rgb), 0.08);
+  border-radius: 7px;
+  border: 1px solid var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
   color: var(--fx-accent);
   font-size: 13px;
   font-weight: 600;
@@ -105,31 +99,29 @@
 }
 
 .panel-guides-link:hover {
-  background: rgba(var(--fx-accent-rgb), 0.14);
-  border-color: rgba(var(--fx-accent-rgb), 0.4);
+  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
+  border-color: var(--t-edge);
 }
 
 .account-actions { display: flex; flex-direction: column; gap: 12px; }
 .btn {
   padding: 13px;
-  border-radius: 14px;
+  border-radius: 8px;
   border: none;
   cursor: pointer;
   font-weight: 600;
   transition: 0.2s ease;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 11px;
+  font-size: 12px;
 }
 .btn.danger {
-  background: rgba(255, 80, 80, 0.15);
-  color: #ff6b6b;
+  background: oklch(var(--tf) 0.170 25 / 15%);
+  color: var(--t-bad);
 }
-.btn.danger:hover { background: rgba(255, 80, 80, 0.25); }
+.btn.danger:hover { background: oklch(var(--tf) 0.170 25 / 25%); }
 .account-help {
   margin-top: auto;
   font-size: 13px;
-  color: #aaa;
+  color: var(--t-soft);
   text-align: center;
 }
 .account-help a {
@@ -147,24 +139,23 @@
 .avatar-grid img {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: 8px;
   cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--t-line);
   transition: 0.2s;
-  background: rgba(5, 8, 12, 0.6);
+  background: var(--t-field);
   padding: 6px;
 }
 .avatar-grid img:hover {
   transform: translateY(-2px);
   border-color: var(--fx-accent);
-  box-shadow: 0 6px 16px rgba(var(--fx-accent-rgb),0.2);
+  box-shadow: none;
 }
 body.dashboard-body.panel-open::before {
   content: "";
   position: fixed;
   inset: 0;
-  backdrop-filter: blur(6px);
-  background: rgba(0,0,0,0.4);
+  background: var(--t-field);
   z-index: 999;
 }
 @media (max-width: 900px) {
@@ -242,7 +233,7 @@ body.dashboard-body.panel-open::before {
   }
   .account-panel .btn {
     padding: 11px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .account-panel .avatar-grid img {
     width: 38px;

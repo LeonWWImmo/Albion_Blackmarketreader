@@ -5,9 +5,6 @@ import { packDays, packDeals, packItems, readRows, type Packed } from "./src/fea
 import { REGIONS, blackMarketResultsFiles } from "./src/shared/region/regions";
 
 const PUBLIC = new URL("public/", import.meta.url);
-const FONT = new URL("src/features/dashboard/inter.woff2", import.meta.url);
-/** the letters in that file: ASCII and the few signs the page uses */
-const LETTERS = "U+20-7E, U+A0, U+B7, U+D7, U+2013, U+2019, U+2026, U+203A, U+2192, U+2212";
 const read = (file: string) => readFile(new URL(file, PUBLIC), "utf8");
 
 /**
@@ -38,7 +35,7 @@ async function writeData() {
 /** Everything the dashboard's page needs first, as tags for its own HTML (scripts/prerender-seo.mjs puts them in). */
 function headTags(bundle: Rollup.OutputBundle): string {
   const page = Object.values(bundle).find((file) => file.type === "chunk" && file.moduleIds.some((id) => id.replace(/\\/g, "/").endsWith("/dashboard/DashboardPage.tsx")));
-  const font = Object.values(bundle).find((file) => file.type === "asset" && file.names.includes("inter-flipper.woff2"));
+  const font = Object.values(bundle).find((file) => file.type === "asset" && file.names.includes("instrument-sans.woff2"));
   if (page?.type !== "chunk") throw new Error("vite.flipper.ts: the dashboard's code is missing in the build");
   if (!font) throw new Error("vite.flipper.ts: the dashboard's font is missing in the build");
   const code = new Set<string>();
@@ -57,7 +54,6 @@ function headTags(bundle: Rollup.OutputBundle): string {
   return [
     `<script>${deals}</script>`,
     `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font.fileName}">`,
-    `<style>@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/${font.fileName}) format("woff2");unicode-range:${LETTERS}}</style>`,
     ...[...code].map((name) => `<link rel="modulepreload" crossorigin href="/${name}">`),
     ...[...styles].map((name) => `<link rel="stylesheet" crossorigin href="/${name}">`)
   ].join("\n    ");
@@ -76,7 +72,6 @@ export function flipper(): Plugin {
     },
     async buildStart() {
       if (process.env.VITEST) return;
-      if (building) this.emitFile({ type: "asset", name: "inter-flipper.woff2", source: await readFile(FONT) });
       try {
         await writeData();
         await writeVersions();
@@ -89,7 +84,7 @@ export function flipper(): Plugin {
     async writeBundle(_, bundle) {
       const cache = new URL("node_modules/.cache/", import.meta.url);
       await mkdir(cache, { recursive: true });
-      // of index.html the flipper's page leaves out Google's fonts: it has its own, and no icon font
+      // of index.html the flipper's page leaves out Google's fonts: the tools have their own (paper.css), and no icon font is on it
       await writeFile(new URL("flipper-head.json", cache), JSON.stringify({ head: headTags(bundle), unused: ["fonts\\.googleapis\\.com", "fonts\\.gstatic\\.com"] }));
     }
   };

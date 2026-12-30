@@ -15,7 +15,9 @@ import { parseRegion } from "@shared/region/regions";
 import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { useSeo } from "../../../shared/seo/useSeo";
 import { SeoHeading } from "../../../shared/seo/SeoHeading";
-import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
+import { CityPick } from "@shared/paper/CityPick";
+import { MoreFilters } from "@shared/ui/MoreFilters";
+import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, ThemePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
 import {
   buildArtefactId,
   buildMaterialId,
@@ -90,6 +92,8 @@ function readStoredRegion(): MarketRegion | null {
   return parseRegion(localStorage.getItem("region"));
 }
 
+const CRAFT_CITIES = ["Caerleon", "Lymhurst", "Bridgewatch", "Martlock", "Fort Sterling", "Thetford", "Brecilien"].map((city) => ({ value: city, text: city }));
+
 export function BmCrafterPage() {
   const INITIAL_ROWS = 40;
   const ROWS_STEP = 40;
@@ -124,6 +128,12 @@ export function BmCrafterPage() {
 
   // Open the clicked item in the Crafting Calculator, pre-set to sell to the Black Market
   // and craft in the city selected here.
+  // resting on a line shows its details on the right, a click holds them there until the next click
+  const [held, setHeld] = useState<string | null>(null);
+  const holding = held !== null && held === selectedRow?.rowKey;
+  const look = useRef(0);
+  useEffect(() => () => window.clearTimeout(look.current), []);
+
   const openInCraftingCalculator = useCallback((itemId: string) => {
     const tier = parseTier(itemId);
     const enchant = parseEnchant(itemId);
@@ -158,6 +168,8 @@ export function BmCrafterPage() {
   // Crafting Calculator: the side panel sits below the whole table there, and touch has no
   // right-click to reach it the way desktop does.
   const isPhone = useMediaQuery(PHONE_QUERY);
+  // no room for the details beside the list: they open in a sheet
+  const narrow = useMediaQuery("(max-width: 1100px)");
   const [detailOpen, setDetailOpen] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
@@ -418,8 +430,8 @@ export function BmCrafterPage() {
   }
 
   useEffect(() => {
-    if (!isPhone || !rows.length) setDetailOpen(false);
-  }, [isPhone, rows.length]);
+    if (!narrow || !rows.length) setDetailOpen(false);
+  }, [narrow, rows.length]);
 
   // The phone layout drops the table's own scroll box so the page scrolls as one, which means
   // onTableScroll never fires there. Load the next batch when the end of the list comes near.
@@ -512,6 +524,11 @@ export function BmCrafterPage() {
         </div>
 
         <div className="panel-section">
+          <h4>Look</h4>
+          <ThemePicker />
+        </div>
+
+        <div className="panel-section">
           <h4>Select profile avatar</h4>
           <div className="avatar-grid">
             {allowedAvatars.filter((src) => !src.includes("accountsymbol")).map((src) => (
@@ -558,6 +575,8 @@ export function BmCrafterPage() {
 
       <ResponsiveFilters accent="var(--fx-accent)">
       <section className="bm-filters">
+        <CityPick label="Craft in" value={filters.craftCity} options={CRAFT_CITIES} onPick={filters.setCraftCity} />
+
         <div className="filter-block">
           <p>Item Tiers</p>
           <div className="chip-row">
@@ -592,73 +611,6 @@ export function BmCrafterPage() {
 
         <div className="filter-block">
           <div className="filter-head">
-            <p>Min Sold / Day</p>
-            <span className="filter-value">{filters.minSold}+</span>
-          </div>
-          <div className="slider">
-            <div className="slider-track">
-              <div className="slider-fill" style={{ width: `${soldRatio * 100}%` }}></div>
-              <div className="slider-thumb" style={{ left: `${soldRatio * 100}%` }}></div>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max={soldMax}
-              value={filters.minSold}
-              step="1"
-              onChange={(e) => filters.setMinSold(Number(e.target.value || 0))}
-            />
-          </div>
-        </div>
-
-        <div className="filter-block">
-          <div className="filter-head">
-            <p>Top Daily Profit</p>
-            <span className="filter-value">{filters.sortByDailyTop ? "On" : "Off"}</span>
-          </div>
-          <label className="daily-top-toggle">
-            <input
-              type="checkbox"
-              checked={filters.sortByDailyTop}
-              onChange={(e) => filters.setSortByDailyTop(e.target.checked)}
-            />
-            <span>Sort by highest daily potential</span>
-          </label>
-        </div>
-
-        <div className="filter-block">
-          <div className="filter-head">
-            <p>Non-Artefact Only</p>
-            <span className="filter-value">{filters.nonArtefactOnly ? "On" : "Off"}</span>
-          </div>
-          <label className="daily-top-toggle">
-            <input
-              type="checkbox"
-              checked={filters.nonArtefactOnly}
-              onChange={(e) => filters.setNonArtefactOnly(e.target.checked)}
-            />
-            <span>Hide items that need an artefact</span>
-          </label>
-        </div>
-
-        <div className="filter-block">
-          <div className="filter-head">
-            <p>Journal Profit<InfoTip label="About journal profit">Crafting fills crafting journals. On: one craft's share of a full journal (sold in the craft city, minus the empty one) counts as profit.</InfoTip></p>
-            <span className="filter-value">{journals.enabled ? "On" : "Off"}</span>
-          </div>
-          <JournalControls
-            enabled={journals.enabled}
-            owned={journals.owned}
-            onToggleEnabled={journals.setEnabled}
-            onToggleOwned={journals.toggleOwned}
-            data={journals.data}
-            city={filters.craftCity}
-            showOwnership={false}
-          />
-        </div>
-
-        <div className="filter-block">
-          <div className="filter-head">
             <p>Return Rate<InfoTip label="About the return rate">Share of the materials you get back. 15.25 % at a royal station, 24.81 % for the city's bonus category (Bonus city); today's crafting bonus comes on top. Crafting with focus: type your own rate (up to 60 %).</InfoTip></p>
             <span className="filter-value">{filters.returnRatePercent.toFixed(2)}%</span>
           </div>
@@ -683,80 +635,132 @@ export function BmCrafterPage() {
           </div>
         </div>
 
-        <div className="filter-block">
-          <p>Craft City</p>
-          <div className="bm-city-field">
-            <span className="material-symbols-outlined">location_city</span>
-            <select
-              value={filters.craftCity}
-              onChange={(e) => filters.setCraftCity(e.target.value)}
-            >
-              <option value="Caerleon">Caerleon</option>
-              <option value="Lymhurst">Lymhurst</option>
-              <option value="Bridgewatch">Bridgewatch</option>
-              <option value="Martlock">Martlock</option>
-              <option value="Fort Sterling">Fort Sterling</option>
-              <option value="Thetford">Thetford</option>
-              <option value="Brecilien">Brecilien</option>
-            </select>
-          </div>
-        </div>
-
         {premiumVisible() ? (
           <div className="filter-block bm-live-block">
             <LiveModeSwitch mode={live.mode} setMode={live.setMode} status={live.status} />
           </div>
         ) : null}
 
-        <div className="filter-block">
-          <div className="filter-head">
-            <p>Usage Fee / 100<InfoTip label="About the usage fee">What the station owner asks: silver per 100 nutrition. A craft costs item value × 0.1125 × fee / 100.</InfoTip></p>
-            <span className="filter-value">{filters.usageFeePer100}</span>
+        <MoreFilters
+          changed={filters.minSold > 0 || filters.sortByDailyTop || filters.nonArtefactOnly || filters.onlyBonusItems || journals.enabled || !filters.usePremium || filters.usageFeePer100 !== 1500}
+        >
+          <div className="filter-block">
+            <div className="filter-head">
+              <p>Min Sold / Day</p>
+              <span className="filter-value">{filters.minSold}+</span>
+            </div>
+            <div className="slider">
+              <div className="slider-track">
+                <div className="slider-fill" style={{ width: `${soldRatio * 100}%` }}></div>
+                <div className="slider-thumb" style={{ left: `${soldRatio * 100}%` }}></div>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max={soldMax}
+                value={filters.minSold}
+                step="1"
+                onChange={(e) => filters.setMinSold(Number(e.target.value || 0))}
+              />
+            </div>
           </div>
-          <div className="bm-fee-field">
-            <span className="material-symbols-outlined">construction</span>
-            <input
-              type="number"
-              min={0}
-              step={50}
-              value={filters.usageFeePer100}
-              onChange={(e) => filters.setUsageFeePer100(Math.max(0, Number(e.target.value) || 0))}
-            />
-          </div>
-        </div>
 
-        <div className="filter-block">
-          <div className="filter-head">
-            <p>Market Tax</p>
-            <span className="filter-value">{filters.usePremium ? "4%" : "8%"}</span>
-          </div>
-          <label className="daily-top-toggle">
-            <input
-              type="checkbox"
-              checked={filters.usePremium}
-              onChange={(e) => filters.setUsePremium(e.target.checked)}
-            />
-            <span>Premium</span>
-          </label>
-        </div>
-
-        <div className="filter-block bm-bonus-block">
-          <div className="filter-head">
-            <p>Daily Bonus<InfoTip label="About the daily bonus">Today's crafting bonus for some categories; it raises the return rate.</InfoTip></p>
-            <span className="filter-value">{filters.onlyBonusItems && hasRelevantBonus ? "Only" : "Auto"}</span>
-          </div>
-          <DailyBonusInfo festivities={festivities} relevant={BM_BONUS_CATEGORIES} noneLabel="No gear bonus today." />
-          {hasRelevantBonus ? (
+          <div className="filter-block">
+            <div className="filter-head">
+              <p>Top Daily Profit</p>
+              <span className="filter-value">{filters.sortByDailyTop ? "On" : "Off"}</span>
+            </div>
             <label className="daily-top-toggle">
               <input
                 type="checkbox"
-                checked={filters.onlyBonusItems}
-                onChange={(e) => filters.setOnlyBonusItems(e.target.checked)}
+                checked={filters.sortByDailyTop}
+                onChange={(e) => filters.setSortByDailyTop(e.target.checked)}
               />
-              <span>Only items with today&rsquo;s bonus</span>
+              <span>Sort by highest daily potential</span>
             </label>
-          ) : null}
-        </div>
+          </div>
+
+          <div className="filter-block">
+            <div className="filter-head">
+              <p>Non-Artefact Only</p>
+              <span className="filter-value">{filters.nonArtefactOnly ? "On" : "Off"}</span>
+            </div>
+            <label className="daily-top-toggle">
+              <input
+                type="checkbox"
+                checked={filters.nonArtefactOnly}
+                onChange={(e) => filters.setNonArtefactOnly(e.target.checked)}
+              />
+              <span>Hide items that need an artefact</span>
+            </label>
+          </div>
+
+          <div className="filter-block">
+            <div className="filter-head">
+              <p>Journal Profit<InfoTip label="About journal profit">Crafting fills crafting journals. On: one craft's share of a full journal (sold in the craft city, minus the empty one) counts as profit.</InfoTip></p>
+              <span className="filter-value">{journals.enabled ? "On" : "Off"}</span>
+            </div>
+            <JournalControls
+              enabled={journals.enabled}
+              owned={journals.owned}
+              onToggleEnabled={journals.setEnabled}
+              onToggleOwned={journals.toggleOwned}
+              data={journals.data}
+              city={filters.craftCity}
+              showOwnership={false}
+            />
+          </div>
+
+          <div className="filter-block">
+            <div className="filter-head">
+              <p>Usage Fee / 100<InfoTip label="About the usage fee">What the station owner asks: silver per 100 nutrition. A craft costs item value × 0.1125 × fee / 100.</InfoTip></p>
+              <span className="filter-value">{filters.usageFeePer100}</span>
+            </div>
+            <div className="bm-fee-field">
+              <span className="material-symbols-outlined">construction</span>
+              <input
+                type="number"
+                min={0}
+                step={50}
+                value={filters.usageFeePer100}
+                onChange={(e) => filters.setUsageFeePer100(Math.max(0, Number(e.target.value) || 0))}
+              />
+            </div>
+          </div>
+
+          <div className="filter-block">
+            <div className="filter-head">
+              <p>Market Tax</p>
+              <span className="filter-value">{filters.usePremium ? "4%" : "8%"}</span>
+            </div>
+            <label className="daily-top-toggle">
+              <input
+                type="checkbox"
+                checked={filters.usePremium}
+                onChange={(e) => filters.setUsePremium(e.target.checked)}
+              />
+              <span>Premium</span>
+            </label>
+          </div>
+
+          <div className="filter-block bm-bonus-block">
+            <div className="filter-head">
+              <p>Daily Bonus<InfoTip label="About the daily bonus">Today's crafting bonus for some categories; it raises the return rate.</InfoTip></p>
+              <span className="filter-value">{filters.onlyBonusItems && hasRelevantBonus ? "Only" : "Auto"}</span>
+            </div>
+            <DailyBonusInfo festivities={festivities} relevant={BM_BONUS_CATEGORIES} noneLabel="No gear bonus today." />
+            {hasRelevantBonus ? (
+              <label className="daily-top-toggle">
+                <input
+                  type="checkbox"
+                  checked={filters.onlyBonusItems}
+                  onChange={(e) => filters.setOnlyBonusItems(e.target.checked)}
+                />
+                <span>Only items with today&rsquo;s bonus</span>
+              </label>
+            ) : null}
+          </div>
+        </MoreFilters>
       </section>
       </ResponsiveFilters>
 
@@ -789,14 +793,25 @@ export function BmCrafterPage() {
                   return (
                     <tr
                       key={row.rowKey}
-                      className={`high-density-row bm-clickable-row ${idx % 2 === 1 ? "alt" : ""} ${suspect ? "bm-suspect-row" : ""}`}
-                      title={isPhone ? undefined : "Click: open in Crafting Calculator · Right-click: show craft details here"}
+                      className={`high-density-row bm-clickable-row ${idx % 2 === 1 ? "alt" : ""} ${suspect ? "bm-suspect-row" : ""}${!narrow && row.rowKey === selectedRow?.rowKey ? (holding ? " is-current is-held" : " is-current") : ""}`}
+                      tabIndex={isPhone ? undefined : 0}
                       onClick={() => {
                         setSelectedRowKey(row.rowKey);
-                        if (isPhone) setDetailOpen(true);
-                        else openInCraftingCalculator(row.item.id);
+                        if (narrow) setDetailOpen(true);
+                        else setHeld(holding && row.rowKey === held ? null : row.rowKey);
                       }}
-                      onContextMenu={(e) => { e.preventDefault(); setSelectedRowKey(row.rowKey); }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.click();
+                      }}
+                      onFocus={(e) => {
+                        if (!narrow && !holding && e.currentTarget.matches(":focus-visible")) setSelectedRowKey(row.rowKey);
+                      }}
+                      onPointerEnter={(e) => {
+                        if (narrow || holding || e.pointerType === "touch") return;
+                        window.clearTimeout(look.current);
+                        look.current = window.setTimeout(() => setSelectedRowKey(row.rowKey), 70);
+                      }}
+                      onPointerLeave={() => window.clearTimeout(look.current)}
                     >
                       <td className="bm-cell-item">
                         <div className="item">
@@ -811,7 +826,7 @@ export function BmCrafterPage() {
                               />
                             </div>
                             <div>
-                              <div className="item-name">{row.displayName}<DailyBonusTag percent={row.dailyBonusPercent ?? 0} /><span className="bm-open-calc-icon" aria-hidden="true">↗</span></div>
+                              <div className="item-name">{row.displayName}<DailyBonusTag percent={row.dailyBonusPercent ?? 0} /></div>
                               {suspect ? <div className="bm-suspect-note">This profit looks unrealistic — market price probably not real</div> : null}
                               {suspect ? <span className="bm-suspect-chip">Check price</span> : null}
                               <div className="item-meta">{baseId}</div>
@@ -847,35 +862,14 @@ export function BmCrafterPage() {
           </div>
         </section>
 
-        {isPhone ? null : (
-          <aside className="bm-side">
-            <div className="side-card teal-glow custom-scrollbar">
-              <div className="side-header">
-                <h3>Crafter Insight</h3>
-                <span className="material-symbols-outlined">info</span>
-              </div>
-              <CrafterInsight row={selectedRow} materials={materialBreakdown} artefactCost={artefactCost} sources={insightSources} />
-              <div className="side-chart">
-                <div className="side-chart-head">
-                  <span className="material-symbols-outlined">trending_up</span>
-                  <span>Monthly Avg Profit</span>
-                </div>
-                <div className="chart-bars">
-                  <span style={{ height: "40%" }}></span>
-                  <span style={{ height: "60%" }}></span>
-                  <span style={{ height: "55%" }}></span>
-                  <span style={{ height: "75%" }}></span>
-                  <span style={{ height: "90%" }}></span>
-                  <span style={{ height: "85%" }}></span>
-                  <span className="strong" style={{ height: "100%" }}></span>
-                </div>
-              </div>
-            </div>
+        {narrow ? null : (
+          <aside className="bm-side" aria-label="The craft's details">
+            <CrafterInsight row={selectedRow} materials={materialBreakdown} artefactCost={artefactCost} sources={insightSources} held={holding} onCalculator={openInCraftingCalculator} />
           </aside>
         )}
       </main>
 
-      {isPhone ? (
+      {narrow ? (
         <BottomSheet
           open={detailOpen && Boolean(selectedRow)}
           onClose={() => setDetailOpen(false)}
@@ -923,7 +917,6 @@ export function BmCrafterPage() {
           }}
         />
       ) : null}
-      <CommunityTile />
       <ToolGuideLink slug="bm-crafter" authService={authService} />
     </>
   );

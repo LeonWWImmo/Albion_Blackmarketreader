@@ -2,11 +2,14 @@
 // from the browser and the weekly report for the private Discord #📊-stats channel.
 import { REGIONS, isRegionId } from "./regions.js";
 
-/** { region, pick } from the browser's count, or null for anything else. */
+export const LOOKS = ["light", "dark", "city"];
+
+/** { region, pick } from the browser's count, once a week with { look, own }, or null for anything else. */
 export function readVisit(body) {
   if (!body || typeof body !== "object") return null;
   if (!isRegionId(body.region)) return null;
-  return { region: body.region, pick: body.pick === true };
+  const visit = { region: body.region, pick: body.pick === true };
+  return LOOKS.includes(body.look) ? { ...visit, look: body.look, own: body.own === true } : visit;
 }
 
 // crawlers and headless browsers (the same list as src/shared/errorReporter.ts)
@@ -40,8 +43,26 @@ function change(now, before) {
   return `${percent > 0 ? "+" : ""}${percent}%`;
 }
 
-/** The Discord message of the week: visits, share and new players per region, against the week before. */
-export function weeklyReport(rows, now) {
+/** The week's looks as lines under the servers; nothing while none were counted. */
+function lookLines(looks, week) {
+  const of = (look) => looks.find((r) => r.week === week && r.look === look) ?? { people: 0, own: 0 };
+  const total = LOOKS.reduce((sum, look) => sum + of(look).people, 0);
+  if (!total) return [];
+  const row = (cells) => `${cells[0].padEnd(9)}${cells[1].padStart(8)}${cells[2].padStart(7)}${cells[3].padStart(8)}`;
+  return [
+    "🎨 **Light, dark or city**",
+    "```",
+    row(["Look", "People", "Share", "Picked"]),
+    ...LOOKS.map((look) => [look, of(look)])
+      .sort((a, b) => b[1].people - a[1].people)
+      .map(([look, { people, own }]) => row([look[0].toUpperCase() + look.slice(1), number(people), `${Math.round((people / total) * 100)}%`, number(own)])),
+    "```",
+    "-# People: browsers, each counted once a week. Picked: chose it themselves, the others have it from their system. All weeks: look_weeks."
+  ];
+}
+
+/** The Discord message of the week: visits, share and new players per region, against the week before, and the looks. */
+export function weeklyReport(rows, now, looks = []) {
   const weeks = reportWeeks(now);
   const sum = (region, from, to, field) =>
     rows.filter((r) => r.region === region && r.day >= from && r.day <= to).reduce((total, r) => total + (Number(r[field]) || 0), 0);
@@ -66,7 +87,8 @@ export function weeklyReport(rows, now) {
       "```",
       table,
       "```",
-      "-# Visits: page loads of blackmarketreader.com, counted with the server picked in that browser (no bots, no tests). New: first-visit server choices. All days in Supabase: region_visits, region_stats_weekly."
+      "-# Visits: page loads of blackmarketreader.com, counted with the server picked in that browser (no bots, no tests). New: first-visit server choices. All days in Supabase: region_visits, region_stats_weekly.",
+      ...lookLines(looks, weeks.from)
     ].join("\n"),
     allowed_mentions: { parse: [] }
   };

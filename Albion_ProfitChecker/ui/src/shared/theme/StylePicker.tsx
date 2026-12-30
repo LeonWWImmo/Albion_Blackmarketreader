@@ -1,73 +1,56 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { crestImage } from "@shared/paper/kit";
+import { FACTIONS, type Faction } from "./factions";
+import { setTheme } from "./theme";
+import { knowsOldLook } from "./useFactionTheme";
+import { ThemePicker } from "./ThemePicker";
 import "./stylePicker.css";
-import { FACTIONS, crestPicture, type Faction } from "./factions";
 
 /**
- * First-visit "Choose your style" overlay.
+ * The first visit's question: which look (theme.ts), and if somebody likes, which city they ride for.
  *
- * Picking a crest here is the same action as picking it in the account panel — the page
- * that renders this turns the choice into an avatar update, so there is only ever one
- * place the faction is stored.
+ * Picking a crest here is the same action as picking it in the account panel: the page that renders this
+ * turns the choice into an avatar update, so there is only one place the faction is stored. It also puts
+ * the city colours on.
  */
-
 type Props = {
   onPick: (faction: Faction) => void;
   onSkip: () => void;
 };
 
 export function StylePicker({ onPick, onSkip }: Props) {
-  // Hovering a crest paints the card in that faction so the choice can be seen, not read.
-  const [preview, setPreview] = useState<Faction>(FACTIONS[0]);
-
+  // before the answer is written: it marks everybody as known
+  const [old] = useState(knowsOldLook);
+  const go = useRef<HTMLButtonElement>(null);
+  useEffect(() => go.current?.focus({ preventScroll: true }), []);
   return (
-    <div className="fx-picker-overlay" role="dialog" aria-modal="true" aria-label="Choose your style">
-      <div
-        className="fx-picker-card"
-        style={
-          {
-            "--fx-preview": preview.accent,
-            "--fx-preview-rgb": preview.accentRgb,
-            "--fx-preview2": preview.accent2
-          } as React.CSSProperties
-        }
-      >
-        <span className="fx-picker-eyebrow">Albion Online</span>
-        <h3>Choose your style</h3>
-        <p className="fx-picker-lead">
-          Pick the city you ride for. Its colours light the background across every tool, and the
-          crest becomes your account icon &mdash; change it any time from the account panel.
+    <div className="fx-picker-overlay" role="dialog" aria-modal="true" aria-label="Choose your look">
+      <div className="fx-picker-card">
+        <h3>{old ? "New design: choose your look" : "Choose your look"}</h3>
+        <p>
+          {old ? "Every tool you know is still here. " : ""}Click one to see it at once. You can change it any time:{" "}
+          <span className="fx-picker-wide">at the foot of the side bar</span><span className="fx-picker-phone">in the menu</span>, or in your account.
         </p>
-
+        <ThemePicker />
+        <button type="button" className="fx-picker-go" ref={go} onClick={onSkip}>Continue</button>
+        <p className="fx-picker-or">Or ride for a city: its colour, and its crest as your picture</p>
         <div className="fx-picker-grid">
           {FACTIONS.map((faction) => (
             <button
               key={faction.id}
               type="button"
               className="fx-picker-option"
-              style={
-                {
-                  "--fx-option": faction.accent,
-                  "--fx-option-rgb": faction.accentRgb,
-                  "--fx-option2": faction.accent2
-                } as React.CSSProperties
-              }
-              onMouseEnter={() => setPreview(faction)}
-              onFocus={() => setPreview(faction)}
-              onClick={() => onPick(faction)}
+              title={faction.tagline}
+              onClick={() => {
+                setTheme("city");
+                onPick(faction);
+              }}
             >
-              <span className="fx-picker-crest">
-                <img src={crestPicture(faction.crest)} alt="" />
-              </span>
-              <span className="fx-picker-name">{faction.name}</span>
-              <span className="fx-picker-tagline">{faction.tagline}</span>
-              <span className="fx-picker-swatch" aria-hidden="true" />
+              <img src={crestImage(faction.name)} alt="" />
+              {faction.name}
             </button>
           ))}
         </div>
-
-        <button type="button" className="fx-picker-skip" onClick={onSkip}>
-          Keep the default look
-        </button>
       </div>
     </div>
   );

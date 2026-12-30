@@ -10,13 +10,12 @@ import { useSeo } from "../../shared/seo/useSeo";
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
 import {
-  CommunityTile,
   GuestSignInLink,
   MobileNavBurger,
   RegionPicker,
   RegionButton,
   ToolTitle,
-  StylePicker,
+  StylePicker, ThemePicker,
   exitGuestToLogin,
   hasChosenFaction,
   markFactionChosen,
@@ -28,6 +27,7 @@ import {
 } from "../../shared";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./goldTracker.css";
+import "./goldBand.css";
 import { GoldChart } from "./GoldChart";
 import { BuySignal, Converter, Fold, KeyNumbers, ProfileChart, RegionCompare, changeTone } from "./GoldPanels";
 import { formatSignedPct, formatSignedSilver, formatSilver } from "./format";
@@ -456,6 +456,11 @@ export function GoldTrackerPage() {
         </div>
 
         <div className="panel-section">
+          <h4>Look</h4>
+          <ThemePicker />
+        </div>
+
+        <div className="panel-section">
           <h4>Select profile avatar</h4>
           <div className="avatar-grid">
             {allowedAvatars.filter((src) => !src.includes("accountsymbol")).map((src) => (
@@ -701,7 +706,6 @@ export function GoldTrackerPage() {
           }}
         />
       ) : null}
-      <CommunityTile />
       <ToolGuideLink slug="gold-tracker" authService={authService} />
     </>
   );

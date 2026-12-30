@@ -1,0 +1,79 @@
+/* The gold price as one band over the whole page: calm gold ground, the price's own shape poured in gold
+   under an ink line. */
+.gt-page {
+  width: 100%;
+  padding: 0 0 56px;
+}
+.gt-page > :not(.gt-stage) {
+  box-sizing: border-box;
+  width: min(1180px, 100% - 48px);
+  margin-inline: auto;
+}
+.gt-stage {
+  --band: oklch(0.915 0.052 88);
+  --pour: oklch(0.8 0.125 85);
+  padding: 22px max(24px, (100% - 1330px) / 2) 0;
+  border-radius: 0;
+  background: var(--band);
+}
+:root:is([data-theme="dark"], [data-theme="city"]) .gt-stage {
+  --band: oklch(0.275 0.036 85);
+  --pour: oklch(0.66 0.115 84);
+}
+.gt-stage .gt-kicker {
+  color: var(--t-ink);
+}
+.gt-stage .gt-area {
+  fill: var(--pour);
+}
+.gt-stage .gt-line {
+  stroke: var(--t-ink);
+  stroke-width: 2.6;
+}
+.gt-stage .gt-gridline line {
+  stroke: color-mix(in srgb, var(--t-ink) 13%, transparent);
+}
+.gt-stage :is(.gt-gridline text, .gt-axis-x, .gt-price-unit, .gt-asof, dt) {
+  fill: color-mix(in srgb, var(--t-ink) 74%, transparent);
+  color: color-mix(in srgb, var(--t-ink) 74%, transparent);
+}
+.gt-stage .gt-avg {
+  stroke: color-mix(in srgb, var(--t-ink) 55%, transparent);
+}
+.gt-stage .gt-last-tag rect,
+.gt-stage .gt-last-dot {
+  fill: var(--t-ink);
+}
+.gt-stage .gt-last-pulse {
+  fill: var(--t-ink);
+}
+.gt-stage .gt-mark-high circle {
+  fill: var(--t-ink);
+}
+.gt-stage .gt-segment {
+  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
+}
+.gt-stage .gt-ticker {
+  margin: 4px calc(-1 * max(24px, (100% - 1330px) / 2)) 0;
+  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
+}
+.gt-stage .gt-ticker dd {
+  font-size: 22px;
+}
+.gt-stage .gt-ticker .gt-high {
+  color: var(--t-ink);
+}
+@media (max-width: 768px) {
+  .gt-page > :not(.gt-stage) {
+    width: calc(100% - 20px);
+  }
+  .gt-stage {
+    padding: 16px 14px 0;
+  }
+  .gt-stage .gt-ticker {
+    margin-inline: -14px;
+  }
+  .gt-stage .gt-ticker dd {
+    font-size: 18px;
+  }
+}

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { PageErrorBoundary } from "./shared/ui/PageErrorBoundary";
+import { useThemeOnPage } from "@shared/theme/theme";
 import { ToolRail } from "./shared/ui/ToolRail";
 import { islandsVisible } from "./shared/islands/visible";
 
@@ -60,6 +61,7 @@ const preloadTool = (path: string) => void TOOL_CODE[path]?.().catch(() => undef
 
 export function App() {
   const { pathname } = useLocation();
+  useThemeOnPage(pathname);
   return (
     <>
       <ToolRail onAim={preloadTool} />

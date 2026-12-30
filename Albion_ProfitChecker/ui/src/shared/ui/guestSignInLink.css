@@ -1,17 +1,17 @@
 .guest-signin-note {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
-  color: #9aa3b5;
+  color: var(--t-soft);
 }
 
 .guest-signin-anchor {
-  color: #5cf0c8;
+  color: var(--t-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
 
 .guest-signin-anchor:hover {
-  color: #7dd3ff;
+  color: oklch(var(--tl) 0.104 232);
 }

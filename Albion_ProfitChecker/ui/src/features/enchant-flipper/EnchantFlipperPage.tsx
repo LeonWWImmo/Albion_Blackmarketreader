@@ -1,8 +1,8 @@
 // Enchant Flipper (premium, hidden until the launch): buy gear in a city, put runes, souls or relics
 // in and sell it one or more levels up, there or in another city, from the live snapshot every 30 minutes,
-// its gaps filled with the daily data (core/enchant.ts). The head is a ladder: the item's price at .0 to .3, where you buy, what each
-// step takes and where you sell.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+// its gaps filled with the daily data (core/enchant.ts). Beside the list stands one enchant: the item's price
+// at .0 to .3 as a ladder, what each step takes, and the whole math.
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
@@ -12,10 +12,16 @@ import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { useRailCity } from "@shared/theme/useRailCity";
+import { useMediaQuery } from "@shared/hooks/useMediaQuery";
+import { CityMark, toDetails } from "@shared/paper/kit";
+import { CityPick } from "@shared/paper/CityPick";
+import { BottomSheet } from "@shared/ui/BottomSheet";
+import { InfoTip } from "@shared/ui/InfoTip";
+import "@shared/paper/side.css";
 import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
 import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
-import { CREST, DATA_MODES, ENCHANT_COLOR, INFO, Label, NumberField, Seg, short, silver, useDaily, type DataMode } from "../city-crafter/kit";
+import { DATA_MODES, ENCHANT_COLOR, FilterLine, INFO, Label, NumberField, Seg, short, silver, useDaily, type DataMode } from "../city-crafter/kit";
 import { ageLabel } from "../city-flipper/core/flips";
 import {
   enchantCount,
@@ -50,8 +56,6 @@ const AUTO = 0;
 const CITIES = ["Caerleon", "Bridgewatch", "Fort Sterling", "Lymhurst", "Martlock", "Thetford", "Brecilien"];
 /** the ladder's steps, .0 low to .3 high (share of its height) */
 const STEP_HEIGHT = [44, 60, 77, 94];
-/** the sticky tool bar's height and a little room */
-const TOOLBAR = 86;
 
 type Settings = Omit<EnchantOptions, "search"> & { sort: EnchantSort };
 
@@ -73,19 +77,6 @@ const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-dig
 /** minutes as "35 min" or "4 h" */
 const span = (minutes: number) => (minutes < 60 ? `${Math.max(0, Math.round(minutes))} min` : `${Math.round(minutes / 60)} h`);
 const flipKey = (f: EnchantFlip) => `${f.base}|${f.buyCity}|${f.sellCity}`;
-/** Lymhurst, or Lymhurst → Martlock when carried */
-const routeOf = (f: EnchantFlip) => (f.sellCity === f.buyCity ? f.buyCity : `${f.buyCity} → ${f.sellCity}`);
-
-/** A city's crest (Brecilien gets a mark). */
-function Crest({ city, size = 20 }: { city: string; size?: number }) {
-  const crest = CREST[city];
-  if (crest) return <img className="cf-crest" src={assetUrl(crest)} alt="" width={size} height={size} />;
-  return (
-    <span className="cf-crest is-mark" style={{ width: size, height: size }} aria-hidden="true">
-      {city.slice(0, 1)}
-    </span>
-  );
-}
 
 /** A price's age, green while fresh, red when old. */
 function Age({ at, now }: { at: number; now: number }) {
@@ -206,25 +197,6 @@ function Ladder({ base, from, to, quality, city, steps, nameOf, now }: LadderPro
   );
 }
 
-/** The side (ladder and settings) sticks below the tool bar; when it is taller than the window, with its bottom in view, so the settings stay reachable. */
-function useStickySide() {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const place = () => el.style.setProperty("--ef-top", `${Math.min(TOOLBAR, window.innerHeight - el.offsetHeight - 12)}px`);
-    place();
-    const watch = new ResizeObserver(place);
-    watch.observe(el);
-    window.addEventListener("resize", place);
-    return () => {
-      watch.disconnect();
-      window.removeEventListener("resize", place);
-    };
-  }, []);
-  return ref;
-}
-
 export function EnchantFlipperPage() {
   const visible = premiumVisible();
   const { pathname } = useLocation();
@@ -241,10 +213,17 @@ export function EnchantFlipperPage() {
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);
   const [shown, setShown] = useState(PAGE);
-  const [open, setOpen] = useState<string | null>(null);
-  // the row shown on the ladder; the best one until a row is clicked
-  const [picked, setPicked] = useState<string | null>(null);
-  const side = useStickySide();
+  // the line whose details stand beside the list: the one under the pointer, or the one a click holds
+  const [looked, setLooked] = useState<string | null>(null);
+  const [held, setHeld] = useState<string | null>(null);
+  const rest = useRef(0);
+  const narrow = useMediaQuery("(max-width: 1180px)");
+  const [sheet, setSheet] = useState<EnchantFlip | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const look = (key: string | null) => {
+    window.clearTimeout(rest.current);
+    if (key) rest.current = window.setTimeout(() => setLooked(key), 80);
+  };
   // the real item names (the Price Checker's list); the id's words until it is loaded
   const { index } = useItemIndex();
   const nameOf = useMemo(() => {
@@ -314,13 +293,23 @@ export function EnchantFlipperPage() {
 
   if (!visible) return <Navigate to="/" replace />;
 
-  const hero = flips.find((f) => flipKey(f) === picked) ?? flips.find((f) => !f.suspect) ?? null;
+  const wanted = held ?? looked;
+  const hero = flips.find((f) => flipKey(f) === wanted) ?? flips.find((f) => !f.suspect) ?? null;
+  const side = (flip: EnchantFlip, inSheet: boolean) =>
+    market ? (
+      <EnchantSide flip={flip} nameOf={nameOf} now={now} steps={ladderOf(market, flip, opts, now)} sheet={inSheet}>
+        <EnchantDetail flip={flip} snap={market} now={now} albionPremium={opts.albionPremium} />
+      </EnchantSide>
+    ) : null;
+  // its prices as they are now
+  const inSheet = sheet && (flips.find((f) => flipKey(f) === flipKey(sheet)) ?? sheet);
+  const hasMore = (["mode", "albionPremium", "minProfitPct", "minSold", "maxAgeH"] as const).some((key) => picks[key] !== DEFAULTS[key]);
   const sinceMin = pricesAt ? now - pricesAt / 60000 : 0;
 
   return (
     <div className="cc-root ef-root">
       <header className="bm-header">
-        <MobileNavBurger accent="#e0b252" />
+        <MobileNavBurger accent="var(--t-ink)" />
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
@@ -337,11 +326,70 @@ export function EnchantFlipperPage() {
       </header>
 
       <main className="cc-main">
-        <section className="cc-hero">
-          <span className="cc-kicker">✦ Premium · Enchant Flipper</span>
-          <h2>Climb the ladder.</h2>
-          <p>Buy the item, put runes, souls or relics in, sell it one step up. Same quality, in the same city or carried to the one that pays more.</p>
-        </section>
+        {snap ? null : (
+          <section className="cc-hero">
+            <h2>Climb the ladder.</h2>
+            <p>Buy the item, put runes, souls or relics in, sell it one step up. Same quality, in the same city or carried to the one that pays more.</p>
+          </section>
+        )}
+        {snap ? (
+          <FilterLine changed={hasMore} more={<>
+            <Seg
+              label="Sell"
+              info="Sell order: bought and sold in the same quality (enchanting keeps it), 2.5 % setup fee plus tax. Instantly: the cheapest of any quality, sold into the best buy order, tax only."
+              value={opts.mode}
+              onChange={(v) => set("mode", v)}
+              options={[
+                ["order", "Sell order"],
+                ["instant", "Instantly"]
+              ]}
+            />
+            <Seg
+              label="Tax"
+              info="Sales tax: 4 % with Albion Premium, 8 % without."
+              value={opts.albionPremium ? "4" : "8"}
+              onChange={(v) => set("albionPremium", v === "4")}
+              options={[
+                ["4", "4 %"],
+                ["8", "8 %"]
+              ]}
+            />
+            <NumberField label="Profit % ≥" value={opts.minProfitPct} onChange={(v) => set("minProfitPct", v)} />
+            <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
+            <label className="cc-field">
+              <Label text="Live prices max" info="Live prices older than this are ignored: an old order may be gone already. With Live + daily the daily data takes their place (Auto: 24 hours). With Live, Auto is 6 hours, or 24 while few prices of this server are that young." />
+              <select className="cf-select" value={picks.maxAgeH} disabled={dataMode === "daily"} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+                <option value={AUTO}>Auto ({autoAge} h)</option>
+                {AGES.map((h) => (
+                  <option key={h} value={h}>
+                    {h} h old
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>}>
+            <div className="ef-route">
+              <CityPick label="Buy in" value={opts.buyCity} onPick={(v) => set("buyCity", v)} options={[{ value: "ALL", any: true, text: "Every city" }, ...CITIES.map((c) => ({ value: c, text: c }))]} />
+              <span aria-hidden="true">→</span>
+              <CityPick label="Sell in" value={opts.sellCity} onPick={(v) => set("sellCity", v)} options={[{ value: SAME_CITY, any: true, text: "Same city" }, { value: "ALL", any: true, text: "Best city" }, ...CITIES.map((c) => ({ value: c, text: c }))]} />
+              <InfoTip label="About the two cities">Buy in: where you buy the item and its runes, souls and relics. A material none sells there fresh comes from the cheapest other city (marked *). Sell in: where you bought it, the city that pays best, or one city. Carrying it there is on you.</InfoTip>
+            </div>
+            <Seg label="Prices" info={INFO.flipPrices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
+            <Seg label="Tier" value={opts.tier} onChange={(v) => set("tier", v)} options={TIERS.map((t) => [t, t === "ALL" ? "All" : t] as [string, string])} />
+            <Seg
+              label="Buy at"
+              info="The level you buy. From there one or more steps up: .0 → .1 takes runes, .1 → .2 souls, .2 → .3 relics."
+              value={opts.from}
+              onChange={(v) => set("from", v)}
+              options={[
+                ["ALL", "Any"],
+                ["0", ".0"],
+                ["1", ".1"],
+                ["2", ".2"]
+              ]}
+            />
+          </FilterLine>
+        ) : null}
 
         {live.kind === "error" || live.kind === "off" ? (
           <p className="cc-note">
@@ -352,8 +400,8 @@ export function EnchantFlipperPage() {
           </p>
         ) : null}
 
-        <div className="ef-layout">
-          <div className="ef-list">
+        <div className="pp">
+          <div className="pp-list">
             {outside ? (
               teaser === "failed" ? (
                 <Locked guest={live.kind === "guest"} />
@@ -373,7 +421,7 @@ export function EnchantFlipperPage() {
                   <span className="cf-status">
                     {pricesAt ? (
                       <span className="cc-live">
-                        <i /> {dataMode === "daily" ? "Daily prices" : <>Live prices · {span(sinceMin)} ago{dataMode === "fill" ? ", daily for the rest" : ""}</>}
+                        <i /> {dataMode === "daily" ? "Daily prices" : `Live, ${span(sinceMin)} ago`}
                       </span>
                     ) : null}
                     <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>
@@ -406,14 +454,17 @@ export function EnchantFlipperPage() {
                       flip={f}
                       name={nameOf(f.base)}
                       nameOf={nameOf}
-                      snap={market}
                       now={now}
-                      albionPremium={opts.albionPremium}
-                      picked={f === hero}
-                      open={open === flipKey(f)}
-                      onToggle={() => {
-                        setPicked(flipKey(f));
-                        setOpen(open === flipKey(f) ? null : flipKey(f));
+                      picked={!narrow && f === hero}
+                      held={held !== null}
+                      onLook={narrow ? undefined : (on) => look(on ? flipKey(f) : null)}
+                      onOpen={(event) => {
+                        if (!narrow) {
+                          if (held !== flipKey(f)) toDetails(event);
+                          return setHeld(held === flipKey(f) ? null : flipKey(f));
+                        }
+                        setSheet(f);
+                        setSheetOpen(true);
                       }}
                     />
                   ))}
@@ -434,120 +485,25 @@ export function EnchantFlipperPage() {
             ) : null}
           </div>
 
-          <aside className="ef-side" ref={side}>
-            <div className="ef-stage">
-              {hero && market ? (
-                <>
-                  <Ladder
-                    key={flipKey(hero)}
-                    base={hero.base}
-                    from={hero.from}
-                    to={hero.to}
-                    quality={hero.quality}
-                    city={hero.buyCity}
-                    steps={ladderOf(market, hero, opts, now)}
-                    nameOf={nameOf}
-                    now={now}
-                  />
-                  <HeroResult flip={hero} nameOf={nameOf} />
-                </>
-              ) : market ? (
-                <p className="cc-note">No enchant pays with these settings right now.</p>
-              ) : teaser && teaser !== "failed" && teaser.top[0] && teaser.ladder ? (
-                <>
-                  <Ladder
-                    base={teaser.top[0].base}
-                    from={teaser.top[0].from}
-                    to={teaser.top[0].to}
-                    quality={teaser.top[0].quality}
-                    city={teaser.top[0].buyCity}
-                    steps={teaser.ladder}
-                    nameOf={nameOf}
-                    now={nowMinute()}
-                  />
-                  <HeroResult flip={teaser.top[0]} nameOf={nameOf} />
-                </>
-              ) : (
-                <Ladder base="T6_MAIN_SWORD" from={1} to={2} quality={1} city="" steps={null} nameOf={nameOf} now={now} />
-              )}
-            </div>
-
-            {snap ? (
-              <section className="cc-filters" aria-label="Settings">
-                <Seg label="Prices" info={INFO.flipPrices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
-                <label className="cc-field">
-                  <Label text="Buy in" info="Where you buy the item and its runes, souls and relics. A material none sells there fresh comes from the cheapest other city (marked *)." />
-                  <select className="cf-select" value={opts.buyCity} onChange={(e) => set("buyCity", e.target.value)}>
-                    <option value="ALL">Every city</option>
-                    {CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="cc-field">
-                  <Label text="Sell in" info="Where you sell the enchanted item: where you bought it, the city that pays best, or one city. Carrying it there is on you." />
-                  <select className="cf-select" value={opts.sellCity} onChange={(e) => set("sellCity", e.target.value)}>
-                    <option value={SAME_CITY}>Same city</option>
-                    <option value="ALL">Best city</option>
-                    {CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <Seg
-                  label="Buy at"
-                  info="The level you buy. From there one or more steps up: .0 → .1 takes runes, .1 → .2 souls, .2 → .3 relics."
-                  value={opts.from}
-                  onChange={(v) => set("from", v)}
-                  options={[
-                    ["ALL", "Any"],
-                    ["0", ".0"],
-                    ["1", ".1"],
-                    ["2", ".2"]
-                  ]}
-                />
-                <Seg
-                  label="Sell"
-                  info="Sell order: bought and sold in the same quality (enchanting keeps it), 2.5 % setup fee plus tax. Instantly: the cheapest of any quality, sold into the best buy order, tax only."
-                  value={opts.mode}
-                  onChange={(v) => set("mode", v)}
-                  options={[
-                    ["order", "Sell order"],
-                    ["instant", "Instantly"]
-                  ]}
-                />
-                <Seg
-                  label="Tax"
-                  info="Sales tax: 4 % with Albion Premium, 8 % without."
-                  value={opts.albionPremium ? "4" : "8"}
-                  onChange={(v) => set("albionPremium", v === "4")}
-                  options={[
-                    ["4", "4 %"],
-                    ["8", "8 %"]
-                  ]}
-                />
-                <Seg label="Tier" value={opts.tier} onChange={(v) => set("tier", v)} options={TIERS.map((t) => [t, t === "ALL" ? "All" : t] as [string, string])} />
-                <NumberField label="Profit % ≥" value={opts.minProfitPct} onChange={(v) => set("minProfitPct", v)} />
-                <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
-                <label className="cc-field">
-                  <Label text="Live prices max" info="Live prices older than this are ignored: an old order may be gone already. With Live + daily the daily data takes their place (Auto: 24 hours). With Live, Auto is 6 hours, or 24 while few prices of this server are that young." />
-                  <select className="cf-select" value={picks.maxAgeH} disabled={dataMode === "daily"} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
-                    <option value={AUTO}>Auto ({autoAge} h)</option>
-                    {AGES.map((h) => (
-                      <option key={h} value={h}>
-                        {h} h old
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </section>
-            ) : null}
-          </aside>
+          {hero && market ? (
+            narrow ? null : side(hero, false)
+          ) : teaser && teaser !== "failed" && teaser.top[0] && teaser.ladder ? (
+            <EnchantSide flip={teaser.top[0]} nameOf={nameOf} now={nowMinute()} steps={teaser.ladder} sheet={narrow}>
+              <p>
+                Buy {silver(teaser.top[0].buy)} and materials {silver(teaser.top[0].materialCost)}, sell for {silver(teaser.top[0].sell)}.
+              </p>
+            </EnchantSide>
+          ) : market ? null : (
+            <aside className={`pp-side ef-side${narrow ? " is-sheet" : ""}`} data-city="Lymhurst">
+              <Ladder base="T6_MAIN_SWORD" from={1} to={2} quality={1} city="" steps={null} nameOf={nameOf} now={now} />
+            </aside>
+          )}
         </div>
+        {inSheet ? (
+          <BottomSheet open={narrow && sheetOpen} onClose={() => setSheetOpen(false)} label={nameOf(inSheet.base)} accent="var(--t-ink)">
+            {side(inSheet, true)}
+          </BottomSheet>
+        ) : null}
       </main>
       {layers}
     </div>
@@ -558,19 +514,17 @@ type RowProps = {
   flip: EnchantFlip;
   name: string;
   nameOf: (id: string) => string;
-  /** null in the free preview: no detail */
-  snap: LiveSnapshot | null;
   now: number;
-  albionPremium: boolean;
-  /** shown on the ladder */
+  /** its details stand beside the list, held there by a click */
   picked: boolean;
-  open: boolean;
-  onToggle: () => void;
+  held?: boolean;
+  onLook?: (on: boolean) => void;
+  onOpen?: (event: { detail: number }) => void;
   /** the free preview's rows lead to sign in or premium */
   href?: string;
 };
 
-function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open, onToggle, href }: RowProps) {
+function EnchantRow({ flip, name, nameOf, now, picked, held, onLook, onOpen, href }: RowProps) {
   const cells = (
     <>
       <span className="cc-name" role="cell">
@@ -584,12 +538,12 @@ function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open
             <Steps tier={flip.tier} from={flip.from} to={flip.to} />
             <small className="ef-city">
               <span>
-                <Crest city={flip.buyCity} size={14} /> {flip.buyCity}
+                <CityMark city={flip.buyCity} size={16} /> {flip.buyCity}
                 {flip.sellCity !== flip.buyCity ? " →" : ""}
               </span>
               {flip.sellCity !== flip.buyCity ? (
                 <span>
-                  <Crest city={flip.sellCity} size={14} /> {flip.sellCity}
+                  <CityMark city={flip.sellCity} size={16} /> {flip.sellCity}
                 </span>
               ) : null}
             </small>
@@ -625,17 +579,16 @@ function EnchantRow({ flip, name, nameOf, snap, now, albionPremium, picked, open
     </>
   );
   return (
-    <div className={`cc-item${open ? " is-open" : ""}${picked ? " ef-picked" : ""}`} role="rowgroup">
+    <div className={`cc-item${picked ? ` is-current${held ? " is-held" : ""}` : ""}`} data-city={flip.buyCity} role="rowgroup">
       {href ? (
         <a className="cc-row" role="row" href={href}>
           {cells}
         </a>
       ) : (
-        <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
+        <button type="button" className="cc-row" role="row" aria-pressed={picked && held} onClick={onOpen} onPointerEnter={(event) => event.pointerType !== "touch" && onLook?.(true)} onPointerLeave={() => onLook?.(false)} onFocus={() => onLook?.(true)}>
           {cells}
         </button>
       )}
-      {open && snap ? <EnchantDetail flip={flip} snap={snap} now={now} albionPremium={albionPremium} /> : null}
     </div>
   );
 }
@@ -745,20 +698,22 @@ function EnchantDetail({ flip, snap, now, albionPremium }: { flip: EnchantFlip; 
   );
 }
 
-/** The best enchant's line under the ladder. */
-function HeroResult({ flip, nameOf }: { flip: EnchantFlip; nameOf: (id: string) => string }) {
+/** One enchant beside the list: what it is, what it brings, the ladder, and the math as children. */
+function EnchantSide({ flip, nameOf, now, steps, sheet, children }: { flip: EnchantFlip; nameOf: (id: string) => string; now: number; steps: LadderStep[]; sheet?: boolean; children: ReactNode }) {
   return (
-    <div className="ef-result">
-      <span>
-        <small>
-          {nameOf(flip.base)} · {QUALITY_NAME[flip.quality]} · {routeOf(flip)}
-        </small>
-        Buy {silver(flip.buy)} + materials {silver(flip.materialCost)} → sell {silver(flip.sell)}
-      </span>
-      <span>
-        <b>+{silver(flip.profit)}</b> <small>per item · {flip.sold == null ? "–" : Math.round(flip.sold).toLocaleString("de-DE")} sold a day</small>
-      </span>
-    </div>
+    <aside tabIndex={-1} className={`pp-side ef-side${sheet ? " is-sheet" : ""}`} data-city={flip.buyCity} aria-label={nameOf(flip.base)}>
+      <p className="ef-where">
+        <CityMark city={flip.buyCity} size={24} />
+        Buy in {flip.buyCity}{flip.sellCity === flip.buyCity ? ", sell there" : `, sell in ${flip.sellCity}`}
+        <b>{flip.tier}.{flip.from} → {flip.tier}.{flip.to}</b>
+      </p>
+      <h2>{nameOf(flip.base)}{flip.quality ? <small>{QUALITY_NAME[flip.quality]}</small> : null}</h2>
+      {flip.suspect ? <p className="ef-warn">This price is probably not real. Check it in the game before you buy.</p> : null}
+      <p className="ef-gain"><strong>+{silver(flip.profit)}</strong><span>+{Math.round(flip.profitPct)}%</span></p>
+      <p className="ef-sold"><b>{flip.sold == null ? "–" : silver(flip.sold)}</b> sold a day{flip.sold ? <>, <b>{short(flip.profit * flip.sold)}</b> if all are yours</> : null}</p>
+      <Ladder key={flipKey(flip)} base={flip.base} from={flip.from} to={flip.to} quality={flip.quality} city={flip.buyCity} steps={steps} nameOf={nameOf} now={now} />
+      {children}
+    </aside>
   );
 }
 
@@ -813,12 +768,8 @@ function TeaserList({ data, guest, nameOf }: { data: EnchantTeaser; guest: boole
             flip={f}
             name={nameOf(f.base)}
             nameOf={nameOf}
-            snap={null}
             now={now}
-            albionPremium
             picked={i === 0}
-            open={false}
-            onToggle={() => undefined}
             href={href}
           />
         ))}

@@ -135,7 +135,7 @@ export const PREMIUM_SCENES = {
     premium: true,
     stills: true,
     async open(p) {
-      await openTool(p, "/focus-planner", ".fp-hero");
+      await openTool(p, "/focus-planner", ".fh");
       await p.locator(".cc-item").first().waitFor({ timeout: 60000 });
       return async (still) => {
         await caption(p, "The Focus Planner", "Where today's focus earns the most silver");
@@ -143,7 +143,7 @@ export const PREMIUM_SCENES = {
         await caption(p, "1 · Type your focus", "10,000 a day with Albion premium, up to 30,000 saved");
         await typeInto(p, p.locator(".fp-focus input").first(), "20000");
         await p.waitForTimeout(1200);
-        await ring(p, p.locator(".fp-hero").first(), 2400);
+        await ring(p, p.locator(".fh").first(), 2400);
         await p.waitForTimeout(1200);
         await still(1);
         await caption(p, "Or pick a preset", "The plan changes at once");

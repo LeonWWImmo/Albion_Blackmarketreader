@@ -1,0 +1,105 @@
+/* A premium tool (body.premium-tool, ToolRail.tsx): the same page in gold. What is picked is gold, the
+   name is written like on /premium, and the ground is ivory or black instead of paper. */
+@font-face {
+  font-family: "Cinzel Tools";
+  src: url("./cinzel-tools.woff2") format("woff2"); /* only the letters of the tools' names */
+  font-weight: 800;
+  font-display: swap;
+}
+body.premium-tool {
+  --pr-gold: linear-gradient(180deg, #f3d791, #d3a44b);
+  --pr-ink: #251802;
+  --pr-line: rgba(206, 160, 74, 0.42);
+  --pr-word: linear-gradient(180deg, #fbe9b7 8%, #dcae56 58%, #b98634);
+}
+:root[data-theme="light"] body.premium-tool {
+  --t-ground: #fcf9f1;
+  --t-panel: #fffdf8;
+  --t-line: rgba(134, 97, 27, 0.2);
+  --t-edge: rgba(134, 97, 27, 0.5);
+  --t-field: rgba(170, 126, 43, 0.11);
+  --pr-word: linear-gradient(180deg, #b98634, #7c5614);
+}
+:root[data-theme="dark"] body.premium-tool {
+  --t-ground: #0d0b08;
+  --t-panel: #17130d;
+  --t-pop: #211b12;
+  --t-line: rgba(230, 187, 99, 0.17);
+  --t-edge: rgba(230, 187, 99, 0.42);
+  --t-field: rgba(230, 187, 99, 0.1);
+}
+
+/* ---------- the header ---------- */
+.premium-tool .tool-title-name {
+  background: var(--pr-word);
+  background-clip: text;
+  color: transparent;
+  font: 800 23px/1.25 "Cinzel Tools", Georgia, serif;
+  letter-spacing: 0.005em;
+}
+.tool-title-crown {
+  flex: none;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 10px;
+  fill: none;
+  stroke: #c9973f;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.premium-tool .bm-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, #c9973f, #f3d791 30%, var(--pr-line) 75%, transparent);
+  pointer-events: none;
+}
+.premium-tool .tool-rail {
+  --tone: #cf9f45;
+}
+:root[data-theme="light"] .premium-tool .tool-rail {
+  --tone: #96660f;
+}
+
+/* ---------- picked ---------- */
+.premium-tool .cc-seg:not(.is-all) :is(button, .cc-seg-pick).is-on,
+.premium-tool .jy .jy-seg button.is-on,
+.premium-tool .fp-specs.is-set,
+.premium-tool .cc-cta,
+.premium-tool .cc-more {
+  border-color: transparent;
+  background: var(--pr-gold);
+  color: var(--pr-ink);
+}
+.premium-tool .cc-item {
+  transition: box-shadow 0.12s ease;
+}
+.premium-tool .cc-item:is(:hover, .is-open) {
+  box-shadow: inset 3px 0 0 #d3a44b;
+}
+.premium-tool .cc-lock-card {
+  border: 1.5px solid #d3a44b;
+  background: linear-gradient(120deg, rgba(243, 215, 145, 0.24), rgba(211, 164, 75, 0.07));
+}
+@media (max-width: 768px) {
+  .premium-tool .tool-title-name {
+    font-size: 18px;
+  }
+  .tool-title-crown {
+    width: 18px;
+    height: 18px;
+    margin-right: 7px;
+  }
+}
+/* the City Flipper's preview: same frame and button as the others */
+.premium-tool .jy-lock {
+  border: 1.5px solid #d3a44b;
+  background: linear-gradient(120deg, rgba(243, 215, 145, 0.24), rgba(211, 164, 75, 0.07));
+}
+.premium-tool .jy-lock a {
+  background: var(--pr-gold);
+  color: var(--pr-ink);
+}

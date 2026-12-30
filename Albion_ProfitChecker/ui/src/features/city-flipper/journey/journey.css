@@ -1,0 +1,1053 @@
+/* The City Flipper: on the left the continent in its sea, on the right the list. The sea keeps its own
+   colours; in the dark themes it is night there. */
+.jy {
+  --sea: #68babd;
+  --sea-ink: #10292e;
+}
+:root:not([data-theme="light"]) .jy {
+  --sea: #2a4a4e;
+  --sea-ink: #fff;
+}
+:root:not([data-theme="light"]) .jy-sea canvas {
+  filter: brightness(0.5) saturate(1.05) contrast(1.06);
+}
+.jy {
+  --panel: clamp(680px, 51vw, 940px);
+  position: relative;
+  height: calc(100svh - 72px);
+  margin-right: 0;
+  min-height: 620px;
+  color: var(--t-ink);
+  font: 500 15px/1.4 var(--t-font);
+}
+.jy-map {
+  position: absolute;
+  inset: 0 var(--panel) 0 0;
+  overflow: hidden;
+  background: var(--sea);
+  color: var(--sea-ink);
+}
+.jy-sea,
+.jy-tags {
+  position: absolute;
+  inset: 0;
+}
+.jy-sea canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.jy-tags {
+  overflow: hidden;
+  pointer-events: none;
+}
+.jy :is(button:where(:not(.cp *)), select, input) {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.jy button:where(:not(.cp *)) {
+  padding: 0;
+  cursor: pointer;
+}
+.jy :focus-visible {
+  outline: 2.5px solid var(--t-ink);
+  outline-offset: 2px;
+}
+.jy h3,
+.jy p {
+  margin: 0;
+}
+
+/* ---------- the cities ---------- */
+.jy .jy-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 6px 9px;
+  border-radius: 8px;
+  background: var(--t-pop);
+  box-shadow: 0 6px 18px -6px rgba(11, 43, 51, 0.5);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+  will-change: transform;
+}
+.jy-tags.is-flat {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  gap: 8px;
+  padding: 120px 16px 16px;
+}
+.jy .is-flat .jy-tag {
+  position: static;
+}
+.is-flat .jy-tag::after {
+  display: none;
+}
+.jy-tag img {
+  height: 27px;
+}
+.jy-tag b {
+  font-weight: inherit;
+}
+.jy-tag small {
+  display: block;
+  color: var(--t-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jy-tag::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 15px;
+  background: var(--t-pop);
+}
+.jy-tag[data-below]::after {
+  top: auto;
+  bottom: 100%;
+}
+.jy .jy-tag.is-out {
+  background: color-mix(in srgb, var(--t-pop) 72%, transparent);
+  color: var(--t-soft);
+}
+.jy-tag.is-out img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.jy .jy-tag.is-end {
+  z-index: 1;
+  background: var(--t-ink);
+  color: var(--t-on);
+}
+.jy-tag.is-end::after {
+  background: var(--t-ink);
+}
+.jy-tag.is-end small {
+  color: inherit;
+}
+.jy-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--city-card);
+  color: #15110f;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.jy .jy-tag.is-from {
+  background: var(--t-ink);
+  color: var(--t-on);
+}
+.jy-tag.is-from::after {
+  background: var(--t-ink);
+}
+.jy-mark.is-bm {
+  background: var(--t-ink);
+  color: var(--t-on);
+  font-size: 11px;
+}
+/* the crest says which city, so the seven fit beside each other */
+.jy-tag b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.jy-tag small {
+  color: inherit;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+/* ---------- the sum ---------- */
+.jy-sum {
+  position: absolute;
+  top: 6px;
+  left: 24px;
+  right: 20px;
+  pointer-events: none;
+}
+.jy-sum :is(.itip, .cf-next) {
+  pointer-events: auto;
+}
+.jy-sum > b {
+  display: block;
+  margin-left: -3px;
+  font-size: clamp(56px, 6vw, 88px);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+.jy-sum p {
+  max-width: 420px;
+  font-size: 16.5px;
+}
+.jy-sum .cf-next {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- the paper ---------- */
+.jy-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--panel);
+  overflow: hidden;
+  background: var(--t-ground);
+}
+.jy-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--t-line);
+}
+.jy .jy-tabs > button {
+  height: 52px;
+  color: var(--t-soft);
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.jy-tabs > button span {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.jy .jy-tabs > button.is-on {
+  box-shadow: inset 0 -4px 0 var(--t-ink);
+  color: var(--t-ink);
+}
+.jy-tabs .cf-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  width: auto;
+  margin: 0 0 0 auto;
+}
+.jy-filters.cc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 10px 22px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.jy .cc-seg button {
+  padding: 0 8.5px;
+}
+.jy-paper .cc-explain b {
+  color: inherit;
+}
+.jy .jy-more {
+  position: relative;
+  height: 38px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.jy-more i {
+  position: absolute;
+  top: 6px;
+  right: -9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--t-ink);
+}
+.jy-paper :is(.cc-seg, .cc-field input, .cf-select) {
+  border-color: transparent;
+  background: var(--t-field);
+}
+.jy-paper :is(.cc-seg button, .cc-seg-pick).is-on {
+  background: var(--t-ink);
+  color: var(--t-on);
+}
+.jy-paper .cc-chip {
+  color: var(--chip);
+}
+.jy-paper :is(.cf-age.is-ok, .cc-age.is-daily) {
+  color: var(--t-gold);
+}
+.jy-paper :is(.cf-age.is-old) {
+  color: var(--t-bad);
+}
+.jy-paper :is(.cc-detail li.is-total span, .cc-detail li.is-total b, .cf-label b) {
+  color: var(--t-ink);
+}
+.jy-paper .itip > .itip-btn {
+  border-color: var(--t-edge);
+  color: var(--t-ink);
+}
+.jy-paper .cc-live {
+  background: none;
+}
+.jy-paper .cc-live i {
+  box-shadow: none;
+}
+.jy-paper .cc-fine {
+  color: var(--t-soft);
+}
+/* it would lie on the packing list */
+
+/* ---------- every flip ---------- */
+.jt {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 14px 16px;
+  scrollbar-width: thin;
+}
+.jt-head,
+.jy .jt-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 64px 80px 80px 82px 44px 58px;
+  align-items: center;
+  gap: 0 9px;
+  width: 100%;
+  padding: 0 8px;
+  text-align: right;
+}
+.jt-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 32px;
+  background: var(--t-ground);
+  color: var(--t-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jt-head > :first-child {
+  grid-column: 1 / 3;
+  text-align: left;
+}
+.jt-head > :nth-child(2) {
+  text-align: center;
+}
+.jy .jt-head button {
+  height: 32px;
+  text-align: right;
+}
+.jy .jt-head button:hover {
+  color: var(--t-ink);
+}
+.jy .jt-head button.is-on {
+  box-shadow: inset 0 -2px 0 var(--t-ink);
+  color: var(--t-ink);
+  font-weight: 750;
+}
+.jt-item {
+  border-top: 1px solid var(--t-line);
+}
+.jy .jt-row {
+  height: 47px;
+  border-radius: 8px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.jy .jt-row:hover,
+.jt-item.is-open {
+  background: var(--t-field);
+}
+.jt-row .cut {
+  width: 42px;
+  height: 41px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.22));
+}
+.jt-row .cut.is-framed {
+  border-radius: 7px;
+}
+.jt-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+  text-align: left;
+}
+.jt-day {
+  display: none;
+}
+.jt-name b {
+  flex: 0 0 100%;
+  overflow: hidden;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+.jy-paper [data-enchant] {
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 750;
+}
+.jy-paper [data-enchant="0"] { color: var(--t-soft); }
+.jy-paper [data-enchant="1"] { color: oklch(var(--tl) 0.12 148); }
+.jy-paper [data-enchant="2"] { color: oklch(var(--tl) 0.13 252); }
+.jy-paper [data-enchant="3"] { color: oklch(var(--tl) 0.15 305); }
+.jy-paper [data-enchant="4"] { color: oklch(var(--tl) 0.11 78); }
+.jt-name i {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--t-ink);
+  color: var(--t-on);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 650;
+}
+.jt-way {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--t-soft);
+}
+.jt-way img {
+  width: 20px;
+  height: 23px;
+  object-fit: contain;
+}
+.jt-way .jy-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.jt-way .is-bm {
+  font-size: 10.5px;
+}
+.jt-row small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.jt small.is-fresh { color: var(--t-good); }
+.jt small.is-ok { color: var(--t-gold); }
+.jt small.is-old { color: var(--t-bad); }
+.jt small.is-daily { color: var(--t-soft); }
+.jt-gain {
+  color: var(--t-good);
+  font-size: 16px;
+  font-weight: 800;
+}
+.jt-trip {
+  color: var(--t-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.is-suspect :is(.jt-gain, .jt-pct, .jt-sell) {
+  opacity: 0.8;
+}
+.jt-more .cc-detail {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 20px;
+  padding: 8px 12px 16px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+}
+.jy-none {
+  padding: 20px 8px;
+}
+
+/* ---------- my trip ---------- */
+.jy-set {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  align-items: end;
+  gap: 18px;
+  padding: 12px 22px 14px;
+  background: var(--t-field);
+}
+.jy-set span {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.jy-set .itip-text {
+  font-weight: 500;
+  white-space: normal;
+}
+.jy-set > :last-child .itip-text {
+  left: auto;
+  right: -12px;
+  transform: none;
+}
+.jy-purse {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.jy .jy-purse input {
+  width: 134px;
+  padding: 0;
+  border-bottom: 2px solid var(--t-edge);
+  outline: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-align: right;
+}
+.jy .jy-purse input:focus {
+  border-color: var(--t-ink);
+}
+.jy input[type="range"] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 4px 0 0;
+  cursor: grab;
+}
+.jy input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--t-ink) var(--at), var(--t-line) 0);
+}
+.jy input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--t-ink) var(--at), var(--t-line) 0);
+}
+.jy input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border: 5px solid var(--t-ground);
+  border-radius: 50%;
+  background: var(--t-ink);
+  box-shadow: 0 2px 8px var(--t-shadow);
+}
+.jy input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 5px solid var(--t-ground);
+  border-radius: 50%;
+  background: var(--t-ink);
+}
+.jy-seg {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+}
+.jy .jy-seg button {
+  flex: 1;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--t-field);
+  font-weight: 650;
+}
+.jy .jy-seg button.is-on {
+  background: var(--t-ink);
+  color: var(--t-on);
+}
+.jy .itip > .itip-btn {
+  border: 1px solid var(--t-edge);
+  color: var(--t-ink);
+  font: italic 700 10px/1 Georgia, "Times New Roman", serif;
+}
+.jy-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 22px 12px;
+  scrollbar-width: thin;
+}
+.jy-from {
+  padding-top: 10px;
+  color: var(--t-soft);
+}
+.jy-scroll h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 0 6px;
+  font-size: 16px;
+  font-weight: 750;
+}
+.jy-scroll h3 img {
+  height: 24px;
+}
+.jy-scroll h3 span {
+  margin-left: auto;
+  color: var(--t-soft);
+  font-weight: 550;
+}
+.jy-scroll h3 .jy-mark {
+  width: 22px;
+  height: 22px;
+}
+.jy-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 0 11px;
+  border-top: 1px solid var(--t-line);
+}
+.jy .jy-tick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 48px;
+}
+.jy-tick .cut {
+  width: 46px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.2));
+}
+.jy-tick .cut.is-framed {
+  border-radius: 8px;
+}
+.jy-tick svg {
+  position: absolute;
+  right: -3px;
+  bottom: 5px;
+  width: 19px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--t-ground);
+  box-shadow: 0 0 0 1.5px var(--t-edge);
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jy-tick:hover svg {
+  stroke: var(--t-edge);
+}
+.is-done .jy-tick svg {
+  background: var(--t-good);
+  box-shadow: none;
+  stroke: var(--t-on);
+}
+.jy-cols {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 28px;
+  padding-left: 59px;
+  background: var(--t-ground);
+  color: var(--t-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.jy-cols,
+.jy .jy-what {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 80px 46px 66px;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.15;
+  text-align: right;
+}
+.jy-cols > :first-child,
+.jy-what > :first-child {
+  text-align: left;
+}
+.jy-what b {
+  font-weight: 700;
+}
+.jy-scroll small {
+  color: var(--t-soft);
+  font-size: 13px;
+}
+.jy-each small {
+  display: block;
+  font-size: 12px;
+}
+.jy-what em {
+  color: var(--t-good);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 800;
+}
+.jy-item.is-done :is(.cut, .jy-what) {
+  opacity: 0.65;
+}
+.jy-item.is-done b {
+  text-decoration: line-through;
+}
+.jy-item dl {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 2px 0 12px;
+}
+.jy-item dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.jy-item dt {
+  color: var(--t-soft);
+}
+.jy-item dd {
+  margin: 0;
+  font-weight: 650;
+}
+.jy-panel footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 22px;
+  border-top: 1px solid var(--t-line);
+}
+.jy-panel footer span {
+  margin-right: 8px;
+  color: var(--t-soft);
+}
+.jy .jy-panel footer button,
+.jy-lock a {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 8px;
+  background: var(--t-ink);
+  color: var(--t-on);
+  font-size: 16px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.jy-panel footer button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.jy-lock {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--t-field);
+}
+.jy-lock b {
+  font-size: 16px;
+}
+.jy-lock p {
+  margin-top: 5px;
+}
+.jy-lock a {
+  margin-top: 12px;
+}
+
+@media (min-width: 1700px) {
+  .jy-tag b {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+@media (max-width: 1400px) and (min-width: 1151px) {
+  .jy {
+    --panel: 715px;
+  }
+  .jt-name b {
+    font-size: 14.5px;
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 1150px) {
+  .jy {
+    height: auto;
+    min-height: 0;
+  }
+  .jy-map {
+    position: relative;
+    inset: auto;
+    height: clamp(420px, 62vw, 600px);
+  }
+  .jy-panel {
+    position: relative;
+    inset: auto;
+    width: auto;
+    overflow: visible;
+    border-radius: 8px;
+    padding-bottom: 60px;
+  }
+  .jt,
+  .jy-scroll {
+    overflow: visible;
+  }
+  .jt-head {
+    top: 72px;
+  }
+}
+@media (max-width: 640px) {
+  .jy-map {
+    height: 372px;
+  }
+  .jy-cols {
+    display: none;
+  }
+  .jy-filters.cc-filters {
+    padding-block: 4px;
+  }
+  .jy .jy-tag {
+    gap: 5px;
+    padding: 3px 8px 3px 5px;
+    border-radius: 8px;
+  }
+  .jy-tag img {
+    height: 18px;
+  }
+  .jy-tag small {
+    font-size: 13px;
+  }
+  .jy-tag::after {
+    height: 9px;
+  }
+  .jy-tag .jy-mark {
+    width: 17px;
+    height: 17px;
+    font-size: 9px;
+  }
+  .jy-sum {
+    top: 0;
+    left: 14px;
+    right: 14px;
+  }
+  .jy-sum > b {
+    font-size: 46px;
+  }
+  .jy-sum p {
+    font-size: 14.5px;
+  }
+  .jy-tabs {
+    flex-wrap: wrap;
+    gap: 0 18px;
+    padding: 0 14px;
+  }
+  .jy-tabs .cf-status {
+    margin: 0;
+    padding-bottom: 8px;
+  }
+  .jy-filters.cc-filters,
+  .jy-set {
+    padding-inline: 14px;
+  }
+  .jy-set {
+    grid-template-columns: 1fr 1fr;
+  }
+  .jy-set > :first-child {
+    grid-column: 1 / 3;
+  }
+  .jt {
+    padding: 0 8px;
+  }
+  /* only the order is left of it */
+  .jt-head {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 0 4px;
+  }
+  .jt-head:not(:has(button)) {
+    display: none;
+  }
+  .jt-head > span:not(:first-child) {
+    display: none;
+  }
+  .jt-head > :first-child {
+    font-size: 0;
+  }
+  .jt-head > :first-child::before {
+    content: "Sort by";
+    font-size: 13px;
+  }
+  .jy .jt-row {
+    grid-template-columns: 44px auto auto auto minmax(0, 1fr) auto;
+    grid-template-rows: 21px 19px;
+    align-content: center;
+    gap: 0;
+    height: 60px;
+    padding: 0 6px 0 0;
+    font-size: 14px;
+  }
+  .jt-row .cut {
+    grid-row: 1 / 3;
+    width: 38px;
+  }
+  .jt-name {
+    flex-wrap: nowrap;
+    grid-area: 1 / 2 / 2 / 6;
+  }
+  .jt-gain {
+    grid-area: 1 / 6;
+  }
+  .jt-way {
+    grid-area: 2 / 2;
+    gap: 2px;
+    padding-right: 7px;
+  }
+  .jt-way :is(img, .jy-mark) {
+    width: 16px;
+    height: 17px;
+    font-size: 8.5px;
+  }
+  .jt-buy {
+    grid-area: 2 / 3;
+  }
+  .jt-sell {
+    grid-area: 2 / 4;
+  }
+  .jt-sell::before {
+    content: "→";
+    padding: 0 3px;
+  }
+  .jt-row small {
+    display: inline;
+    padding-left: 3px;
+    font-size: 11.5px;
+  }
+  .jt-sold {
+    display: none;
+  }
+  .jt-name b {
+    flex: 0 1 auto;
+  }
+  .jt-name .jt-day {
+    display: inline;
+    color: var(--t-soft);
+    font-size: 13px;
+  }
+  .jt-pct {
+    grid-area: 2 / 6;
+    font-weight: 700;
+  }
+  .jt-name .jt-trip {
+    display: none;
+  }
+  .jt-more .cc-detail {
+    grid-template-columns: 1fr;
+  }
+  .jy-scroll {
+    padding-inline: 14px;
+  }
+  .jy .jy-what {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 8px;
+  }
+  .jy-what > :first-child {
+    grid-column: 1 / 3;
+  }
+  .jy-what em {
+    grid-area: 1 / 3;
+  }
+  .jy-what > .jy-each,
+  .jy-what > .jy-each + span {
+    grid-row: 2;
+    font-size: 13.5px;
+  }
+  .jy-each small {
+    display: inline;
+    padding-left: 4px;
+  }
+  .jy-panel footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--t-ground);
+  }
+}
+@media (max-width: 385px) {
+  .jy .jt-row {
+    grid-template-columns: 38px auto auto auto minmax(0, 1fr) auto;
+    font-size: 12.5px;
+  }
+  .jt-row .cut {
+    width: 34px;
+  }
+  .jt-row small {
+    padding-left: 2px;
+    font-size: 11px;
+  }
+  .jt-way {
+    padding-right: 4px;
+  }
+}
+/* ---------- where to buy, where to sell ---------- */
+.jy-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 14px 22px 4px;
+}
+.jy .jy-swap {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 50%;
+}
+.jy-swap:not(:disabled):hover {
+  background: var(--t-field);
+}
+.jy-swap:disabled {
+  cursor: default;
+}
+.jy-swap svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jy-fine {
+  max-width: 78ch;
+  padding: 18px 8px 6px;
+  color: var(--t-soft);
+  font-size: 13px;
+}
+.jy-sum .cf-next b {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .jy-route {
+    grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
+    gap: 2px;
+    padding: 12px 14px 0;
+  }
+  .jy-route > :last-child .cp-list {
+    left: auto;
+    right: 0;
+  }
+}

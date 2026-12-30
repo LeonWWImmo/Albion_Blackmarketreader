@@ -1,0 +1,131 @@
+.cp {
+  position: relative;
+  min-width: 0;
+  font-family: var(--t-font);
+}
+.cp button {
+  border: 0;
+  color: var(--t-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cp-now {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 54px;
+  padding: 0 13px;
+  border-radius: 8px;
+  background: var(--t-field);
+  transition: background-color 0.12s;
+}
+.cp-now:hover,
+.cp-now[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--t-ink) 12%, transparent);
+}
+.cp :focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: 1px;
+}
+.cp-any {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+}
+.cp svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--t-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cp-now > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+.cp-now small {
+  display: block;
+  color: var(--t-soft);
+  font-size: 13px;
+}
+.cp b {
+  display: block;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp em {
+  color: var(--t-soft);
+  font-size: 14px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cp-list {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  width: max(100%, 270px);
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--t-pop);
+  box-shadow: 0 0 0 1px var(--t-line), 0 18px 44px -10px var(--t-shadow);
+}
+.cp-list button {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 11px;
+  border-radius: 6px;
+  background: none;
+}
+.cp-list b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.cp-list button:is(:hover, :focus-visible) {
+  background: var(--t-field);
+}
+.cp-list button[aria-selected="true"] {
+  background: var(--t-ink);
+  color: var(--t-on);
+}
+.cp-list button[aria-selected="true"] em {
+  color: inherit;
+}
+.cp-list [aria-selected="true"] svg {
+  stroke: var(--t-on);
+}
+.cp-list [aria-selected="true"] .is-bm {
+  background: var(--t-on);
+  color: var(--t-ink);
+}
+.cp-list button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (max-width: 640px) {
+  .cp-now {
+    gap: 8px;
+    padding: 0 9px;
+  }
+  .cp-now > em {
+    display: none;
+  }
+  .cp b {
+    font-size: 15.5px;
+  }
+}

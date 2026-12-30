@@ -1,9 +1,9 @@
 /* Account panel: premium (PremiumSection.tsx). Works inside every tool's panel, like PriceCoverage. */
 .prem .prem-note {
   margin: -4px 0 10px;
-  font-size: 12px;
-  opacity: 0.6;
-  line-height: 1.4;
+  font-size: 13px;
+  color: var(--t-soft);
+  line-height: 1.45;
 }
 /* the trial's terms right under its button */
 .prem .prem-btn + .prem-note {
@@ -20,18 +20,16 @@
   padding: 12px 14px;
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 14px;
-  background:
-    linear-gradient(135deg, #1b1509, #0d0b07 70%) padding-box,
-    linear-gradient(120deg, #7a5418, #ffe7a8 35%, #b8862f 60%, #f2cd78 85%, #7a5418) border-box;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 22px rgba(224, 178, 82, 0.14);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f3d791, #d3a44b);
+  color: #251802;
 }
 .prem-card::after {
   content: "";
   position: absolute;
   inset: -40% auto -40% -60%;
   width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(255, 231, 168, 0.22), transparent);
+  background: rgba(255, 255, 255, 0.28);
   transform: skewX(-18deg);
   animation: prem-sheen 5s ease-in-out infinite;
   pointer-events: none;
@@ -44,25 +42,19 @@
   flex: none;
   padding: 7px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(224, 178, 82, 0.26), rgba(224, 178, 82, 0.04) 70%);
-  box-shadow: inset 0 0 0 1px rgba(224, 178, 82, 0.5), 0 0 14px rgba(224, 178, 82, 0.25);
+  background: #251802;
 }
 .prem-card-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .prem-card-title {
   font-family: "Cinzel", Georgia, serif;
   font-size: 17px;
   font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background: linear-gradient(100deg, #e0b252, #fff3cf 45%, #c9973b);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #251802;
 }
-.prem-card-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: rgba(246, 241, 228, 0.7); }
-.prem-card-status i { width: 7px; height: 7px; border-radius: 50%; background: #5fe0a0; box-shadow: 0 0 8px #5fe0a0; }
-.prem-card.is-ending .prem-card-status i { background: #f5b942; box-shadow: 0 0 8px #f5b942; }
-.prem-card.is-due .prem-card-status i { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+.prem-card-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #4a3308; }
+.prem-card-status i { width: 7px; height: 7px; border-radius: 50%; background: #17683b; }
+.prem-card.is-ending .prem-card-status i { background: #4a3308; }
+.prem-card.is-due .prem-card-status i { background: #a11d14; }
 @media (prefers-reduced-motion: reduce) {
   .prem-card::after { animation: none; display: none; }
 }
@@ -72,10 +64,10 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(var(--fx-accent-rgb, 245, 185, 66), 0.22);
-  background: rgba(var(--fx-accent-rgb, 245, 185, 66), 0.08);
-  color: var(--fx-accent, #f5b942);
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #f3d791, #d3a44b);
+  color: #251802;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -84,8 +76,7 @@
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 .prem-btn:hover:not(:disabled) {
-  background: rgba(var(--fx-accent-rgb, 245, 185, 66), 0.14);
-  border-color: rgba(var(--fx-accent-rgb, 245, 185, 66), 0.4);
+  background: #f3d791;
 }
 .prem-btn:disabled {
   opacity: 0.6;
@@ -94,19 +85,17 @@
 
 .prem-error {
   margin: 8px 0 0;
-  font-size: 12px;
-  color: #ef4444;
+  font-size: 13px;
+  color: var(--t-bad);
 }
 
 .prem-more {
   display: block;
   margin-top: 10px;
-  font-size: 12px;
-  color: var(--fx-accent, #f5b942);
-  opacity: 0.8;
+  font-size: 13px;
+  color: var(--t-ink);
   text-decoration: none;
 }
 .prem-more:hover {
-  opacity: 1;
   text-decoration: underline;
 }

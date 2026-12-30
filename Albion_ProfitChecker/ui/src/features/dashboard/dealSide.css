@@ -1,0 +1,247 @@
+.ds {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ds :is(p, h2, dl, dd) {
+  margin: 0;
+}
+.ds button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ds :focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: 2px;
+}
+.ds-where {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.ds-where img {
+  height: 27px;
+}
+.ds-where b {
+  margin-left: auto;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+.ds-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 108px;
+}
+.ds-head h2 {
+  font-size: clamp(30px, 2.9vw, 46px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ds-head .cut {
+  flex: none;
+  width: 118px;
+  height: 112px;
+  margin: -6px 0;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 9px rgba(0, 0, 0, 0.35));
+}
+.ds-head .cut.is-framed {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+}
+.ds-gain {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1;
+}
+.ds-gain :is(strong, span) {
+  color: var(--t-good);
+}
+.ds-gain strong {
+  font-size: clamp(44px, 4.1vw, 66px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.ds-gain span {
+  font-size: 24px;
+  font-weight: 650;
+}
+.ds-facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 9px;
+  border-top: 3px solid var(--t-ink);
+}
+.ds-facts dt {
+  color: var(--t-soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ds-facts dd {
+  font-size: 23px;
+  font-weight: 700;
+}
+.ds-calc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--t-panel);
+}
+.ds-price {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+.ds-price > span {
+  white-space: nowrap;
+}
+.ds-price input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--t-edge);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: 700 24px/1 var(--t-font);
+  font-variant-numeric: tabular-nums;
+}
+.ds .ds-price input:focus {
+  outline: 0;
+  border-color: var(--t-ink);
+}
+.ds-price small:empty {
+  display: none;
+}
+.ds-seg {
+  display: flex;
+}
+.ds .ds-seg button {
+  flex: 1;
+  height: 36px;
+  border: 1.5px solid var(--t-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.ds .ds-seg button.is-on {
+  background: var(--t-ink);
+  color: var(--t-on);
+}
+.ds-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ds .ds-count button {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--t-ink);
+  font-size: 20px;
+}
+.ds .ds-count button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ds-calc > p {
+  grid-column: 1 / 3;
+  font-size: 15.5px;
+}
+.ds-calc > p.is-bad {
+  color: var(--t-bad);
+}
+.ds .ds-calc > p button {
+  margin-left: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ds-cities {
+  display: grid;
+}
+.ds-cities > * {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: 15px;
+  text-align: left;
+}
+.ds .ds-cities button.is-on {
+  font-weight: 750;
+}
+.ds .ds-cities button:hover {
+  background: var(--t-field);
+}
+.ds-cities i {
+  height: 9px;
+  background: linear-gradient(90deg, var(--t-edge) var(--part), var(--t-field) 0);
+}
+.ds-cities :is(.is-on, div) i {
+  background: linear-gradient(90deg, var(--t-ink) var(--part), var(--t-field) 0);
+}
+.ds-cities b {
+  min-width: 78px;
+  font-weight: inherit;
+  text-align: right;
+}
+.ds .ds-buy {
+  flex: none;
+  height: 48px;
+  border: 2.5px solid var(--t-ink);
+  border-radius: 8px;
+  background: var(--t-ink);
+  color: var(--t-on);
+  font-size: 16px;
+  font-weight: 700;
+}
+.ds .ds-buy[aria-pressed="true"] {
+  background: none;
+  color: inherit;
+}
+.ds-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.ds .ds-ways > * {
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ds .ds-id {
+  color: var(--t-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ds-warn {
+  padding: 9px 12px;
+  background: var(--t-ink);
+  color: var(--t-on);
+  font-size: 14.5px;
+}
+.ds [data-src]::after {
+  vertical-align: 1px;
+}

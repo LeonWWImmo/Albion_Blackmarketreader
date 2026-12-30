@@ -17,8 +17,9 @@ import type { BmRecipe } from "../bm-crafter";
 import { iconUrl } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
 import { CraftDetail, QuoteAge } from "./CraftDetail";
+import { Horizon } from "@shared/paper/Horizon";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { age, CITY_BONUS, Chips, CREST, DATA_MODES, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
+import { age, CITY_BONUS, Chips, DATA_MODES, ENCHANT_COLOR, ENCHANTS, FilterLine, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "./kit";
 import { CRAFT_CITIES, cityCraftRows, citySummary, worthIt, type BuyMode, type CityCraftOptions, type CityCraftRow, type MatFrom, type SellMode } from "./core/cityCraft";
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "./core/quality";
 import { applyFocusEfficiency, computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
@@ -34,16 +35,6 @@ import { ItemSearch } from "../price-checker/ui/ItemSearch";
 const PAGE = 40;
 /** sell at the odds of the player's specs, or at one quality ("0" Normal to "4" Masterpiece) */
 const ODDS = "odds";
-/** each city's banner colour */
-const CITY_COLOR: Record<string, string> = {
-  Caerleon: "#e0573f",
-  Bridgewatch: "#e3a23b",
-  "Fort Sterling": "#cfd8e3",
-  Lymhurst: "#7cc36a",
-  Martlock: "#5b9be0",
-  Thetford: "#b07ae0",
-  Brecilien: "#4fc2a8"
-};
 
 type SortKey = "daily" | "profit" | "roi";
 
@@ -215,13 +206,23 @@ export function CityCrafterPage() {
 
   if (!visible) return <Navigate to="/" replace />;
 
-  const best = summary.length ? Math.max(...summary.map((s) => s.topDaily)) : 0;
+  const hasMore = buy !== "instant" || !fillJournals || !premiumTax || usageFee !== 1000 || minSold !== 1 || minRoi !== 10;
+  const more = (
+    <>
+      <Seg label="Materials" info={INFO.buy} value={buy} onChange={setBuy} options={[["instant", "Buy instantly"], ["order", "Buy orders"]]} />
+      <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
+      <Seg label="Tax" info={INFO.tax} value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
+      <NumberField label="Station fee" info={INFO.stationFee} value={usageFee} onChange={setUsageFee} hint="per 100 nutrition" />
+      <NumberField label="Sold / day ≥" info={INFO.minSold} value={minSold} onChange={setMinSold} />
+      <NumberField label="Profit % ≥" info={INFO.minRoi} value={minRoi} onChange={setMinRoi} hint="profit per silver spent" />
+    </>
+  );
   const pricesAge = snap ? (Date.now() - Date.parse(snap.pricesAt)) / 60000 : null;
 
   return (
     <div className="cc-root">
       <header className="bm-header">
-        <MobileNavBurger accent="#e0b252" />
+        <MobileNavBurger accent="var(--t-ink)" />
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
@@ -239,29 +240,14 @@ export function CityCrafterPage() {
 
       <main className="cc-main">
         {live.kind === "ok" && book && recipes.length ? (
-          <section className="ccb-hero">
-            <div className="ccb-head">
-              <span className="cc-kicker">✦ Premium · City Crafter</span>
-              <h2 className="ccb-title">Craft where you sell.</h2>
-              <p>Each banner is a city. The more gold, the more its best crafts earn a day. Pick the city you craft in.</p>
-            </div>
-            <Banners
-              picked={city}
-              onPick={setCity}
-              cities={summary}
-              best={best}
-            />
-            <div className="ccb-foot">
-              {pricesAge !== null ? (
-                <span className="cc-live">
-                  <i /> Live prices · {age(pricesAge)} ago
-                </span>
-              ) : null}
-            </div>
-          </section>
+          <Horizon
+            label="The city you craft in"
+            picked={city}
+            onPick={setCity}
+            cities={summary.map((s) => ({ city: s.city, value: s.topDaily, text: s.topDaily > 0 ? short(s.topDaily) : "–", note: s.city === city ? "a day, crafting here" : "a day", title: CITY_BONUS[s.city] }))}
+          />
         ) : (
           <section className="cc-hero">
-            <span className="cc-kicker">✦ Premium · City Crafter</span>
             <h2>Craft where you sell.</h2>
             <p>
               Craft and sell in one city, the materials from there, from wherever they are cheapest or from a city you pick. Every craft priced and ranked by what
@@ -279,7 +265,7 @@ export function CityCrafterPage() {
         ) : (
           <>
 
-            <section className="cc-filters" aria-label="Settings">
+            <FilterLine changed={hasMore} more={more}>
               <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
               <Seg label="Materials from" info={INFO.matFrom} value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", `Only ${city}`]]}>
                 <select
@@ -301,7 +287,6 @@ export function CityCrafterPage() {
                   ))}
                 </select>
               </Seg>
-              <Seg label="Materials" info={INFO.buy} value={buy} onChange={setBuy} options={[["instant", "Buy instantly"], ["order", "Buy orders"]]} />
               <Seg label="Sell" info={INFO.sell} value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant sell"]]} />
               <div className="cc-field">
                 <Label text="Sell as" info={INFO.sellAs} />
@@ -327,20 +312,16 @@ export function CityCrafterPage() {
                 </button>
               </div>
               <Seg label="Focus" info={INFO.focus} value={focus ? "on" : "off"} onChange={(v) => setFocus(v === "on")} options={[["off", "No focus"], ["on", "Focus"]]} />
-              <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
-              <Seg label="Tax" info={INFO.tax} value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
               <Chips label="Tier" all={TIERS} on={tiers} set={setTiers} text={(t) => `T${t}`} />
               <Chips label="Enchant" all={ENCHANTS} on={enchants} set={setEnchants} text={(e) => `.${e}`} />
-              <NumberField label="Station fee" info={INFO.stationFee} value={usageFee} onChange={setUsageFee} hint="per 100 nutrition" />
-              <NumberField label="Sold / day ≥" info={INFO.minSold} value={minSold} onChange={setMinSold} />
-              <NumberField label="Profit % ≥" info={INFO.minRoi} value={minRoi} onChange={setMinRoi} hint="profit per silver spent" />
-            </section>
+            </FilterLine>
 
             <section className="cc-results" aria-label={`Crafts in ${city}`}>
               <div className="cc-results-head">
                 <h3>
                   {rows.length} crafts pay in <b>{city}</b>
                 </h3>
+                {pricesAge !== null ? <span className="cc-live"><i /> {dataMode === "daily" ? "Daily prices" : `Live, ${age(pricesAge)} ago`}</span> : null}
                 <Seg label="Sort" value={sort} onChange={setSort} options={[["daily", "Profit / day"], ["profit", "Profit / craft"], ["roi", "Profit %"]]} />
               </div>
               <div className="cc-table" role="table">
@@ -462,66 +443,6 @@ function Row({ row, city, sell, now, usageFee, efficiency, open, onToggle }: Row
   );
 }
 
-type BannerCity = { city: string; topDaily: number };
-
-/**
- * One banner per city on a gold rod: the gold rising from its tip is what its best crafts could
- * make a day. The picked city hangs lower and glows, the others step back. Without `onPick` the
- * cities other than `picked` are locked links to `lockHref` (the free preview).
- */
-function Banners({ cities, picked, best, onPick, lockHref }: { cities: BannerCity[]; picked: string; best: number; onPick?: (city: string) => void; lockHref?: string }) {
-  return (
-    <div>
-      <div className="ccb-rod" aria-hidden="true" />
-      <div className="ccb-banners has-pick" role="group" aria-label="The city you craft in">
-        {cities.map((c, i) => {
-          const on = c.city === picked;
-          const style = {
-            "--c": CITY_COLOR[c.city] ?? "#888",
-            "--fill": best > 0 ? `${Math.round((c.topDaily / best) * 100)}%` : "0%",
-            "--d": `${i * 90}ms`
-          } as CSSProperties;
-          const crest = CREST[c.city] ? (
-            <img src={assetUrl(CREST[c.city])} alt="" width={54} height={54} />
-          ) : (
-            <span className="cc-crest" style={{ width: 54, height: 54 }}>
-              B
-            </span>
-          );
-          if (!onPick && !on) {
-            return (
-              <a key={c.city} className="ccb is-locked" href={lockHref} style={{ ...style, "--fill": "0%" } as CSSProperties} title={CITY_BONUS[c.city]}>
-                {crest}
-                <span className="ccb-name">{c.city}</span>
-                <span className="ccb-lock">✦ Premium</span>
-              </a>
-            );
-          }
-          return (
-            <button
-              key={c.city}
-              type="button"
-              className={`ccb${on ? " is-on" : ""}`}
-              aria-pressed={on}
-              onClick={() => onPick?.(c.city)}
-              title={CITY_BONUS[c.city]}
-              style={style}
-            >
-              {on ? <span className="ccb-flag">
-                  ✓ <span className="ccb-flag-long">Crafting </span>here
-                </span> : null}
-              {crest}
-              <span className="ccb-name">{c.city}</span>
-              <span className="ccb-num">{c.topDaily > 0 ? short(c.topDaily) : "–"}</span>
-              <span className="ccb-sub">a day</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 /** One craft of the free preview, as /api/market/teaser sends it (api/_lib/cityTeaser.js). */
 type TeaserRow = {
   id: string;
@@ -573,14 +494,12 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
 
   return (
     <>
-      <section className="ccb-hero is-teaser" aria-label="Cities">
-        <Banners
-          picked={city}
-          best={here?.topDaily ?? 0}
-          lockHref={guest ? `/login?next=${encodeURIComponent("/city-crafter")}` : "/premium"}
-          cities={CRAFT_CITIES.map((name) => ({ city: name, topDaily: name === city ? (here?.topDaily ?? 0) : 0 }))}
-        />
-      </section>
+      <Horizon
+        label="Cities"
+        picked={city}
+        href={guest ? `/login?next=${encodeURIComponent("/city-crafter")}` : "/premium"}
+        cities={CRAFT_CITIES.map((name) => ({ city: name, value: here?.topDaily ? (name === city ? here.topDaily : here.topDaily * 0.45) : 1, text: name === city ? short(here?.topDaily ?? 0) : "", note: name === city ? "a day" : "Premium", title: CITY_BONUS[name] }))}
+      />
 
       <section className="cc-results" aria-label={`Best crafts in ${city}`}>
         <div className="cc-results-head">

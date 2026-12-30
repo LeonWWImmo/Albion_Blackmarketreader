@@ -58,7 +58,7 @@ mkdirSync(TMP, { recursive: true });
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SCENES);
 const unknown = keys.filter((k) => !SCENES[k]);
 if (unknown.length) throw new Error(`no scene for ${unknown.join(", ")} (have: ${Object.keys(SCENES).join(" ")})`);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL });
 for (const key of keys) {
   try {
     await record(browser, key);

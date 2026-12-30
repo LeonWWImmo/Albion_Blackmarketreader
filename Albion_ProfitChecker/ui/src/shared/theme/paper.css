@@ -1,0 +1,91 @@
+/* The site's colours: light, dark, or one of the cities (html[data-theme], theme.ts). Everything a tool
+   draws takes its colour from here, so a new theme is one block of this file.
+   --t-ground the page, --t-panel what lies on it, --t-pop what floats over it, --t-ink the writing and what
+   is picked, --t-on the writing on --t-ink, --t-soft the quiet writing, --t-field a control's ground.
+   A colour with a meaning of its own (a tier, an enchantment, a quality, a city) is
+   oklch(var(--tl) chroma hue) as writing and oklch(var(--tf) chroma hue) as an area: its hue stays, only
+   its lightness follows the theme. Islands has its own look and none of these. */
+@font-face {
+  font-family: "Instrument Look";
+  src: url("./instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* --t-dim: what lies between the page and a dialog */
+:root {
+  --t-dim: rgba(0, 0, 0, 0.58);
+  --t-font: "Instrument Look", Inter, system-ui, sans-serif;
+  color-scheme: dark;
+  --t-ground: #151311;
+  --t-panel: #1d1a17;
+  --t-pop: #26221e;
+  --t-ink: #f2ebde;
+  --t-on: #151311;
+  --t-good: #6fd49b;
+  --t-bad: #ff8d7c;
+  --t-gold: #e6bb63;
+  --tl: 0.8;
+  --tf: 0.66;
+  --t-shadow: rgba(0, 0, 0, 0.5);
+  --t-soft: color-mix(in srgb, var(--t-ink) 68%, var(--t-ground));
+  --t-line: color-mix(in srgb, var(--t-ink) 13%, transparent);
+  --t-edge: color-mix(in srgb, var(--t-ink) 34%, transparent);
+  --t-field: color-mix(in srgb, var(--t-ink) 7%, transparent);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --t-ground: #f3efe6;
+  --t-panel: #faf7f0;
+  --t-pop: #fffdf8;
+  --t-ink: #15110f;
+  --t-on: #f7f3ea;
+  --t-good: #14693f;
+  --t-bad: #b0342a;
+  --t-gold: #855700;
+  --tl: 0.48;
+  --tf: 0.68;
+  --t-shadow: rgba(60, 45, 25, 0.22);
+}
+/* a city: its hue (cityColors.css) deep in the ground */
+:root[data-theme="city"] {
+  --t-ground: oklch(0.27 calc(0.062 * var(--rail-c, 1)) var(--rail-h, 250));
+  --t-panel: oklch(0.31 calc(0.066 * var(--rail-c, 1)) var(--rail-h, 250));
+  --t-pop: oklch(0.355 calc(0.066 * var(--rail-c, 1)) var(--rail-h, 250));
+  --t-ink: #fff;
+  --t-on: oklch(0.27 calc(0.062 * var(--rail-c, 1)) var(--rail-h, 250));
+  --t-good: #86e6ae;
+  --t-bad: #ffa596;
+  --t-gold: #ffd27a;
+  --tl: 0.85;
+  --tf: 0.72;
+}
+/* the closed account panel waits beside the page: its shadow showed on light ground */
+.account-panel:not(.open) {
+  box-shadow: none !important;
+}
+img.city-mark {
+  flex: none;
+  object-fit: contain;
+}
+i.city-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 28%;
+  background: var(--city-card, var(--t-ink));
+  color: #15110f;
+  font-style: normal;
+  font-weight: 750;
+}
+i.city-mark.is-bm {
+  background: var(--t-ink);
+  color: var(--t-on);
+}
+
+/* the page itself: here and not with the tools' CSS, so its colour is there from the first paint on */
+:root[data-theme] body {
+  background: var(--t-ground);
+  color: var(--t-ink);
+  font-family: var(--t-font);
+}

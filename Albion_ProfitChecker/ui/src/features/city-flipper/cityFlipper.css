@@ -1,177 +1,4 @@
-/* City Flipper (CityFlipperPage.tsx): the City Crafter's look (cityCrafter.css), plus the route and
-   price-age bits only flips have. */
-
-/* ---------- head: the silver counter and the ring to the next prices ---------- */
-.cf-hero {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  padding-top: 12px;
-}
-.cf-hero-main {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-  min-width: 0;
-}
-.cc-hero .cf-label {
-  margin: 8px 0 0;
-  color: var(--cc-muted);
-  font-size: 15px;
-}
-.cf-label b {
-  color: #e6edf3;
-}
-.cf-odo-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  margin-bottom: 8px;
-}
-.cf-odo {
-  display: flex;
-  align-items: flex-end;
-  font: 800 clamp(40px, 7.4vw, 104px) / 1 "JetBrains Mono", ui-monospace, monospace;
-  letter-spacing: -0.04em;
-}
-.cf-odo-digit {
-  position: relative;
-  width: 0.62em;
-  height: 1em;
-  overflow: hidden;
-}
-.cf-odo-digit > span {
-  position: absolute;
-  inset: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.cf-odo-digit i {
-  height: 1em;
-  font-style: normal;
-  text-align: center;
-  background: linear-gradient(180deg, #fff3cf, var(--cc-gold) 55%, #b8862f);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.cf-odo-sep {
-  width: 0.42em;
-  text-align: center;
-  color: rgba(var(--cc-gold-rgb), 0.45);
-}
-.cf-unit {
-  color: var(--cc-muted);
-  font-size: 20px;
-  font-weight: 600;
-}
-.cf-next {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  color: var(--cc-muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-.cf-ring {
-  position: relative;
-  width: 110px;
-  height: 110px;
-}
-.cf-ring svg {
-  transform: rotate(-90deg);
-}
-.cf-ring circle {
-  transition: stroke-dashoffset 1s linear;
-}
-.cf-ring b {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font: 800 20px "JetBrains Mono", ui-monospace, monospace;
-  color: var(--cc-gold-hi);
-}
-@media (prefers-reduced-motion: reduce) {
-  .cf-odo-digit > span {
-    transition: none;
-  }
-}
-
-/* ---------- the cities you buy in ---------- */
-.cf-strip {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-}
-.cf-city {
-  position: relative;
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  padding: 12px 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--cc-line);
-  background: var(--cc-card);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
-.cf-city:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--cc-gold-rgb), 0.4);
-}
-.cf-city.is-on {
-  border-color: rgba(var(--cc-gold-rgb), 0.85);
-  background: linear-gradient(160deg, rgba(var(--cc-gold-rgb), 0.16), var(--cc-card) 60%);
-  box-shadow: 0 0 24px rgba(var(--cc-gold-rgb), 0.18);
-}
-.cf-city::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: var(--fill);
-  height: 3px;
-  background: linear-gradient(90deg, #b8862f, var(--cc-gold-hi));
-}
-.cf-city-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 14px;
-}
-.cf-city-head b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cf-city strong {
-  font: 800 17px "JetBrains Mono", ui-monospace, monospace;
-  color: var(--cc-gold-hi);
-}
-.cf-city strong em {
-  font: 600 11px "Space Grotesk", sans-serif;
-  font-style: normal;
-  color: var(--cc-muted);
-}
-/* the free preview: the other cities are links to premium */
-a.cf-city {
-  text-decoration: none;
-}
-.cf-city.is-teaser:not(.is-on) {
-  opacity: 0.72;
-}
-.cf-city.is-teaser:not(.is-on):hover {
-  opacity: 1;
-}
-
-/* ---------- badges ---------- */
+/* City Flipper: badges, crests, a price's age and the opened flip. The map and the list are journey/journey.css. */
 .cf-badge {
   display: inline-flex;
   align-items: center;
@@ -182,7 +9,7 @@ a.cf-city {
   background: none;
   color: var(--cc-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 /* live prices and refresh next to the list's title */
@@ -198,7 +25,7 @@ a.cf-city {
   transition: border-color 160ms ease, color 160ms ease;
 }
 .cf-refresh:hover {
-  border-color: rgba(var(--cc-gold-rgb), 0.6);
+  border-color: var(--t-edge);
   color: var(--cc-gold-hi);
 }
 .cf-refresh:disabled {
@@ -231,68 +58,43 @@ a.cf-city {
   display: inline-grid;
   place-items: center;
   border-radius: 28%;
-  background: rgba(var(--cc-gold-rgb), 0.15);
+  background: color-mix(in srgb, var(--t-ink) 7.5%, transparent);
   color: var(--cc-gold);
-  font: 800 9px "JetBrains Mono", ui-monospace, monospace;
+  font: 800 12px var(--t-font);
 }
 .cc-city-head .cf-crest.is-mark {
   font-size: 14px;
 }
 .cf-crest.is-bm {
-  background: rgba(167, 139, 250, 0.16);
-  color: #c4b5fd;
+  background: oklch(var(--tf) 0.159 294 / 16%);
+  color: oklch(var(--tl) 0.101 294);
 }
 
 /* ---------- settings ---------- */
 .cf-select {
   height: 36px;
   padding: 0 10px;
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid var(--cc-line);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--t-field);
   color: inherit;
   font: inherit;
   font-size: 14px;
 }
 .cf-select option {
-  color: #e8e2d4;
-  background: #12151b;
+  color: var(--t-ink);
+  background: var(--t-panel);
 }
 
 /* ---------- list: one more column (the route) than the City Crafter ---------- */
-@media (min-width: 901px) {
-  .cf-root .cc-row {
-    grid-template-columns: minmax(220px, 2fr) minmax(220px, 1.9fr) repeat(5, minmax(76px, 1fr));
-  }
-}
-.cf-route {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 13px;
-  text-align: left;
-}
-.cf-route > span:not(.cf-crest) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.cf-route i {
-  color: var(--cc-muted);
-  font-style: normal;
-}
-.cc-chip.is-red {
-  --chip: #f87171;
-}
 .cf-age.is-fresh {
   color: var(--cc-green);
 }
 .cf-age.is-ok {
-  color: #fbbf24;
+  color: var(--t-gold);
 }
 .cf-age.is-old {
-  color: #f87171;
+  color: var(--t-bad);
 }
 
 /* ---------- detail: every market ---------- */
@@ -313,31 +115,5 @@ a.cf-city {
 }
 .cf-markets .cc-shop-row.is-from,
 .cf-markets .cc-shop-row.is-to {
-  background: rgba(var(--cc-gold-rgb), 0.06);
-}
-
-@media (max-width: 1180px) {
-  .cf-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (max-width: 640px) {
-  .cf-hero {
-    grid-template-columns: 1fr;
-  }
-  .cf-next {
-    display: none;
-  }
-  .cf-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 900px) {
-  .cf-root .cc-item > .cc-row > .cf-route {
-    grid-column: 1 / -1;
-  }
-  .cf-root .cc-item > .cc-row > .cf-route::before {
-    display: none;
-  }
+  background: color-mix(in srgb, var(--t-ink) 3%, transparent);
 }

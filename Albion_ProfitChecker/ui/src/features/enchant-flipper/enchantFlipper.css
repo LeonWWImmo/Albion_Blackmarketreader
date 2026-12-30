@@ -1,85 +1,17 @@
-/* Enchant Flipper (EnchantFlipperPage.tsx): the City Crafter's look (cityCrafter.css) and the City
-   Flipper's small parts (cityFlipper.css). The list on the left, the ladder and the settings on the right. */
-
-.ef-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(400px, 1fr);
-  align-items: start;
-  gap: 24px;
-}
-.ef-list {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-/* stays in view next to the list: below the sticky tool bar, or with its bottom in view when taller
-   than the window (--ef-top from useStickySide) */
-.ef-side {
-  position: sticky;
-  top: var(--ef-top, 86px);
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-.ef-stage {
-  padding: 34px 14px 14px;
-  border-radius: 18px;
-  border: 1px solid rgba(var(--cc-gold-rgb), 0.25);
-  background: radial-gradient(80% 60% at 50% 100%, rgba(var(--cc-gold-rgb), 0.08), transparent 70%), var(--cc-card);
-}
-.ef-side .cc-filters {
-  gap: 12px;
-}
-
-/* ---------- the ladder ---------- */
-.ef-ladder {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
-  gap: 4px;
-  height: 340px;
-  /* the runes, souls and relics sit under the floor, between the steps */
-  margin-bottom: 70px;
-}
-.ef-step {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 4px;
-  height: var(--h);
-  padding: 12px 4px 12px;
-  border-radius: 14px 14px 0 0;
-  border: 1px solid color-mix(in srgb, var(--e) 40%, transparent);
-  border-bottom: 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--e) 22%, #0b0d12), #0b0d12);
-  opacity: 0.4;
-  transition: opacity 0.4s, filter 0.4s;
-  animation: ef-rise 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
-  animation-delay: var(--d);
-}
+/* Enchant Flipper (EnchantFlipperPage.tsx): the premium tools' flat list (cityCrafter.css), beside it one enchant on
+   its city's colour (shared/paper/side.css): the ladder and the math. */
 @keyframes ef-rise {
   from {
     height: 0;
     opacity: 0;
   }
 }
-.ef-step.is-in {
-  opacity: 1;
-  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--e) 45%, transparent));
-}
-.ef-step img {
-  width: 56px;
-  height: 56px;
-  filter: drop-shadow(0 0 14px var(--e));
-}
 .ef-lv {
-  font: 800 20px "JetBrains Mono", ui-monospace, monospace;
+  font: 800 20px var(--t-font);
   color: var(--e);
 }
 .ef-pr {
-  font: 700 13px "JetBrains Mono", ui-monospace, monospace;
+  font: 700 13px var(--t-font);
 }
 .ef-calc {
   display: grid;
@@ -87,35 +19,33 @@
   width: 100%;
   margin-top: 4px;
   padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--t-line);
   text-align: center;
 }
 .ef-calc > span {
   display: grid;
-  font: 700 12px "JetBrains Mono", ui-monospace, monospace;
-  color: #cbd5e1;
+  font: 700 13px var(--t-font);
+  color: var(--t-ink);
 }
 .ef-calc small {
-  font: 700 9px/1.4 Inter, system-ui, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 700 12px/1.4 var(--t-font);
   color: var(--cc-muted);
 }
 .ef-calc .is-plus {
   color: var(--cc-green);
 }
 .ef-calc .is-minus {
-  color: #f87171;
+  color: var(--t-bad);
 }
 .ef-tag {
   position: absolute;
   top: -26px;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  background: #fff3cf;
-  color: #1a1204;
+  background: var(--t-ink);
+  color: var(--t-on);
 }
 .ef-join {
   position: absolute;
@@ -127,24 +57,24 @@
   gap: 1px;
   padding: 4px 6px;
   transform: translateX(-50%);
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid var(--cc-line);
-  background: rgba(5, 7, 10, 0.94);
-  font: 700 10px "JetBrains Mono", ui-monospace, monospace;
-  color: #cbd5e1;
-  opacity: 0.5;
+  background: var(--t-ground);
+  font: 700 12px var(--t-font);
+  color: var(--t-ink);
+  opacity: 0.85;
   cursor: help;
 }
 .ef-join.is-in {
   opacity: 1;
-  border-color: rgba(var(--cc-gold-rgb), 0.5);
+  border-color: var(--t-edge);
 }
 .ef-join:hover,
 .ef-join:focus-visible {
   z-index: 5;
   opacity: 1;
   outline: none;
-  border-color: rgba(var(--cc-gold-rgb), 0.9);
+  border-color: var(--t-ink);
 }
 .ef-join img {
   width: 24px;
@@ -152,31 +82,7 @@
 }
 .ef-join small {
   color: var(--cc-gold-hi);
-  font-size: 10px;
-}
-.ef-result {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px 12px;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(var(--cc-gold-rgb), 0.35);
-  background: rgba(0, 0, 0, 0.3);
-  font-size: 13px;
-}
-.ef-result > span:first-child {
-  display: grid;
-  gap: 2px;
-}
-.ef-result small {
-  color: var(--cc-muted);
-}
-.ef-result b {
-  font: 800 26px "JetBrains Mono", ui-monospace, monospace;
-  color: var(--cc-green);
+  font-size: 12px;
 }
 
 /* ---------- a rune's, soul's or relic's details on hover ---------- */
@@ -190,12 +96,12 @@
   width: 210px;
   padding: 10px 12px;
   transform: translateX(-50%);
-  border-radius: 12px;
-  border: 1px solid rgba(var(--cc-gold-rgb), 0.5);
-  background: #0c0f14;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-  font: 600 12px Inter, system-ui, sans-serif;
-  color: #e6edf3;
+  border-radius: 8px;
+  border: 1px solid var(--t-edge);
+  background: var(--t-pop);
+  box-shadow: 0 12px 30px var(--t-shadow);
+  font: 600 13px var(--t-font);
+  color: var(--t-ink);
   text-align: left;
   white-space: normal;
   pointer-events: none;
@@ -213,37 +119,17 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--t-font);
 }
 .ef-tip em {
-  font: 600 12px Inter, system-ui, sans-serif;
+  font: 600 13px var(--t-font);
   font-style: normal;
   color: var(--cc-muted);
 }
 .ef-tip small {
   color: var(--cc-muted);
-  font-size: 11px;
-  line-height: 1.35;
-}
-
-/* ---------- list ---------- */
-@media (min-width: 901px) {
-  .ef-root .cc-row {
-    grid-template-columns: minmax(210px, 2.3fr) repeat(5, minmax(70px, 1fr));
-  }
-}
-.ef-picked {
-  border-color: rgba(var(--cc-gold-rgb), 0.8);
-  box-shadow: inset 3px 0 0 var(--cc-gold);
-}
-.ef-city {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-left: 4px;
-  color: var(--cc-muted);
   font-size: 12px;
+  line-height: 1.35;
 }
 /* a city stays on one line with its crest; a long route wraps between the cities */
 .ef-city > span {
@@ -259,7 +145,7 @@
 .ef-profit-cell small {
   display: block;
   color: var(--cc-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 /* the detail: where it is bought and, when carried, where it is sold */
@@ -277,7 +163,7 @@
 .ef-quality {
   margin-left: 4px;
   color: var(--cc-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
 }
 .ef-mats {
@@ -298,23 +184,13 @@
   position: absolute;
   right: -3px;
   top: -4px;
-  color: #fbbf24;
+  color: var(--t-gold);
   font-style: normal;
   font-weight: 800;
 }
 .ef-mats small {
   color: var(--cc-muted);
-  font-size: 11px;
-}
-
-@media (max-width: 1180px) {
-  .ef-layout {
-    grid-template-columns: 1fr;
-  }
-  .ef-side {
-    position: static;
-    order: -1;
-  }
+  font-size: 12px;
 }
 
 @media (max-width: 900px) {
@@ -324,24 +200,165 @@
 }
 
 @media (max-width: 640px) {
-  .ef-ladder {
-    height: 340px;
-    margin-bottom: 0;
-  }
-  .ef-step img {
-    width: 44px;
-    height: 44px;
-  }
   .ef-calc > span {
-    font-size: 11px;
-  }
-  .ef-join {
-    display: none;
+    font-size: 12px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ef-step {
-    animation: none;
+/* ---------- the line under the pointer ---------- */
+.cc-item.is-current {
+  background: var(--t-field);
+  box-shadow: inset 4px 0 0 var(--city-card);
+}
+.cc-item.is-held {
+  background: color-mix(in srgb, var(--city-card) 26%, transparent);
+}
+.ef-root .cc-row {
+  grid-template-columns: minmax(0, 1fr) 80px 84px 80px 90px 58px;
+  gap: 0 10px;
+}
+.ef-root .cc-name > span {
+  gap: 1px 10px;
+}
+.ef-root .cc-name b {
+  flex: 0 0 100%;
+}
+.ef-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--t-soft);
+  font-size: 13.5px;
+}
+.ef-route {
+  display: grid;
+  grid-template-columns: 208px auto 208px auto;
+  align-items: center;
+  gap: 8px;
+}
+.ef-route > span[aria-hidden] {
+  font-size: 20px;
+}
+
+/* ---------- one enchant ---------- */
+.ef-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.ef-side > :is(p, h2) {
+  margin: 0;
+}
+.ef-where {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.ef-where > b {
+  margin-left: auto;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.ef-side > h2 {
+  font-size: clamp(28px, 2.5vw, 40px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.ef-side > h2 small {
+  margin-left: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ef-warn {
+  padding: 9px 12px;
+  background: var(--t-ink);
+  color: var(--t-on);
+  font-size: 14.5px;
+}
+.ef-gain {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  line-height: 1;
+}
+.ef-gain :is(strong, span) {
+  color: var(--t-good);
+}
+.ef-gain strong {
+  font-size: clamp(42px, 3.9vw, 62px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.ef-gain span {
+  font-size: 23px;
+  font-weight: 650;
+}
+.ef-sold {
+  padding-top: 8px;
+  border-top: 3px solid var(--t-ink);
+  font-size: 16px;
+}
+.ef-ladder {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  height: 316px;
+  margin: 18px 0 72px;
+  /* the runes, souls and relics sit under the floor, between the steps */
+  border-bottom: 3px solid var(--t-ink);
+}
+.ef-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  box-sizing: border-box;
+  height: var(--h);
+  padding: 8px 4px;
+  background: var(--t-field);
+  animation: ef-rise 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  animation-delay: var(--d);
+}
+.ef-step.is-in {
+  background: var(--t-panel);
+}
+.ef-step img {
+  width: 50px;
+  height: 50px;
+}
+.ef-side .cc-detail {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 0;
+}
+@media (max-width: 1400px) {
+  .ef-route {
+    grid-template-columns: 180px auto 180px auto;
+  }
+}
+@media (max-width: 900px) {
+  .ef-root .cc-item > .cc-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ef-route {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    width: 100%;
+  }
+  .ef-ladder {
+    margin-bottom: 72px;
   }
 }
