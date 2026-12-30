@@ -18,6 +18,7 @@ import { itemPath } from "./ui/paths";
 import { RECENT_KEY, WATCH_KEY, isSavedItem, sameSaved, type SavedItem } from "./ui/saved";
 import { SearchBox } from "./ui/SearchBox";
 import { PriceCheckerShell } from "./ui/Shell";
+import { PriceLine } from "./ui/PriceLine";
 import { StatCards } from "./ui/StatCards";
 import { premiumVisible } from "@shared/premium/premium";
 import { AlertPanel } from "./alerts/AlertPanel";
@@ -204,6 +205,8 @@ function ItemView({ index, item, region, setRegion }: { index: ItemIndex; item: 
           Prices could not load. <button type="button" onClick={quotes.retry}>Try again</button>
         </p>
       ) : null}
+
+      <PriceLine quotes={markets} cheapest={cheapest} bestSell={bestSell} now={now} loading={loading} />
 
       <StatCards cheapest={cheapest} bestSell={bestSell} flip={flip} premium={premium} onPremium={setPremium} now={now} loading={loading} failed={failed} />
 

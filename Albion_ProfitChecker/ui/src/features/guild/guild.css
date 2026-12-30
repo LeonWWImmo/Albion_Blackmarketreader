@@ -298,12 +298,6 @@ div.gd-error p {
   font-size: 13px;
 }
 
-.gd-top li:first-child .gd-top-rank {
-  border-color: transparent;
-  color: var(--t-ground);
-  background: var(--gd-gold);
-}
-
 .gd-top-name {
   flex: 1;
   min-width: 0;

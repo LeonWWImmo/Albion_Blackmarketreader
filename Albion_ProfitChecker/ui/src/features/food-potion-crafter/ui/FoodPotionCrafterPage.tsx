@@ -31,6 +31,7 @@ import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { useRailCity } from "@shared/theme/useRailCity";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
+import { Shelf, type ShelfItem } from "./Shelf";
 import { ItemSearch } from "../../price-checker/ui/ItemSearch";
 
 const KNOWN_CITIES: City[] = ["Caerleon", "Brecilien", "Bridgewatch", "Lymhurst", "Fort Sterling", "Martlock", "Thetford"];
@@ -499,6 +500,21 @@ export function FoodPotionCrafterPage() {
     [rows, scannerEnchant]
   );
   // Reflects the active enchant filter so "Profitable" and "Showing" stay consistent.
+  // the shelf: of each dish or potion the variant that earns most a day, the best eight
+  const shelf = useMemo(() => {
+    const best = new Map<string, { item: ShelfItem; day: number }>();
+    for (const row of visibleRows) {
+      const gain = row.result.profitPerOutput;
+      const sold = soldByItemId[row.recipe.itemId] ?? 0;
+      if (!isPriced(row) || isSuspectPrice(row.result) || gain <= 0 || sold < 1) continue;
+      const { itemId, name, tier } = row.recipe;
+      const family = familyBase(itemId);
+      const day = gain * sold;
+      if (day <= (best.get(family)?.day ?? 0)) continue;
+      best.set(family, { day, item: { key: row.rowKey, id: itemId, name, level: `T${tier}.${itemId.split("@")[1] ?? 0}`, gain: `+${formatNumber(gain)}`, note: `${formatNumber(sold)} a day`, spare: iconUrl(itemId) } });
+    }
+    return [...best.values()].sort((a, b) => b.day - a.day).slice(0, 8).map(({ item }) => item);
+  }, [visibleRows, soldByItemId]); // eslint-disable-line react-hooks/exhaustive-deps
   const profitableCount = visibleRows.filter((row) => isPriced(row) && row.result.profit > 0).length;
 
   const selectedTiers = useMemo(() => {
@@ -695,6 +711,17 @@ export function FoodPotionCrafterPage() {
         </button>
       </div>
 
+      <Shelf
+        kind={filters.category}
+        items={shelf}
+        picked={mode === "crafter" ? selectedRowKey : null}
+        onPick={(item) => {
+          setSelectedFamily(familyBase(item.id));
+          setSelectedRowKey(item.key);
+          setMode("crafter");
+          if (isPhone) setDetailOpen(true);
+        }}
+      />
       <ResponsiveFilters title="Filters" accent="var(--t-ink)">
       <section className="fp-controls fp-controls-static">
         <div className="fp-filter-grid">

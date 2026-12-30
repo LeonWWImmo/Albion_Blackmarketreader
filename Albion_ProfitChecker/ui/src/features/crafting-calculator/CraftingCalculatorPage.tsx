@@ -42,6 +42,8 @@ import {
 } from "@shared/albion/stationBonus";
 import { SpecsModal } from "./specs/SpecsModal";
 import { CraftRowDetail, type PriceLine, type Tone } from "./CraftRowDetail";
+import { CraftMap, type MapCell } from "./CraftMap";
+import { CutOut } from "@shared/paper/kit";
 import { ItemPicker, type PickerCategory } from "./ItemPicker";
 import { ShareLinkButton } from "./ShareLinkButton";
 import {
@@ -1456,6 +1458,13 @@ export function CraftingCalculatorPage() {
 
   // Everything one table row shows, worked out in one place so the desktop cells and the phone
   // detail sheet can never disagree about a number.
+  const pickFromMap = (key: string) => {
+    setSelectedRowKey(key);
+    if (isPhone) return setDetailOpen(true);
+    // the table scrolls by itself: its line comes into view
+    window.requestAnimationFrame(() => document.querySelector(`[data-row="${key}"]`)?.scrollIntoView({ block: "nearest" }));
+  };
+
   function computeRowView(row: TableRow) {
     const { tier: rowTier, enchant: rowEnchant } = parseTierEnchant(row.uid);
     const requiredMaterials = Array.isArray(selectedItem?.materials) ? selectedItem.materials : [];
@@ -1586,6 +1595,15 @@ export function CraftingCalculatorPage() {
   }
   const phoneDetail = isPhone ? buildPhoneDetail() : null;
 
+  const mapCells: MapCell[] = TABLE_SECTIONS.flatMap((section) =>
+    section.rows.map((row) => {
+      const { gain, profit, suspect } = computeRowView(row);
+      // before the prices are there the rows hold sample numbers
+      const known = materialLive.prices.size > 0 && typeof gain === "number" && typeof profit === "number";
+      return { key: row.key, ...parseTierEnchant(row.uid), gain: known ? gain : null, profit: known ? formatNumber(Math.round(profit)) : "", suspect };
+    })
+  );
+
   return (
     <div className="cc-page">
       <SeoHeading title="Albion Online Crafting Calculator">
@@ -1705,6 +1723,7 @@ export function CraftingCalculatorPage() {
             {selectedItem ? <ShareLinkButton shareTitle={`${selectedItem.name} crafting profit`} /> : null}
             </div>
           ) : null}
+          {isPhone && selectedItem ? <CraftMap cells={mapCells} picked={selectedRowKey} onPick={pickFromMap} /> : null}
           {/* desktop: pinned to the visible top-right corner of the table (the phone has it in its item row) */}
           {!isPhone && selectedItem ? (
             <div className="cc-table-share" style={{ "--cc-head-h": `${tableHeadHeight}px` } as CSSProperties}>
@@ -1725,7 +1744,7 @@ export function CraftingCalculatorPage() {
                     const selected = row.key === selectedRowKey;
                     const { tier: rowTier, qty1, qty2, values, mat1Unit, mat2Unit, itemNeedsArtifact, profit: rowProfit, gain: rowGain, suspect: rowSuspect, focusTitle, silverPerFocus } = computeRowView(row);
                     return (
-                      <tr key={row.key} className={`sub-row ${section.fogClass} ${selected ? "selected" : ""} ${rowSuspect ? "cc-suspect-row" : ""}`} onClick={() => {
+                      <tr key={row.key} data-row={row.key} className={`sub-row ${section.fogClass} ${selected ? "selected" : ""} ${rowSuspect ? "cc-suspect-row" : ""}`} onClick={() => {
                         setSelectedRowKey(row.key);
                         if (isPhone) setDetailOpen(true);
                       }}>
@@ -1803,50 +1822,18 @@ export function CraftingCalculatorPage() {
 
         <ResponsiveFilters title="Item & settings" accent="var(--fx-accent)">
         <aside className="detail-side">
-          <div className="detail-grid-12">
-            <div className="bento-card span-8">
-              <div className="focus-layout">
-                <div className="focus-main">
-                  <span className="cc-caption">Selection Focus</span>
-                  <h2 id="selectedItemTitle">{selectedItem?.name || `Selected ${selectedRow.uid}`}</h2>
-                  <div className="badge-row">
-                    <span className="badge-chip">{selectedRow.uid}</span>
-                    <span className="badge-chip muted">
-                      {typeof totals.roi === "number" ? (totals.roi >= 0 ? "PROFIT" : "LOSS") : "PENDING"}
-                    </span>
-                  </div>
-                </div>
-                <div className="focus-stats">
-                  <div className="focus-stat">
-                    <span className="cc-caption">Return Rate</span>
-                    <strong className="profit-cell">
-                      {totals.returnRatePercent.toFixed(2)}%
-                    </strong>
-                  </div>
-                  <div className="focus-stat">
-                    <span className="cc-caption">Bonus City</span>
-                    <strong>{bonusCity ? (isBonusCityActive ? `${bonusCity} active` : bonusCity) : "None"}</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="bento-card span-4 item-preview-card">
-              <button type="button" className="cc-item-pick" onClick={() => setPickerOpen(true)} title="Change item" aria-label={`Change item (current: ${selectedItem?.name || "none"})`}>
-                <img
-                  className="cc-item-image"
-                  src={selectedItem ? itemIcon(`T4_${selectedItem.id}`) : assetUrl("picture/accountsymbol.png")}
-                  onError={onItemIconError}
-                  alt="item"
-                />
-                <span className="cc-item-pick-badge" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
-                  </svg>
-                  Change
-                </span>
+          <CraftMap cells={mapCells} picked={selectedRowKey} onPick={pickFromMap}>
+            <div className="cm-item">
+              <button type="button" onClick={() => setPickerOpen(true)} title="Change item" aria-label={`Change item (current: ${selectedItem?.name || "none"})`}>
+                {selectedItem ? <CutOut id={`T4_${selectedItem.id}`} spare={itemIcon(`T4_${selectedItem.id}`)} large eager /> : null}
+                <span>Change</span>
               </button>
+              <h2 id="selectedItemTitle">{selectedItem?.name || `Selected ${selectedRow.uid}`}</h2>
+              <p><b>{selectedRow.uid}</b> {typeof totals.roi === "number" ? (totals.roi >= 0 ? "makes a profit" : "makes a loss") : "needs its prices"}</p>
+              <p>Return rate <b>{totals.returnRatePercent.toFixed(2)}%</b></p>
+              <p>Bonus city <b>{bonusCity ? (isBonusCityActive ? `${bonusCity}, active` : bonusCity) : "none"}</b></p>
             </div>
-          </div>
+          </CraftMap>
 
           <button
             type="button"

@@ -114,11 +114,6 @@ body.loot-split-body {
   outline-color: var(--t-ink);
 }
 
-.ls-drop-icon {
-  font-size: 46px;
-  color: var(--ls-gold);
-}
-
 .ls-drop b {
   font-size: 21px;
   font-weight: 800;
@@ -200,10 +195,6 @@ kbd {
     gap: 14px;
     padding: 64px 32px 54px;
     border-radius: 10px;
-  }
-
-  .ls-drop-icon {
-    font-size: 64px;
   }
 
   .ls-drop b {

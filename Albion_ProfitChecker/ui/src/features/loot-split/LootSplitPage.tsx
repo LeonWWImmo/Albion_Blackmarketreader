@@ -6,6 +6,7 @@ import { SeoHeading } from "../../shared/seo/SeoHeading";
 import { MobileNavBurger, ToolTitle, useSessionState } from "../../shared";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./lootSplit.css";
+import "./chest.css";
 import { groupTrips, mergeLogs, netStacks, parseLootLog, type LogEntry } from "./core/lootLog";
 import { decodeSplit, encodeSplit } from "./core/share";
 import { EXAMPLE_LOG } from "./core/example";
@@ -317,6 +318,7 @@ export function LootSplitPage() {
   const itemCount = valued.reduce((sum, v) => sum + v.amount, 0);
   const split = payouts({ total, guildPct, players });
   const colorOf = (name: string) => PLAYER_COLORS[Math.max(0, players.findIndex((p) => p.name === name)) % PLAYER_COLORS.length];
+  const shareInputs = useRef(new Map<string, HTMLInputElement>());
   const pricing = status === "loading" && !prices;
 
   /** The share link, or null when the split is too big for one or the browser cannot pack it. */
@@ -422,7 +424,7 @@ export function LootSplitPage() {
               }}
             >
               <input type="file" accept=".txt,.csv,text/plain" hidden onChange={(e) => e.target.files?.[0]?.text().then(openLog)} />
-              <span className="ls-drop-icon material-symbols-outlined" aria-hidden="true">inventory_2</span>
+              <i className="ls-lock" aria-hidden="true" />
               <b>Paste your chest log</b>
               <span className="ls-keys">
                 <kbd>Ctrl</kbd> + <kbd>V</kbd> anywhere · or drop the .txt
@@ -539,6 +541,34 @@ export function LootSplitPage() {
               </div>
             </section>
 
+            {/* the same silver, cast in one bar and cut into everybody's piece */}
+            {total > 0 && !pricing ? (
+              <div className="ls-ingot" role="group" aria-label="Who gets how much">
+                {split.players.filter((p) => p.silver > 0).map((p) => (
+                  <button
+                    key={p.name}
+                    type="button"
+                    style={{ "--c": colorOf(p.name), flexGrow: p.silver } as CSSProperties}
+                    title={`${p.name}: ${fmt(p.silver)} silver. Click to change the share.`}
+                    onClick={() => {
+                      const input = shareInputs.current.get(p.name);
+                      input?.focus();
+                      input?.select();
+                    }}
+                  >
+                    <b>{p.name}</b>
+                    <span>{shortSilver(p.silver)}</span>
+                  </button>
+                ))}
+                {split.guild > 0 ? (
+                  <span className="is-guild" style={{ flexGrow: split.guild }} title={`Guild: ${fmt(split.guild)} silver`}>
+                    <b>Guild</b>
+                    <span>{shortSilver(split.guild)}</span>
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+
             <div className="ls-grid">
               <section className="ls-card" aria-label="Loot">
                 <div className="ls-card-head">
@@ -618,6 +648,10 @@ export function LootSplitPage() {
                           max={200}
                           step={25}
                           value={p.share}
+                          ref={(input) => {
+                            if (input) shareInputs.current.set(p.name, input);
+                            else shareInputs.current.delete(p.name);
+                          }}
                           aria-label={`${p.name} share`}
                           onChange={(e) => editPlayer(p.name, { share: Math.max(0, Number(e.target.value) || 0) })}
                         />

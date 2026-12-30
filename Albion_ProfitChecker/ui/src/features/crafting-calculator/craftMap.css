@@ -1,0 +1,136 @@
+/* The workbench (CraftMap.tsx): the item on its plate, beside it the map of gains. */
+.cm {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  padding: 2px 0 6px;
+  color: var(--t-ink);
+  font-family: var(--t-font);
+  font-variant-numeric: tabular-nums;
+}
+.cm.is-bare {
+  display: block;
+  padding: 0 0 12px;
+}
+.cm-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cm-item > button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 138px;
+  padding: 0;
+  border: 0;
+  border-bottom: 9px solid var(--t-ink);
+  border-radius: 8px 8px 0 0;
+  background: var(--t-field);
+  color: inherit;
+  font: 600 13.5px/1 var(--t-font);
+  cursor: pointer;
+}
+.cm-item > button .cut {
+  width: 122px;
+  height: 114px;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 6px rgba(0, 0, 0, 0.32));
+  transition: transform 0.2s ease;
+}
+.cm-item > button:hover .cut {
+  transform: translateY(-4px);
+}
+.cm-item > button > span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 7px 9px 5px;
+  background: var(--t-ink);
+  color: var(--t-on);
+  border-radius: 6px 0 0;
+}
+.cm-item h2 {
+  margin: 9px 0 0;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.cm-item p {
+  margin: 4px 0 0;
+  color: var(--t-soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.cm-item p b {
+  color: var(--t-ink);
+}
+.cm-map {
+  display: grid;
+  grid-template-columns: 30px repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 44px;
+  grid-template-rows: 20px;
+  gap: 3px;
+}
+.cm-head {
+  display: grid;
+  place-items: center start;
+  color: var(--t-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cm-head:nth-child(-n + 6) {
+  place-items: center;
+}
+.cm .cm-cell {
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--t-field);
+  color: var(--t-ink);
+  font: 650 15.5px/1 var(--t-font);
+  cursor: pointer;
+}
+.cm .cm-cell.is-gain {
+  background: color-mix(in oklab, var(--t-good) var(--heat), var(--t-ground));
+}
+.cm .cm-cell.is-loss {
+  background: color-mix(in oklab, var(--t-bad) calc(var(--heat) * 0.62), var(--t-ground));
+}
+.cm .cm-cell:is(.is-empty, .is-suspect) {
+  color: var(--t-soft);
+  font-weight: 500;
+}
+.cm .cm-cell:hover {
+  box-shadow: inset 0 0 0 2px var(--t-edge);
+}
+.cm .cm-cell.is-best {
+  text-decoration: underline;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 4px;
+}
+.cm .cm-cell.is-on {
+  box-shadow: inset 0 0 0 2.5px var(--t-ink);
+}
+.cm .cm-cell:focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .cm-map {
+    grid-auto-rows: 38px;
+  }
+  .cm.is-bare {
+    padding-inline: 12px;
+  }
+}
+/* red on a city's ground turns brown when mixed thin */
+:root[data-theme="city"] .cm .cm-cell.is-loss {
+  background: color-mix(in oklab, oklch(0.52 0.16 25) calc(28% + var(--heat)), var(--t-ground));
+}
+:root[data-theme="city"] .cm .cm-cell.is-gain {
+  background: color-mix(in oklab, var(--t-good) calc(12% + var(--heat) * 0.8), var(--t-ground));
+}

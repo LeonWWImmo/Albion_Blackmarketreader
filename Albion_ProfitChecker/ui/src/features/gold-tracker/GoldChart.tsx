@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { DAY, nearestPoint, rangeStats, type GoldPoint, type GoldRange } from "./goldStats";
 import { formatSilver } from "./format";
 
@@ -67,7 +67,6 @@ export function GoldChart({ points, range, height }: GoldChartProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const gradientId = useId().replace(/:/g, "");
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -168,14 +167,7 @@ export function GoldChart({ points, range, height }: GoldChartProps) {
           onKeyDown={onKey}
           onBlur={() => setHoverIndex(null)}
         >
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--t-gold)" stopOpacity="0.34" />
-              <stop offset="70%" stopColor="var(--t-gold)" stopOpacity="0.05" />
-              <stop offset="100%" stopColor="var(--t-gold)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
+          <path d={geometry.area} className="gt-area" />
           {geometry.yTicks.map((tick) => (
             <g key={tick} className="gt-gridline">
               <line x1={PAD.left} x2={PAD.left + geometry.innerW} y1={geometry.y(tick)} y2={geometry.y(tick)} />
@@ -190,7 +182,6 @@ export function GoldChart({ points, range, height }: GoldChartProps) {
             </text>
           ))}
 
-          <path d={geometry.area} fill={`url(#${gradientId})`} />
           <line
             className="gt-avg"
             x1={PAD.left}

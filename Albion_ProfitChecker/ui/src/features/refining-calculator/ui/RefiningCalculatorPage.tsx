@@ -15,6 +15,7 @@ import { createStackingContext, getReturnRatePresetConfig, makeRefiner, type Enc
 import { buildRefiningLiveSnapshot, DEFAULT_PRICE_BY_ITEM_ID, ENCHANTS, MATERIAL_BY_KEY, MATERIAL_DEFINITIONS, REFINE_VARIANTS, TIERS, isEnchantAvailable, rawItemIdFor, refinedItemIdFor } from "../data";
 import "../../bm-crafter/ui/bmCrafter.css";
 import "./refiningCalculator.css";
+import { SmelterLine } from "./SmelterLine";
 import { RefiningRowDetail } from "./RefiningRowDetail";
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
 import { RegionSwitch } from "@shared/ui/RegionSwitch";
@@ -327,7 +328,7 @@ export function RefiningCalculatorPage() {
   }, [user]);
   const [showAccount, setShowAccount] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
-  const [selectedRowKey, setSelectedRowKey] = useState(`${REFINE_VARIANTS[0].id}:standard`);
+  const [selectedRowKey, setSelectedRowKey] = useState("");
   const [logicFilter, setLogicFilter] = useSessionState<"all" | "standard" | "stacking">("rc:logicFilter", "all");
   const [stackModalKey, setStackModalKey] = useState<string | null>(null);
   const [returnRatePreset, setReturnRatePreset] = useSessionState<ReturnRatePreset>("rc:returnRatePreset", "focus");
@@ -627,8 +628,8 @@ export function RefiningCalculatorPage() {
     }).sort((left, right) => right.profit - left.profit);
   }, [displayedPriceByItemId, refineEngine, tierInputs]);
 
-  const selectedRow = rows.find((row) => row.rowKey === selectedRowKey) || rows[0];
-  const selectedEditorRow = rows.find((row) => row.variant.materialKey === editorMaterial) || selectedRow;
+  const selectedEditorRow = rows.find((row) => row.variant.materialKey === editorMaterial) || rows[0];
+  const selectedRow = rows.find((row) => row.rowKey === selectedRowKey) || selectedEditorRow;
   const selectedPath = useMemo(
     () => (selectedRow && selectedRow.logic === "stacking" ? refineEngine.ctx.pathFor(selectedRow.variant) : null),
     [refineEngine, selectedRow]
@@ -743,6 +744,13 @@ export function RefiningCalculatorPage() {
     setShowFocusSpecs(false);
   }, [authService, focusSpecsDraft, user]);
 
+  // its best row comes along: the details and the editor stay on one material
+  const pickMaterial = useCallback((material: MaterialKey) => {
+    setEditorMaterial(material);
+    const best = rows.find((row) => row.variant.materialKey === material);
+    if (best) setSelectedRowKey(best.rowKey);
+  }, [rows]);
+
   const priceControls = useMemo(() => (
     <div className="rc-filters-shell rc-filters">
       <div className="rc-price-editor">
@@ -753,11 +761,7 @@ export function RefiningCalculatorPage() {
           </div>
           <div className="rc-tab-nav">
             {MATERIAL_DEFINITIONS.map((material) => (
-              <button key={material.key} type="button" data-material={material.key} className={`rc-tab ${editorMaterial === material.key ? "active" : ""}`} onClick={() => {
-                setEditorMaterial(material.key);
-                const firstMaterialRow = rows.find((row) => row.variant.materialKey === material.key);
-                if (firstMaterialRow) setSelectedRowKey(firstMaterialRow.variant.id);
-              }}>
+              <button key={material.key} type="button" data-material={material.key} className={`rc-tab ${editorMaterial === material.key ? "active" : ""}`} onClick={() => pickMaterial(material.key)}>
                 {materialDisplayName(material.key)}
               </button>
             ))}
@@ -1092,6 +1096,18 @@ export function RefiningCalculatorPage() {
           )}
         </div>
       </div>
+
+      <SmelterLine
+        rows={rows}
+        material={editorMaterial}
+        onMaterial={pickMaterial}
+        picked={selectedRow?.rowKey}
+        onPick={(row) => {
+          setSelectedRowKey(row.rowKey);
+          if (isPhone) setDetailOpen(true);
+        }}
+        note={`${formatPct((selectedEditorRow?.returnRate || 0) * 100)} comes back in ${selectedRefineCity}`}
+      />
 
       <section className={`rc-top-panel ${isTopSectionExpanded ? "expanded" : "collapsed"}`}>
         <div className="rc-top-panel-header">

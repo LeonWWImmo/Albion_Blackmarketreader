@@ -8,8 +8,7 @@
 
 body.crafting-calculator-body {
   color: var(--t-ink);
-  overflow: hidden;
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   background:
@@ -17,7 +16,7 @@ body.crafting-calculator-body {
 }
 
 .cc-page {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--cc-bg-main);
@@ -273,16 +272,6 @@ body.crafting-calculator-body {
   background: color-mix(in srgb, var(--t-ink) 5.5%, transparent);
 }
 
-.cc-item-image {
-  width: 84px;
-  height: 84px;
-  object-fit: contain;
-  border-radius: 7px;
-  border: 0;
-  background: none;
-  padding: 0;
-}
-
 .search-card {
   position: relative;
 }
@@ -502,68 +491,6 @@ body.crafting-calculator-body {
   grid-column: span 4;
 }
 
-.item-preview-card {
-  align-items: center;
-  justify-content: center;
-  border: 0;
-}
-
-.focus-layout {
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.focus-main {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.focus-main h2 {
-  margin: 0;
-  line-height: 1.1;
-}
-
-.focus-stats {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  width: min(188px, 100%);
-  flex: 0 0 188px;
-}
-
-.focus-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  justify-content: center;
-  min-height: 64px;
-  padding: 8px 10px;
-  border-radius: 7px;
-  border: 0;
-  background: var(--t-field);
-}
-
-.focus-stat strong {
-  font-size: 14px;
-  line-height: 1.2;
-  color: var(--t-ink);
-  text-align: right;
-}
-
-.focus-stat strong.profit-cell {
-  color: var(--t-good);
-}
-
-.focus-stat strong.loss-cell {
-  color: var(--t-bad);
-}
-
 .metric-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -598,7 +525,6 @@ body.crafting-calculator-body {
   border-radius: 999px;
   background: var(--t-ink);
 }
-
 
 /* Region-switch modal uses bm-crafter.css defaults (.modal-overlay/.modal-card/.modal-btn). */
 
@@ -636,9 +562,11 @@ body.crafting-calculator-body {
 
 }
 
+/* table and settings fill the window under the header; the page's foot comes below */
 .workbench-container {
   display: flex;
-  flex: 1 1 auto;
+  flex: none;
+  height: calc(100svh - 72px);
   min-height: 0;
   overflow: hidden;
   background: var(--cc-bg-main);
@@ -1091,7 +1019,6 @@ body.crafting-calculator-body {
 .search-result:last-child {
   border-bottom: none;
 }
-
 
 .account-panel .city-select {
   -webkit-appearance: none !important;
@@ -1951,50 +1878,7 @@ body.panel-open::before {
 
 /* ---- item picker: opened from the item icon (desktop card, phone item row) ---- */
 
-.cc-item-pick {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  cursor: pointer;
-}
-
-.cc-item-pick .cc-item-image {
-  transition: border-color 140ms ease, transform 140ms ease;
-}
-
-.cc-item-pick:hover .cc-item-image,
-.cc-item-pick:focus-visible .cc-item-image {
-  border-color: var(--t-edge);
-  transform: translateY(-1px);
-}
-
-.cc-item-pick:focus-visible {
-  outline: 2px solid var(--t-edge);
-  outline-offset: 3px;
-}
-
 /* says the icon does something without hovering it first */
-.cc-item-pick-badge {
-  position: absolute;
-  left: 50%;
-  bottom: -9px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border: 1px solid var(--t-edge);
-  border-radius: 999px;
-  background: var(--t-panel);
-  color: var(--t-ink);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
 
 .cc-picker-root {
   position: fixed;

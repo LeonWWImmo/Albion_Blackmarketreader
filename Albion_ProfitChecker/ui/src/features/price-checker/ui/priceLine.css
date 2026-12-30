@@ -1,0 +1,115 @@
+/* The line with the price tags (PriceLine.tsx), over the whole page. */
+.pl {
+  position: relative;
+  min-height: 196px;
+  padding: 20px 0 4px;
+  color: var(--t-ink);
+  font-family: var(--t-font);
+  font-variant-numeric: tabular-nums;
+}
+.pl ul {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border-top: 3px solid var(--t-ink);
+  list-style: none;
+}
+.pl li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 190px;
+  padding-top: var(--string);
+  transform-origin: 50% 0;
+}
+.pl li:hover {
+  animation: pl-swing 0.7s ease-out;
+}
+@keyframes pl-swing {
+  25% { transform: rotate(3deg); }
+  55% { transform: rotate(-2deg); }
+  80% { transform: rotate(1deg); }
+}
+/* the string goes through the tag's hole */
+.pl li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: calc(var(--string) + 13px);
+  margin-left: -1px;
+  background: var(--t-ink);
+}
+.pl li > span {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 28px 6px 11px;
+  background:
+    radial-gradient(circle at 50% 14px, var(--t-ground) 5px, transparent 5.6px),
+    linear-gradient(var(--market), var(--market)) 0 100% / 100% 5px no-repeat,
+    var(--tag, var(--t-panel));
+  clip-path: polygon(22% 0, 78% 0, 100% 24px, 100% 100%, 0 100%, 0 24px);
+  text-align: center;
+}
+.pl li b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl li strong {
+  font-size: clamp(17px, 1.7vw, 23px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.pl li small {
+  color: var(--t-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pl li.is-best {
+  --tag: color-mix(in oklab, var(--t-good) 24%, var(--t-panel));
+}
+.pl li.is-best small {
+  color: var(--t-good);
+  font-weight: 650;
+}
+.pl li.is-sell {
+  --tag: var(--t-ink);
+  color: var(--t-on);
+}
+.pl li.is-sell small {
+  color: inherit;
+  opacity: 0.75;
+}
+.pl li.is-stale {
+  opacity: 0.55;
+}
+@media (max-width: 900px) {
+  .pl {
+    margin-inline: -12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pl ul {
+    width: max-content;
+    min-width: 100%;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+  .pl li {
+    flex: 0 0 126px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl li:hover {
+    animation: none;
+  }
+}

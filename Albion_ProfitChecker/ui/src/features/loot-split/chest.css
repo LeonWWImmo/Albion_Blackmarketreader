@@ -1,0 +1,152 @@
+/* The chest the log goes into, and the silver bar that comes out. */
+.ls-empty {
+  padding-top: 4vh;
+}
+.ls-title {
+  margin-bottom: 118px;
+}
+.ls-drop {
+  --wood: oklch(0.44 0.068 56);
+  --plank: oklch(0.37 0.06 54);
+  --iron: oklch(0.3 0.012 250);
+  --bands: linear-gradient(90deg, transparent 9%, var(--iron) 9% 15%, transparent 15% 85%, var(--iron) 85% 91%, transparent 91%);
+  width: min(560px, 100%);
+  padding: 44px 24px 34px;
+  border-radius: 0 0 12px 12px;
+  background: var(--bands), repeating-linear-gradient(var(--wood) 0 58px, var(--plank) 58px 61px);
+  box-shadow: 0 18px 22px -12px rgba(0, 0, 0, 0.35);
+  color: #fffaf0;
+  outline: 0;
+}
+/* the lid; behind it the gold that shows when it opens */
+.ls-drop::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: -8px;
+  bottom: 100%;
+  left: -8px;
+  height: 92px;
+  border-bottom: 9px solid var(--iron);
+  border-radius: 64px 64px 4px 4px / 74px 74px 4px 4px;
+  background: var(--bands), repeating-linear-gradient(var(--wood) 0 38px, var(--plank) 38px 41px);
+  transform-origin: 50% 100%;
+  transition: transform 0.28s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.ls-drop::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 100%;
+  left: 10px;
+  height: 24px;
+  background: radial-gradient(circle at 50% 100%, oklch(0.9 0.13 92) 0 11px, oklch(0.76 0.13 82) 11px 13px, transparent 13.6px) 0 0 / 27px 24px;
+}
+.ls-drop:is(:hover, :focus-visible)::before,
+.is-dragging .ls-drop::before {
+  transform: translateY(-20px) rotate(-1.5deg);
+}
+.ls-drop:hover {
+  transform: none;
+}
+.ls-drop:focus-visible {
+  outline: 3px solid var(--t-ink);
+  outline-offset: 6px;
+}
+.ls-lock {
+  position: absolute;
+  z-index: 2;
+  top: -13px;
+  left: 50%;
+  width: 46px;
+  height: 50px;
+  margin-left: -23px;
+  border-radius: 6px 6px 18px 18px;
+  background: radial-gradient(circle at 50% 21px, #15110f 5px, transparent 5.6px), linear-gradient(#15110f, #15110f) 50% 24px / 4px 13px no-repeat, oklch(0.8 0.11 86);
+}
+.ls-drop b {
+  font-size: 27px;
+  letter-spacing: -0.02em;
+}
+.ls-drop .ls-keys {
+  color: #fffaf0;
+  font-size: 15px;
+}
+.ls-drop kbd {
+  border: 0;
+  background: #fffaf0;
+  box-shadow: none;
+  color: #15110f;
+}
+
+.ls-ingot {
+  display: flex;
+  gap: 3px;
+  height: 84px;
+  padding: 7px;
+  border-radius: 8px;
+  background: oklch(0.62 0.012 250);
+  font-variant-numeric: tabular-nums;
+}
+.ls-ingot > * {
+  display: grid;
+  flex: 1 1 0;
+  align-content: center;
+  justify-items: start;
+  min-width: 12px;
+  padding: 0 0 0 12px;
+  overflow: hidden;
+  border: 0;
+  border-top: 7px solid var(--c, #15110f);
+  background: linear-gradient(oklch(0.93 0.006 250), oklch(0.83 0.01 250));
+  color: #15110f;
+  font: 14px/1.25 var(--t-font);
+  text-align: left;
+  white-space: nowrap;
+  transition: flex-grow 0.5s ease;
+}
+.ls-ingot > button {
+  cursor: pointer;
+}
+.ls-ingot > button:hover {
+  background: oklch(0.97 0.004 250);
+}
+.ls-ingot > button:focus-visible {
+  outline: 3px solid var(--t-ink);
+  outline-offset: 2px;
+}
+.ls-ingot b {
+  font-weight: 600;
+}
+.ls-ingot > * > span {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ls-ingot > :first-child {
+  border-radius: 5px 0 0 5px;
+}
+.ls-ingot > :last-child {
+  border-radius: 0 5px 5px 0;
+}
+@media (max-width: 640px) {
+  .ls-ingot {
+    height: 70px;
+  }
+  .ls-ingot > * {
+    padding-left: 7px;
+  }
+  .ls-ingot > * > span {
+    font-size: 16px;
+  }
+  .ls-drop::before {
+    right: 0;
+    left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-drop::before,
+  .ls-ingot > * {
+    transition: none;
+  }
+}

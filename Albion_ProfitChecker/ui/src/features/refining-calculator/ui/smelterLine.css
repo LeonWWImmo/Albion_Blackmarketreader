@@ -1,0 +1,250 @@
+/* The refining line (SmelterLine.tsx). Each material has its hue: the ground, and what the crucibles are filled with. */
+[data-material="metal"] { --m-h: 42; --m-c: 1.35; }
+[data-material="wood"] { --m-h: 138; --m-c: 0.8; }
+[data-material="fiber"] { --m-h: 95; --m-c: 0.75; }
+[data-material="hide"] { --m-h: 62; --m-c: 1; }
+[data-material="stone"] { --m-h: 235; --m-c: 0.22; }
+.sm {
+  --melt: oklch(0.74 calc(0.12 * var(--m-c)) var(--m-h));
+  margin: 0 0 18px;
+  padding: 0 24px 16px;
+  background: oklch(0.26 calc(0.026 * var(--m-c)) var(--m-h));
+  color: var(--t-ink);
+  font-family: var(--t-font);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.35s;
+}
+:root[data-theme="light"] .sm {
+  background: oklch(0.925 calc(0.036 * var(--m-c)) var(--m-h));
+}
+.sm button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sm :focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: 2px;
+}
+.sm-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 -24px;
+  padding: 0 24px;
+  background: var(--t-ground);
+}
+.sm-tabs > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px;
+  padding: 0 12px;
+  text-align: left;
+}
+.sm-tabs > button:hover {
+  background: var(--t-field);
+}
+.sm-tabs > button.is-on {
+  background: oklch(0.26 calc(0.026 * var(--m-c)) var(--m-h));
+  box-shadow: inset 0 4px 0 oklch(0.74 calc(0.12 * var(--m-c)) var(--m-h));
+}
+:root[data-theme="light"] .sm-tabs > button.is-on {
+  background: oklch(0.925 calc(0.036 * var(--m-c)) var(--m-h));
+}
+.sm-tabs .cut {
+  flex: none;
+  width: 42px;
+  height: 40px;
+  object-fit: contain;
+}
+.sm-tabs b {
+  display: block;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.sm small {
+  color: var(--t-soft);
+  font-size: 13.5px;
+}
+.sm-line {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding-top: 18px;
+}
+.sm-raw {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  margin: 0;
+  text-align: center;
+}
+.sm-raw .cut {
+  width: 124px;
+  height: 100px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 7px rgba(0, 0, 0, 0.28));
+}
+.sm-raw b {
+  font-size: 18px;
+}
+.sm ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sm li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+/* the pipe: from the raw pile through every crucible */
+.sm li::before {
+  content: "";
+  position: absolute;
+  top: 45px;
+  left: -50%;
+  width: 100%;
+  height: 10px;
+  border-block: 2px solid var(--t-ink);
+  background: var(--melt);
+  box-sizing: border-box;
+}
+.sm li > button {
+  position: relative; /* in front of every pipe */
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 0 0 6px;
+  border-radius: 10px;
+}
+.sm-pot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100px;
+  height: 100px;
+  margin-bottom: 7px;
+  overflow: hidden;
+  border: 3px solid var(--t-ink);
+  border-radius: 14px 14px 46px 46px;
+  background: linear-gradient(to top, var(--melt) var(--fill), transparent var(--fill)), var(--t-ground);
+  transition: transform 0.18s ease;
+}
+.sm li > button:hover .sm-pot {
+  transform: translateY(-3px);
+}
+.sm li > button.is-on .sm-pot {
+  box-shadow: 0 0 0 4px var(--melt);
+}
+.sm-pot .cut {
+  width: 68px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3));
+}
+.sm-pot.is-empty {
+  border-style: dashed;
+}
+.sm-pot.is-empty .cut {
+  opacity: 0.55;
+}
+.sm li b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.sm li strong {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.sm .is-gain {
+  color: var(--t-good);
+}
+.sm .is-loss {
+  color: var(--t-bad);
+}
+@media (max-width: 1100px) {
+  .sm-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-raw {
+    display: none;
+  }
+  .sm li:first-child::before {
+    display: none;
+  }
+  .sm-pot {
+    width: 78px;
+    height: 78px;
+  }
+  .sm li::before {
+    top: 34px;
+  }
+  .sm-pot .cut {
+    width: 52px;
+    height: 44px;
+  }
+}
+@media (max-width: 768px) {
+  .sm {
+    padding: 0 12px 12px;
+  }
+  .sm-tabs {
+    gap: 2px;
+    margin: 0 -12px;
+    padding: 0 12px;
+  }
+  .sm-tabs > button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    height: 64px;
+    padding: 0;
+    text-align: center;
+  }
+  .sm-tabs small {
+    display: none;
+  }
+  .sm-tabs .cut {
+    width: 36px;
+    height: 32px;
+  }
+  .sm-tabs b {
+    font-size: 13px;
+  }
+  .sm ol {
+    grid-template-columns: repeat(7, 78px);
+    margin: 0 -12px;
+    padding: 4px 12px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sm-pot {
+    width: 62px;
+    height: 62px;
+  }
+  .sm-pot .cut {
+    width: 42px;
+    height: 36px;
+  }
+  .sm li::before {
+    top: 26px;
+  }
+  .sm li strong {
+    font-size: 17px;
+  }
+}

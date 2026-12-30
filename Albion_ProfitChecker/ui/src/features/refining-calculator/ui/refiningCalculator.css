@@ -1398,3 +1398,10 @@
 .rc-live-block {
   grid-column: 1 / -1;
 }
+
+/* the line above the page has the same tabs */
+@media (min-width: 641px) {
+  .rc-page .rc-tab-nav {
+    display: none;
+  }
+}

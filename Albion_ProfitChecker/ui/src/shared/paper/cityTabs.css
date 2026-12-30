@@ -89,6 +89,7 @@
     gap: 2px;
   }
   .ct > button {
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     align-content: center;
     height: 52px;

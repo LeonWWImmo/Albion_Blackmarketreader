@@ -17,6 +17,15 @@ const rootDir = fileURLToPath(new URL(".", import.meta.url));
  */
 const DEV_PREMIUM = process.env.BMR_DEV_PREMIUM !== "0";
 
+/** A request's body. A tab closed while it was sending must not take the dev server down. */
+async function collect(req: AsyncIterable<unknown>, chunks: Buffer[]) {
+  try {
+    for await (const chunk of req) chunks.push(chunk as Buffer);
+  } catch {
+    chunks.length = 0;
+  }
+}
+
 // `npm run dev` has no Vercel functions, so it answers /api/aodp/* and /api/guild/* with the same
 // shared code the functions in api/ use. The guild data lives in memory here (there is no database
 // key locally) and sign-ins are checked with the public Supabase key. Production never runs this.
@@ -65,7 +74,7 @@ function devApi(): Plugin {
         });
         const url = new URL(req.url || "/", "http://localhost");
         const chunks: Buffer[] = [];
-        for await (const chunk of req) chunks.push(chunk as Buffer);
+        await collect(req, chunks);
         let body: unknown = null;
         try {
           body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
@@ -112,7 +121,7 @@ function devApi(): Plugin {
         const env = (name: string) => envJs.match(new RegExp(`${name}:\\s*"([^"]+)"`))?.[1] ?? "";
         const auth = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), { auth: { persistSession: false } }).auth;
         const chunks: Buffer[] = [];
-        for await (const chunk of req) chunks.push(chunk as Buffer);
+        await collect(req, chunks);
         let body: unknown = null;
         try {
           body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
@@ -319,7 +328,7 @@ function devApi(): Plugin {
         const auth = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), { auth: { persistSession: false } }).auth;
         // price alerts: also in memory; the real Discord webhook check and greeting run
         const chunks: Buffer[] = [];
-        for await (const chunk of req) chunks.push(chunk as Buffer);
+        await collect(req, chunks);
         let body: unknown = null;
         try {
           body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;

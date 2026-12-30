@@ -27,6 +27,7 @@ import {
 } from "../../shared";
 import "../bm-crafter/ui/bmCrafter.css";
 import "./goldTracker.css";
+import "./goldBand.css";
 import { GoldChart } from "./GoldChart";
 import { BuySignal, Converter, Fold, KeyNumbers, ProfileChart, RegionCompare, changeTone } from "./GoldPanels";
 import { formatSignedPct, formatSignedSilver, formatSilver } from "./format";
