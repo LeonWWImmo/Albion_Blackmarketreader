@@ -47,9 +47,9 @@ const FRESH = {
   pQ: "",
   seaCh: "all"
 };
-const SAVED = "detail px premium water first spec specs daily remind alerts sellMode city heat wx shareName signs chars ch look craft worth moves goal keep skip rank".split(" ");
+const SAVED = "detail px premium water first spec specs daily remind alerts sellMode city heat wx shareName signs chars ch look craft worth moves".split(" ");
 /** How the player looks at it: kept in this browser, but no change of the plan. */
-const VIEW = ["city", "heat", "wx", "detail", "signs", "worth", "rank"];
+const VIEW = ["city", "heat", "wx", "detail", "signs", "worth"];
 /** What belongs to a character, not to the account. */
 const CH_KEYS = ["premium", "spec", "specs"];
 

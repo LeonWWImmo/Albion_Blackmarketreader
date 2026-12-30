@@ -6,13 +6,14 @@ import { inGuild, is3dOn, ui } from "../core/state.js";
 import { EXAMPLES, SLOTS, TIERS, loadTrophies, setOf, tierOf, trophies, unlinkFighter, verifyFighter, watchTrophies, withOwn } from "../core/trophies.js";
 import { register } from "./actions.js";
 import { renderIns } from "./app.js";
+import { bindCurves, curveHTML, dayText, sinceHTML } from "./curve.js";
 import { $, inf, later, more, runNumbers, toast } from "./kit.js";
 import { REGION, onReader, readerSays } from "./live.js";
 import { closeStage, furnish, openStage } from "./stage.js";
 import { finderHTML, watchFinder } from "./who.js";
 
-/** What is open: "mine" or "top"; the kill shown large (its number); the ranking's range, lists and when they came; the example on the island; whether another character is being linked. */
-const FRESH = { tab: "mine", eid: null, range: "week", picked: false, top: {}, at: {}, error: "", example: false, change: false };
+/** What is open: "mine" or "top"; the kill shown large (its number); the ranking's range, lists and when they came; the example on the island; whether another character is being linked; the list by fame or the newest first. */
+const FRESH = { newest: false, tab: "mine", eid: null, range: "week", picked: false, top: {}, at: {}, error: "", example: false, change: false };
 const view = structuredClone(FRESH);
 /** The ranking is asked for again after this long. */
 const TOP_FRESH_MS = 60_000;
@@ -84,7 +85,7 @@ function heroHTML(kill, i, n) {
   const mine = view.tab === "mine";
   const you = mine && !ui.visit;
   const facts = [
-    kill.worth ? `<b><span data-n="${+kill.worth}" data-key="worth" data-as="short">${fmt(kill.worth)}</span></b> silver destroyed` : "",
+    kill.worth ? `${you ? "Their" : "The loser's"} set was worth <b><span data-n="${+kill.worth}" data-key="worth" data-as="short">${fmt(kill.worth)}</span></b> silver ${inf("What everything the loser wore costs on the market: weapon, armour, cape, bag, mount, food and potion, at the prices of the day we found the kill. What they carried in the bag is not in it. Part of it breaks in the fight, the rest is the loot.")}` : "",
     kill.group > 1 ? `${kill.group} players fought` : "Solo",
     kill.eid < 0 ? "Example" : day(kill)
   ].filter(Boolean);
@@ -105,9 +106,22 @@ function trophyCard(kill, i) {
   const tier = tierOf(kill);
   const pic = (id) => (id ? `<img src="${icon(esc(id), 96)}" alt="" loading="lazy">` : "<i></i>");
   const gear = `${pic(kill.killer.w)}<em>vs</em>${pic(setOf(kill, "victim").MainHand ?? kill.gear[0])}`;
-  return `<button class="tr9 ${kill.eid === shownKill()?.eid ? "on" : ""}" style="--tier:${tier.color}" data-click="openKill(${+kill.eid})"><span class="tr9-h">${medal(tier)}<b>${tier.name}</b><em>#${i + 1}</em></span><span class="tr9-g">${gear}</span><b>${esc(kill.victim.n)}</b><small><span>${fmt(kill.fame)} fame</span>${kill.worth ? `<span>${fmt(kill.worth)} silver</span>` : ""}</small></button>`;
+  return `<button class="tr9 ${kill.eid === shownKill()?.eid ? "on" : ""}" style="--tier:${tier.color}" data-click="openKill(${+kill.eid})"><span class="tr9-h">${medal(tier)}<b>${tier.name}</b><em>${view.newest ? dayText(kill.at) : `#${i + 1}`}</em></span><span class="tr9-g">${gear}</span><b>${esc(kill.victim.n)}</b><small><span>${fmt(kill.fame)} fame</span>${kill.worth ? `<span title="What the loser wore was worth this much silver">${fmt(kill.worth)} silver</span>` : ""}</small></button>`;
 }
-const grid = (list) => `<div class="tg9">${best(list).map(trophyCard).join("")}</div>`;
+/** Every kill as a card, the best first, or the newest first as a history. */
+function grid(list) {
+  const rows = view.newest ? [...list].sort((a, b) => b.at - a.at) : best(list);
+  const seg = list.length > 1 ? `<div class="rg9"><div class="seg">${[[false, "Best first"], [true, "Newest first"]].map(([k, l]) => `<button class="${view.newest === k ? "on" : ""}" data-click="hallOrder(${k})">${l}</button>`).join("")}</div></div>` : "";
+  return `${seg}<div class="tg9">${rows.map(trophyCard).join("")}</div>`;
+}
+/** All kill fame of the linked character, day by day. */
+function fameHTML() {
+  const days = trophies.days.map((x) => ({ d: x.d, v: x.f }));
+  if (!days.length) return "";
+  const tip = inf("All the kill fame this character ever made, also from kills that are no trophy here, as Albion's killboard says it. We note it once a day.");
+  const curve = days.length > 1 ? curveHTML("fame", days, { what: `Kill fame of ${trophies.fighter.name}` }) : "<p><b>The history starts today.</b> Every day your kill fame is noted once. From tomorrow on you see here how it grows.</p>";
+  return `<section class="fa9"><header><h3>Kill fame ${tip}</h3><b class="num">${fmtInt(days.at(-1).v)}</b><div>${sinceHTML(days)}</div></header>${curve}</section>`;
+}
 const counts = (list) => `<div class="tc9">${TIERS.map((t) => [t, list.filter((k) => tierOf(k) === t).length]).map(([t, n]) => `<span title="From ${fmt(t.from)} fame">${medal(t)}${t.name}<b>${n}</b></span>`).join("")}</div>`;
 /** The ranking as it is shown, with the player's own kills of this moment; null while it loads. */
 const topRows = () => view.top[view.range] && withOwn(view.top[view.range], trophies, view.range);
@@ -128,6 +142,7 @@ const HELP = `<dl class="hw9">
   <dt>Why do I see nothing yet?</dt><dd>It takes a moment: usually 10 to 20 minutes after a fight. Right after you enter your name we ask for your kills of the last two months. When the killboard is slow or down we keep trying by ourselves.</dd>
   <dt>Do I have to do anything?</dt><dd>No. We look for new kills when you open Islands, every 10 minutes while you are here, and once a day otherwise.</dd>
   <dt>Which ones stay?</dt><dd>Your 24 best by kill fame. The best six hang on your island. Legendary starts at 1m fame, Gold at 250k, Silver at 75k.</dd>
+  <dt>What is the kill fame history?</dt><dd>All kill fame of your character as the killboard counts it, noted once a day from the day you linked it. Only you see it.</dd>
   <dt>Who sees them?</dt><dd>Everyone in the ranking, like on Albion's killboard, and visitors of your island.</dd>
   <dt>Do I need to connect the game?</dt><dd>No, the name is enough. By connecting it you can confirm once that the character is yours: then nobody else can link it while you play here, and it gets a check in the ranking.</dd>
 </dl>`;
@@ -162,7 +177,7 @@ function mineHTML() {
   if (linking) return `<div class="no9" role="status"><b>Getting the kills of ${esc(linking)}</b>Straight from Albion's killboard<div class="red9"><b>One moment.</b> This can take up to a minute. You can close this, it goes on by itself.</div></div>`;
   if (signedIn() && !known) return `<div class="no9 ${error ? "wrn" : ""}">${error ? esc(error) : "Loading"}</div>`;
   if (fighter && !view.change)
-    return `${kills.length ? hero() : ""}${fighterHTML()}${kills.length ? counts(kills) + grid(kills) : `<div class="no9">${fighter.checked ? "No kills in the last two months." : "Waiting for Albion's killboard."}</div>`}<div class="red9" role="status">${patience()}</div>${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
+    return `${kills.length ? hero() : ""}${fighterHTML()}${fameHTML()}${kills.length ? counts(kills) + grid(kills) : `<div class="no9">${fighter.checked ? "No kills in the last two months." : "Waiting for Albion's killboard."}</div>`}<div class="red9" role="status">${patience()}</div>${more("How it works", `${HELP}<button class="tl8 rm" data-click="unlinkMe()">Unlink ${esc(fighter.name)}</button>`)}`;
   if (view.change) return linkForm();
   return `${hero()}${linkForm()}<div class="ex9"><span>Made-up kills, to show how it looks. Yours take their place.</span>${is3dOn() ? `<button class="tl8" data-click="hallExample(${!view.example})">${view.example ? "Take the examples down" : "Show them on my island"}</button>` : ""}</div>${grid(EXAMPLES)}${more("How it works", HELP)}`;
 }
@@ -194,6 +209,7 @@ function drawHall() {
   if (large && large.dataset.eid !== stood) runNumbers(large, numbers, el.classList.contains("enter") ? 1500 : 200);
   stood = large?.dataset.eid ?? null;
   el.scrollTop = scrollTop;
+  bindCurves(el);
 }
 const open = () => !!$("#hall9");
 /** Draws the open page again, also while a name is being typed. */
@@ -324,6 +340,10 @@ export function resetHall() {
 }
 
 register({
+  hallOrder(newest) {
+    view.newest = newest;
+    drawHall();
+  },
   openHall: () => openHall(),
   closeHall,
   openKill,

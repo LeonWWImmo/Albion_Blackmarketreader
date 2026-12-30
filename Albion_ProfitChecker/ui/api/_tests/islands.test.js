@@ -164,6 +164,23 @@ describe("the ranking", () => {
     expect(body.islands[0]).toMatchObject({ c: "Lymhurst", lv: 6 });
     expect(JSON.stringify(body)).not.toMatch(/Secret|silver|Hidden/);
   });
+  it("remembers how everybody stood and says how it changed", async () => {
+    const day = (back) => new Date(NOW.getTime() - back * 86_400_000).toISOString().slice(0, 10);
+    const rows = async (query, user) => (await call("ranking", { user, query })).body;
+    expect((await rows({})).since).toBeNull();
+    await store.noteDays(day(5));
+    const before = (await rows({})).rows;
+    await save("bo", "Bo", "private", { ...plan(), ST: { Lymhurst: { bank: { chests: [], silver: 2e7 } } } });
+    await store.noteDays(day(0));
+    const now = await rows({ days: "7" });
+    expect(now.since).toBe(day(5));
+    expect(now.rows.map((r) => [r.n, r.r, r.was, r.v0])).toEqual([["Bo", 1, 2, before[1].v], ["Ann", 2, 1, 9e6]]);
+    expect((await rows({ days: "1" })).since).toBeNull(); // nothing between yesterday and today
+    const { body, maxAge } = await call("history", { query: { id: now.rows[0].id } });
+    expect(body.days).toEqual([{ d: day(5), v: before[1].v, r: 2 }, { d: day(0), v: 2e7, r: 1 }]);
+    expect(maxAge).toBeGreaterThan(0);
+    expect((await call("history", { query: { id: "x" } })).status).toBe(400);
+  });
   it("keeps private islands closed", async () => {
     const id = await idOf("bo");
     expect((await call("island", { query: { id } })).status).toBe(403);

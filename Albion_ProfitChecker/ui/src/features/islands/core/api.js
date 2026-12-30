@@ -38,7 +38,10 @@ async function call(action, { query = {}, body, open = false } = {}) {
 export const api = {
   mine: (region, have) => call("mine", { query: { region, ...(have && { have }) } }),
   save: (body) => call("save", { body }),
-  ranking: (region, scope) => call("ranking", { query: { region, scope } }),
+  /** `days`: compared with so many days ago. */
+  ranking: (region, scope, days) => call("ranking", { query: { region, scope, days } }),
+  /** One player of the ranking day by day. */
+  history: (id) => call("history", { query: { id }, open: true }),
   near: (region) => call("near", { query: { region }, open: true }),
   items: () => call("items", { open: true }),
   island: (id) => call("island", { query: { id } }),

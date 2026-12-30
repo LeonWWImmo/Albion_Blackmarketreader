@@ -11,7 +11,19 @@ const PLAYERS = [
   ["Wulfric", "Thetford", [farm("CABBAGE"), farm("COMFREY"), farm("MULLEIN"), farm("CARROT")]]
 ];
 
+const NOTED_DAYS = 45;
+/** What a made-up player had `back` days ago: they grow at a different pace, so places change. */
+const total = (i, back) => Math.round((PLAYERS.length - i) * 41_000_000 * (1 - back * (0.004 + 0.007 * ((i * 2) % 3))) + Math.sin(back / 2 + i) * 3_000_000);
+
+/** The players, and how they stood on the last days. */
 export async function addExamplePlayers(store, regions) {
+  for (let back = NOTED_DAYS; back >= 0; back--) {
+    await savePlayers(store, regions, back);
+    await store.noteDays(new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10));
+  }
+}
+async function savePlayers(store, regions, back) {
+  const at = new Date(0).toISOString();
   for (const region of regions)
     for (const [i, [name, city, spots]] of PLAYERS.entries())
       await store.saveIsland({
@@ -20,7 +32,7 @@ export async function addExamplePlayers(store, regions) {
         name,
         look: "public",
         data: { P: { [city]: { farm: spots, small: [] } }, LV: { [city]: 6 }, TIMERS: {}, ST: {}, s: {} },
-        updated_at: new Date().toISOString(),
-        value: (PLAYERS.length - i) * 41_000_000
-      });
+        updated_at: at,
+        value: total(i, back)
+      }, Date.parse(at));
 }

@@ -1,7 +1,6 @@
 // The player's money across every island and character: what they own, how it grew day by day, and what
-// came in and went out. Kept in the plan (S.worth, S.moves, S.goal), so it is there on every device.
+// came in and went out. Kept in the plan (S.worth, S.moves), so it is there on every device.
 import { storedIn } from "./calc.js";
-import { itemPrice } from "./market.js";
 import { P, S, ST, chars, save, ui, withCh } from "./state.js";
 
 const DAYS_MAX = 180;
@@ -91,16 +90,5 @@ export function noteMove(k, n, where, at = Date.now()) {
   if (list[1]?.at > at) list.sort((a, b) => b.at - a.at); // a pasted log is older
   if (list.length > MOVES_MAX) list.length = MOVES_MAX;
 }
-/** The lines, newest first, by day: [{ day, inn, out, rows: [{ at, k, n, v, c, h, b, ch }] }]. */
-export function movesByDay(list = S.moves ?? []) {
-  const days = [];
-  for (const m of list) {
-    const day = new Date(m.at).toDateString();
-    if (days.at(-1)?.day !== day) days.push({ day, at: m.at, inn: 0, out: 0, rows: [] });
-    const v = m.n * (m.k === "silver" ? 1 : (itemPrice(m.k) ?? 0));
-    const d = days.at(-1);
-    d[v < 0 ? "out" : "inn"] += v;
-    d.rows.push({ ...m, v });
-  }
-  return days;
-}
+/** The lines that fit, the newest first: [{ at, k, n, ch, c, h, b }]. */
+export const movesOf = (fits) => (S.moves ?? []).filter(fits);

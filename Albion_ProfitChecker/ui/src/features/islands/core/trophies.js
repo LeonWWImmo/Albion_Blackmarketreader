@@ -5,8 +5,8 @@ import { ui } from "./state.js";
 
 const LOOK_AGAIN_MS = 10 * 60_000;
 const AGAIN_MIN_MS = 15_000;
-const NONE = { fighter: null, kills: [], error: "", known: false, linking: "", next: 0 };
-/** known: the server answered once; linking: the name whose kills are being fetched; next: when the killboard is asked again. */
+const NONE = { fighter: null, kills: [], days: [], error: "", known: false, linking: "", next: 0 };
+/** known: the server answered once; linking: the name whose kills are being fetched; next: when the killboard is asked again; days: all kill fame day by day, [{ d: "2026-12-30", f }]. */
 export const trophies = { ...NONE };
 
 /** A trophy's rank by the kill's fame, the highest first. */
@@ -85,7 +85,7 @@ export function watchTrophies(news) {
 function take(answer, tell) {
   const had = new Set(trophies.kills.map((k) => k.eid));
   const fresh = tell && trophies.known ? answer.kills.filter((k) => !had.has(k.eid)) : [];
-  Object.assign(trophies, { fighter: answer.fighter, kills: answer.kills, error: "", known: true, linking: "", next: Date.now() + (answer.next ?? 0) });
+  Object.assign(trophies, { fighter: answer.fighter, kills: answer.kills, days: answer.days ?? [], error: "", known: true, linking: "", next: Date.now() + (answer.next ?? 0) });
   onNews(fresh);
 }
 

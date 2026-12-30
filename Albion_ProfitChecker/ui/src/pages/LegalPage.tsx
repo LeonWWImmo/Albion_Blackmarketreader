@@ -68,11 +68,13 @@ export function LegalPage() {
             <li>
               Islands battle trophies, only if you link a character: its name, guild and its best kills from Albion's
               public killboard. Everyone sees them in the ranking of the best kills, and visitors see them on your island.
+              Its total kill fame is noted once a day, for up to 400 days. Only you see that.
               Unlinking the character deletes this.
             </li>
             <li>
               Islands, when you are signed in: your island plan with its chests and timers. The ranking shows the name you
               entered there and one total: what you have stored and your silver together. Never what lies in your chests or how much of it is silver.
+              Total and place are noted once a day, for up to 400 days: everyone can see how they changed.
             </li>
             <li>No advertising: the site shows no ads and sells no data.</li>
             <li>

@@ -15,7 +15,6 @@ const state = await load("./core/state.js");
 const market = await load("./core/market.js");
 const calc = await load("./core/calc.js");
 const places = await load("./core/places.js");
-const selling = await load("./core/selling.js");
 const ledger = await load("./core/ledger.js");
 const sync = await load("./core/sync.js");
 const { setToken } = await load("./core/api.js");
@@ -39,20 +38,6 @@ describe("the bank's page", () => {
     const [first, second] = market.cityRows("T4_A").map(([city]: [string]) => city);
     expect(places.itemCity("T4_A")).toEqual([[second, 150], [first, 100]]);
   });
-  it("plans the trips to sell: every city, only one, or without a city", () => {
-    market.setPrices({ T4_A: [[100, 150, 120], []], T4_B: [[10, 8, 5], []], T4_C: [[], []] }, ["Lymhurst", "Martlock", "Thetford"]);
-    const [first, second, third] = market.cityRows("T4_A").map(([city]: [string]) => city);
-    const items = [x("T4_A", 2, 1), x("T4_B", 60, 1), x("T4_C", 1, 1)];
-    const plan = (o?: object) => selling.sellPlan(items, o);
-    const net = (v: number) => selling.afterTax(v);
-    expect(plan().cities.map((c: any) => [c.city, c.items.map((it: any) => it.id)])).toEqual([[first, ["T4_B"]], [second, ["T4_A"]]]);
-    expect(plan().v).toBeCloseTo(net(900));
-    expect(plan().rest.map((it: any) => it.id)).toEqual(["T4_C"]);
-    expect(plan({ max: 1 }).cities.map((c: any) => c.city)).toEqual([first]);
-    expect(plan({ max: 1 }).v).toBeCloseTo(net(800));
-    expect(plan({ skip: [second] }).cities.map((c: any) => c.city)).toEqual([first, third]);
-    expect(selling.sellPlan([]).v).toBe(0);
-  });
   it("understands an amount however it is typed", async () => {
     const { silverOf } = await load("./ui/bank.js");
     expect(["5m", "1.5M", "2,5 m", "750k", "1b", "12,345,678", "12.345.678", "12'000", "", "abc", "-5"].map(silverOf)).toEqual([5e6, 1.5e6, 2.5e6, 750e3, 1e9, 12345678, 12345678, 12000, 0, 0, 0]);
@@ -74,7 +59,7 @@ describe("the player's money", () => {
     expect(ledger.wealth().silver).toBe(9000);
     expect(calc.storedIn("Lymhurst")[0].silver).toBe(0);
   });
-  it("puts what moves back and forth together and counts by day", () => {
+  it("puts what moves back and forth together", () => {
     state.S.moves = [];
     const at = { c: "Lymhurst", h: "bank", b: "Bank" };
     ledger.noteMove("silver", 500, {}, NOW - DAY);
@@ -82,11 +67,33 @@ describe("the player's money", () => {
     ledger.noteMove("Rune|0", -5, at, NOW + 60_000);
     ledger.noteMove("silver", -200, {}, NOW);
     ledger.noteMove("silver", -100, {}, NOW + 60_000);
-    expect(ledger.movesByDay().map((d: any) => [d.inn, d.out])).toEqual([[0, -300], [500, 0]]);
+    expect(ledger.movesOf(() => true).map((m: any) => m.n)).toEqual([-300, 500]);
     ledger.noteMove("silver", 7, {}, NOW - 5 * DAY);
     expect(state.S.moves.at(-1).n).toBe(7);
     expect(places.parseChestLog('"12/29/2026 10:00:00","Me","Rune","0","1","3"\n"29.12.2026","Me","Rune","0","1","3"').map((r: any) => r.at)).toEqual([Date.UTC(2026, 11, 29, 10), 0]);
     expect(ledger.difference({ a: 1, b: 2 }, { b: 5, c: 1 })).toEqual({ a: -1, b: 3, c: 1 });
+  });
+});
+
+describe("a number day by day", () => {
+  const days = [[25, 100], [27, 130], [30, 90]].map(([d, v]) => ({ d: `2026-12-${d}`, v }));
+  it("says how much it changed, as far as the days reach back", async () => {
+    const { since } = await load("./ui/curve.js");
+    expect([1, 3, 5, 7].map((n) => since(days, n))).toEqual([-40, -40, -10, null]);
+    expect(since(days.slice(0, 1), 1)).toBeNull();
+  });
+  it("has round lines, whole ones for places", async () => {
+    const { ticks } = await load("./ui/curve.js");
+    expect(ticks(41e6, 58e6)).toEqual([40e6, 50e6, 60e6]);
+    expect(ticks(3, 4, true)).toEqual([3, 4]);
+    expect(ticks(5, 5, true).every(Number.isInteger)).toBe(true);
+  });
+  it("puts the first place on top and keeps names from becoming code", async () => {
+    const { curveHTML } = await load("./ui/curve.js");
+    const top = (html: string) => [...html.matchAll(/<span style="top:([\d.]+)%">#(\d+)/g)].map((m) => [+m[2], +m[1]]).sort((a, b) => a[1] - b[1]);
+    const html = curveHTML("x", [{ d: "2026-12-29", v: 9 }, { d: "2026-12-30", v: 2, note: "<i>" }], { what: '"><script>', places: true });
+    expect(top(html)[0][0]).toBeLessThan(top(html).slice(-1)[0][0]);
+    expect(html).not.toMatch(/<script>|<i>/);
   });
 });
 

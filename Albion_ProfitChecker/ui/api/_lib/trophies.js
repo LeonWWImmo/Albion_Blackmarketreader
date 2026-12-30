@@ -11,11 +11,13 @@
 //   POST fighter-unlink  { region }
 //   GET  kills-top       ?region&range=week|all: the best kills of everybody, up to three each, the same for
 //                        all (CDN)
-//   GET  kills-run       Vercel Cron (CRON_SECRET), every 6 hours: characters not asked for a day
+//   GET  kills-run       Vercel Cron (CRON_SECRET), every 6 hours: characters not asked for a day; it also notes the
+//                        ranking of the day (noteDays, islandsStore.js)
+// With every answer the character's whole kill fame is noted for the day: the history of the page.
 // Kept cheap on purpose: one killboard request gives the best and the newest kills of a week, asked
 // at most every 10 minutes (every minute until it answered once) and only while the player is here, else once a day; at most KEEP kills stay.
 // deps { store (trophiesStore.js), userFromToken, now, cronSecret, findPlayer(region, name),
-//        playerFame(region, id), topKills(region, id, range), values(region, ids), limiter?, findLimiter? }
+//        playerFame(region, id), killFame(region, id), noteDays?, topKills(region, id, range), values(region, ids), limiter?, findLimiter? }
 import { createHash } from "node:crypto";
 import { unitValue } from "./itemValue.js";
 import { REGIONS, isRegionId } from "./regions.js";
@@ -73,15 +75,23 @@ const killView = (row, fighter) => ({
 });
 /** How long until the killboard may be asked for this character again. */
 const waitFor = (fighter, now) => Math.max(0, Date.parse(fighter.tried_at) + (fighter.checked_at ? AGAIN_MS : FIRST_AGAIN_MS) - now);
-const answerFor = (fighter, rows, now) =>
+const answerFor = (fighter, rows, now, days = []) =>
   fighter
     ? {
         fighter: { name: fighter.name, guild: fighter.guild, sure: !!fighter.verified_at, checked: fighter.checked_at && Date.parse(fighter.checked_at) },
         kills: rows.map((r) => killView(r, fighter)),
+        days,
         due: !waitFor(fighter, now),
         next: waitFor(fighter, now)
       }
-    : { fighter: null, kills: [], due: false };
+    : { fighter: null, kills: [], days: [], due: false };
+/** The answer with what is stored of a character. */
+async function stored(store, fighter, now) {
+  if (!fighter) return ok(answerFor(null));
+  const { region, player_id } = fighter;
+  const [kills, days] = await Promise.all([store.kills(region, player_id), store.fameDays(region, player_id)]);
+  return ok(answerFor(fighter, kills, now, days));
+}
 
 /** What visitors of an island see. */
 export async function trophiesOf(store, userId, region) {
@@ -94,7 +104,7 @@ const setOf = (p) => Object.fromEntries(Object.entries(p.gear).map(([slot, g]) =
 const side = (p) => ({ g: p.guildName ?? "", ip: p.itemPower, set: setOf(p) });
 
 /** Asks the killboard for a character's kills and keeps the best. Throws when it does not answer. */
-async function refresh(fighter, { store, topKills, values, now }) {
+async function refresh(fighter, { store, topKills, killFame, values, now }) {
   const { region, player_id } = fighter;
   const at = now();
   const had = await store.kills(region, player_id);
@@ -134,6 +144,9 @@ async function refresh(fighter, { store, topKills, values, now }) {
       return store.changeKill(region, k.event_id, { ...k.data, killer: { ...killer, set: e ? setOf(e.killer) : {} }, victim: { ...victim, set: e ? setOf(e.victim) : {} } });
     })
   );
+  // the killboard sometimes serves an old page: the number only ever grows
+  const fame = await killFame(region, player_id).catch(() => 0);
+  if (fame && fame >= ((await store.fameDays(region, player_id)).at(-1)?.f ?? 0)) await store.noteFame({ region, player_id, day: at.toISOString().slice(0, 10), fame });
   const latest = [...events.values()].sort((a, b) => b.id - a.id)[0];
   const change = { checked_at: at.toISOString(), ...(latest && { guild: latest.killer.guildName ?? "" }) };
   await store.changeFighter(fighter, change);
@@ -178,7 +191,7 @@ const ACTIONS = {
       const mine = await claim(fighter, deps, { seen_at: new Date(now).toISOString() });
       if (mine) fighter = await refresh(mine, deps).catch(() => mine);
     }
-    return ok(answerFor(fighter, fighter ? await store.kills(region, fighter.player_id) : [], now));
+    return stored(store, fighter, now);
   },
 
   async "fighter-link"({ user, region, body, deps }) {
@@ -202,7 +215,7 @@ const ACTIONS = {
     await store.linkFighter({ user_id: user.id, region, player_id: found.id, name: found.name, guild: found.guildName ?? "", linked_at: at, tried_at: at, seen_at: at, verified_at: sure ? at : own ? had.verified_at : null });
     let fighter = await store.fighterOf(user.id, region);
     fighter = await refresh(fighter, deps).catch(() => fighter);
-    return ok(answerFor(fighter, await store.kills(region, fighter.player_id), deps.now().getTime()));
+    return stored(store, fighter, deps.now().getTime());
   },
 
   async "fighter-verify"({ user, region, body, deps: { store, now } }) {
@@ -259,7 +272,8 @@ export async function handleTrophies(action, req, deps) {
     if (!deps.store) return fail(503, "Battle trophies are not available right now.");
     if (action === "kills-run") {
       if (!deps.cronSecret || req.token !== deps.cronSecret) return fail(401, "not allowed");
-      return ok(await runKills(deps));
+      const noted = await Promise.resolve(deps.noteDays?.()).then(() => true, (error) => (console.error("islands history", error), false));
+      return ok({ ...(await runKills(deps)), noted });
     }
     if (action === "fighter-find") {
       if (req.method !== "GET") return fail(405, "GET only");

@@ -6,6 +6,8 @@ export function createMemoryIslandsStore() {
   const islands = new Map();
   const guilds = new Map();
   let members = [];
+  /** "id|day" -> { id, d, v, r } */
+  const days = new Map();
   const key = (userId, region) => `${userId}|${region}`;
   const ranked = (region) => [...islands.values()].filter((r) => r.region === region && r.value > 0).sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
   const mine = (userId, region) => members.find((m) => m.user_id === userId && m.region === region);
@@ -36,6 +38,17 @@ export function createMemoryIslandsStore() {
       const all = ranked(region);
       const row = all.find((r) => r.user_id === userId);
       return row ? { row, rank: 1 + all.filter((r) => r.value > row.value).length } : null;
+    },
+    async noteDays(day = new Date().toISOString().slice(0, 10)) {
+      for (const region of new Set([...islands.values()].map((r) => r.region)))
+        for (const row of ranked(region)) days.set(`${row.id}|${day}`, { id: row.id, d: day, v: row.value, r: 1 + ranked(region).filter((x) => x.value > row.value).length });
+    },
+    async stoodAt(ids, from, today) {
+      const list = [...days.values()].filter((x) => ids.includes(x.id) && x.d >= from && x.d < today).sort((a, b) => a.d.localeCompare(b.d));
+      return list.length ? { day: list[0].d, rows: list.filter((x) => x.d === list[0].d).map(({ id, v, r }) => ({ id, v, r })) } : null;
+    },
+    async daysOf(id) {
+      return [...days.values()].filter((x) => x.id === id).sort((a, b) => a.d.localeCompare(b.d)).map(({ d, v, r }) => ({ d, v, r }));
     },
     async guildOf(userId, region, { plan = false } = {}) {
       const m = mine(userId, region);

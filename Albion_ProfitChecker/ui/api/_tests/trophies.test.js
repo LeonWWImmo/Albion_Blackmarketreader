@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { KEEP, handleTrophies, rangesFor, shortCode, trophiesOf } from "../_lib/trophies.js";
+import { rowsOrNone } from "../_lib/islandsStore.js";
 import { memoryTrophyStore } from "../_lib/trophiesStore.js";
 
 const START = Date.parse("2026-12-28T12:00:00Z"); // a Monday
@@ -27,6 +28,7 @@ beforeEach(() => {
     now: () => new Date(time),
     cronSecret: "cron",
     findPlayer: async (region, name) => ({ leon: { id: "P1", name: "Leon", guildName: "Reds" }, mira: { id: "P2", name: "Mira", guildName: null } })[name.toLowerCase()] ?? null,
+    killFame: vi.fn(async () => 1_000_000),
     playerFame: async (region) => ({ eu: 500, us: 90 })[region] ?? 0,
     topKills: vi.fn(async (region, id, range) => feed[range]),
     values: vi.fn(async () => ({ table: new Map([["T8_BAG", new Map([[1, 1000]])]]) }))
@@ -36,6 +38,44 @@ const get = (action, user, query = {}) => handleTrophies(action, { method: "GET"
 const post = (action, user, body = {}) => handleTrophies(action, { method: "POST", body: { region: "eu", ...body }, token: user }, deps);
 const link = (user = "ann", name = "leon", who = shortCode("Leon")) => post("fighter-link", user, { name, who });
 const run = () => handleTrophies("kills-run", { method: "GET", token: "cron" }, deps);
+
+describe("the kill fame day by day", () => {
+  const days = async () => (await get("trophies", "ann", { fresh: "1" })).body.days;
+  it("is noted with every look, the last one of a day counts", async () => {
+    expect((await link()).body.days).toEqual([{ d: "2026-12-28", f: 1_000_000 }]);
+    time += 11 * MIN;
+    deps.killFame = async () => 1_200_000;
+    expect(await days()).toEqual([{ d: "2026-12-28", f: 1_200_000 }]);
+    time += DAY;
+    deps.killFame = async () => 1_100_000; // an old page of the killboard
+    expect(await days()).toHaveLength(1);
+    time += 11 * MIN;
+    deps.killFame = async () => 1_500_000;
+    expect(await days()).toEqual([{ d: "2026-12-28", f: 1_200_000 }, { d: "2026-12-29", f: 1_500_000 }]);
+    await post("fighter-unlink", "ann");
+    expect(await store.fameDays("eu", "P1")).toEqual([]);
+  });
+  it("is left out when the killboard does not say it", async () => {
+    deps.killFame = async () => Promise.reject(new Error("502"));
+    const { body } = await link();
+    expect([body.kills.length, body.days]).toEqual([3, []]);
+  });
+  it("the job also notes the ranking, and goes on when that fails", async () => {
+    deps.noteDays = vi.fn(async () => {});
+    expect((await run()).body.noted).toBe(true);
+    expect(deps.noteDays).toHaveBeenCalledOnce();
+    deps.noteDays = async () => Promise.reject(new Error("database"));
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect((await run()).body).toMatchObject({ noted: false, failed: 0 });
+  });
+});
+
+describe("the database without the history's tables", () => {
+  it("answers with nothing instead of an error", async () => {
+    expect(await rowsOrNone({ data: null, error: { code: "PGRST205", message: "no table" } })).toEqual([]);
+    await expect(rowsOrNone({ data: null, error: { code: "57014", message: "slow" } })).rejects.toThrow("slow");
+  });
+});
 
 describe("linking a character", () => {
   it("names the character the way the Windows program does", () => {
@@ -113,7 +153,7 @@ describe("linking a character", () => {
     expect(await store.kills("eu", "P1")).toEqual([]);
     await link("ann", "leon", "");
     await link("bo");
-    expect((await get("trophies", "ann")).body).toEqual({ fighter: null, kills: [], due: false });
+    expect((await get("trophies", "ann")).body).toEqual({ fighter: null, kills: [], days: [], due: false });
     expect((await get("trophies", "bo")).body.kills).toHaveLength(3);
     await post("fighter-unlink", "bo");
     expect((await get("trophies", "bo")).body.fighter).toBeNull();
@@ -186,7 +226,7 @@ describe("new kills", () => {
     expect((await handleTrophies("kills-run", { method: "GET", token: "ann" }, deps)).status).toBe(401);
     expect((await run()).body.waiting).toBe(0);
     time += 21 * 3600_000;
-    expect((await run()).body).toEqual({ waiting: 1, checked: 1, failed: 0 });
+    expect((await run()).body).toEqual({ waiting: 1, checked: 1, failed: 0, noted: true });
     expect((await run()).body.waiting).toBe(0);
     time += 31 * DAY;
     expect((await run()).body.waiting).toBe(0);

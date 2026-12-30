@@ -13,8 +13,12 @@ import { isRegionId } from "./regions.js";
 const LOOKS = new Set(["private", "guild", "public"]);
 const RANKING_MAX = 100;
 const NEAR_MAX = 5;
+/** The ranking compares with this many days ago. */
+const BACK_DAYS = new Set([1, 7, 30]);
+const DAY_MS = 86_400_000;
+const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 /** Answers that are the same for everybody and how long the CDN keeps them, in seconds. */
-const CACHE_S = { near: 900, items: 43200 };
+const CACHE_S = { history: 600, near: 900, items: 43200 };
 const NAME_MAX = 24;
 const MEMBERS_MAX = 300;
 const PLAN_MAX_BYTES = 1_000_000;
@@ -64,7 +68,8 @@ const GET = {
     return { saved: row && { at: Date.parse(row.updated_at), ...(row.data && { data: row.data }) }, guild: guildAnswer(found, user.id) };
   },
 
-  async ranking({ user, region, query, deps: { store } }) {
+  /** `days`: how far back to compare; `since` is the day that was found, `was` and `v0` the place and total then. */
+  async ranking({ user, region, query, deps: { store, now } }) {
     const found = user ? await store.guildOf(user.id, region) : null;
     const mates = new Set(found?.members.map((m) => m.user_id));
     const guildOnly = query.scope === "guild";
@@ -76,18 +81,34 @@ const GET = {
       const own = await store.ownRank(user.id, region);
       if (own) listed.push({ row: own.row, r: own.rank });
     }
-    const guilds = await store.guildNames(listed.map((x) => x.row.user_id), region);
+    const back = BACK_DAYS.has(+query.days) ? +query.days : 7;
+    const today = now().getTime();
+    const [guilds, stood] = await Promise.all([
+      store.guildNames(listed.map((x) => x.row.user_id), region),
+      store.stoodAt(listed.map((x) => x.row.id), dayOf(today - back * DAY_MS), dayOf(today))
+    ]);
+    const then = new Map(stood?.rows.map((x) => [x.id, x]));
+    // among guild mates the place is counted anew, then like now
+    const place = ({ v, r }) => (guildOnly ? 1 + stood.rows.filter((x) => x.v > v).length : r);
     return {
+      since: stood?.day ?? null,
       rows: listed.map(({ row, r }) => ({
         id: row.id,
         r,
         n: row.name || "Unnamed player",
         g: guilds.get(row.user_id) ?? "",
         v: row.value,
+        ...(then.has(row.id) && { was: place(then.get(row.id)), v0: then.get(row.id).v }),
         open: row.look === "public" || (row.look === "guild" && mates.has(row.user_id)),
         me: row.user_id === user?.id
       }))
     };
+  },
+
+  /** How one player of the ranking did, day by day: { days: [{ d, v, r }] }, only what the ranking showed on that day. */
+  async history({ query, deps: { store } }) {
+    need(UUID.test(query.id ?? ""), 400, "This link is not complete.");
+    return { days: await store.daysOf(query.id) };
   },
 
   /** The most valuable islands everybody may visit: the isles around a player's own. The same for all, so the CDN keeps it. */
@@ -233,8 +254,8 @@ const GUILD = {
 };
 
 /** These work without an account; signed in, the answer knows who asks. */
-const OPEN = new Set(["ranking", "near", "items", "island"]);
-const NO_REGION = new Set(["island", "items"]);
+const OPEN = new Set(["ranking", "history", "near", "items", "island"]);
+const NO_REGION = new Set(["history", "island", "items"]);
 
 export async function handleIslands(action, request, deps) {
   const answer = (status, body) => ({ status, body, maxAge: status === 200 ? CACHE_S[action] ?? 0 : 0 });
