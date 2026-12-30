@@ -20,7 +20,7 @@ export function CutOut({ id, large, eager, spare, className = "" }: { id: string
   return <img key={kindOf(id)} className={`cut ${className}`} src={cutOut(id, large)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} onError={onError} />;
 }
 
-export const crestImage = (city: string) => `/picture/looks/${city.toLowerCase().replace(/ /g, "-")}.webp`;
+export const crestImage = (city: string) => `/picture/crests/${city.toLowerCase().replace(/ /g, "-")}.webp`;
 
 /** A city's crest (Brecilien and the Black Market have none: a mark). */
 export function CityMark({ city, size = 22 }: { city: string; size?: number }) {
