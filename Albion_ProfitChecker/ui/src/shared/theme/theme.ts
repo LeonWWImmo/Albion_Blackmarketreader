@@ -1,5 +1,5 @@
 // The site's look: light, dark, or the city colours (paper.css). Kept in this browser; until somebody picks one, as the
-// system has it. It stands on <html data-theme> while a tool is open; Islands and the pages around the tools have their own look.
+// system has it. It stands on <html data-theme> while a tool is open; the pages around the tools have their own look.
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import "./paper.css";
 
@@ -61,7 +61,7 @@ function subscribe(listener: () => void) {
 export const useTheme = (): Theme => useSyncExternalStore(subscribe, currentTheme, () => "dark");
 
 /** Pages with a look of their own (the same list in index.html, for the first paint). */
-export const hasOwnLook = (pathname: string) => /^\/($|islands|premium|login|account|legal|guides)/.test(pathname);
+export const hasOwnLook = (pathname: string) => /^\/($|premium|login|account|legal|guides)/.test(pathname);
 
 /** Puts the look on the page; once, in App. */
 export function useThemeOnPage(pathname: string) {

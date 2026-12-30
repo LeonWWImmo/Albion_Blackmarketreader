@@ -4,7 +4,7 @@
    is picked, --t-on the writing on --t-ink, --t-soft the quiet writing, --t-field a control's ground.
    A colour with a meaning of its own (a tier, an enchantment, a quality, a city) is
    oklch(var(--tl) chroma hue) as writing and oklch(var(--tf) chroma hue) as an area: its hue stays, only
-   its lightness follows the theme. Islands has its own look and none of these. */
+   its lightness follows the theme. */
 @font-face {
   font-family: "Instrument Look";
   src: url("./instrument-sans.woff2") format("woff2");

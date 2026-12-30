@@ -125,7 +125,7 @@ function draw() {
   const tab = (key, title, n, sub) => `<button class="${view.tab === key ? "on" : ""}" role="tab" aria-selected="${view.tab === key}" data-click="guildTab('${key}')"><span>${title}</span><b class="num">${fmtInt(n)}</b><small>${sub}</small></button>`;
   const asked = waiting();
   el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeGuildHall()" aria-label="Close"><span class="ms">close</span></button>
-    <div class="bk9 gh9"><header><div><h2>${esc(name)}</h2><small>Guild island in ${city}${worth ? `, ${fmt(worth)} in the chests` : ""}</small></div>${example ? sidesHTML() : ""}</header>
+    <div class="bk9 gh9"><header class="night"><div><h2>${esc(name)}</h2><small>Guild island in ${city}${worth ? `, ${fmt(worth)} in the chests` : ""}</small></div>${example ? sidesHTML() : ""}</header>
     <div class="nv11" role="tablist">${lead ? tab("regears", "Regears", asked, `to decide, ${fmtInt(ready)} ready`) : tab("regears", "Your regears", myOpen().length, myReady().length ? `${fmtInt(myReady().length)} to pick up` : "on the way")}${tab("needs", "Craft and buy", list.rows.reduce((n, x) => n + x.n, 0), list.mine.length ? `${fmtInt(list.mine.reduce((n, x) => n + x.n, 0))} of them yours` : "missing in the guild")}${tab("members", "Members", people, `${fmtInt(members.length)} on the island`)}</div>
     ${startHTML()}${{ regears: lead ? boardHTML : mineHTML, needs: craftHTML, members: membersHTML }[view.tab]()}</div>`;
   el.scrollTop = scrollTop;

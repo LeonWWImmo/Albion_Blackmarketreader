@@ -107,7 +107,7 @@ function renderLab() {
     const v = r?.[field];
     if (v == null) return '<td class="c"><div class="dim">–</div></td>';
     const k = Math.min(1, Math.abs(v) / top);
-    const bg = v >= 0 ? `rgba(99,196,133,${(k * 0.28).toFixed(3)})` : `rgba(248,113,113,${(0.06 + k * 0.25).toFixed(3)})`;
+    const bg = v >= 0 ? `color-mix(in srgb, var(--pos) ${Math.round(k * 30)}%, transparent)` : `color-mix(in srgb, var(--neg) ${Math.round(6 + k * 24)}%, transparent)`;
     return `<td class="c"><div class="${v >= 0 ? "pos" : "neg"}" style="background:${bg}" title="Average back: ${fmtInt(r.val)}, click for the range">${fmt(v, true)}</div></td>`;
   };
   $("#labTbl").innerHTML = `<thead><tr><th>Laborer</th>${tiers.map((t) => `<th class="c">T${t}</th>`).join("")}</tr></thead><tbody>${labs

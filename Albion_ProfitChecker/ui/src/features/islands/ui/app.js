@@ -81,6 +81,7 @@ let stale = false;
 const CATCH_UP_MS = 400;
 /** Draws the panel. A field being typed in is left alone unless `force` is set. */
 export function renderIns(force = false) {
+  document.body.dataset.city = S.city; // the city look wears it (cityColors.css)
   renderBank();
   renderGuildHall();
   const el = $("#ins");

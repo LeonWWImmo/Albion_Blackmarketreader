@@ -19,6 +19,8 @@ import { tasksLeft } from "./today.js";
 import { remindOn } from "./remind.js";
 
 const growText = (h) => (h >= 48 ? `${Math.round(h / 24)} days` : `${h} h`);
+/** A city's crest as in the other tools; Brecilien has none. */
+const crest = (city) => `<i class="cr8">${city === "Brecilien" ? "" : `<img src="/picture/crests/${city.toLowerCase().replace(/ /g, "-")}.webp" alt="">`}</i>`;
 const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 // ---- the island
@@ -26,7 +28,7 @@ const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export function islandHTML() {
   const t = islandTotals(S.city);
   const spots = openSpots(S.city);
-  const head = `<div class="top8"><button class="city8" data-click="pickCity(this)" data-pop>${S.city}<span class="ms">expand_more</span></button><button class="lv8" data-click="pickLevel(this)" data-pop>Level ${LV[S.city]}<span class="ms">expand_more</span></button></div>${liveStrip()}${missingStrip()}${roundStrip()}`;
+  const head = `<div class="top8"><button class="city8" data-click="pickCity(this)" data-pop>${crest(S.city)}${S.city}<span class="ms">expand_more</span></button><button class="lv8" data-click="pickLevel(this)" data-pop>Level ${LV[S.city]}<span class="ms">expand_more</span></button></div>${liveStrip()}${missingStrip()}${roundStrip()}`;
   if (!t.rows.length)
     return `${head}<div class="emp"><b>Nothing here yet</b><p>Bring your real island from Albion, or click a free spot and plan it yourself.</p><button class="btn primary wide pc9" data-click="openReader()">Show my real island</button><button class="btn wide" data-click="autoFill()">Fill with test</button></div>${placesHTML()}`;
   const paid = t.profit > 0 ? `, paid back in ${Math.ceil(t.setup / t.profit)} days` : "";
@@ -103,7 +105,7 @@ function roundStrip() {
 const pickCity = (btn) =>
   pop8(
     btn,
-    `<button class="mi all8" data-click="closePop();openSea()"><span>All islands</span><span class="ms">map</span></button>${CITIES.map(([n]) => `<button class="mi ${n === S.city ? "on" : ""}" data-click="switchCity('${n}')"><span>${n}</span><em>${P[n].farm.some(Boolean) ? mny(islandTotals(n).profit) : ""}</em></button>`).join("")}`
+    `<button class="mi all8" data-click="closePop();openSea()"><span>All islands</span><span class="ms">map</span></button>${CITIES.map(([n]) => `<button class="mi ${n === S.city ? "on" : ""}" data-click="switchCity('${n}')"><span>${crest(n)}${n}</span><em>${P[n].farm.some(Boolean) ? mny(islandTotals(n).profit) : ""}</em></button>`).join("")}`
   );
 const pickLevel = (btn) =>
   pop8(btn, PLOTS.farm.map((n, i) => `<button class="mi ${LV[S.city] === i + 1 ? "on" : ""}" data-click="setLevel(${i + 1})"><span>Level ${i + 1}</span><em>${plural(n, "spot")}</em></button>`).join(""), 180);

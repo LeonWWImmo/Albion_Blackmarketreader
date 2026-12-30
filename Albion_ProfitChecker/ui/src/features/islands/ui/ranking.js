@@ -162,8 +162,8 @@ function draw() {
   const top = (state.rows ?? []).filter((x) => x.r <= 3);
   const where = state.scope === "guild" ? esc(guild.info.name) : REGION[ui.region];
   el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeRank()" aria-label="Close"><span class="ms">close</span></button>
-    <div class="pds9">${state.rows ? [0, 1, 2].map((i) => standHTML(top[i], i)).join("") : ""}</div>
-    <div class="rk"><header><div><h2>Ranking</h2><small>The richest of ${where}</small></div></header><div class="rk-top"></div>
+    <div class="pds9 night">${state.rows ? [0, 1, 2].map((i) => standHTML(top[i], i)).join("") : ""}</div>
+    <div class="rk"><header class="night"><div><h2>Ranking</h2><small>The richest of ${where}</small></div></header><div class="rk-top"></div>
     <div class="rk-say"><p>Only players who use Islands and connected it are in here, not everybody in Albion.</p>${meHTML()}</div>
     <div id="rankF">${filtersHTML()}</div><div class="rk-list" id="rankL">${listHTML()}</div>${ownHTML()}${more("How it works", HELP)}</div>`;
   el.scrollTop = scrollTop;

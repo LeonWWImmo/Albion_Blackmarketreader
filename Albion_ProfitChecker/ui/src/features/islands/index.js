@@ -196,6 +196,7 @@ export function openIslands(root, bar, region, pickRegion) {
     close() {
       leave();
       end.abort();
+      delete document.body.dataset.city;
       stopReader();
       resetRemind();
       resetTrophies();
