@@ -1,5 +1,6 @@
 // Battle trophies: a hall of honour over the island. In its two niches hang the set of the winner and the set of the
 // loser of one kill, the other kills are in a list below, the player's own or the best of everybody; linking a character; the pictures that hang on the island in 3D.
+import { killLink } from "../../../../api/_lib/regears.js";
 import { api, signedIn } from "../core/api.js";
 import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
 import { inGuild, is3dOn, ui } from "../core/state.js";
@@ -92,7 +93,7 @@ function heroHTML(kill, i, n) {
   ].filter(Boolean);
   const side = (p, n, cls) => `<div class="nm8 ${cls}"><h3>${n}</h3><small>${[p.g && esc(p.g), `IP ${fmtInt(p.ip)}`].filter(Boolean).join(", ")}</small></div>`;
   const links = [
-    kill.eid > 0 ? `<a class="btn" href="https://albiononline.com/killboard/kill/${+kill.eid}" target="_blank" rel="noopener">Open on the killboard</a>` : "",
+    kill.eid > 0 ? `<a class="btn" href="${killLink(ui.region, kill.eid)}" target="_blank" rel="noopener">Open on the killboard</a>` : "",
     kill.isle && !you && !ui.visit ? `<button class="btn" data-click="closeHall();visitIsland('${esc(kill.isle)}')">Visit ${esc(kill.killer.n)}'s island</button>` : ""
   ].join("");
   const step = (by, name, sign, off) => `<button class="nx9 ${by < 0 ? "l" : "r"}" data-click="nextKill(${by})" aria-label="${name}" ${off ? "disabled" : ""}><span class="ms">${sign}</span></button>`;

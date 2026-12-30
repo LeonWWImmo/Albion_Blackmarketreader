@@ -17,7 +17,7 @@ const calc = await load("./core/calc.js");
 const places = await load("./core/places.js");
 const { avatarItem, ringLook } = await load("./core/avatar.js");
 const { findInBank, fitsItem } = await load("./core/bankSearch.js");
-const { noteGuildLog, setState, sharesOf, stockOf, MOVES_MAX } = await load("./core/guildStats.js");
+const { noteGuildLog, sharesOf, MOVES_MAX } = await load("./core/guildStats.js");
 const ledger = await load("./core/ledger.js");
 const sync = await load("./core/sync.js");
 const { setToken } = await load("./core/api.js");
@@ -360,10 +360,37 @@ describe("the guild's shared plan", () => {
   });
   it("keeps a change made right before a regear is marked", async () => {
     guild.editGuild((doc: any) => (doc.rg = doc.rg.filter((r: any) => r.id !== 1)));
-    await guild.takeRegear(2, true);
+    await guild.doRegear("take", { id: 2, on: true });
     await guild.sendGuild();
     expect(server.doc.rg).toEqual([{ id: 2, st: "taken", p: [] }]);
     expect(guild.guild.doc.rg).toEqual(server.doc.rg);
+  });
+  it("looks for newer versions, but not over a change of its own", async () => {
+    server.v++;
+    server.doc.craft = { T4_BAG: 3 };
+    expect(await guild.lookGuild()).toBe(true);
+    expect(guild.guild.doc.craft).toEqual({ T4_BAG: 3 });
+    guild.editGuild((doc: any) => (doc.craft.T4_BAG = 1));
+    server.v++;
+    expect(await guild.lookGuild()).toBe(false);
+    expect(guild.guild.doc.craft).toEqual({ T4_BAG: 1 });
+  });
+  it("plays the regears on the example island without a server", async () => {
+    const { exampleGuild, EXAMPLE_DEATHS } = await load("./core/guildExample.js");
+    guild.setGuild(exampleGuild("Martlock"));
+    const { v } = server;
+    const rg = () => guild.guild.doc.rg;
+    await guild.doRegear("yes", { id: 1 });
+    expect(rg()[0]).toMatchObject({ st: "ok", ab: "You" });
+    await guild.doRegear("ready", () => ({ id: 1 }));
+    expect(rg()[0].st).toBe("open");
+    await expect(guild.doRegear("take", { id: 99, on: true })).rejects.toThrow(/not on the list/);
+    guild.guild.info.role = "member";
+    await expect(guild.doRegear("yes", { id: 2 })).rejects.toThrow(/Only leaders/);
+    await guild.doRegear("ask", { d: EXAMPLE_DEATHS[0].d, p: EXAMPLE_DEATHS[0].p, pl: "Mists", no: "" });
+    expect(rg().at(-1)).toMatchObject({ w: "You", st: "asked" });
+    await expect(guild.doRegear("ask", { ...EXAMPLE_DEATHS[0], pl: "Mists", no: "" })).rejects.toThrow(/already/);
+    expect(server.v).toBe(v);
   });
   it("keeps a change while there is no connection and sends it later", async () => {
     failing = true;
@@ -552,17 +579,6 @@ describe("the search of the bank", () => {
 });
 
 describe("the guild hall", () => {
-  const chest = (items: Record<string, number>) => ({ items: Object.entries(items).map(([key, n]) => ({ key, n })) });
-  const stock = stockOf([{ chests: [chest({ "Mace|0": 2, "Ring|0": 5 })] }, { chests: [chest({ "Mace|0": 1 })] }]);
-  it("counts the full sets over all chests, and what the wanted number still needs", () => {
-    expect(stock).toEqual({ "Mace|0": 3, "Ring|0": 5 });
-    expect(setState({ items: ["Mace|0", "Ring|0", "Ring|0"], want: 4 }, stock)).toMatchObject({ ready: 2, goal: 4, buy: [["Mace|0", 1], ["Ring|0", 3]] });
-    // without a wanted number: what one more takes
-    expect(setState({ items: ["Mace|0"] }, stock)).toMatchObject({ ready: 3, goal: 4, buy: [["Mace|0", 1]] });
-    expect(setState({ items: ["Mace|0"], want: 2 }, stock)).toMatchObject({ ready: 3, buy: [] });
-    expect(setState({ items: [], want: 2 }, stock)).toMatchObject({ ready: 0, buy: [] });
-    expect(setState({ items: ["Mace|0"], want: 1 }, { "Mace|0": -2 }).ready).toBe(0);
-  });
   it("writes down the lines of a log, the same ones together, the newest first", () => {
     const doc: any = {};
     const now = 1e12;

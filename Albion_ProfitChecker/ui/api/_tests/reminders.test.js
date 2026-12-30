@@ -332,7 +332,7 @@ describe("a player's own Discord channel", () => {
   });
   it("has its buttons and commands", () => {
     expect(lobbyMessage().components[0].components[0].custom_id).toBe("channel:new");
-    expect(CHANNEL_COMMANDS.map((c) => c.name)).toEqual(["invite", "uninvite", "close"]);
+    expect(CHANNEL_COMMANDS.map((c) => c.name)).toEqual(["invite", "uninvite", "close", "regear"]);
   });
 });
 

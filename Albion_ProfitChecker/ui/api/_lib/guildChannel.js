@@ -3,17 +3,14 @@
 //   GET  channel        ?region: the channel with its code, for everybody on the guild island
 //   POST channel-code   { region }: the leader's one-time code that makes it
 //   POST channel-renew  { region }: a new code, the old one stops working (leader, officers)
-//   POST channel-tell   { region, id? }: posts one regear, or all that wait (leader, officers)
+//   POST channel-link   { region }: a member's one-time code that says who they are on Discord, and lets them in
+//   POST channel-unlink { region }: forgets it again
 //   POST channel-leave  { region }: deletes it (leader)
 // deps { store (remindersStore.js), islands (islandsStore.js), userFromToken, now, discord | null,
-//        lobby?, live?, testers?, post?, limiter? }
+//        lobby?, live?, testers?, limiter? }. Regears are posted by regearDo.js.
 import { deleteChannel, newCode, showCode } from "./discordChannels.js";
-import { postWebhook } from "./guildDiscord.js";
-import { CODE_MS, channelUrl, discordOffer, plain } from "./reminders.js";
+import { CODE_MS, channelUrl, discordOffer } from "./reminders.js";
 import { isRegionId } from "./regions.js";
-
-const SITE = "https://blackmarketreader.com";
-const LINES_MAX = 25;
 
 const fail = (status, error) => ({ status, body: { error }, maxAge: 0 });
 const ok = (body) => ({ status: 200, body, maxAge: 0 });
@@ -21,45 +18,6 @@ const isLead = (role) => role === "leader" || role === "officer";
 const LEAD_ONLY = "Only leaders and officers can do this.";
 const LEADER_ONLY = "Only the leader can do this.";
 const GONE = "This channel was deleted on Discord. The leader can make a new one.";
-
-/** "Elder's Mace|1" -> "Elder's Mace .1" */
-const itemName = (key) => {
-  const [name, step] = key.split("|");
-  return plain(name, 60) + (+step ? ` .${step}` : "");
-};
-/** House and chest of a regear by name, or null when its chest is gone. */
-function placeOf(doc, { h, j }) {
-  const chest = doc.st?.[h]?.chests?.[j];
-  if (!chest) return null;
-  return `${h === "bank" ? "Bank" : plain(doc.farm?.[+h.slice(4)]?.n, 24) || "House"}, chest "${plain(chest.n, 24)}"`;
-}
-const missing = (r) => r.p.filter((p) => !p.h).map((p) => itemName(p.k));
-
-/** The post about one regear, or about all that wait. */
-export function regearMessage(guild, region, regears) {
-  const doc = guild.data;
-  const one = regears.length === 1 ? regears[0] : null;
-  const where = (r) => placeOf(doc, r) ?? "ask an officer";
-  const line = (r) => `- **${plain(r.w, 24)}** (${plain(r.r, 20)}): ${where(r)}${missing(r).length ? ", not complete yet" : ""}`;
-  const rest = regears.length - LINES_MAX;
-  const gone = one ? missing(one) : [];
-  return {
-    username: "Blackmarket Reader",
-    avatar_url: `${SITE}/apple-touch-icon.png`,
-    allowed_mentions: { parse: [] },
-    embeds: [
-      {
-        title: one ? `${plain(one.w, 24)}, your regear is ready` : `${regears.length} regears are ready`,
-        color: 0x5cf0c8,
-        description: one
-          ? [`**Where:** ${where(one)}`, `**Set:** ${one.p.filter((p) => p.h).map((p) => itemName(p.k)).join(", ") || plain(one.r, 20)}`, ...(gone.length ? [`**Still missing:** ${gone.join(", ")}`] : [])].join("\n")
-          : regears.slice(0, LINES_MAX).map(line).join("\n") + (rest > 0 ? `\nAnd ${rest} more` : ""),
-        footer: { text: `${plain(guild.name, 32)} guild island` }
-      }
-    ],
-    components: [{ type: 1, components: [{ type: 2, style: 5, label: one ? "Show me the way" : "Open the guild island", url: `${SITE}/islands?${one ? `regear=${one.id}` : "guild"}&server=${region}` }] }]
-  };
-}
 
 /** Deletes a guild's channel on Discord and from the books. */
 export async function closeGuildChannel(guildId, { store, discord }) {
@@ -72,7 +30,9 @@ export async function closeGuildChannel(guildId, { store, discord }) {
 
 const ACTIONS = {
   async channel({ user, channel, deps }) {
-    return ok({ channel: channel && { name: channel.name, url: channelUrl(channel.channel_id), code: showCode(channel.code) }, ...discordOffer(user, deps) });
+    // undefined: links are not possible yet, everybody gets in with the guild's code
+    const link = await deps.store.findLink({ user_id: user.id });
+    return ok({ ...(link !== undefined && { linked: !!link }), channel: channel && { name: channel.name, url: channelUrl(channel.channel_id, deps.place), code: showCode(channel.code) }, ...discordOffer(user, deps) });
   },
 
   async "channel-code"({ user, guild, me, channel, deps }) {
@@ -94,17 +54,18 @@ const ACTIONS = {
     return ACTIONS.channel({ ...ctx, channel: { ...channel, code } });
   },
 
-  async "channel-tell"({ user, region, body, me, channel, deps }) {
-    if (!isLead(me.role)) return fail(403, LEAD_ONLY);
-    if (!channel) return fail(404, GONE);
-    const { guild } = await deps.islands.guildOf(user.id, region, { plan: true });
-    const open = (guild.data?.rg ?? []).filter((r) => r.st !== "taken" && (body.id == null || r.id === body.id));
-    if (!open.length) return fail(404, body.id == null ? "No regear is waiting." : "This regear is not on the list any more.");
-    const result = await (deps.post ?? postWebhook)(channel.webhook_url, regearMessage(guild, region, open));
-    if (result === "ok") return ok({ sent: open.length });
-    if (result !== "gone") return fail(502, "Discord did not take the message. Try again in a minute.");
-    await deps.store.removeGuildChannel(channel.channel_id);
-    return fail(410, GONE);
+  /** The member's own code: with it the bot knows them, and they get into the channel. */
+  async "channel-link"({ user, guild, deps }) {
+    if (!discordOffer(user, deps).discord) return fail(503, "Discord channels are not open yet.");
+    const code = newCode();
+    const until = deps.now().getTime() + CODE_MS;
+    await deps.store.saveLinkCode({ user_id: user.id, code, guild_id: guild.id, expires_at: new Date(until).toISOString() });
+    return ok({ code: showCode(code), until });
+  },
+
+  async "channel-unlink"(ctx) {
+    await ctx.deps.store.removeLink(ctx.user.id);
+    return ACTIONS.channel(ctx);
   },
 
   async "channel-leave"(ctx) {

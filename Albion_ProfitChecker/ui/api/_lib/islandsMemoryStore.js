@@ -56,6 +56,14 @@ export function createMemoryIslandsStore() {
       const { data, ...guild } = guilds.get(m.guild_id);
       return structuredClone({ guild: { ...guild, ...(plan && { data }) }, members: members.filter((x) => x.guild_id === m.guild_id) });
     },
+    async guildById(id, { plan = false } = {}) {
+      if (!guilds.has(id)) return null;
+      const { data, ...guild } = guilds.get(id);
+      return structuredClone({ guild: { ...guild, ...(plan && { data }) }, members: members.filter((x) => x.guild_id === id) });
+    },
+    async guildsWaiting(limit) {
+      return [...guilds.values()].filter((g) => g.data?.rg?.some((r) => r.st === "open")).slice(0, limit).map((g) => g.id);
+    },
     async guildNames(userIds, region) {
       return new Map(userIds.flatMap((id) => (mine(id, region) ? [[id, guilds.get(mine(id, region).guild_id).name]] : [])));
     },

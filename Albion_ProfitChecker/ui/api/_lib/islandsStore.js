@@ -95,6 +95,15 @@ export function createIslandsStore(db) {
       if (!mine) return null;
       return { guild: mine.guild, members: must(await members().select("user_id, name, role").eq("guild_id", mine.guild.id)) };
     },
+    /** A guild island by its own id, for its Discord channel. */
+    async guildById(id, { plan = false } = {}) {
+      const guild = must(await guilds().select(`id, region, name, city, code, v${plan ? ", data" : ""}`).eq("id", id).maybeSingle());
+      return guild && { guild, members: must(await members().select("user_id, name, role").eq("guild_id", id)) };
+    },
+    /** Guild islands with a regear lying in a chest. */
+    async guildsWaiting(limit) {
+      return must(await guilds().select("id").contains("data", { rg: [{ st: "open" }] }).limit(limit)).map((g) => g.id);
+    },
     /** Player -> name of their guild island. */
     async guildNames(userIds, region) {
       if (!userIds.length) return new Map();

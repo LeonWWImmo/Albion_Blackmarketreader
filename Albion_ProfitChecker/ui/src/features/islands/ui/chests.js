@@ -4,6 +4,7 @@ import { CHEST_IMG } from "../core/data.js";
 import { chestVal, storeVal, storedSum } from "../core/calc.js";
 import { esc, fmt, icon } from "../core/format.js";
 import { canEdit, chestRef, editGuild } from "../core/guild.js";
+import { chestGone } from "../../../../api/_lib/regears.js";
 import { noteGuildLog } from "../core/guildStats.js";
 import { itemOf, itemPrice } from "../core/market.js";
 import { noteMove } from "../core/ledger.js";
@@ -212,16 +213,7 @@ function cutChest(key, j) {
   editChest(key, j, (_, at, s, doc) => {
     s.chests.splice(at, 1);
     if (!doc) return;
-    // regears in it are gone, single pieces in it are missing, the chests behind it moved up
-    doc.rg = doc.rg.filter((r) => r.h !== key || r.j !== at);
-    for (const r of doc.rg)
-      for (const p of [r, ...r.p]) {
-        if (p.h !== key) continue;
-        if (p.j === at) {
-          delete p.h;
-          delete p.j;
-        } else if (p.j > at) p.j--;
-      }
+    chestGone(doc, key, at);
   });
   closeDr();
 }

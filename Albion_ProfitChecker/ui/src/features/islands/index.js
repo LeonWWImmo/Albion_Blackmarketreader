@@ -14,6 +14,7 @@ import { renderPointer } from "./ui/demo.js";
 import { resetChannel, watchChannel } from "./ui/guildChannel.js";
 import { toGuild } from "./ui/chestView.js";
 import { openGuild, redrawChannel, refreshGuild } from "./ui/guild.js";
+import { openGuildHall } from "./ui/guildHall.js";
 import { resetHall, startHall } from "./ui/hall.js";
 import { loadIsles, resetIsles } from "./ui/isles.js";
 import { $, layer, stopTimers, toast } from "./ui/kit.js";
@@ -21,6 +22,7 @@ import { settleReader, startReader, stopReader } from "./ui/live.js";
 import { resetRank } from "./ui/ranking.js";
 import { noteDay, resetBank } from "./ui/bank.js";
 import { flushRemind, openRemind, resetRemind, startRemind } from "./ui/remind.js";
+import { openAskRegear } from "./ui/regearAsk.js";
 import { rgGo } from "./ui/regears.js";
 import { BAR, SHELL } from "./ui/shell.js";
 import { staged, watchStage } from "./ui/stage.js";
@@ -88,11 +90,13 @@ function answerWhich(side) {
 register({ keepPlan: answerWhich });
 
 const LINKS = ["reminders", "visit", "join", "guild", "regear"];
-/** What the address asks for: the reminders, an island to visit, a guild invite, the guild island's drawer, a regear to pick up. */
+/** What the address asks for: the reminders, an island to visit, a guild invite, the guild island's drawer or its hall, a regear to pick up. */
 function followLink(params) {
   const [visit, join, regear] = ["visit", "join", "regear"].map((k) => params.get(k));
   if (params.has("reminders")) return openRemind();
   if (visit) return void visitIsland(visit);
+  const page = { hall: openGuildHall, ask: openAskRegear }[params.get("guild")];
+  if (page && guild.info) return toGuild(page);
   if (join || params.has("guild")) return void openGuild(join ?? "");
   if (!regear) return;
   if (guild.info) toGuild(() => rgGo(+regear));
@@ -100,6 +104,15 @@ function followLink(params) {
     toast("This regear lies on a guild island. Join it with the invite link of your guild first.", 9000);
     void openGuild();
   }
+}
+
+/** A click on a message while the page is open: what the message is about. */
+function openMessage({ show, url } = {}) {
+  if (!url) return show === "reminders" && openRemind();
+  const to = new URL(url, location.origin);
+  const server = to.searchParams.get("server");
+  if (server && server !== ui.region) location.href = to.href;
+  else followLink(to.searchParams);
 }
 
 /** Opens the page in `root` for one server; `bar` is its place in the site's header, `pickRegion` changes the server. */
@@ -125,7 +138,7 @@ export function openIslands(root, bar, region, pickRegion) {
   void startPrices(region, signal);
   addEventListener("pagehide", leave, { signal });
   // a click on a message while this page is open (public/sw.js)
-  navigator.serviceWorker?.addEventListener("message", (e) => e.data?.show === "reminders" && openRemind(), { signal });
+  navigator.serviceWorker?.addEventListener("message", (e) => openMessage(e.data), { signal });
 
   function leave() {
     settleReader();

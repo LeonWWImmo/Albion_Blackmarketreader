@@ -33,7 +33,7 @@ self.addEventListener("notificationclick", (event) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (open) => {
       const there = open.find((c) => new URL(c.url).pathname === target.pathname);
       if (!there) return self.clients.openWindow(target.href);
-      there.postMessage({ show: "reminders" });
+      there.postMessage({ show: "reminders", url: target.pathname + target.search });
       return there.focus();
     })
   );

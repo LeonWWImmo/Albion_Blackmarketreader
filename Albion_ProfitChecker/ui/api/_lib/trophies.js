@@ -12,12 +12,12 @@
 //   GET  kills-top       ?region&range=week|all: the best kills of everybody, up to three each, the same for
 //                        all (CDN)
 //   GET  kills-run       Vercel Cron (CRON_SECRET), every 6 hours: characters not asked for a day; it also notes the
-//                        ranking of the day (noteDays, islandsStore.js)
+//                        ranking of the day (noteDays, islandsStore.js) and reminds of forgotten regears (remindRegears, regearDo.js)
 // With every answer the character's whole kill fame is noted for the day: the history of the page.
 // Kept cheap on purpose: one killboard request gives the best and the newest kills of a week, asked
 // at most every 10 minutes (every minute until it answered once) and only while the player is here, else once a day; at most KEEP kills stay.
 // deps { store (trophiesStore.js), userFromToken, now, cronSecret, findPlayer(region, name),
-//        playerFame(region, id), killFame(region, id), noteDays?, topKills(region, id, range), values(region, ids), limiter?, findLimiter? }
+//        playerFame(region, id), killFame(region, id), noteDays?, remindRegears?, topKills(region, id, range), values(region, ids), limiter?, findLimiter? }
 import { createHash } from "node:crypto";
 import { unitValue } from "./itemValue.js";
 import { REGIONS, isRegionId } from "./regions.js";
@@ -277,7 +277,8 @@ export async function handleTrophies(action, req, deps) {
     if (action === "kills-run") {
       if (!deps.cronSecret || req.token !== deps.cronSecret) return fail(401, "not allowed");
       const noted = await Promise.resolve(deps.noteDays?.()).then(() => true, (error) => (console.error("islands history", error), false));
-      return ok({ ...(await runKills(deps)), noted });
+      const regears = await Promise.resolve(deps.remindRegears?.()).catch((error) => (console.error("regear reminders", error), null));
+      return ok({ ...(await runKills(deps)), noted, ...(regears != null && { regears }) });
     }
     if (action === "fighter-find") {
       if (req.method !== "GET") return fail(405, "GET only");

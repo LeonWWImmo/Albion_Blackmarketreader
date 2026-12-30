@@ -52,12 +52,15 @@ export const api = {
   /** "link", "verify" or "unlink" the player's character. */
   fighter: (action, body) => call(`fighter-${action}`, { body }),
   bestKills: (region, range) => call("kills-top", { query: { region, range }, open: true }),
-  guild: (region) => call("guild", { query: { region } }),
+  /** `have`: the version on screen; { same: true } while it is still the newest. */
+  guild: (region, have) => call("guild", { query: { region, ...(have && { have }) } }),
+  /** The member's last deaths on the killboard, or the one of a link. */
+  deaths: (region, more = {}) => call("deaths", { query: { region, ...more } }),
   guildDo: (body) => call("guild-do", { body }),
   /** What the reminders are connected to; and to change it: "save", "device", "code", "test", "leave". */
   reminders: () => call("remind"),
   remind: (action, body) => call(`remind-${action}`, { body }),
-  /** The guild's Discord channel; and to change it: "code", "renew", "tell", "leave". */
+  /** The guild's Discord channel; and to change it: "code", "renew", "link", "unlink", "leave". */
   channel: (region) => call("channel", { query: { region } }),
   channelDo: (action, body) => call(`channel-${action}`, { body }),
   guildSave: (body) => call("guild-save", { body })

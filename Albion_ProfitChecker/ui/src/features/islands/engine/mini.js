@@ -149,16 +149,73 @@ export function spotInSmall(p) {
   return g;
 }
 
-/** A whole island `r` wide around its middle: the ground, the trees and its spots, a little larger than life. */
+/** Puts something one unit wide on a farm spot of an isle, a little larger than life. */
+function onSpot(g, land, k, [x, z], one, size = 1) {
+  one.position.set((x - land.cx) * k, Math.max(0.5, land.at(x, z)) * k * 1.5, -(z - land.cz) * k);
+  one.scale.set(1.16, 1.75, 1.16).multiplyScalar(PSIZE.farm * k * size);
+  g.add(one);
+}
+/** A whole island `r` wide around its middle: the ground, the trees and its spots. */
 export function isleModel(land, { lv = 6, farm = [] }, r) {
   const k = r / land.half;
   const { g } = landModel(land, k, k * 1.5, 4);
-  land.m.plots.farm.slice(0, PLOTS.farm[lv - 1]).forEach(([x, z], i) => {
+  land.m.plots.farm.slice(0, PLOTS.farm[lv - 1]).forEach((at, i) => {
     const one = spotInSmall(farm[i]);
+    if (one) onSpot(g, land, k, at, one);
+  });
+  return g;
+}
+
+// ---- the guild's
+
+const GOLD = "#d6a93f";
+/** The guild's hall: a long house with two gables and a tower, banners along its front. */
+function hallModel() {
+  const g = new T.Group();
+  const roof = "#8f2f2a";
+  const wall = "#e9dccb";
+  const long = prism(0.98, 0.4, 0.58, roof);
+  long.position.set(0, 0.6, -0.1);
+  g.add(box(1.16, 0.1, 1.06, "#a3968a", 0, 0.03, 0), box(0.86, 0.56, 0.48, wall, 0, 0.32, -0.1), box(0.9, 0.06, 0.52, "#4c3029", 0, 0.58, -0.1), long);
+  for (const x of [-0.27, 0.27]) {
+    const gable = prism(0.36, 0.32, 0.4, roof);
+    gable.position.set(x, 0.6, 0.17);
+    g.add(box(0.28, 0.56, 0.32, wall, x, 0.32, 0.17), gable, box(0.1, 0.17, 0.03, winMat, x, 0.42, 0.34));
+  }
+  const cap = mesh(gCone(1, 1, 4), mat(roof), 0.4, 1.32, -0.32);
+  cap.scale.set(0.23, 0.4, 0.23);
+  cap.rotation.y = Math.PI / 4;
+  g.add(box(0.24, 1.1, 0.24, "#cfc4b4", 0.4, 0.58, -0.32), cap, box(0.18, 0.3, 0.04, "#3a2415", 0, 0.22, 0.16));
+  for (const x of [-0.5, 0.5]) g.add(flag(x, 0.44, 1.25));
+  return g;
+}
+function flag(x, z, tall) {
+  const g = new T.Group();
+  g.add(box(0.035, tall, 0.035, "#5a3a22", 0, tall / 2, 0), box(0.2, 0.34, 0.02, GOLD, 0.11, tall - 0.2, 0));
+  g.position.set(x, 0, z);
+  return g;
+}
+/** Up to four chests in front of a house. */
+function chestsModel(g, n) {
+  for (let i = 0; i < Math.min(4, n); i++) {
+    const x = (i - (Math.min(4, n) - 1) / 2) * 0.21;
+    g.add(box(0.16, 0.1, 0.11, "#7a4a22", x, 0.12, 0.5), box(0.17, 0.05, 0.12, "#a8702f", x, 0.19, 0.5), box(0.03, 0.05, 0.01, GOLD, x, 0.15, 0.56));
+  }
+}
+/** The guild's island: its hall on the free spot nearest to the middle, its houses with their chests, a flag at each. */
+export function guildModel(land, isl, r) {
+  const k = r / land.half;
+  const { g } = landModel(land, k, k * 1.5, 4);
+  const spots = land.m.plots.farm.slice(0, PLOTS.farm[5]);
+  const far = ([x, z]) => Math.hypot(x - land.cx, z - land.cz);
+  const free = spots.filter((_, i) => !isl.farm[i]).sort((a, b) => far(a) - far(b));
+  if (free[0]) onSpot(g, land, k, free[0], hallModel(), 1.3);
+  spots.forEach((at, i) => {
+    const one = spotInSmall(isl.farm[i]);
     if (!one) return;
-    one.position.set((x - land.cx) * k, Math.max(0.5, land.at(x, z)) * k * 1.5, -(z - land.cz) * k);
-    one.scale.set(1.16, 1.75, 1.16).multiplyScalar(PSIZE.farm * k);
-    g.add(one);
+    chestsModel(one, isl.farm[i].chests ?? 0);
+    one.add(flag(-0.42, 0.42, 0.85));
+    onSpot(g, land, k, at, one);
   });
   return g;
 }

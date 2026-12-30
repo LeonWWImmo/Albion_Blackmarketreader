@@ -64,6 +64,8 @@ export function LegalPage() {
               A guild's private channel on our Discord, only if the leader of a guild island makes one: the Discord user
               id of whoever made it. Who joins with the guild's code is kept by Discord, not by us. The channel is seen by
               the people let in and our server team. Deleting the channel or the guild island removes this.
+              If you connect your Discord there, your Discord user id is kept with your account, so that you can be
+              called when your regear is ready. Disconnecting removes it.
             </li>
             <li>
               Islands battle trophies, only if you link a character: its name, guild and its best kills from Albion's
@@ -79,7 +81,10 @@ export function LegalPage() {
             <li>
               A guild island: its chests, sets of gear and regears, and from the chest logs its officers paste who put in or
               took out what and when (the in-game name, the newest 600 lines). Everyone on that guild island sees this.
-              Deleting the guild island removes it.
+              A regear you ask for says when, where and to whom your character died, what it wore and lost (from Albion's
+              public killboard) and what you wrote; a declined one the reason. If the guild has a Discord channel, it is
+              posted there too. Your officers can clear old ones from the list, and leaving the guild island removes your
+              open requests. Deleting the guild island removes all of it on this site.
             </li>
             <li>No advertising: the site shows no ads and sells no data.</li>
             <li>

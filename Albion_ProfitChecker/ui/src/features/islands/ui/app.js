@@ -13,6 +13,7 @@ import { renderBell, scheduleNotes } from "./remind.js";
 import { storedHTML } from "./stored.js";
 import { renderDemo, renderPointer } from "./demo.js";
 import { closeGuildHall, renderGuildHall } from "./guildHall.js";
+import { asksRegear, closeAskRegear } from "./regearAsk.js";
 import { closeHall, stepKill } from "./hall.js";
 import { closeReader } from "./live.js";
 import { closeRank } from "./ranking.js";
@@ -214,6 +215,7 @@ function onKey(e) {
   if (!typing && (e.key === "ArrowLeft" || e.key === "ArrowRight") && stepKill(e.key === "ArrowLeft" ? -1 : 1)) return e.preventDefault();
   if (e.key !== "Escape") return;
   if (asking()) return closeAsk();
+  if (asksRegear()) return closeAskRegear();
   if ($("#con9")) return closeReader();
   if ($("#hall9")) return closeHall();
   if ($("#guild9")) return closeGuildHall();

@@ -7759,105 +7759,432 @@
   font-size: 15px;
   line-height: 1.5;
 }
-#islands .gs9s {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: 14px;
-}
-#islands .gs10 {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 18px 20px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.045);
-}
-#islands .gs10 header,
-#islands .gs10 footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  min-height: 22px;
-}
-#islands .gs10 header b {
-  font-size: 16px;
-  font-weight: 600;
-}
-#islands .gs10 footer small {
-  color: var(--muted);
-  font-size: 13.5px;
-}
-#islands .gs10 .ct {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 15px;
-}
-#islands .gs10 .ct > b {
-  color: var(--text);
-  font-size: 40px;
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-#islands .gs10 .ct > label {
-  margin-left: auto;
-}
-#islands .gs10 .ct input {
-  width: 52px;
-  height: 32px;
-  padding: 0 6px;
-  font: inherit;
-  text-align: center;
-}
 #islands .gh9 .up {
   color: var(--pos);
 }
-#islands .gs10 .br9 {
-  overflow: hidden;
-  height: 4px;
-  border-radius: 2px;
+/* regears: who, what happened, the gear, what comes next */
+#islands .gh9 {
+  grid-template-columns: minmax(0, 1fr);
+}
+#islands .gh9 h4 {
+  margin: 22px 0 4px;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 550;
+}
+#islands .gh9 h4 i {
+  color: var(--dim);
+  font-style: normal;
+}
+#islands .rg11 {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 270px 372px;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+#islands .rg11 .wh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+#islands .rg11 .wh > span:last-child {
+  min-width: 0;
+}
+#islands .rg11 .av9 {
+  width: 42px;
+}
+#islands .rg11 b {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+#islands .rg11 small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+#islands .rg11 small.wrn {
+  color: var(--warn);
+}
+#islands .rg11 .de10 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#islands .rg11 .de10 em {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-style: normal;
+  font-weight: 500;
+}
+#islands .rg11 .qt {
+  color: var(--text);
+}
+#islands .rg11 .de10 a.tl8 {
+  font-size: 13px;
+}
+#islands .pc10 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#islands .pc10 > * {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.3);
+}
+#islands .pc10 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#islands .pc10 button {
+  cursor: pointer;
+}
+#islands .pc10 button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+#islands .pc10 .x img {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+#islands .pc10 .x::after {
+  content: "";
+  position: absolute;
+  inset: 50% 8px auto;
+  border-top: 1.5px solid var(--muted);
+  rotate: -45deg;
+}
+#islands .pc10 .no {
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+}
+#islands .pc10 .mk {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+#islands .ac10b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 10px;
+  font-size: 14px;
+  text-align: right;
+}
+#islands .ac10b select {
+  width: auto;
+  max-width: 170px;
+  height: 36px;
+}
+#islands .ac10b input {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 36px;
+}
+#islands .ac10b .btn {
+  height: 36px;
+}
+#islands .ac10b .dim,
+#islands .nd10 .dim {
+  color: var(--muted);
+}
+#islands .gh9 .nn9 {
+  margin: 0;
+}
+#islands .gh9 .li10 {
+  margin-bottom: 8px;
+}
+#islands .sl10 {
+  margin-top: 16px;
+}
+#islands .sl10 summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+#islands .sl10 summary:hover {
+  color: var(--text);
+}
+#islands .sl10 summary .ms {
+  font-size: 19px;
+}
+#islands .sl10[open] summary .ms {
+  rotate: 180deg;
+}
+#islands .sl10 > small {
+  color: var(--muted);
+  font-size: 13px;
+}
+#islands .ch10 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 10px;
+}
+#islands .ch10 button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line2);
+  border-radius: 17px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+#islands .ch10 button.on {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text);
+}
+/* what to craft or buy */
+#islands .nd10 {
+  display: grid;
+  grid-template-columns: 58px 44px minmax(0, 1fr) auto minmax(230px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 15px;
+}
+#islands .nd10.mt {
+  grid-template-columns: 58px 44px minmax(0, 1fr) auto;
+}
+#islands .nd10 .ct {
+  font-size: 17px;
+  font-weight: 600;
+}
+#islands .nd10 img {
+  width: 44px;
+  height: 44px;
+}
+#islands .nd10 .tx b {
+  display: block;
+  font-weight: 550;
+}
+#islands .nd10 .tx small {
+  color: var(--muted);
+  font-size: 13px;
+}
+#islands .nd10 .pr {
+  color: var(--muted);
+  font-size: 14px;
+}
+#islands .nd10 .pr i {
+  font-style: normal;
+}
+#islands .nd10 .ac {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 14px;
+  font-size: 14px;
+}
+#islands .nd10 .btn {
+  height: 34px;
+}
+#islands .nd10 .qt10 {
+  width: 58px;
+}
+#islands .ad10 {
+  max-width: 460px;
+  margin-top: 14px;
+}
+#islands .gh9 .btn.wide {
+  margin-top: 14px;
+}
+/* asking for a regear (ui/regearAsk.js) */
+#islands .stg9.full ~ #ask9 {
+  background: #07090c;
+}
+#islands .aq9 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(760px, 100%);
+}
+#islands .aq9 > p {
+  margin: 0 auto;
+}
+#islands .dts9 {
+  display: grid;
+  gap: 8px;
+  max-height: 46vh;
+  margin-top: 10px;
+  overflow: auto;
+}
+#islands .dt9 {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#islands .dt9:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.09);
 }
-#islands .gs10 .br9 i {
+#islands .dt9.on {
+  border-color: var(--accent);
+}
+#islands .dt9:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#islands .dt9 b {
   display: block;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
 }
-#islands .gs10 .br9 i.up {
-  background: var(--pos);
+#islands .dt9 .pc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
 }
-#islands .gs10 .pc {
+#islands .dt9 .pc img {
+  width: 44px;
+  height: 44px;
+}
+#islands .dt9 .pc em {
+  color: var(--dim);
+  font-size: 13px;
+  font-style: normal;
+}
+#islands .dt9 .wr {
+  text-align: right;
+}
+#islands .em9 {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 34px 10px;
+  color: var(--muted);
+  font-size: 16px;
+}
+#islands .em9.wrn {
+  color: var(--warn);
+}
+#islands .ot9 {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+}
+#islands .lnk9 {
+  display: flex;
+  gap: 8px;
+}
+#islands .lnk9 .inp {
+  flex: 1;
+}
+#islands .aqf9,
+#islands .hn9 {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+#islands .aqf9 label {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 550;
+}
+#islands .aqf9 .btn {
+  height: 44px;
+  margin-top: 10px;
+}
+#islands .its9 {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-#islands .gs10 .pc span {
-  position: relative;
-  width: 50px;
-  height: 50px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.3);
+#islands .its9 .inp {
+  flex: 1 1 240px;
 }
-#islands .gs10 .pc img {
+#islands .it9 {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+}
+#islands .it9 img {
   width: 100%;
   height: 100%;
 }
-#islands .gs10 .pc i {
+#islands .it9 .ms {
   position: absolute;
-  right: 4px;
-  bottom: 2px;
-  font-size: 12.5px;
-  font-style: normal;
-  font-weight: 600;
-  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  top: -5px;
+  right: -5px;
+  padding: 1px;
+  border-radius: 50%;
+  background: #2a3442;
+  font-size: 13px;
 }
-#islands .gs10 .pc .no {
-  box-shadow: inset 0 0 0 1.5px var(--warn);
+#islands #askMsg:empty {
+  display: none;
+}
+@media (max-width: 1180px) {
+  #islands .rg11 {
+    grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #islands .rg11 .ac10b {
+    grid-column: 2 / -1;
+  }
+}
+@media (max-width: 760px) {
+  #islands .rg11 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px 0;
+  }
+  #islands .rg11 .ac10b {
+    grid-column: auto;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  #islands .rg11 .ac10b .btn {
+    min-height: 40px;
+  }
+  #islands .nd10 {
+    grid-template-columns: 46px 40px minmax(0, 1fr) auto;
+    gap: 6px 10px;
+  }
+  #islands .nd10.mt {
+    grid-template-columns: 46px 40px minmax(0, 1fr) auto;
+  }
+  #islands .nd10 .ac {
+    grid-column: 3 / -1;
+    justify-content: flex-start;
+  }
+  #islands .dt9 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  #islands .dt9 .pc {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 #islands .gh9-2 {
   display: grid;

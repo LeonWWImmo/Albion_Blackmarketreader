@@ -352,6 +352,29 @@ export async function checkWebhook(url) {
   }
 }
 
+/** One request to a webhook: { status: "ok" | "gone" | "failed", id } of the message. */
+async function hook(method, url, payload) {
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { "User-Agent": USER_AGENT, ...(payload && { "Content-Type": "application/json" }) },
+      body: payload && JSON.stringify(payload),
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    });
+    if (!res.ok) return { status: res.status === 401 || res.status === 404 ? "gone" : "failed" };
+    const answer = res.status === 204 ? null : await res.json().catch(() => null);
+    return { status: "ok", id: answer?.id };
+  } catch {
+    return { status: "failed" };
+  }
+}
+/** Messages of a webhook that change later: send answers the message's id, edit and cut take it ("gone": the message or the webhook is not there any more). */
+export const webhookMessages = {
+  send: async (url, payload) => (isWebhookUrl(url) ? hook("POST", `${url}?wait=true&with_components=true`, payload) : { status: "gone" }),
+  edit: async (url, id, payload) => (isWebhookUrl(url) ? hook("PATCH", `${url}/messages/${id}?with_components=true`, payload) : { status: "gone" }),
+  cut: async (url, id) => (isWebhookUrl(url) ? hook("DELETE", `${url}/messages/${id}`) : { status: "gone" })
+};
+
 /** Posts a message: "ok", "gone" (Discord deleted the webhook) or "failed" (try again tomorrow). */
 export async function postWebhook(url, payload) {
   if (!isWebhookUrl(url)) return "gone";

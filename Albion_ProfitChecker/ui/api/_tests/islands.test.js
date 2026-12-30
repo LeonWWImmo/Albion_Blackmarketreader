@@ -233,15 +233,10 @@ describe("a guild island", () => {
     expect(late.status).toBe(409);
     expect(late.body.now).toMatchObject({ v: 2, info: { name: "Reds" }, doc: { rg: [{ w: "Bo" }] } });
   });
-  it("lets members mark their own regear only", async () => {
+  it("is not sent again while the browser has it", async () => {
     await guildSave("ann", 1);
-    expect((await guildDo("cy", "take", { id: 1, on: true })).status).toBe(403);
-    const taken = await guildDo("bo", "take", { id: 1, on: true });
-    expect(taken.body).toMatchObject({ v: 3, doc: { rg: [{ st: "taken", tk: NOW.getTime() }] } });
-    const { doc: now, v } = taken.body;
-    await guildSave("ann", v, { ...now, rg: [{ ...now.rg[0], logged: true }] }); // a chest log said the same
-    expect((await guildDo("ann", "take", { id: 1, on: false })).body.doc.rg).toEqual(doc.rg);
-    expect((await guildDo("ann", "take", { id: 9, on: true })).status).toBe(404);
+    expect((await call("guild", { user: "bo", query: { have: "2" } })).body).toEqual({ same: true });
+    expect((await call("guild", { user: "bo", query: { have: "1" } })).body).toMatchObject({ v: 2, doc: { rg: [{ w: "Bo" }] } });
   });
   it("allows one per player and server, and the leader deletes it", async () => {
     expect((await guildDo("bo", "create", { me: "Bo", name: "Two", city: "Martlock" })).status).toBe(409);
@@ -263,8 +258,8 @@ describe("a guild island", () => {
     expect(cleanGuildDoc("x")).toBeNull();
     expect(clean).not.toHaveProperty("mv");
     const line = { at: 5, w: "Bo", k: "Bag|0", n: -2, h: "farm0", b: "Loot" };
-    const more = cleanGuildDoc({ ...doc, sets: [{ n: "Tank", items: ["Bag|0"], want: 5 }, { n: "DPS", items: [], want: "x" }], mv: [{ ...line, evil: 1 }, { ...line, k: "<b>" }, { ...line, h: "sea" }, { ...line, n: 0 }, null] });
-    expect(more.sets).toEqual([{ n: "Tank", items: ["Bag|0"], want: 5 }, { n: "DPS", items: [] }]);
+    const more = cleanGuildDoc({ ...doc, sets: [{ n: "Tank", items: ["Bag|0"], want: 5 }, { n: "DPS", items: [] }], mv: [{ ...line, evil: 1 }, { ...line, k: "<b>" }, { ...line, h: "sea" }, { ...line, n: 0 }, null] });
+    expect(more.sets).toEqual([{ n: "Tank", items: ["Bag|0"] }, { n: "DPS", items: [] }]);
     expect(more.mv).toEqual([line]);
     const items = { "Elder's Mace|0": -5, "Bag|0": "x", "Cape|0": 0 };
     expect(cleanGuildDoc({ ...doc, st: { bank: { chests: [{ id: "c1", n: "A", items, seen: [] }] } } }).st.bank.chests).toEqual([{ id: "c1", n: "A", items: { "Elder's Mace|0": -5 }, seen: [] }]);

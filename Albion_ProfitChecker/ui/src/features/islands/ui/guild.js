@@ -1,11 +1,11 @@
 // The guild's island: joining one, who may do what, its houses. Chests and regears on it are in
 // chests.js, chestView.js and regears.js.
+import { chestGone } from "../../../../api/_lib/regears.js";
 import { CITY_NAMES } from "../core/data.js";
 import { signedIn } from "../core/api.js";
 import { esc, fmt } from "../core/format.js";
-import { canEdit, editGuild, guild, guildDo, loadGuild, openRegears, setGuild } from "../core/guild.js";
+import { canEdit, editGuild, guild, guildDo, loadGuild, lookGuild, openRegears, setGuild } from "../core/guild.js";
 import { exampleGuild } from "../core/guildExample.js";
-import { setState, stockOf } from "../core/guildStats.js";
 import { P, S, inGuild, openSpots, save, ui } from "../core/state.js";
 import { q, register } from "./actions.js";
 import { clearSel, redraw, selectSpot, update } from "./app.js";
@@ -27,6 +27,7 @@ const asIsland = () => ({ c: guild.info.city, lv: 6, farm: guild.doc.farm, small
 export function enterGuild() {
   enterVisit({ guild: true, n: guild.info.name, islands: [asIsland()], hall: [] });
   void fillChestPrices();
+  void lookGuild().catch(() => {}); // what happened since the page opened
 }
 /** A newer shared plan came in: shows it when one stands on the island. */
 export function refreshGuild() {
@@ -60,8 +61,8 @@ export function guildHTML() {
   const list = places();
   const chests = list.reduce((n, h) => n + h.chests.length, 0);
   const waiting = openRegears().length;
-  const stock = stockOf(list);
-  const ready = guild.doc.sets.reduce((n, set) => n + setState(set, stock).ready, 0);
+  const asked = canEdit() ? guild.doc.rg.filter((r) => r.st === "asked").length : 0;
+  const says = [asked && `${asked} to decide`, waiting && `${waiting} ready`].filter(Boolean).join(", ");
   const free = openSpots(S.city) - (list.length - 1);
   const houses = list.map(
     (h) =>
@@ -69,8 +70,8 @@ export function guildHTML() {
   );
   if (canEdit() && free > 0) houses.push('<button class="ln fr" data-click="addHouse()"><span class="pl"><span class="ms">add</span></span><span class="tx"><b>Add a house</b></span></button>');
   return `<div class="top8"><span class="city8">${esc(guild.info.name)}</span><span class="lv8">Guild island</span></div><div class="big8"><b>${fmt(list.reduce((a, h) => a + h.v, 0))}</b><span>in ${plural(chests, "chest")}</span></div>
-    <button class="btn primary wide" data-click="openGuildHall()">Open the guild hall</button>
-    <div class="pls">${link8("Full sets of gear", `${ready} ready`, "openGuildHall()")}${link8("Bank and every item", "", "openBank()")}${link8("Regears", waiting ? `${waiting} waiting` : "", "openCv();cvTab('regear')")}${link8("All chests at a glance", "", "openCv()")}${link8("Members and invites", guild.info.members.length, "openGuild()")}</div><div class="lst">${houses.join("")}</div>`;
+    <div class="ac10"><button class="btn primary" data-click="openGuildHall()">Open the guild hall</button><button class="btn" data-click="askRegear()">Ask for a regear</button></div>
+    <div class="pls">${link8("Regears", says, "openGuildHall()")}${link8("Bank and every item", "", "openBank()")}${link8("All chests at a glance", "", "openCv()")}${link8("Members and invites", guild.info.members.length, "openGuild()")}</div><div class="lst">${houses.join("")}</div>`;
 }
 
 function spotHTML(kind, i) {
@@ -100,8 +101,7 @@ function cutHouse(i) {
   editHouses((doc) => {
     doc.farm[i] = null;
     delete doc.st[h.key];
-    doc.rg = doc.rg.filter((r) => r.h !== h.key);
-    for (const r of doc.rg) for (const p of r.p) if (p.h === h.key) delete p.h;
+    chestGone(doc, h.key);
   });
 }
 
@@ -149,7 +149,7 @@ function membersHTML() {
   return `${head(esc(name), `Guild island in ${city}, ${plural(members.length, "member")}`)}
     ${inGuild() ? "" : '<button class="btn primary wide" data-click="visitGuild()">Visit the island</button>'}${code ? invite : ""}
     ${channelHTML()}
-    <div>${secI("Members", "Leaders and officers change chests and regears. Members look, and mark their regear as picked up.")}<div class="lst">${members.map(line).join("")}</div></div>
+    <div>${secI("Members", "Leaders and officers change the chests and decide about regears. Members ask for theirs, craft what is missing and say when they have it.")}<div class="lst">${members.map(line).join("")}</div></div>
     ${example ? "" : `<button class="tl8 rm" data-click="leaveGuild()">${role === "leader" ? "Delete this guild island" : "Leave this guild island"}</button>`}`;
 }
 

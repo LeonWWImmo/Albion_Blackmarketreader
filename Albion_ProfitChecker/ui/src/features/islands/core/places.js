@@ -1,6 +1,7 @@
 // Every chest of an island as one list: the bank and the houses, what lies in each chest and what it
 // is worth, the regears waiting in it. The search, the walking order for crafting and the chest log
 // work on this list; it is the same for a player's own island and for the guild's.
+import { inChest } from "../../../../api/_lib/regears.js";
 import { MAPS, marketId } from "./data.js";
 import { esc } from "./format.js";
 import { cityRows, idByName, itemOf, itemWorth } from "./market.js";
@@ -16,7 +17,7 @@ export const chestState = ({ g, at }, now = Date.now()) => (!g ? "" : !at ? "new
 const HOUSE_COLORS = ["#c0392b", "#3f7fbf", "#d0a13a", "#4a9a5b", "#8a63b8", "#c9743a", "#4aa3a0", "#b8547e"];
 
 /** How many of an item in this chest are kept for regears nobody has taken out of the books yet. */
-const heldIn = (regears, house, j, key) => regears.reduce((n, r) => (r.logged ? n : n + r.p.filter((p) => p.k === key && p.h === house && p.j === j).length), 0);
+const heldIn = (regears, house, j, key) => regears.reduce((n, r) => (r.logged ? n : n + r.p.filter((p) => !p.x && p.k === key && p.h === house && p.j === j).length), 0);
 
 function chestsOf(store, house, regears) {
   return (store?.chests ?? []).map((c, j) => {
@@ -29,7 +30,7 @@ function chestsOf(store, house, regears) {
       items.push({ key, id: o.id || key, img: o.img, n, raw, name: esc(raw), ...itemWorth(key) });
     }
     items.sort((a, b) => b.n * b.p - a.n * a.p);
-    const b = regears.filter((r) => r.st !== "taken" && r.h === house && r.j === j);
+    const b = regears.filter((r) => inChest(r) && r.h === house && r.j === j);
     return { j, n: esc(c.n), raw: c.n, state: chestState(c), at: c.at, items, v: items.reduce((a, x) => a + x.n * x.p, 0), fill: items.length || b.length ? 1 : 0, b };
   });
 }

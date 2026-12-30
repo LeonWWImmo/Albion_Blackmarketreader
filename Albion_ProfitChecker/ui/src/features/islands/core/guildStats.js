@@ -1,5 +1,4 @@
-// What the guild's shared plan adds up to: how many full sets of gear lie ready and what is missing, who put in
-// and took out what. Pure functions on the plan, tested without a browser.
+// Who put what into the guild's chests and who took it out, from the pasted chest logs. Pure functions on the plan, tested without a browser.
 
 const DAY_MS = 86_400_000;
 /** The newest lines of the guild's chest logs that stay. */
@@ -7,30 +6,6 @@ export const MOVES_MAX = 600;
 /** The same player with the same item at the same chest within this time is one line. */
 const TOGETHER_MS = 15 * 60_000;
 const NAME_MAX = 24;
-
-/** How many of each item lie free in these chests ({ key: n }); what is kept for a regear is not in there. */
-export function stockOf(places) {
-  const free = {};
-  for (const h of places) for (const c of h.chests) for (const x of c.items) free[x.key] = (free[x.key] ?? 0) + x.n;
-  return free;
-}
-
-/**
- * One set of gear against the stock: { ready: full sets, want, pieces: [{ k, need, have, short }], buy: [[k, n]] }. `short`: how many
- * more of it are needed for `want` sets, or for one more when that many are ready.
- */
-export function setState(set, stock) {
-  const need = {};
-  for (const k of set.items) need[k] = (need[k] ?? 0) + 1;
-  const keys = Object.keys(need);
-  // below zero: taken out in a log whose line of putting it in was not pasted yet
-  const have = (k) => Math.max(0, stock[k] ?? 0);
-  const ready = keys.length ? Math.min(...keys.map((k) => Math.floor(have(k) / need[k]))) : 0;
-  const want = set.want ?? 0;
-  const goal = Math.max(want, want ? 0 : ready + 1);
-  const pieces = keys.map((k) => ({ k, need: need[k], have: have(k), short: Math.max(0, goal * need[k] - have(k)) }));
-  return { ready, want, goal, pieces, buy: pieces.filter((p) => p.short).map((p) => [p.k, p.short]) };
-}
 
 /** Notes the lines of a chest log in the guild's plan, the newest first: who, what, how many, which chest. */
 export function noteGuildLog(doc, house, chest, rows, now = Date.now()) {

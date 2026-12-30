@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleChannelInteraction } from "../_lib/discordChannels.js";
-import { closeGuildChannel, handleGuildChannel, regearMessage } from "../_lib/guildChannel.js";
+import { closeGuildChannel, handleGuildChannel } from "../_lib/guildChannel.js";
 import { handleIslands } from "../_lib/islandsApi.js";
 import { createMemoryIslandsStore } from "../_lib/islandsMemoryStore.js";
 import { memoryReminderStore } from "../_lib/remindersStore.js";
@@ -12,7 +12,6 @@ let islands;
 let rights;
 let gone;
 let calls;
-let sent;
 let deps;
 /** Discord with the rights of one channel. */
 const discord = async (method, path, body) => {
@@ -49,8 +48,7 @@ beforeEach(async () => {
   rights = [];
   gone = false;
   calls = [];
-  sent = [];
-  deps = { store, islands, userFromToken: async (id) => ({ id }), now: () => new Date(time), discord, live: true, post: async (url, message) => (sent.push({ url, message }), "ok") };
+  deps = { store, islands, userFromToken: async (id) => ({ id }), now: () => new Date(time), discord, live: true };
   const { code } = (await guildDo("ann", "create", { me: "Ann", name: "Red Lions!", city: "Martlock" })).body.info;
   await guildDo("bo", "join", { me: "Bo", code });
   await guildDo("cy", "join", { me: "Cy", code });
@@ -134,33 +132,26 @@ describe("a guild's Discord channel", () => {
     expect(await enter(code, "22")).toMatch(/does not exist any more/);
     expect((await api("channel", "ann")).body.channel).toBeNull();
   });
-  it("gets the regears, posted by leaders and officers", async () => {
+  it("knows a member by their own code, which lets them in too", async () => {
     await make();
-    const doc = {
-      farm: [{ type: "house", t: 8, n: "Regears" }],
-      st: { farm0: { chests: [{ n: "Tanks", items: {} }] } },
-      rg: [
-        { id: 1, w: "Bo", r: "Tank", p: [{ k: "Elder's Mace|1", h: "farm0", j: 0 }, { k: "Elder's Shield|0" }], h: "farm0", j: 0, at: 1, st: "open" },
-        { id: 2, w: "@everyone", r: "DPS", p: [], h: "farm0", j: 5, at: 1, st: "open" },
-        { id: 3, w: "Cy", r: "DPS", p: [], h: "bank", j: 0, at: 1, st: "taken" }
-      ]
-    };
-    const { guild } = await islands.guildOf("ann", "eu");
-    await islands.saveGuildDoc(guild.id, 1, doc);
-    expect((await api("channel-tell", "bo", {})).status).toBe(403);
-    expect((await api("channel-tell", "cy", {})).body).toEqual({ sent: 2 });
-    expect(sent[0].message.embeds[0].description).toBe('- **Bo** (Tank): Regears, chest "Tanks", not complete yet\n- **everyone** (DPS): ask an officer');
-    expect(sent[0].message.allowed_mentions).toEqual({ parse: [] });
-    expect((await api("channel-tell", "cy", { id: 1 })).body).toEqual({ sent: 1 });
-    expect(sent[1].message.embeds[0]).toMatchObject({ title: "Bo, your regear is ready", description: expect.stringContaining("Elder's Mace .1") });
-    expect(sent[1].message.components[0].components[0].url).toMatch(/regear=1&server=eu$/);
-    expect((await api("channel-tell", "cy", { id: 3 })).status).toBe(404);
-    deps.post = async () => "gone";
-    expect((await api("channel-tell", "cy", {})).status).toBe(410);
-    expect((await api("channel", "cy")).body.channel).toBeNull();
+    expect((await api("channel", "ann")).body.linked).toBe(true); // the leader made it with a code of the site
+    expect((await api("channel", "bo")).body.linked).toBe(false);
+    const { code } = (await api("channel-link", "bo", {})).body;
+    expect(await enter(code, "22")).toMatch(/know you now.*You are in: <#ch1>/);
+    expect(sees("22")).toBe(true);
+    expect((await api("channel", "bo")).body.linked).toBe(true);
+    expect(await enter(code, "33")).toMatch(/not valid any more/); // works once
+    // the same Discord account with another member's code: it is theirs from then on
+    await enter((await api("channel-link", "cy", {})).body.code, "22");
+    expect([(await api("channel", "bo")).body.linked, (await api("channel", "cy")).body.linked]).toEqual([false, true]);
+    expect((await api("channel-unlink", "cy", {})).body.linked).toBe(false);
+    const late = (await api("channel-link", "bo", {})).body.code;
+    time += 16 * 60_000;
+    expect(await enter(late, "22")).toMatch(/not valid any more/);
   });
-  it("lists at most 25 regears in one post", () => {
-    const rg = Array.from({ length: 30 }, (_, i) => ({ id: i, w: "Bo", r: "Tank", p: [] }));
-    expect(regearMessage({ name: "x", data: {} }, "eu", rg).embeds[0].description).toMatch(/And 5 more$/);
+  it("still lets everybody in with the guild's code while the links have no table", async () => {
+    await make();
+    store.findLink = async () => undefined;
+    expect((await api("channel", "bo")).body).not.toHaveProperty("linked");
   });
 });
