@@ -1,15 +1,26 @@
-import { useLocation } from "react-router-dom";
-import { currentTool } from "./toolTabs";
+import { Link, useLocation } from "react-router-dom";
+import guideLinks from "virtual:guide-links";
+import { currentTool, leavesDashboard } from "./toolTabs";
 import "./toolNav.css";
 
-/** The tool's name in its header, gold for a premium tool. */
+/** The guide's name in toolContent.json where it is not the page's own. */
+const GUIDE_OF: Record<string, string> = { prices: "price-checker" };
+
+/** The tool's name in its header, gold for a premium tool, and the way to its guide. */
 export function ToolTitle() {
   const { pathname } = useLocation();
   const tool = currentTool(pathname);
   if (!tool) return null;
+  const page = tool.to.slice(1);
+  const guide = (guideLinks as Record<string, { slug: string } | undefined>)[GUIDE_OF[page] ?? page];
   return (
     <span key={tool.to} className={`tool-title${tool.premium ? " is-premium" : ""}`}>
       <span className="tool-title-name">{tool.label}</span>
+      {guide ? (
+        <Link className="tool-title-guide" to={`/guides/${guide.slug}`} reloadDocument={leavesDashboard(pathname)} title={`How the ${tool.label} works`}>
+          Guide
+        </Link>
+      ) : null}
     </span>
   );
 }

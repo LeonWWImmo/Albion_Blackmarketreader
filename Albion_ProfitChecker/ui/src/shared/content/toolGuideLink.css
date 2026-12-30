@@ -1,137 +1,87 @@
-/* Quiet guide link at the foot of a tool page. Visible, but it must never compete with
-   the tool above it. */
-
-.tool-guide-link-bar {
-  width: 100%;
-  padding: 18px 16px 32px;
+/* The foot of a tool page: its guide and our Discord, two quiet columns under one line. */
+.tool-foot {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 0 40px;
   box-sizing: border-box;
+  margin: 40px 24px 0;
+  padding: 20px 0 30px;
+  border-top: 3px solid var(--t-ink);
+  color: var(--t-ink);
+  font-family: var(--t-font);
 }
-
-/* The tool pages are full-bleed, so the bar follows the page gutter rather than sitting in
-   a narrower centred column — otherwise it lines up with nothing above it. */
-.tool-guide-link-wrap {
-  width: 100%;
-}
-
-.tool-guide-link {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
+.tool-foot-link {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  color: inherit;
   text-decoration: none;
-  transition: border-color 0.18s ease, background 0.18s ease;
-  border-top: 1px solid var(--t-line);
 }
-
-.tool-guide-link:hover {
-  border-color: var(--t-ink);
-  background: none;
-}
-
-.tool-guide-link-tag {
-  flex: 0 0 auto;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
-  border: 1px solid var(--t-line);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--t-ink);
-}
-
-.tool-guide-link-text {
-  flex: 1 1 auto;
-  min-width: 0;
+.tool-foot-link small {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.tool-guide-link-text strong {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--t-ink);
-}
-
-/* Clamped rather than hidden: the text stays in the DOM and readable, but the bar can
-   never grow into a block that competes with the tool above it. */
-.tool-guide-link-sub {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--t-soft);
-}
-
-.tool-guide-link-arrow {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  color: var(--t-ink);
-  transition: transform 0.18s ease;
-}
-
-.tool-guide-link:hover .tool-guide-link-arrow {
-  transform: translateX(3px);
-}
-
-.tool-guide-dismiss {
-  display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin: 8px 0 0 4px;
+  height: 18px;
+  color: var(--t-soft);
   font-size: 13px;
-  color: var(--t-soft);
-  cursor: pointer;
-  user-select: none;
+  font-weight: 600;
 }
-
-.tool-guide-dismiss input {
-  width: 14px;
+.tool-foot .discord-icon {
+  width: 17px;
   height: 14px;
-  margin: 0;
-  accent-color: var(--t-ink);
+  fill: #5865f2;
+}
+.tool-foot-link strong {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.tool-foot-link > span {
+  max-width: 68ch;
+  color: var(--t-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.tool-foot-arrow {
+  width: 17px;
+  height: 17px;
+  margin-left: 7px;
+  vertical-align: -2px;
+  transition: transform 0.18s ease;
+}
+.tool-foot-link:hover .tool-foot-arrow {
+  transform: translateX(4px);
+}
+.tool-foot-link:focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: 5px;
+}
+.tool-foot-hide {
+  position: absolute;
+  top: 18px;
+  right: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--t-soft);
+  font: 500 13px/1.3 var(--t-font);
   cursor: pointer;
 }
-
-.tool-guide-dismiss:hover {
-  color: var(--t-soft);
+.tool-foot-hide:hover {
+  color: var(--t-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-
-@media (max-width: 640px) {
-  .tool-guide-link-bar {
-    padding: 14px 12px 26px;
+@media (max-width: 768px) {
+  .tool-foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin: 28px 12px 0;
+    padding: 16px 0 84px; /* the filter button floats over the corner */
   }
-
-  .tool-guide-link {
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-  }
-
-  .tool-guide-link-text strong {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    font-size: 13.5px;
-  }
-
-  .tool-guide-link-sub {
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
-    font-size: 13px;
-  }
-
-  .tool-guide-link-arrow {
-    margin-top: 2px;
+  .tool-foot-link strong {
+    font-size: 17px;
   }
 }

@@ -28,7 +28,7 @@
     background: none;
     --gold-rgb: 224, 178, 82;
     /* logo, 16 rows and 5 group gaps fill the window's height, so a laptop needs no scrolling */
-    --row: clamp(28px, calc((100vh - 80px) / 20.6), 42px);
+    --row: clamp(28px, calc((100vh - 80px) / 21.6), 42px);
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 65; /* above the pages' sticky bars, below their dialogs */
@@ -75,7 +75,7 @@
     position: absolute;
     inset: 0 0 auto;
     z-index: -1;
-    height: 98px;
+    height: 72px;
     background: var(--t-ground);
     opacity: 0;
     transition: opacity 0.25s ease;
@@ -319,7 +319,7 @@
   }
   /* with a pointer but no room beside the page, there is nothing to keep open */
   @media (hover: hover) and (max-width: 1439px) {
-    .tool-rail-pin:not(.is-look) {
+    .tool-rail-pin:not(.is-look, .is-discord) {
       display: none;
     }
   }
@@ -456,7 +456,16 @@
   }
 }
 @media (min-width: 769px) {
-  .tool-rail-pin.is-look {
+  .tool-rail-pin:is(.is-look, .is-discord) {
     margin-bottom: 0;
+  }
+  .tool-rail-pin .discord-icon {
+    width: 20px;
+    height: 16px;
+    fill: currentColor;
+    stroke: none;
+  }
+  .tool-rail-pin.is-discord:hover {
+    color: #5865f2;
   }
 }

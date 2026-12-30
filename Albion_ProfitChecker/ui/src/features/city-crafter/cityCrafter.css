@@ -477,11 +477,3 @@ a.cc-row {
   background: color-mix(in srgb, var(--t-ink) 12%, transparent);
   color: var(--t-ink);
 }
-/* below the list, not on its numbers */
-body.city-crafter-body .rk-community-tile {
-  position: relative;
-  right: auto;
-  bottom: auto;
-  width: fit-content;
-  margin: 0 auto 40px;
-}

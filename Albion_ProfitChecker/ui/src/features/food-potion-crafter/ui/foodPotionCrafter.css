@@ -1052,11 +1052,6 @@ strong.fp-return-rate {
     text-align: center;
   }
 
-  /* The Discord tile and the filter button both want the bottom-right corner.
-     Discord is in the burger menu instead. */
-  body.food-potion-crafter-body .rk-community-tile {
-    display: none;
-  }
 }
 
 /* ---- calculator sheet (phone only; portalled to <body>, outside .fp-page) ---- */

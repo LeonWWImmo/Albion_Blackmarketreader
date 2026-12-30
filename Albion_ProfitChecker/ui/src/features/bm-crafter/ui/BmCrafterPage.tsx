@@ -17,7 +17,7 @@ import { useSeo } from "../../../shared/seo/useSeo";
 import { SeoHeading } from "../../../shared/seo/SeoHeading";
 import { CityPick } from "@shared/paper/CityPick";
 import { MoreFilters } from "@shared/ui/MoreFilters";
-import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, CommunityTile, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, ThemePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
+import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, ResponsiveFilters, useJournals, GuestSignInLink, exitGuestToLogin, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, ThemePicker, RegionPicker, needsRegionChoice, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, DailyBonusTag } from "../../../shared";
 import {
   buildArtefactId,
   buildMaterialId,
@@ -919,7 +919,6 @@ export function BmCrafterPage() {
           }}
         />
       ) : null}
-      <CommunityTile />
       <ToolGuideLink slug="bm-crafter" authService={authService} />
     </>
   );

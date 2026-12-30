@@ -1,16 +1,22 @@
 import { Link } from "react-router-dom";
 import type { AuthService } from "@shared/auth/authService";
+import { DiscordIcon } from "@shared/ui/DiscordIcon";
 import guideLinks from "virtual:guide-links";
 import type { ToolSlug } from "./toolContentData";
 import { useGuideDismissal } from "./useGuideDismissal";
 import "./toolGuideLink.css";
 
+const Arrow = () => (
+  <svg className="tool-foot-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 /**
- * Slim link bar at the foot of a tool page pointing at that tool's guide.
+ * The foot of a tool page: the way to its guide and to our Discord, as one line of the page.
  *
- * Deliberately quiet: the tool is the page, the guide is the reading. Visitors can hide it
- * per tool with the checkbox; the choice is saved to their account (or this device when
- * signed out). The guides stay reachable from the account panel and the site footer.
+ * Visitors can hide it per tool; the choice is saved to their account (or this device when signed
+ * out). Both stay reachable: the guide beside the tool's name, Discord in the side rail and the menu.
  */
 export function ToolGuideLink({ slug, authService }: { slug: ToolSlug; authService?: AuthService | null }) {
   const guide = guideLinks[slug];
@@ -19,24 +25,20 @@ export function ToolGuideLink({ slug, authService }: { slug: ToolSlug; authServi
   if (!guide || dismissed) return null;
 
   return (
-    <div className="tool-guide-link-bar">
-      <div className="tool-guide-link-wrap">
-        <Link className="tool-guide-link" to={`/guides/${guide.slug}`} reloadDocument={slug === "dashboard"}>
-          <span className="tool-guide-link-tag">Guide</span>
-          <span className="tool-guide-link-text">
-            <strong>{guide.h1}</strong>
-            <span className="tool-guide-link-sub">{guide.description}</span>
-          </span>
-          <svg className="tool-guide-link-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-
-        <label className="tool-guide-dismiss">
-          <input type="checkbox" checked={false} onChange={dismiss} />
-          <span>Don&rsquo;t show again</span>
-        </label>
-      </div>
-    </div>
+    <footer className="tool-foot">
+      <Link className="tool-foot-link" to={`/guides/${guide.slug}`} reloadDocument={slug === "dashboard"}>
+        <small>Guide</small>
+        <strong>{guide.h1}<Arrow /></strong>
+        <span>{guide.description}</span>
+      </Link>
+      <Link className="tool-foot-link is-discord" to="/community" reloadDocument={slug === "dashboard"}>
+        <small><DiscordIcon />Discord</small>
+        <strong>Ask, or tell us an idea<Arrow /></strong>
+        <span>Daily market news, price alerts and the people who build this.</span>
+      </Link>
+      <button type="button" className="tool-foot-hide" onClick={dismiss}>
+        Hide this line
+      </button>
+    </footer>
   );
 }

@@ -1,6 +1,7 @@
 /* The header of every tool page (body.with-rail, set by ToolRail.tsx): the tool's name, the search, then
    the prices' age, the region and the account. It has no edge of its own: it lies on the page, and only
-   once something scrolls under it (body.is-scrolled) the page fades out behind it.
+   once something scrolls under it (body.is-scrolled) it stands on the page's ground. A tool's sticky
+   table head starts right at its edge (72px, phones 60px), so nothing shows between the two.
    On one line from 769px; phones have the menu, name, region and account on one line, the age under the
    name and a tool's own search below, which goes away while scrolling. */
 
@@ -39,7 +40,7 @@ body.with-rail .bm-header {
 .with-rail .bm-header::before {
   content: "";
   position: absolute;
-  inset: 0 0 -26px;
+  inset: 0;
   z-index: -1;
   background: var(--t-ground);
   opacity: 0;
@@ -69,6 +70,20 @@ body.with-rail .bm-header {
   color: var(--t-ink);
   font: 600 21px/1.25 var(--t-font);
   letter-spacing: -0.022em;
+}
+
+.tool-title-guide {
+  align-self: center;
+  margin-left: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--t-line);
+  color: var(--t-soft);
+  font: 500 14px/1 var(--t-font);
+  text-decoration: none;
+}
+.tool-title-guide:hover {
+  border-color: currentColor;
+  color: var(--t-ink);
 }
 
 /* ---------- the search ---------- */
@@ -253,7 +268,6 @@ body.with-rail .bm-header {
     padding: 0 12px;
   }
   .with-rail .bm-header::before {
-    inset: 0 0 -16px;
     background: var(--t-ground);
   }
   .with-rail :is(.bm-header-row, .bm-header .bm-meta) {
@@ -280,6 +294,9 @@ body.with-rail .bm-header {
   }
   .with-rail .tool-title {
     display: flex;
+  }
+  .tool-title-guide {
+    display: none; /* the foot of the page has it */
   }
   .tool-title-name {
     font-size: 17px;

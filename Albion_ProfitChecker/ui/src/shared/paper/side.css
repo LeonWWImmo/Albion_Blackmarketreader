@@ -1,5 +1,5 @@
-/* A list beside the details of one of its lines: the page's two halves, and the details on the colour of
-   the city they belong to (data-city). On that ground the writing is dark in every theme. */
+/* A list beside the details of one of its lines: the page's two halves. The details lie on a calm wash of
+   the city they belong to (data-city), its full colour is only the edge: the numbers come first. */
 .pp {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(360px, 33vw, 560px);
@@ -11,43 +11,37 @@
   container-type: inline-size;
 }
 .pp-side {
-  --t-ink: #15110f;
-  --t-on: #f7f3ea;
-  --t-ground: var(--city-card, #cfc6b4);
-  --t-panel: rgba(255, 255, 255, 0.3);
-  --t-field: rgba(21, 17, 15, 0.09);
-  --t-line: rgba(21, 17, 15, 0.2);
-  --t-edge: rgba(21, 17, 15, 0.45);
-  --t-soft: rgba(21, 17, 15, 0.78);
-  --t-good: #093d22;
-  --t-bad: #7d120b;
-  --t-gold: #4e3300;
-  --tl: 0.36;
-  --tf: 0.45;
-  color-scheme: light;
+  --t-ground: oklch(0.285 calc(0.034 * var(--city-c, 0)) var(--city-h, 80));
+  --t-panel: oklch(0.345 calc(0.036 * var(--city-c, 0)) var(--city-h, 80));
+  --t-soft: color-mix(in srgb, var(--t-ink) 76%, var(--t-ground));
   position: sticky;
-  top: var(--pp-top, 130px);
+  top: 72px;
   box-sizing: border-box;
-  height: calc(100svh - var(--pp-top, 130px));
+  height: calc(100svh - 72px);
   margin: 0 -24px 0 0;
-  padding: 16px 24px 22px;
+  padding: 18px 24px 22px;
+  border-top: 6px solid var(--city-card, var(--t-ink));
   overflow: hidden auto;
   background: var(--t-ground);
   color: var(--t-ink);
   scrollbar-width: thin;
-  scrollbar-color: rgba(21, 17, 15, 0.35) transparent;
+  scrollbar-color: var(--t-edge) transparent;
   transition: background-color 0.15s;
+}
+:root[data-theme="light"] .pp-side {
+  --t-ground: oklch(0.915 calc(0.036 * var(--city-c, 0)) var(--city-h, 80));
+  --t-panel: rgba(255, 255, 255, 0.72);
+  --t-good: #0b5a33;
+}
+:root[data-theme="city"] .pp-side {
+  --t-ground: oklch(0.335 calc(0.062 * var(--city-c, 0)) var(--city-h, 80));
+  --t-panel: oklch(0.4 calc(0.066 * var(--city-c, 0)) var(--city-h, 80));
 }
 .pp-side.is-sheet {
   position: static;
   height: auto;
   margin: 0;
   padding: 14px 16px 24px;
-}
-/* Brecilien's mark is the colour of this ground */
-.pp-side i.city-mark {
-  background: var(--t-ink);
-  color: var(--t-on);
 }
 @media (max-width: 1180px) {
   .pp {

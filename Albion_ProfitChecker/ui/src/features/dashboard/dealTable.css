@@ -26,7 +26,7 @@
 }
 .dt-head {
   position: sticky;
-  top: var(--dt-top, 124px);
+  top: 72px;
   z-index: 3;
   height: 34px;
   background: var(--t-ground);
@@ -285,5 +285,10 @@
   }
   .dt-pct i {
     display: block;
+  }
+}
+@media (max-width: 768px) {
+  .dt-head {
+    top: 60px;
   }
 }

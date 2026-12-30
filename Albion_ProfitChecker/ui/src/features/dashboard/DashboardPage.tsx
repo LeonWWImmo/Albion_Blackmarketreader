@@ -16,7 +16,6 @@ import { hasChosenFaction, markFactionChosen, useFactionTheme } from "@shared/th
 import { useRailCity } from "@shared/theme/useRailCity";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
-import { CommunityTile } from "@shared/ui/CommunityTile";
 import { exitGuestToLogin } from "@shared/ui/GuestSignInLink";
 import { MobileNavBurger } from "@shared/ui/MobileNavBurger";
 import { RegionButton } from "@shared/ui/RegionButton";
@@ -472,7 +471,6 @@ export function DashboardPage() {
           onToast={showToast}
           empty={empty}
         />
-        <CommunityTile />
 
         {showStylePicker && !showRegionModal && !checking ? (
           <Suspense fallback={null}>

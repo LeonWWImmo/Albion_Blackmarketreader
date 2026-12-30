@@ -5,7 +5,6 @@ import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
 import type { ToolSlug } from "@shared/content/toolContentData";
 import {
-  CommunityTile,
   GuestSignInLink,
   RegionPicker,
   StylePicker, ThemePicker,
@@ -323,7 +322,6 @@ export function useToolAccount(
           }}
         />
       ) : null}
-      <CommunityTile />
       {guide ? <ToolGuideLink slug={guide} authService={authService} /> : null}
     </>
   );

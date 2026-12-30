@@ -1084,9 +1084,3 @@
   }
 }
 
-@media (max-width: 640px) {
-  /* no filter button here, but keep the corner as clear as on the other tools */
-  body.gold-tracker-body .rk-community-tile {
-    display: none;
-  }
-}

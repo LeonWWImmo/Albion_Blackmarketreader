@@ -1864,11 +1864,6 @@ body.panel-open::before {
     z-index: 2050;
   }
 
-  /* The Discord tile and the filter button both want the bottom-right corner.
-     Discord is in the burger menu instead. */
-  body.crafting-calculator-body .rk-community-tile {
-    display: none;
-  }
 }
 
 /* ---- tier detail sheet (phone only; portalled to <body>) ---- */

@@ -292,6 +292,9 @@
   justify-content: space-between;
   line-height: 1;
 }
+.ef-gain :is(strong, span) {
+  color: var(--t-good);
+}
 .ef-gain strong {
   font-size: clamp(42px, 3.9vw, 62px);
   font-weight: 700;

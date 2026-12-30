@@ -1946,11 +1946,6 @@ body.panel-open::before {
     padding: 12px 14px;
   }
 
-  /* The Discord tile and the filter button both want the bottom-right corner.
-     Discord is in the burger menu instead. */
-  body.bm-crafter .rk-community-tile {
-    display: none;
-  }
 }
 
 /* ---- detail sheet (phone only; portalled to <body>, so not under .bm-main) ---- */

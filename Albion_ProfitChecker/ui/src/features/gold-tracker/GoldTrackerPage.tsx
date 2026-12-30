@@ -10,7 +10,6 @@ import { useSeo } from "../../shared/seo/useSeo";
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
 import {
-  CommunityTile,
   GuestSignInLink,
   MobileNavBurger,
   RegionPicker,
@@ -706,7 +705,6 @@ export function GoldTrackerPage() {
           }}
         />
       ) : null}
-      <CommunityTile />
       <ToolGuideLink slug="gold-tracker" authService={authService} />
     </>
   );

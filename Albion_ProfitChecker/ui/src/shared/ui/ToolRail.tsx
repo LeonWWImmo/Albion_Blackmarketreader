@@ -5,6 +5,7 @@ import { currentTool, leavesDashboard, toolTabs } from "./toolTabs";
 import { TOOL_ICONS } from "./toolIcons";
 import { ThemeIcon, useNextTheme } from "@shared/theme/ThemePicker";
 import { hasOwnLook } from "@shared/theme/theme";
+import { DiscordIcon } from "./DiscordIcon";
 import "./toolRail.css";
 
 const PIN_KEY = "bmr-rail-open";
@@ -151,6 +152,10 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
           );
         })}
       </nav>
+      <Link className="tool-rail-pin is-discord" to="/community" reloadDocument={leavesDashboard(pathname)} title="Our Discord">
+        <span className="tool-rail-icon"><DiscordIcon /></span>
+        <span className="tool-rail-label">Discord</span>
+      </Link>
       {hasOwnLook(pathname) ? null : (
         <button type="button" className="tool-rail-pin is-look" aria-label={`Look: ${look.name}. Switch to ${look.next}`} title={`Switch to ${look.next}`} onClick={look.go}>
           <span className="tool-rail-icon"><ThemeIcon /></span>

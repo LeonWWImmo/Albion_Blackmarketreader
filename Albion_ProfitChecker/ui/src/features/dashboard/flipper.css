@@ -28,8 +28,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  height: calc(100svh - 72px);
-  min-height: 560px;
+  min-height: calc(100svh - 72px);
   padding: 4px 24px 16px;
 }
 .fl button,
@@ -737,48 +736,10 @@
   }
 }
 
-/* The Discord tile would lie on Caerleon: here it is a slim line of its own under the board, always
-   inside the first screen. Hidden with its cross, the board takes the room. */
-@media (min-width: 641px) {
-  .fl > .rk-community-tile {
-    position: relative;
-    inset: auto;
-    flex: none;
-    align-self: flex-end;
-    margin-top: 12px;
-    padding: 4px 14px 4px 5px;
-    border-color: var(--line);
-    border-radius: 7px;
-    background: var(--raise);
-    box-shadow: none;
-  }
-  .fl > .rk-community-tile:hover {
-    transform: none;
-    background: oklch(var(--tf) 0.170 274 / 20%);
-  }
-  .fl > .rk-community-tile .rk-community-icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-  }
-  .fl > .rk-community-tile .rk-community-icon svg {
-    width: 15px;
-    height: 15px;
-  }
-  .fl > .rk-community-tile strong {
-    font-size: 13px;
-    font-weight: 600;
-  }
-}
 
 /* ---------- phones: the cities one under the other, the page scrolls ---------- */
 @media (max-width: 640px) {
-  /* here the filter button stands in that corner; Discord is in the menu */
-  .fl > .rk-community-tile {
-    display: none;
-  }
   .fl {
-    height: auto;
     min-height: 0;
     padding: 4px 12px 0;
   }

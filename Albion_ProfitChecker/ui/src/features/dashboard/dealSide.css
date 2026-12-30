@@ -28,7 +28,6 @@
 }
 .ds-where img {
   height: 27px;
-  filter: brightness(0) opacity(0.85);
 }
 .ds-where b {
   margin-left: auto;
@@ -70,6 +69,9 @@
   gap: 12px;
   line-height: 1;
 }
+.ds-gain :is(strong, span) {
+  color: var(--t-good);
+}
 .ds-gain strong {
   font-size: clamp(44px, 4.1vw, 66px);
   font-weight: 700;
@@ -88,11 +90,12 @@
   border-top: 3px solid var(--t-ink);
 }
 .ds-facts dt {
+  color: var(--t-soft);
   font-size: 14px;
   white-space: nowrap;
 }
 .ds-facts dd {
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 700;
 }
 .ds-calc {
@@ -121,7 +124,7 @@
   border-radius: 0;
   background: none;
   color: inherit;
-  font: 700 21px/1 var(--t-font);
+  font: 700 24px/1 var(--t-font);
   font-variant-numeric: tabular-nums;
 }
 .ds .ds-price input:focus {
@@ -192,7 +195,7 @@
 }
 .ds-cities i {
   height: 9px;
-  background: linear-gradient(90deg, rgba(21, 17, 15, 0.42) var(--part), var(--t-field) 0);
+  background: linear-gradient(90deg, var(--t-edge) var(--part), var(--t-field) 0);
 }
 .ds-cities :is(.is-on, div) i {
   background: linear-gradient(90deg, var(--t-ink) var(--part), var(--t-field) 0);
@@ -206,6 +209,7 @@
   flex: none;
   height: 48px;
   border: 2.5px solid var(--t-ink);
+  border-radius: 8px;
   background: var(--t-ink);
   color: var(--t-on);
   font-size: 16px;
