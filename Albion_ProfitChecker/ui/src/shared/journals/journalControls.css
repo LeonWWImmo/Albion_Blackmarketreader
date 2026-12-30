@@ -124,13 +124,6 @@
   box-shadow: 0 18px 50px var(--t-shadow);
 }
 
-@media (prefers-color-scheme: light) {
-  .jrnl-modal {
-    background: var(--t-ink);
-    color: var(--t-on);
-  }
-}
-
 .jrnl-modal h3 {
   margin: 0 0 12px;
   font-size: 17px;

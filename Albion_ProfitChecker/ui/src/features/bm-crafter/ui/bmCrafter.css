@@ -1370,7 +1370,7 @@ tbody td {
   width: 340px;
   height: 100vh;
   background:
-    var(--t-panel);
+    var(--t-pop);
   border-left: 1px solid var(--t-line);
   box-shadow: -24px 0 60px var(--t-shadow);
   padding: 26px 24px;
@@ -1678,6 +1678,7 @@ body.panel-open::before {
 
 /* BM Crafter filters inside the mobile bottom-sheet: strip the sticky bar styling + stack. */
 .resp-filters-sheet-body .bm-filters {
+  align-items: stretch;
   position: static;
   top: auto;
   display: flex;
@@ -2108,6 +2109,9 @@ body.panel-open::before {
 }
 .bm-filters .return-rate {
   width: 200px;
+}
+.resp-filters-sheet-body .bm-filters .return-rate {
+  width: 100%;
 }
 .bm-filters .bonus-toggle {
   white-space: nowrap;

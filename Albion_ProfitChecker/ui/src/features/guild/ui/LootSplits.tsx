@@ -1,3 +1,4 @@
+import { confirmed } from "@shared/ui/Confirm";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { shortPrice } from "../../price-checker/ui/format";
 import { groupTrips, netStacks, type LogEntry } from "../../loot-split/core/lootLog";
@@ -529,7 +530,7 @@ function SavedSplits({
     queue.current.set(id, run);
   };
   const remove = async (split: SavedSplit) => {
-    if (!window.confirm(`Remove the split "${split.name}"?`)) return;
+    if (!(await confirmed({ title: `Remove the split "${split.name}"?`, yes: "Remove" }))) return;
     setError("");
     try {
       await removeSplit(token, split.id);

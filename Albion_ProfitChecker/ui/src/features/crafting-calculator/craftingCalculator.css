@@ -190,7 +190,7 @@ body.crafting-calculator-body {
   border: 1px solid var(--cc-border-soft);
   border-radius: 8px;
   padding: 12px;
-  background: var(--t-panel);
+  background: var(--t-pop);
 }
 
 .cc-account.open {
@@ -1125,7 +1125,7 @@ body.crafting-calculator-body {
   width: 340px;
   height: 100vh;
   background:
-    var(--t-panel);
+    var(--t-pop);
   border-left: 1px solid var(--t-line);
   box-shadow: -24px 0 60px var(--t-shadow);
   padding: 26px 24px;
@@ -1544,8 +1544,19 @@ body.panel-open::before {
   body.crafting-calculator-body .tier-header-row td {
     position: static;
     height: auto;
-    padding: 12px 14px 8px;
-    font-size: 12px;
+    padding: 20px 14px 8px 18px;
+    border: 0;
+    background: none;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  body.crafting-calculator-body .tier-header-row label {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
   }
 
   body.crafting-calculator-body .spreadsheet-table tr.sub-row {
@@ -2270,4 +2281,10 @@ body.panel-open::before {
 /* a row brought into view stops below the table's two sticky heads */
 .spreadsheet-table tr[data-row] {
   scroll-margin: 76px 0 12px;
+}
+/* a small laptop: the table keeps its profit columns, the settings get narrower */
+@media (min-width: 1101px) and (max-width: 1500px) {
+  .detail-side {
+    width: 400px;
+  }
 }

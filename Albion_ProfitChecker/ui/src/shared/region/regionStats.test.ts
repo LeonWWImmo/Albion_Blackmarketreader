@@ -66,6 +66,16 @@ describe("region stats", () => {
     expect(lookOfWeek(sunday + 60_000)).toEqual({ look: "city", own: true });
   });
 
+  it("counts a look left to the browser as not picked, and nothing before the question", async () => {
+    localStorage.clear();
+    vi.resetModules(); // a browser that never picked one
+    const theme = await import("@shared/theme/theme");
+    const { lookOfWeek } = await import("./regionStats");
+    expect(lookOfWeek(Date.parse("2027-02-01T12:00:00Z"))).toBeNull();
+    theme.keepLook();
+    expect(lookOfWeek(Date.parse("2027-02-01T12:00:00Z"))).toMatchObject({ own: false });
+  });
+
   it("never throws when storage is blocked", () => {
     expect(() =>
       countVisit({

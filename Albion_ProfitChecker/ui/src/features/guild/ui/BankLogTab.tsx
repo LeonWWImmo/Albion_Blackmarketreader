@@ -1,3 +1,4 @@
+import { confirmed } from "@shared/ui/Confirm";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { shortPrice } from "../../price-checker/ui/format";
@@ -134,8 +135,8 @@ function BankLogBody({ data, token, saved }: { data: GuildPageData; token: strin
     setText("");
     void save(next, `${merged.added.length} new rows added${merged.added.length < extra.length ? `, ${extra.length - merged.added.length} were already here` : ""}.`);
   };
-  const clear = () => {
-    if (!window.confirm("Remove the whole chest log of this guild from your account? Saved loot splits stay.")) return;
+  const clear = async () => {
+    if (!(await confirmed({ title: "Remove the whole chest log?", text: "It goes from your account for this guild. Saved loot splits stay.", yes: "Remove" }))) return;
     setEntries([]);
     void save([], "The chest log is removed.");
   };

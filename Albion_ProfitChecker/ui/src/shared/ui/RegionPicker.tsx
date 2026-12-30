@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./regionPicker.css";
+import "./dialogs.css";
 import { REGIONS, type RegionId } from "../region/regions";
 import { countRegionPick } from "../region/regionStats";
 

@@ -1,7 +1,6 @@
 export * from "./Button";
 export * from "./Card";
 export * from "./Input";
-export * from "./Modal";
 export * from "./ResponsiveFilters";
 export * from "./MobileNavBurger";
 export * from "./NumberStepper";

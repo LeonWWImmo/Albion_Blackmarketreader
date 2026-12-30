@@ -153,8 +153,10 @@ async function accountFlows(page, slug) {
       if (!/2\/3/.test(row)) problems.push(`bank: paid ticks lost (${row})`);
       await page.locator(".gd-splits .gd-row-button").first().click();
       await page.getByRole("button", { name: "Remove split" }).first().click();
+      await page.locator(".ask .is-yes").click();
       await settled(page);
       await page.getByRole("button", { name: "Remove all" }).click();
+      await page.locator(".ask .is-yes").click();
       await settled(page);
     }
 

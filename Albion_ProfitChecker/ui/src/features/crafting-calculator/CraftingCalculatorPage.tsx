@@ -149,7 +149,7 @@ const FOCUS_PRODUCTION_BONUS = 59;
 const TABLE_SECTIONS: TableSection[] = [
   {
     key: "t4",
-    label: "TIER 4 ADEPT_CLASS",
+    label: "Tier 4 Adept",
     fogClass: "fog-t4",
     stripClass: "bg-t4-blue",
     rows: [
@@ -162,7 +162,7 @@ const TABLE_SECTIONS: TableSection[] = [
   },
   {
     key: "t5",
-    label: "TIER 5 EXPERT_CLASS",
+    label: "Tier 5 Expert",
     fogClass: "fog-t5",
     stripClass: "bg-t5-red",
     rows: [
@@ -175,7 +175,7 @@ const TABLE_SECTIONS: TableSection[] = [
   },
   {
     key: "t6",
-    label: "TIER 6 MASTER_CLASS",
+    label: "Tier 6 Master",
     fogClass: "fog-t6",
     stripClass: "bg-t6-orange",
     rows: [
@@ -188,7 +188,7 @@ const TABLE_SECTIONS: TableSection[] = [
   },
   {
     key: "t7",
-    label: "TIER 7 GRANDMASTER_CLASS",
+    label: "Tier 7 Grandmaster",
     fogClass: "fog-t7",
     stripClass: "bg-t7-yellow",
     rows: [
@@ -201,7 +201,7 @@ const TABLE_SECTIONS: TableSection[] = [
   },
   {
     key: "t8",
-    label: "TIER 8 ELDER_CLASS",
+    label: "Tier 8 Elder",
     fogClass: "fog-t8",
     stripClass: "bg-t8-silver",
     rows: [
@@ -1712,7 +1712,7 @@ export function CraftingCalculatorPage() {
                         <td className={`mono-num cc-cell-profit ${typeof rowProfit === "number" ? (rowProfit >= 0 ? "value-positive" : "value-negative") : ""}`}>
                           {typeof rowProfit === "number" ? formatCompact(rowProfit) : "-"}
                         </td>
-                        <td className={`mono-num cc-cell-gain ${typeof rowGain === "number" ? (rowGain >= 0 ? "value-positive" : "value-negative") : ""}`}>
+                        <td data-empty={typeof rowGain === "number" ? undefined : ""} className={`mono-num cc-cell-gain ${typeof rowGain === "number" ? (rowGain >= 0 ? "value-positive" : "value-negative") : ""}`}>
                           {typeof rowGain === "number" ? `${rowGain.toFixed(1)}%` : "-"}
                         </td>
                         <td

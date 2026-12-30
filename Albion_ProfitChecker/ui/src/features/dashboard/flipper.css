@@ -327,7 +327,7 @@
   left: 0;
   padding: 6px 10px;
   border-radius: 8px;
-  background: var(--t-panel);
+  background: var(--t-pop);
   color: var(--t-soft);
   font-size: 13px;
   white-space: nowrap;
@@ -671,7 +671,7 @@
     padding: 10px 14px;
     border: 1px solid var(--t-edge);
     border-radius: 7px;
-    background: var(--t-panel);
+    background: var(--t-pop);
     box-shadow: none;
     white-space: nowrap;
   }
@@ -747,8 +747,23 @@
     justify-content: space-between;
     padding-bottom: 12px;
   }
+  /* beside "Live prices" instead of a line of its own */
+  .fl-bar {
+    position: relative;
+  }
+  .fl-bar .fl-average:not(:has(.is-on)) {
+    position: absolute;
+    z-index: 2;
+    top: 2px;
+    right: 8px;
+  }
   .fl-bar .fl-average-btn {
     padding: 0 4px;
+    background: none;
+    font-size: 13px;
+  }
+  .fl-bar .fl-average-btn em {
+    display: none;
   }
   .fl-bar .fl-average-btn svg {
     display: none;

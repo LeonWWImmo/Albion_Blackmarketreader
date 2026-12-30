@@ -654,3 +654,13 @@ h2 + .gu-list {
 .gu [id] {
   scroll-margin-top: 92px;
 }
+/* the bar of a guide on a phone: the button says enough, the word beside it would be cut off */
+@media (max-width: 520px) {
+  .bm-header:has(.gu-open) .tool-title {
+    visibility: hidden;
+  }
+  .bm-header .gu-open {
+    padding: 0 13px;
+    font-size: 14.5px;
+  }
+}

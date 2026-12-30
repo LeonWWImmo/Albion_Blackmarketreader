@@ -265,13 +265,13 @@
   }
   .dt-sold {
     grid-area: 2 / 5;
-    padding-left: 10px;
+    padding-left: 8px;
     overflow: hidden;
     color: var(--t-soft);
     text-align: left;
   }
   .dt-sold::after {
-    content: " a day";
+    content: "/day";
   }
   .dt-pct {
     grid-area: 2 / 6;
@@ -297,5 +297,22 @@
 @media (max-width: 768px) {
   .dt-head {
     top: 60px;
+  }
+}
+@media (max-width: 400px) {
+  .fl .dt .dt-row {
+    grid-template-columns: 43px auto auto auto minmax(0, 1fr) auto;
+  }
+  .dt-row :is(.dt-buy, .dt-sell, .dt-sold, .dt-pct) {
+    font-size: 13px;
+  }
+  .dt-sell::before {
+    padding: 0 3px;
+  }
+  .dt-sold {
+    padding-left: 6px;
+  }
+  .dt-pct {
+    padding-left: 5px;
   }
 }

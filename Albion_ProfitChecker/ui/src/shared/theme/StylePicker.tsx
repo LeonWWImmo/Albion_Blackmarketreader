@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { knowsOldLook } from "./useFactionTheme";
 import { ThemePicker } from "./ThemePicker";
 import "./stylePicker.css";
+import "../ui/dialogs.css";
 
 /**
  * The first visit's question: which look (theme.ts). What is on screen before a pick is what the browser is set to;

@@ -2308,7 +2308,6 @@ h2.gd-guild-name {
 
 .gd-split-range .gd-filter {
   min-width: 0;
-  color-scheme: dark;
 }
 
 .gd-split-add .gd-filter {
@@ -2438,7 +2437,7 @@ h2.gd-guild-name {
   min-width: 18px;
   padding: 1px 4px;
   border-radius: 999px;
-  background: var(--t-panel);
+  background: var(--t-pop);
   border: 1px solid var(--gd-line);
   color: var(--gd-text);
   font-size: 12px;

@@ -1,5 +1,5 @@
 // The site's look: light, dark, or the colours of one city (paper.css). Kept in this browser; until somebody picks one, as
-// the browser has it ("auto" = asked, and left at that). The city is picked once and stays: no tool changes it. It stands on <html data-theme> while a tool is open; Islands and the pages around the tools have their own look.
+// the browser has it ("auto" = asked, and left at that). The city is picked once and stays: no tool changes it. It stands on <html data-theme> while a tool is open; Islands has its own look.
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { FACTIONS, factionFromAvatar } from "./factions";
 import "./paper.css";

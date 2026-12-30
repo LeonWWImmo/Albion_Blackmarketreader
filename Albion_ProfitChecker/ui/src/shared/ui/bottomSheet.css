@@ -34,7 +34,6 @@ html body.bsheet-scroll-lock {
   max-height: 86dvh;
   background: var(--t-pop);
   color: var(--t-ink);
-  border-top: 1px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 45%, transparent);
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
   box-shadow: 0 -16px 44px var(--t-shadow);
@@ -77,13 +76,13 @@ html body.bsheet-scroll-lock {
   right: 10px;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   padding: 0;
-  border: 1px solid var(--t-line);
+  border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
-  color: var(--t-soft);
+  background: var(--t-field);
+  color: var(--t-ink);
   cursor: pointer;
 }
 
@@ -144,27 +143,23 @@ html body.bsheet-scroll-lock {
   align-items: center;
   gap: 14px;
   margin: 0 0 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--t-line);
-  border-radius: 8px;
-  background: var(--t-ink);
+  padding: 0 50px 4px 0;
 }
 
 .bsheet-hero-icon {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 72px;
+  height: 72px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 30%, transparent);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
+  border-radius: 12px;
+  background: var(--t-field);
 }
 
 .bsheet-hero-icon img {
-  width: 46px;
-  height: 46px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
 }
 
@@ -177,28 +172,29 @@ html body.bsheet-scroll-lock {
 }
 
 .bsheet-hero-text strong {
-  font-size: 18px;
-  line-height: 1.2;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   overflow-wrap: anywhere;
 }
 
 .bsheet-chip {
-  padding: 2px 9px;
-  border: 1px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 45%, transparent);
-  border-radius: 999px;
-  color: color-mix(in srgb, var(--tool-accent, var(--t-gold)) 85%, var(--t-ink));
-  font-size: 12px;
-  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--t-field);
+  color: var(--t-ink);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .bsheet-warning {
   margin: 0 0 12px;
   padding: 10px 12px;
-  border: 1px solid var(--t-edge);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
-  color: var(--t-gold);
-  font-size: 13px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--t-gold) 17%, transparent);
+  color: var(--t-ink);
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.45;
 }
@@ -215,32 +211,33 @@ html body.bsheet-scroll-lock {
   gap: 4px;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid var(--t-line);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--t-ink) 2.8%, transparent);
+  border-radius: 10px;
+  background: var(--t-field);
 }
 
 .bsheet-tile span {
   color: var(--t-soft);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .bsheet-tile strong {
   color: var(--t-ink);
-  font-size: 15px;
+  font-size: 19px;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .bsheet-tile.is-key {
-  border-color: color-mix(in srgb, var(--tool-accent, var(--t-ink)) 28%, transparent);
-  background: color-mix(in srgb, var(--tool-accent, var(--t-ink)) 8%, transparent);
+  padding: 4px 0 8px;
+  background: none;
 }
 
 .bsheet-tile.is-key strong {
-  font-size: 22px;
-  line-height: 1.15;
+  font-size: 34px;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
 }
 
 .bsheet-tile strong.is-gain {
@@ -253,7 +250,8 @@ html body.bsheet-scroll-lock {
 
 .bsheet-section-title {
   margin: 18px 2px 8px;
-  color: var(--t-soft);
-  font-size: 12px;
+  color: var(--t-ink);
+  font-size: 18px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }

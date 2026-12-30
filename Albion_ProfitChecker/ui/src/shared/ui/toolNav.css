@@ -247,7 +247,7 @@ body.with-rail .bm-header {
 }
 
 /* the picture of an account without one is black ink */
-:root:is([data-theme="dark"], [data-theme="city"]) :is(.with-rail, .sb) img[src$="/accountsymbol.png"] {
+:root:is([data-theme="dark"], [data-theme="city"]) :is(.with-rail, .sb) img[src*="/accountsymbol."] {
   filter: invert(1);
 }
 
@@ -369,5 +369,54 @@ body.with-rail .bm-header {
   from {
     opacity: 0;
     transform: translateX(-6px);
+  }
+}
+
+/* small things a thumb still has to hit: the room around them counts, too */
+@media (pointer: coarse) {
+  .itip-btn,
+  .cf-refresh,
+  .ls-link,
+  .account-panel :is(.account-help a, .prem-more) {
+    position: relative;
+  }
+  .itip-btn::after,
+  .cf-refresh::after,
+  .ls-link::after,
+  .account-panel :is(.account-help a, .prem-more)::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+  }
+  .account-panel .account-help a {
+    padding: 8px 0;
+  }
+  .account-panel .account-help a::after {
+    inset: -3px 0;
+  }
+}
+.account-panel .close-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: flex-start;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--t-field);
+  color: var(--t-ink);
+  font: 500 16px/1 var(--t-font);
+}
+@media (max-width: 420px) {
+  /* the capitals of the premium names run wide */
+  .tool-title.is-premium .tool-title-name {
+    font-size: 15.5px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 375px) {
+  .tool-title.is-premium .tool-title-name {
+    font-size: 13.5px;
   }
 }

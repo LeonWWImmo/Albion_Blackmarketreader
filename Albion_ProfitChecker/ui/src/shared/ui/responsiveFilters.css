@@ -54,9 +54,8 @@
   flex-direction: column;
   background: var(--t-pop);
   color: var(--t-ink);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
-  border-top: 1px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 40%, transparent);
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
   box-shadow: 0 -12px 40px var(--t-shadow);
   animation: resp-sheet-up 0.18s ease-out;
 }
@@ -70,24 +69,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
-  font-weight: 600;
-  font-size: 15px;
-  border-bottom: 1px solid var(--t-line);
+  padding: 16px 16px 10px;
+  font: 700 24px/1.1 var(--t-font);
+  letter-spacing: -0.03em;
   position: sticky;
   top: 0;
   background: inherit;
 }
 
 .resp-filters-sheet-close {
-  background: transparent;
-  border: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--t-field);
   color: inherit;
-  font-size: 26px;
-  line-height: 1;
+  font: 400 25px/1 var(--t-font);
   cursor: pointer;
-  opacity: 0.9;
-  padding: 0 4px;
 }
 
 .resp-filters-sheet-close:active {
@@ -102,4 +103,30 @@
 /* Inside the sheet the filter blocks stack full-width for touch. */
 .resp-filters-sheet-body > * {
   width: 100%;
+}
+
+/* a thumb has to hit them */
+:root[data-theme] .resp-filters-sheet-body .chip {
+  min-width: 48px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+:root[data-theme] .resp-filters-sheet-body :is(.lv-switch, .lv-seg, .chip-row, .chip-toggle) {
+  width: 100%;
+}
+:root[data-theme] .resp-filters-sheet-body .lv-seg button {
+  flex: 1;
+  justify-content: center;
+  height: 42px;
+  font-size: 15.5px;
+}
+:root[data-theme] .resp-filters-sheet-body :is(select, input:not([type="checkbox"], [type="range"])) {
+  min-height: 44px;
+  font-size: 16px;
+}
+.resp-filters-sheet-body input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
 }

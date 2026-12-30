@@ -292,8 +292,9 @@ body.food-potion-crafter-body {
     gap: 6px;
   }
   .fp-category-tab {
-    font-size: 12px;
-    padding: 8px 6px;
+    font-size: 14.5px;
+    padding: 0 4px;
+    height: 42px;
     min-width: 0;
   }
   .fp-category-tab .material-symbols-outlined {
@@ -305,6 +306,8 @@ body.food-potion-crafter-body {
     gap: 8px;
   }
   .fp-specs-trigger {
+    height: 44px;
+    font-size: 14.5px;
     width: 100%;
     justify-content: center;
   }
@@ -318,12 +321,12 @@ body.food-potion-crafter-body {
     overflow: visible;
   }
   .resp-filters-sheet-body .fp-filter-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     padding: 0;
-    gap: 14px;
+    gap: 14px 12px;
   }
-  .resp-filters-sheet-body .fp-field-wide {
-    grid-column: auto;
+  .resp-filters-sheet-body :is(.fp-field-wide, .lv-switch) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -986,6 +989,7 @@ strong.fp-return-rate {
 
   body.food-potion-crafter-body .fp-cell-pct {
     grid-area: pct;
+    padding-left: 12px;
   }
 
   body.food-potion-crafter-body .fp-cell-sold {
@@ -1005,6 +1009,9 @@ strong.fp-return-rate {
   }
 
   /* no profit % to separate from: drop the dot */
+  body.food-potion-crafter-body .fp-main tr.high-density-row > .fp-cell-pct:has(+ .fp-cell-sold[data-empty]) {
+    grid-column: pct-start / -1;
+  }
   body.food-potion-crafter-body .fp-cell-pct[data-empty] ~ .fp-cell-sold::before,
   body.food-potion-crafter-body .fp-cell-pct[data-empty] ~ .fp-cell-spf::before {
     content: none;

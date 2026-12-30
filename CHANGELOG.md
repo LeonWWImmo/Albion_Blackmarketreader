@@ -26,7 +26,10 @@ Keep them short and player-friendly (not technical), and without emoji.
 - Blackmarket Flipper, more to filter: pick several tiers at once, set how many of an item have to sell a day, and sort by it. Everything sits on one line now: the Filters button explains each filter in plain words, counts what is set and shows how many deals are left. The average profit moved next to it, and a click on a deal leads to its price or to crafting it yourself.
 - Premium, live prices in the Blackmarket Flipper: switch from the daily deals to the deals as they stand now, fresh every 30 minutes. Every price is marked live or daily and says when it was last seen.
 - City Flipper and Enchant Flipper always have something to show, on every server: live prices where there are any, the daily data for the rest, each price marked. Switch to only live or only daily whenever you like. The free previews of all premium tools use both too.
-- With the city colours on, the bar on the left and the whole page wear your city: the one you picked in the tool, else the crest of your account.
+- Your city as a look: pick one of the cities and its colour lies softly behind every page. It stays the one you picked, whatever you click in a tool. Without a choice the site is light or dark, as your browser is.
+- A new homepage: Albion by day or by night, with the best deal of every city today riding to the Black Market, and every tool at a glance.
+- Sign-in, account, premium and legal pages wear the new look, and so do all dialogs and messages.
+- Phones: every tool got a round of its own. Filters are big enough to tap, dialogs come up from the bottom, and no number is cut off any more.
 - New prices show up by themselves: come back to a page you left open and it has the newest ones, and one reload is always enough. What did not change is not loaded again.
 - New navigation: every tool now sits in a bar on the left. Move over it to see the names, or keep it open on a big screen. The top of the page is one clean line again.
 - Search sits at the top of every tool now, press / to jump into it. In tools without a list of their own it finds the price of any item.

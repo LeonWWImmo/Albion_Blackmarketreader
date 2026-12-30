@@ -129,8 +129,28 @@
 }
 /* red on a city's ground turns brown when mixed thin */
 :root[data-theme="city"] .cm .cm-cell.is-loss {
-  background: color-mix(in oklab, oklch(0.52 0.16 25) calc(28% + var(--heat)), var(--t-ground));
+  background: color-mix(in oklab, oklch(0.52 0.16 25) calc(14% + var(--heat) * 0.85), var(--t-ground));
 }
 :root[data-theme="city"] .cm .cm-cell.is-gain {
   background: color-mix(in oklab, var(--t-good) calc(12% + var(--heat) * 0.8), var(--t-ground));
+}
+@media (max-width: 640px), (min-width: 1101px) and (max-width: 1500px) {
+  /* in the sheet and beside the table of a small laptop the map takes the whole width, else its numbers run into each other */
+  .cm:not(.is-bare) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cm:not(.is-bare) .cm-item {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    align-content: center;
+    column-gap: 16px;
+  }
+  .cm:not(.is-bare) .cm-item > button {
+    grid-row: 1 / 9;
+    height: 124px;
+  }
+  .cm:not(.is-bare) .cm-item .cut {
+    width: 98px;
+    height: 94px;
+  }
 }

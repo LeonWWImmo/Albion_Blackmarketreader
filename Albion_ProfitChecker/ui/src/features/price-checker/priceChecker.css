@@ -48,6 +48,7 @@ body.price-checker-body {
 
 .pc-hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   text-align: center;
   padding: 7vh 0 2vh;

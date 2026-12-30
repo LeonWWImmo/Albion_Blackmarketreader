@@ -1216,6 +1216,10 @@
   }
 
   body.refining-calculator-body .rc-cell-variant .item-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 7px;
     font-size: 14px;
     line-height: 1.3;
   }
@@ -1223,9 +1227,7 @@
   body.refining-calculator-body .rc-cell-variant .item-meta {
     margin-top: 3px;
     font-size: 12px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.35;
   }
 
   body.refining-calculator-body .rc-cell-variant .rc-suspect-chip {
@@ -1262,6 +1264,7 @@
 
   body.refining-calculator-body .rc-cell-pct {
     grid-area: pct;
+    padding-left: 12px;
   }
 
   body.refining-calculator-body .rc-cell-pf {
@@ -1403,5 +1406,28 @@
 @media (min-width: 641px) {
   .rc-page .rc-tab-nav {
     display: none;
+  }
+}
+@media (max-width: 640px) {
+  body.refining-calculator-body .rc-cell-variant .item-name > * {
+    margin-left: 0;
+  }
+  .rc-sheet-ingredients li,
+  .rc-sheet-list {
+    border: 0;
+    border-radius: 10px;
+    background: var(--t-field);
+  }
+  .rc-sheet :is(.rc-sheet-text, .rc-sheet-ingredients li, .rc-sheet-list dt, .rc-sheet-list dd) {
+    font-size: 15.5px;
+  }
+  .rc-sheet .rc-show-path-btn {
+    min-height: 50px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--t-ink);
+    color: var(--t-on);
+    font: 650 16.5px/1 var(--t-font);
+    letter-spacing: -0.01em;
   }
 }

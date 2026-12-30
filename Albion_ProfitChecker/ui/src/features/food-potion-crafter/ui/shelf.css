@@ -99,6 +99,7 @@
   color: #fffaf0;
 }
 .sh-tag strong {
+  white-space: nowrap;
   color: #0f6337;
   font-size: 21px;
   font-weight: 700;
@@ -143,10 +144,15 @@
     left: 12px;
   }
   .sh ul {
-    grid-template-columns: repeat(8, 124px);
+    grid-template-columns: repeat(8, 156px);
+    scroll-padding-inline: 12px;
+    scroll-snap-type: x proximity;
     padding: 0 12px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  .sh li {
+    scroll-snap-align: start;
   }
   .sh li:nth-child(n + 7) {
     display: block;

@@ -4,7 +4,7 @@
 // browsers (our own tests) and every other host (local, previews) are not counted.
 // Once a week the same request also says which look (light, dark, city) this browser uses.
 import { isAutomated } from "../errorReporter";
-import { currentTheme, hasPickedTheme } from "../theme/theme";
+import { currentTheme, hasPickedTheme, wasAskedForLook } from "../theme/theme";
 import { parseRegion, type RegionId } from "./regions";
 
 const ENDPOINT = "/api/stats";
@@ -34,7 +34,7 @@ const LOOK_KEY = "bmr-look-week";
 /** The look this browser's player picked, once in every week (from Monday, UTC); else nothing. */
 export function lookOfWeek(now = Date.now()): { look: string; own: boolean } | null {
   // not asked yet: the answer counts, not the system's look
-  if (!hasPickedTheme()) return null;
+  if (!wasAskedForLook()) return null;
   // 1970-01-05 was a Monday
   const week = String(Math.floor((now / 864e5 - 4) / 7));
   try {
