@@ -4,6 +4,7 @@
 //   request  { method, query, body, token, client }
 //   deps     { store (islandsStore.js | islandsMemoryStore.js), userFromToken, now,
 //              valueOf(region, plan) -> silver | null (storedValue.js), trophiesOf(userId, region) (trophies.js),
+//              looksOf?(userIds, region) -> Map(userId -> avatar and ring) (trophiesStore.js),
 //              itemList(), closeChannel?(guildId) (guildChannel.js), limiter?, writeLimiter? }
 import { randomBytes } from "node:crypto";
 import { CITY_NAMES } from "./islandData.js";
@@ -41,11 +42,17 @@ const name = (value, max = NAME_MAX) => (typeof value === "string" ? value.repla
 const newCode = () => randomBytes(9).toString("base64url");
 const isLead = (role) => role === "leader" || role === "officer";
 
+/** The avatars are only there to look at: without them the rest still answers. */
+const looksOf = (deps, userIds, region) => Promise.resolve(deps.looksOf?.(userIds, region)).then((looks) => looks ?? new Map(), () => new Map());
+/** An answer's part with somebody's avatar, when it is known. */
+const lookPart = (looks, userId) => (looks.has(userId) ? { look: looks.get(userId) } : {});
+
 /** The guild island as one member sees it. */
-function guildAnswer(found, userId) {
+async function guildAnswer(found, userId, deps) {
   if (!found) return { info: null, doc: null, v: 0 };
   const { guild, members } = found;
   const { role } = members.find((m) => m.user_id === userId);
+  const looks = await looksOf(deps, members.map((m) => m.user_id), guild.region);
   const order = { leader: 0, officer: 1, member: 2 };
   return {
     info: {
@@ -53,7 +60,7 @@ function guildAnswer(found, userId) {
       name: guild.name,
       city: guild.city,
       role,
-      members: members.map((m) => ({ id: m.user_id, name: m.name, role: m.role })).sort((a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name)),
+      members: members.map((m) => ({ id: m.user_id, name: m.name, role: m.role, ...lookPart(looks, m.user_id) })).sort((a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name)),
       ...(isLead(role) && { code: guild.code })
     },
     doc: guild.data,
@@ -61,15 +68,20 @@ function guildAnswer(found, userId) {
   };
 }
 
+/** The island with the most on it, or null. */
+const fullest = (islands) => islands.reduce((a, b) => (a && a.farm.filter(Boolean).length >= b.farm.filter(Boolean).length ? a : b), null);
+
 const GET = {
   /** `have`: when the plan the browser holds was saved; that one is not sent again. */
-  async mine({ user, region, query, deps: { store } }) {
+  async mine({ user, region, query, deps }) {
+    const { store } = deps;
     const [row, found] = await Promise.all([store.getIsland(user.id, region, +query.have || 0), store.guildOf(user.id, region, { plan: true })]);
-    return { saved: row && { at: Date.parse(row.updated_at), ...(row.data && { data: row.data }) }, guild: guildAnswer(found, user.id) };
+    return { saved: row && { at: Date.parse(row.updated_at), ...(row.data && { data: row.data }) }, guild: await guildAnswer(found, user.id, deps) };
   },
 
   /** `days`: how far back to compare; `since` is the day that was found, `was` and `v0` the place and total then. */
-  async ranking({ user, region, query, deps: { store, now } }) {
+  async ranking({ user, region, query, deps }) {
+    const { store, now } = deps;
     const found = user ? await store.guildOf(user.id, region) : null;
     const mates = new Set(found?.members.map((m) => m.user_id));
     const guildOnly = query.scope === "guild";
@@ -83,8 +95,9 @@ const GET = {
     }
     const back = BACK_DAYS.has(+query.days) ? +query.days : 7;
     const today = now().getTime();
-    const [guilds, stood] = await Promise.all([
+    const [guilds, looks, stood] = await Promise.all([
       store.guildNames(listed.map((x) => x.row.user_id), region),
+      looksOf(deps, listed.map((x) => x.row.user_id), region),
       store.stoodAt(listed.map((x) => x.row.id), dayOf(today - back * DAY_MS), dayOf(today))
     ]);
     const then = new Map(stood?.rows.map((x) => [x.id, x]));
@@ -98,6 +111,7 @@ const GET = {
         n: row.name || "Unnamed player",
         g: guilds.get(row.user_id) ?? "",
         v: row.value,
+        ...lookPart(looks, row.user_id),
         ...(then.has(row.id) && { was: place(then.get(row.id)), v0: then.get(row.id).v }),
         open: row.look === "public" || (row.look === "guild" && mates.has(row.user_id)),
         me: row.user_id === user?.id
@@ -112,9 +126,11 @@ const GET = {
   },
 
   /** The most valuable islands everybody may visit: the isles around a player's own. The same for all, so the CDN keeps it. */
-  async near({ region, deps: { store } }) {
-    const rows = await store.ranking(region, RANKING_MAX);
-    return { rows: rows.filter((r) => r.look === "public" && r.name).slice(0, NEAR_MAX).map((r) => ({ id: r.id, n: r.name, v: r.value })) };
+  async near({ region, deps }) {
+    const { store } = deps;
+    const rows = (await store.ranking(region, RANKING_MAX)).filter((r) => r.look === "public" && r.name).slice(0, NEAR_MAX);
+    const [looks, plans] = await Promise.all([looksOf(deps, rows.map((r) => r.user_id), region), Promise.all(rows.map((r) => store.islandById(r.id)))]);
+    return { rows: rows.map((r, i) => ({ id: r.id, n: r.name, v: r.value, ...lookPart(looks, r.user_id), isl: fullest(publicPlan(plans[i]?.data)) })) };
   },
 
   /** The game's items by number, for what our Windows program finds in a chest. */
@@ -133,11 +149,13 @@ const GET = {
     }
     const islands = publicPlan(row.data);
     need(islands.length, 404, "Nothing is planned on this island yet.");
+    // the one drawn around the player's own island is the one they step on
+    islands.sort((a, b) => (b === fullest(islands)) - (a === fullest(islands)));
     return { n: row.name || "Unnamed player", islands, hall: await trophiesOf(row.user_id, row.region).catch(() => []) };
   },
 
-  async guild({ user, region, deps: { store } }) {
-    return guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id);
+  async guild({ user, region, deps }) {
+    return guildAnswer(await deps.store.guildOf(user.id, region, { plan: true }), user.id, deps);
   }
 };
 
@@ -163,7 +181,8 @@ const POST = {
     return { at: Date.parse(at) };
   },
 
-  async "guild-save"({ user, region, body, deps: { store } }) {
+  async "guild-save"({ user, region, body, deps }) {
+    const { store } = deps;
     const found = await store.guildOf(user.id, region);
     need(found, 404, "You are not on a guild island any more.");
     need(isLead(found.members.find((m) => m.user_id === user.id).role), 403, "Only leaders and officers can change this.");
@@ -171,7 +190,7 @@ const POST = {
     need(doc, 400, "No plan sent.");
     need(JSON.stringify(doc).length <= DOC_MAX_BYTES, 413, "The guild island is full. Remove old chests first.");
     const v = await store.saveGuildDoc(found.guild.id, body.v, doc);
-    if (v === null) throw new Refused(409, "Somebody else saved in between.", { now: guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id) });
+    if (v === null) throw new Refused(409, "Somebody else saved in between.", { now: await guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id, deps) });
     return { v };
   },
 
@@ -185,7 +204,7 @@ const POST = {
     need(!starts || !found, 409, "You are on a guild island already. Leave it first.");
     const me = found?.members.find((m) => m.user_id === user.id);
     await GUILD[body.action]({ ...ctx, store, guild: found?.guild, members: found?.members, me });
-    return guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id);
+    return guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id, deps);
   }
 };
 

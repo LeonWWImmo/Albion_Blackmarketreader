@@ -1,10 +1,11 @@
 // Prices of the server shown: today's cheapest sell order and best buy order per city, plus what the
 // merchants in game charge. Loaded by core/prices.js.
+import { needsSales, worthOf } from "../../../../api/_lib/worth.js";
 import { SEEDS, marketId, names, npcPrice } from "./data.js";
 import { nm } from "./format.js";
 import { S } from "./state.js";
 
-/** Item id -> [sell orders, buy orders], one price per city of `cities` (0 = none). */
+/** Item id -> [sell orders, buy orders, last sales?]: one price per city of `cities` (0 = none); sales [price, sold] only of what is rarely offered. */
 let table = {};
 let cities = [];
 const cache = new Map();
@@ -30,6 +31,9 @@ export function cityRows(id) {
 
 export const SETUP_FEE = 0.025;
 export const taxRate = () => (S.premium ? 0.04 : 0.08);
+/** Too few offers to trust: the last sales are needed too (core/items.js). */
+export const isRare = (id) => needsSales(table[id]?.[0] ?? []);
+
 /** What a sell order at this price leaves after tax and fee. */
 export const afterTax = (p) => p * (1 - taxRate() - SETUP_FEE);
 
@@ -63,6 +67,9 @@ export const buyPrice = (id) => buyP(id).p;
 /** What selling one brings after tax (p) and the price it sells for (g). */
 export function sellP(id) {
   const { low, best } = mk(id);
+  const sold = table[id]?.[2]?.[0];
+  // rare things: nobody sells one today, or for an odd price; the last sales say what it brings
+  if (sold && idWorth(id).src === "sales") return { p: afterTax(sold), g: sold, src: "sales", city: null };
   const order = low && { p: low.p * (1 - taxRate() - SETUP_FEE), g: low.p, src: "order", city: low.city };
   const instant = best && { p: best.p * (1 - taxRate()), g: best.p, src: "instant", city: best.city };
   return (S.sellMode === "order" ? order || instant : instant || order) || { p: null, src: null };
@@ -125,11 +132,18 @@ export function itemOf(key) {
   return { n, e: +e || 0, id: id && marketId(id, +e || 0), img: id || "T4_FURNITUREITEM_CHEST" };
 }
 
-/** Silver one item of a chest is worth: the player's own price, today's, or null. */
-export function itemPrice(key) {
-  if (S.px && S.px[key] != null) return +S.px[key];
-  const { id } = itemOf(key);
-  return id ? sellP(id).g ?? buyPrice(id) : null;
+/** What one piece of an item is worth and how we know: { p, src: "offer" | "sales" | "bid" | "npc" | "", sold }. */
+export function idWorth(id) {
+  const [sells, buys, sales] = table[id] || [[], []];
+  const found = worthOf(sells, buys, sales);
+  const npc = found.p ? null : npcPrice(id);
+  return npc != null ? { p: npc, src: "npc", sold: 0 } : { ...found, sold: sales?.[1] ?? 0 };
 }
-/** The same for an item id (the guild's chests). */
-export const idPrice = (id) => sellP(id).g ?? buyPrice(id) ?? 0;
+export const idPrice = (id) => idWorth(id).p;
+/** The same for an item of a chest; the player's own price comes first ("own"). */
+export function itemWorth(key) {
+  if (S.px?.[key] != null) return { p: +S.px[key], src: "own", sold: 0 };
+  const { id } = itemOf(key);
+  return id ? idWorth(id) : { p: 0, src: "", sold: 0 };
+}
+export const itemPrice = (key) => itemWorth(key).p || null;

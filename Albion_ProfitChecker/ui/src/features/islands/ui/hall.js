@@ -6,6 +6,7 @@ import { inGuild, is3dOn, ui } from "../core/state.js";
 import { EXAMPLES, SLOTS, TIERS, loadTrophies, setOf, tierOf, trophies, unlinkFighter, verifyFighter, watchTrophies, withOwn } from "../core/trophies.js";
 import { register } from "./actions.js";
 import { renderIns } from "./app.js";
+import { avatarHTML } from "./avatar.js";
 import { bindCurves, curveHTML, dayText, sinceHTML } from "./curve.js";
 import { $, inf, later, more, runNumbers, toast } from "./kit.js";
 import { REGION, onReader, readerSays } from "./live.js";
@@ -158,7 +159,7 @@ function fighterHTML() {
   const confirm = f.sure
     ? ""
     : `<span><button class="tl8" data-click="closeHall();openReader()">${on ? (server && server !== ui.region ? `The game says you play on ${REGION[server]}` : `Step onto your island with ${esc(f.name)} to confirm it`) : "Confirm that it is you"}</button>${inf("Optional, by connecting the game once. After that nobody else can link this character while you play here, and it gets a check in the ranking.")}</span>`;
-  return `<div class="me9"><span><b>${esc(f.name)}${f.sure ? SURE : ""}</b> ${facts}</span><button class="tl8" data-click="changeMe(true)">Change</button>${confirm}</div>`;
+  return `<div class="me9">${avatarHTML(f.look, f.name)}<span><b>${esc(f.name)}${f.sure ? SURE : ""}</b> ${facts}</span><button class="tl8" data-click="changeMe(true)">Change</button>${confirm}</div>`;
 }
 const clock = (ms) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 /** Says at the end of the list that kills need a while, so nobody thinks it is broken. */

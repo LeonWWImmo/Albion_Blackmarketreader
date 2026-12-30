@@ -15,6 +15,9 @@ const state = await load("./core/state.js");
 const market = await load("./core/market.js");
 const calc = await load("./core/calc.js");
 const places = await load("./core/places.js");
+const { avatarItem, ringLook } = await load("./core/avatar.js");
+const { findInBank, fitsItem } = await load("./core/bankSearch.js");
+const { noteGuildLog, setState, sharesOf, stockOf, MOVES_MAX } = await load("./core/guildStats.js");
 const ledger = await load("./core/ledger.js");
 const sync = await load("./core/sync.js");
 const { setToken } = await load("./core/api.js");
@@ -504,5 +507,75 @@ describe("laborers and butchers", () => {
     prices({ T5_FARM_GOOSE_BABY: 9000, T5_FARM_GOOSE_GROWN: 20000, T5_CABBAGE: 100 });
     const r = calc.livestock(LIVE.find((a: any) => a.k === "GOOSE"), "sell", true, "Martlock");
     expect(r.babyCost).toBeCloseTo(-0.2 * 9000 * 0.935, 4);
+  });
+});
+
+describe("a player's picture", () => {
+  it("stands for the avatar and ring the killboard names", () => {
+    expect(avatarItem("AVATAR_WOLF_01")).toBe("T6_MOUNT_DIREWOLF");
+    expect(avatarItem("GVGSEASON_22_GOLD")).toBe("T7_2H_BOW");
+    expect(avatarItem(undefined, "Leon")).toBe(avatarItem("SOMETHING_NEW", "Leon"));
+    expect(avatarItem("__proto__", "x")).toMatch(/^T\d_HEAD_/);
+    expect(["RING_GVGSEASONREWARD_GOLD", "RING1", "", undefined].map(ringLook)).toEqual(["gold", "iron", "none", "none"]);
+  });
+});
+
+describe("the search of the bank", () => {
+  const chest = (raw: string) => ({ raw });
+  const isles = [
+    { name: "Martlock", city: "Martlock", raw: "Mira", houses: [{ key: "bank", raw: "Bank", chests: Array.from({ length: 40 }, (_, i) => chest(`Chest ${i + 1}`)) }, { key: "farm2", raw: "Warrior", chests: [chest("Loot"), chest("Chest 23")] }] },
+    { name: "Lymhurst", city: "Lymhurst", raw: "Mira", houses: [{ key: "bank", raw: "Bank", chests: [chest("Runes 230")] }] }
+  ];
+  const items = [{ raw: "Elder's Rune", id: "T8_RUNE" }, { raw: "Adept's Rune", id: "T4_RUNE" }, { raw: "Loot Bag", id: "T4_X" }];
+  const find = (text: string) => findInBank(isles, items, text);
+  const chests = (text: string) => find(text).chests.list.map(({ h, c }: any) => `${h.raw} ${c.raw}`);
+  it("finds a chest by its number, in every way one writes it", () => {
+    for (const text of ["23", "chest 23", "Kiste 23", "truhe 23"]) expect(chests(text).slice(0, 2)).toEqual(["Bank Chest 23", "Warrior Chest 23"]);
+    expect(chests("23")).toEqual(["Bank Chest 23", "Warrior Chest 23", "Bank Runes 230"]);
+    expect(find("23").items.list).toEqual([]);
+    expect(chests("chest 23 warrior")).toEqual(["Warrior Chest 23"]);
+    expect(find("chest")).toMatchObject({ chests: { more: 37 }, places: { list: [] }, items: { list: [] } });
+  });
+  it("finds banks, houses, islands and items by their names", () => {
+    const places = (text: string) => find(text).places.list.map(({ x, h }: any) => `${x.city}${h ? ` ${h.raw}` : ""}`);
+    expect(places("bank")).toEqual(["Martlock Bank", "Lymhurst Bank"]);
+    expect(places("bank lym")).toEqual(["Lymhurst Bank"]);
+    expect(places("martl")).toEqual(["Martlock"]);
+    expect(places("warr")).toEqual(["Martlock Warrior"]);
+    expect(chests("loot")).toEqual(["Warrior Loot"]);
+    expect(fitsItem("kiste 23", "Adept's Rune t4", ["Loot Warrior Lymhurst", "Chest 23 Bank Lymhurst"])).toBe(true);
+    expect(fitsItem("rune t8", "Adept's Rune t4", ["Chest 8 Bank"])).toBe(false);
+    expect(fitsItem("", "Adept's Rune t4", [])).toBe(true);
+    expect(find("rune t4").items.list.map((o: any) => o.x.id)).toEqual(["T4_RUNE"]);
+    expect(find("")).toEqual({ chests: { list: [], more: 0 }, places: { list: [], more: 0 }, items: { list: [], more: 0 } });
+  });
+});
+
+describe("the guild hall", () => {
+  const chest = (items: Record<string, number>) => ({ items: Object.entries(items).map(([key, n]) => ({ key, n })) });
+  const stock = stockOf([{ chests: [chest({ "Mace|0": 2, "Ring|0": 5 })] }, { chests: [chest({ "Mace|0": 1 })] }]);
+  it("counts the full sets over all chests, and what the wanted number still needs", () => {
+    expect(stock).toEqual({ "Mace|0": 3, "Ring|0": 5 });
+    expect(setState({ items: ["Mace|0", "Ring|0", "Ring|0"], want: 4 }, stock)).toMatchObject({ ready: 2, goal: 4, buy: [["Mace|0", 1], ["Ring|0", 3]] });
+    // without a wanted number: what one more takes
+    expect(setState({ items: ["Mace|0"] }, stock)).toMatchObject({ ready: 3, goal: 4, buy: [["Mace|0", 1]] });
+    expect(setState({ items: ["Mace|0"], want: 2 }, stock)).toMatchObject({ ready: 3, buy: [] });
+    expect(setState({ items: [], want: 2 }, stock)).toMatchObject({ ready: 0, buy: [] });
+    expect(setState({ items: ["Mace|0"], want: 1 }, { "Mace|0": -2 }).ready).toBe(0);
+  });
+  it("writes down the lines of a log, the same ones together, the newest first", () => {
+    const doc: any = {};
+    const now = 1e12;
+    const row = (who: string, k: string, n: number, at: number) => ({ who, k, n, at });
+    noteGuildLog(doc, "farm0", "Tank", [row("Bo", "Mace|0", 2, now - 9e6), row("Bo", "Mace|0", 1, now - 9e6 + 60e3), row("Cy", "Ring|0", -1, 0), row("Bo", "Bag|0", 1, now - 5e6), row("Bo", "Bag|0", -1, now - 5e6)], now);
+    expect(doc.mv).toEqual([{ at: now, w: "Cy", k: "Ring|0", n: -1, h: "farm0", b: "Tank" }, { at: now - 9e6 + 60e3, w: "Bo", k: "Mace|0", n: 3, h: "farm0", b: "Tank" }]);
+    noteGuildLog(doc, "farm0", "Tank", Array.from({ length: MOVES_MAX + 9 }, (_, i) => row("Bo", `X${i}|0`, 1, i + 1)), now);
+    expect([doc.mv.length, doc.mv[0].w]).toEqual([MOVES_MAX, "Cy"]);
+  });
+  it("adds up what a player gave and took, however the name is written", () => {
+    const now = 1e12;
+    const moves = [{ w: "Bo", k: "a", n: 2, at: now }, { w: "bo", k: "a", n: -1, at: now - 5 }, { w: "Bo", k: "a", n: 9, at: now - 40 * 864e5 }];
+    expect(sharesOf(moves, () => 10, 30, now).get("bo")).toEqual({ w: "Bo", gave: 20, took: 10, at: now });
+    expect(sharesOf(undefined, () => 10).size).toBe(0);
   });
 });

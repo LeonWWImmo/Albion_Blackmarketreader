@@ -76,6 +76,11 @@ export function LegalPage() {
               entered there and one total: what you have stored and your silver together. Never what lies in your chests or how much of it is silver.
               Total and place are noted once a day, for up to 400 days: everyone can see how they changed.
             </li>
+            <li>
+              A guild island: its chests, sets of gear and regears, and from the chest logs its officers paste who put in or
+              took out what and when (the in-game name, the newest 600 lines). Everyone on that guild island sees this.
+              Deleting the guild island removes it.
+            </li>
             <li>No advertising: the site shows no ads and sells no data.</li>
             <li>
               Service providers: Supabase (accounts and database), Vercel (hosting, anonymous visitor statistics),

@@ -18,6 +18,18 @@ export function exampleGuild(city) {
   const regear = (id, w, r, items, j, hours) => ({ id, w, r, p: items.map((k) => ({ k, h: "farm0", j })), h: "farm0", j, at: Date.now() - hours * HOUR, st: "open" });
   doc.rg = [regear(1, "Mira", "Healer", healer, 1, 2), regear(2, "Brann", "Tank", tank, 0, 5), regear(3, "Osric", "DPS", dps, 2, 20)];
   doc.id = 4;
-  const member = (name, role) => ({ id: name, name, role });
-  return { info: { id: "example", example: true, name: "Example guild", city, role: "member", members: [member("Hilda", "leader"), member("Brann", "officer"), member("Mira", "member"), member("Osric", "member")] }, doc, v: 0 };
+  [5, 6, 12].forEach((want, i) => (doc.sets[i].want = want));
+  const move = (hours, w, k, n, h, b) => ({ at: Date.now() - hours * HOUR, w, k, n, h, b });
+  doc.mv = [
+    move(2, "Hilda", healer[0], 2, "farm0", "Healer"),
+    move(3, "Brann", "Runite Steel Bar|0", 300, "farm3", "Bars and planks"),
+    move(5, "Osric", dps[0], -1, "farm0", "DPS"),
+    move(9, "Mira", "Elder's Cleric Robe|1", -1, "farm2", "Cloth"),
+    move(21, "Osric", "Ornate Cloth|0", 280, "farm3", "Leather and cloth"),
+    move(26, "Hilda", "Elder's Great Fire Staff|1", 1, "farm1", "Ranged"),
+    move(47, "Brann", tank[0], -1, "farm0", "Tank"),
+    move(70, "Mira", "Pine Planks|0", 400, "farm3", "Bars and planks")
+  ];
+  const member = (name, role, look) => ({ id: name, name, role, look });
+  return { info: { id: "example", example: true, name: "Example guild", city, role: "member", members: [member("Hilda", "leader", { a: "AVATAR_WOLF_01", r: "RING1" }), member("Brann", "officer", { a: "AVATAR_BEAR_01" }), member("Mira", "member", { a: "AVATAR_MORGANA_01" }), member("Osric", "member")] }, doc, v: 0 };
 }

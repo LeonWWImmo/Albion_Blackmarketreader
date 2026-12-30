@@ -1,6 +1,6 @@
 // All islands at once: every character's islands on one sea, the harvest round between them, and
 // travelling from one island to another.
-import { CITIES, PSIZE, SEA_AT, SEEDS } from "../core/data.js";
+import { CITIES, SEA_AT } from "../core/data.js";
 import { islandTotals, timerOf } from "../core/calc.js";
 import { big, dur, esc, mny, signed } from "../core/format.js";
 import { P, S, blankCh, chOf, chars, is3dOn, openSpots, owned, pos, save, setCh, ui, withCh } from "../core/state.js";
@@ -78,14 +78,11 @@ function roundOf(rows) {
 
 const stateText = (r) => (r.ready ? `${r.ready} ready` : r.next != null ? dur(r.next) : "No timers");
 
-/** The spots of an island as little blocks for the sea map. */
-const blocks = (city) =>
+/** The spots of an island for the sea map. */
+const planted = (city) =>
   P[city].farm.slice(0, openSpots(city)).flatMap((p, i) => {
-    if (!p) return [];
     const [x, z] = pos(city, "farm", i);
-    const field = p.type === "farm" || p.type === "herb";
-    const color = field ? SEEDS.find((s) => s.k === p.k).color : p.type === "pasture" ? "#8fb765" : "#b3a98f";
-    return [{ x, z, s: PSIZE.farm, t: p.type === "house" || p.type === "station" ? "house" : field ? "field" : "animals", l: p.t, c: color }];
+    return p ? [{ p, x, z }] : [];
   });
 
 /** What the 3D view shows on the sea: signs, blocks and the round's route. */
@@ -109,7 +106,7 @@ export function seaData() {
       here.length === 1
         ? `<span class="l1">${no(one)}<b>${c}</b>${mny(one.profit)}</span><span class="st ${one.ready ? "rdy" : ""}">${stateText(one)}</span>`
         : `<b>${c}</b>${here.map((r) => `<button data-click="seaGo('${c}',${r.ch})">${no(r)}<span class="nm">${esc(chOf(r.ch).n)}</span>${mny(r.profit)}</button>`).join("")}`;
-    isl[c] = { own: true, spots: withCh(one.ch, () => blocks(c)), html };
+    isl[c] = { own: true, spots: withCh(one.ch, () => planted(c)), html };
   }
   const routes = chars()
     .map((ch) => ({ col: colored ? colorOf(ch.id) : "#ffffff", stops: round.filter((r) => r.ch === ch.id).map((r) => r.c) }))

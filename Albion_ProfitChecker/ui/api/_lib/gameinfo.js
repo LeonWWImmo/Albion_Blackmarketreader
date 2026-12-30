@@ -363,9 +363,17 @@ export async function getPlayerDeaths(region, playerId) {
 
 /** Kills per question about a character's best ones. */
 const PLAYER_KILLS = 20;
-/** A character's best kills of a range: "week" (since Monday), "lastWeek", "month" or "lastMonth". Not remembered: asked rarely. */
+/** The name of an avatar or a ring, or "" for anything else. */
+const lookName = (v) => (typeof v === "string" && /^\w{1,60}$/.test(v) ? v : "");
+/**
+ * A character's best kills of a range: "week" (since Monday), "lastWeek", "month" or "lastMonth". Not remembered: asked
+ * rarely. `look`: the avatar and the ring the killer wore, the only place where Albion says them.
+ */
 export async function getPlayerTopKills(region, playerId, range) {
-  return parseEvents(await fetchJson(`${HOSTS[region]}/players/${playerId}/topkills?range=${range}&limit=${PLAYER_KILLS}&offset=0`));
+  const raw = await fetchJson(`${HOSTS[region]}/players/${playerId}/topkills?range=${range}&limit=${PLAYER_KILLS}&offset=0`);
+  const events = parseEvents(raw);
+  const looks = new Map(raw.map((e) => [num(e?.EventId), { avatar: lookName(e?.Killer?.Avatar), ring: lookName(e?.Killer?.AvatarRing) }]));
+  return events.map((e) => ({ ...e, look: looks.get(e.id) }));
 }
 
 /** The character with exactly this name (capitals aside): { id, name, guildName }, or null. */

@@ -205,6 +205,7 @@ function devApi(): Plugin {
             now: () => new Date(),
             valueOf: await valueOf,
             trophiesOf: async (userId: string, region: string) => (await import("./api/_lib/trophies.js")).trophiesOf(await trophyStore, userId, region),
+            looksOf: async (userIds: string[], region: string) => (await trophyStore).looks(userIds, region),
             itemList: loadItemList,
             closeChannel: async (guildId: string) => guildChannel.closeGuildChannel(guildId, { store: await remindStore, discord: devDiscord })
           }

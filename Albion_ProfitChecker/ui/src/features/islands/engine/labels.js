@@ -1,13 +1,14 @@
 // Signs and texts over the 3D view.
 import { storedIn } from "../core/calc.js";
 import { fmt } from "../core/format.js";
-import { S, ui } from "../core/state.js";
+import { S, inGuild, ui } from "../core/state.js";
 import { tasksLeft } from "../ui/today.js";
-import { BURST, E, INN, PV } from "./base.js";
+import { BURST, E, INN, PV, SP } from "./base.js";
 import { phone } from "./camera.js";
 import { POI_CLICK } from "./input.js";
 
 export const place = (e, [x, y]) => {
+  e.at = [x, y];
   e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
 };
 
@@ -21,9 +22,13 @@ export const SIGN = {
   MATE: ["flag", "Island", "Another player's island"]
 };
 
-export const poiLive = (n) => !ui.visit || n === "HALL";
+/** On the guild's island the board leads to its hall, and the bank is the guild's. */
+const GUILD_SIGN = { BOARD: ["flag", "Guild hall", "Sets of gear, regears, who put in what"], BANK_ISLAND: ["account_balance", "Guild bank", "Every item in the guild's chests"] };
+export const signOf = (n) => (inGuild() && GUILD_SIGN[n]) || SIGN[n];
 
-const SIGN_Y = { BANK_ISLAND: 10, FARMING_MERCHANT: 12, BOARD: 12, HALL: 18, RANK: 9, GUILD: 24, MATE: 14 };
+export const poiLive = (n) => !ui.visit || n === "HALL" || (inGuild() && !!GUILD_SIGN[n]);
+
+const SIGN_Y = { BANK_ISLAND: 10, FARMING_MERCHANT: 12, BOARD: 12, HALL: 18, RANK: 9, GUILD: 30, MATE: 30 };
 
 export const SIGNS = new Map();
 
@@ -41,7 +46,7 @@ export function burst(o, text) {
   BURST.push(e);
 }
 
-const name0 = (ch) => ch.userData.name ?? SIGN[ch.userData.poi][1];
+const name0 = (ch) => ch.userData.name ?? signOf(ch.userData.poi)[1];
 
 /** The signs over bank, merchant and the rest. Names that would cover each other shrink to their icon. */
 export function signsFrame(W, Hh, tick) {
@@ -64,7 +69,7 @@ export function signsFrame(W, Hh, tick) {
       e = document.createElement("button");
       e.className = "l3 sg8";
       e.title = ch.userData.tip ?? name;
-      e.innerHTML = `<span class="ms">${ic}</span><b>${name}</b>`;
+      e.innerHTML = `${ch.userData.face ?? `<span class="ms">${ic}</span>`}<b>${name}</b>`;
       e.onclick = () => POI_CLICK[n](k);
       E.labels.appendChild(e);
       SIGNS.set(ch, e);
@@ -76,9 +81,11 @@ export function signsFrame(W, Hh, tick) {
       const text = bank ? `Bank ${fmt(storedIn(S.city)[0].v)}` : name0(ch);
       if (e.lastChild.textContent !== text) Object.assign(e.lastChild, { textContent: text }) && delete e.w8;
     }
-    if (tick && n === "BOARD" && !ui.visit) {
-      const todo = tasksLeft();
-      const text = `To do${todo ? ` ${todo}` : ""}`;
+    if (tick && n === "BOARD") {
+      const todo = ui.visit ? 0 : tasksLeft();
+      const pic = signOf(n)[0];
+      if (e.firstChild.textContent !== pic) e.firstChild.textContent = pic;
+      const text = `${signOf(n)[1]}${todo ? ` ${todo}` : ""}`;
       if (e.lastChild.textContent !== text) Object.assign(e.lastChild, { textContent: text }) && delete e.w8;
     }
     place(e, p);
@@ -86,7 +93,8 @@ export function signsFrame(W, Hh, tick) {
     L.push({ e, x: p[0], y: p[1], z: p[2], whole: bank });
   }
   if (!tick) return;
-  const put = [];
+  // the names of the guild's houses stay whole
+  const put = Object.values(SP).filter((o) => o.lab.at && o.lab.classList.contains("ghl")).map(({ lab }) => ({ x: lab.at[0], y: lab.at[1], w: 24 + lab.textContent.length * 7.2 }));
   L.sort((a, b) => a.z - b.z);
   for (const s of L) {
     const w = (s.e.w8 ??= 40 + s.e.lastChild.textContent.length * 7.2),

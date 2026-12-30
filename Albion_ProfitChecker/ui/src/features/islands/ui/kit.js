@@ -98,7 +98,7 @@ export function sellCell(id) {
   const s = sellP(id);
   if (s.p == null) return '<span class="px"><i>No buyers</i></span>';
   const odd = thin(mk(id));
-  return `<span class="px" title="${odd ? "Few or odd offers. Check in game." : s.city}"><b class="${odd ? "wrn" : ""}">${fmt(s.g)}</b></span>`;
+  return `<span class="px" title="${odd ? "Few or odd offers. Check in game." : s.city ?? "What it sold for lately"}"><b class="${odd ? "wrn" : ""}">${fmt(s.g)}</b></span>`;
 }
 
 /** Buttons to pick from, best first; `fn` is the action up to its last argument: "setK(3,". */

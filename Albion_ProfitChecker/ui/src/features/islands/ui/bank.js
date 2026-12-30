@@ -1,8 +1,9 @@
 // The bank: a page of its own over the island. On top a treasury with the player's silver, below it everything
 // they own as one list: every item of every chest on every island, what it is worth, where it lies, how it
 // changed and which city pays the most. The guild's island has its own bank with its chests only.
+import { findInBank, fitsItem } from "../core/bankSearch.js";
+import { guild } from "../core/guild.js";
 import { chestAt, itemCity, kindsOf, placesOf } from "../core/places.js";
-
 import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
 import { loadChestItems } from "../core/items.js";
 import { movesOf, noteWorth, wealth } from "../core/ledger.js";
@@ -18,11 +19,11 @@ import { changeStill, closeStage, furnish, openStage } from "./stage.js";
 
 const FRESH = { q: "", at: null, kind: "all", tier: 0, item: null, msg: "", all: false, many: false, moved: false };
 /**
- * at: what is open on the left, null for everything, else { ch, city } an island or { ch, city, key, j } one of its
- * chests; kind, tier: of the items; item: the one picked; msg: what the pasted log brought; all: every row is drawn;
- * many: only what lies in several chests; moved: only what changed lately. How it is sorted and drawn stays.
+ * at: what is open on the left, null for everything, else { ch, city } an island, { ch, city, key } a house (or the
+ * bank) on it or { ch, city, key, j } a chest in there; kind, tier: of the items; item: the one picked; msg: what the pasted log brought; all: every row is drawn;
+ * hit: which of the search's suggestions the arrow keys are on; many: only what lies in several chests; moved: only what changed lately. How it is sorted and drawn stays.
  */
-const view = { ...FRESH, sort: "worth", back: false, tiles: false };
+const view = { ...FRESH, hit: 0, sort: "worth", back: false, tiles: false };
 /** Sorting, each the way one wants it first; a second click turns it around. */
 const SORT = {
   name: (a, b) => a.raw.localeCompare(b.raw),
@@ -46,7 +47,8 @@ function islands() {
     const list = houses.map((h) => ({ ...h, ch, city }));
     const chests = list.flatMap((h) => h.chests.map((c) => [h, c]));
     const read = chests.flatMap(([, c]) => c.at ?? []);
-    return { ch, city, name: `${city}${chars().length > 1 && !inGuild() ? `, ${esc(chOf(ch).n)}` : ""}`, houses: list, chests, v: list.reduce((n, h) => n + h.v, 0), at: read.length ? Math.min(...read) : 0 };
+    const who = chars().length > 1 && !inGuild() ? chOf(ch).n : "";
+    return { ch, city, raw: who, name: `${city}${who ? `, ${esc(who)}` : ""}`, houses: list, chests, v: list.reduce((n, h) => n + h.v, 0), at: read.length ? Math.min(...read) : 0 };
   };
   if (inGuild()) return [one(S.ch, S.city, places())];
   const here = (x) => x.ch === S.ch && x.city === S.city;
@@ -58,13 +60,15 @@ function islands() {
 /** Where a chest stands, in words; the bank's first tab is called like the bank. */
 const whereOf = (h, c, isles) => [isles.length > 1 && isles.find((x) => x.ch === h.ch && x.city === h.city).name, h.n, c.n !== h.n && c.n].filter(Boolean).join(", ");
 const isAt = (x, at = view.at) => !!at && x.ch === at.ch && x.city === at.city;
-const goTo = (h, c) => `bankAt(${+h.ch},'${h.city}','${h.key}',${c.j})`;
+const goTo = (h, c) => `bankAt(${+h.ch},'${h.city}','${h.key}'${c ? `,${c.j}` : ""})`;
 
 /** The chests of the choice on the left: [house, chest]. */
 function chosen(isles) {
   if (!view.at) return isles.flatMap((x) => x.chests);
   const isle = isles.find((x) => isAt(x));
-  const one = isle && view.at.key ? chestAt(isle.houses, view.at.key, view.at.j) : null;
+  const house = isle?.houses.find((h) => h.key === view.at.key);
+  if (house && view.at.j == null) return house.chests.map((c) => [house, c]);
+  const one = house && chestAt(isle.houses, house.key, view.at.j);
   if (one) return [one];
   if (view.at.key || !isle) view.at = isle ? { ch: isle.ch, city: isle.city } : null; // it was removed
   return isle ? isle.chests : isles.flatMap((x) => x.chests);
@@ -72,8 +76,9 @@ function chosen(isles) {
 /** What was put in and taken out of the chests on screen, the newest first. */
 function moves() {
   const { at } = view;
-  const chest = at?.key && isAt({ ch: S.ch, city: S.city }) ? storeOf(at.key).chests[at.j]?.n : null;
-  return inGuild() ? [] : movesOf((m) => m.k !== "silver" && (!at || (m.ch === at.ch && m.c === at.city && (!at.key || (m.h === at.key && m.b === chest)))));
+  const chest = at?.j != null && isAt({ ch: S.ch, city: S.city }) ? storeOf(at.key).chests[at.j]?.n : null;
+  if (inGuild()) return (guild.doc.mv ?? []).filter((m) => !at?.key || (m.h === at.key && (at.j == null || m.b === chest)));
+  return movesOf((m) => m.k !== "silver" && (!at || (m.ch === at.ch && m.c === at.city && (!at.key || (m.h === at.key && (at.j == null || m.b === chest))))));
 }
 /** The items of these chests, the same ones together: { key, id, img, raw, name, p, n, d: how it changed lately, top: [city, price], in: [[house, chest, n]] }. */
 function together(chests) {
@@ -105,7 +110,8 @@ function navHTML(isles) {
       .map((h) => {
         const rows = h.chests.map((c) => line(isAt(x) && view.at.key === h.key && view.at.j === c.j, goTo(h, c), c.n, `${state(c)}${c.b.length ? `, ${plural(c.b.length, "regear")}` : ""}`, c.v, `in ${c.items.length ? "" : "off"} ${c.state}`));
         const add = canChange() ? `<button class="bn9 in add" data-click="bankAdd('${h.key}')"><span class="ms">add</span>Add a chest</button>` : "";
-        return `<div class="bh9">${h.n}</div>${rows.join("")}${h.key === "bank" ? add : ""}`;
+        const on = isAt(x) && view.at.key === h.key && view.at.j == null;
+        return `<button class="bh9 ${on ? "on" : ""}" data-click="${goTo(h)}">${h.n}${h.chests.length > 1 ? `<small>${h.chests.length}</small>` : ""}</button>${rows.join("")}${h.key === "bank" ? add : ""}`;
       })
       .join("");
   const all = isles.reduce((n, x) => n + x.chests.length, 0);
@@ -158,15 +164,31 @@ function pickTreasure(key) {
 const sign = (n) => (n ? `<span class="${n > 0 ? "up" : ""}">${n > 0 ? "+" : "−"}${fmtInt(Math.abs(n))}</span>` : "–");
 /** The page of an item in the Price Checker; its address is the plain name. */
 const priceLink = (x) => `/prices/${x.key.split("|")[0].toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}${+x.key.split("|")[1] ? `?e=${+x.key.split("|")[1]}` : ""}`;
+/** Where the price of an item comes from, in words. */
+const HOW = {
+  offer: () => "the cheapest offer today",
+  sales: (x) => `what it sold for lately (${fmtInt(x.sold)} in 60 days), hardly anybody offers one today`,
+  bid: () => "only a buy order, nobody sells it",
+  npc: () => "at the merchant in game",
+  own: () => "your price"
+};
+const how = (x) => HOW[x.src]?.(x) ?? "";
+/** A price that is not simply today's offer is marked, the reason is its title. */
+const priceOf = (x, n) => (x.src === "offer" || x.src === "npc" ? fmt(n) : `<i class="gs9" title="${how(x)}">${fmt(n)}</i>`);
+/** The player's own price for an item; it only counts on this page. */
+const ownPrice = (x) =>
+  inGuild()
+    ? ""
+    : `<label class="op9"><span>Your price each ${inf("You know better what it is worth? Type 150m. It counts here and in your total. The ranking always takes the market's price. Empty it to go back.")}</span><input class="inp" inputmode="decimal" placeholder="${x.src === "own" || !x.p ? "e.g. 150m" : fmt(x.p)}" value="${x.src === "own" ? fmt(x.p) : ""}" data-change="bankPrice(${q(x.key)},this.value)" data-enter=""></label>`;
 /** An item up close, below its row: where it lies, what every city pays, what came and went. */
 function itemHTML(x, isles) {
   const lies = [...x.in].sort((a, b) => b[2] - a[2]).map(([h, c, n]) => `<button data-click="${goTo(h, c)}"><span>${whereOf(h, c, isles)}<small>${c.at ? `read ${ago(c.at)}` : ""}</small></span><b class="num">${fmtInt(n)}</b></button>`);
   const cities = itemCity(x.id);
   const pays = cities.map(([city, p], i) => `<div class="${i ? "" : "top"}"><span>${city}<small>${fmtInt(p)} each</small></span><b class="num">${fmt(x.n * afterTax(p))}</b></div>`);
-  const went = moves().filter((m) => m.k === x.key).slice(0, 6).map((m) => `<div><span>${isles.length > 1 ? `${m.c}, ` : ""}${esc(m.b)}<small>${ago(m.at)}</small></span><b class="num">${sign(m.n)}</b></div>`);
+  const went = moves().filter((m) => m.k === x.key).slice(0, 6).map((m) => `<div><span>${m.w ? `${esc(m.w)}, ` : isles.length > 1 ? `${m.c}, ` : ""}${esc(m.b)}<small>${ago(m.at)}</small></span><b class="num">${sign(m.n)}</b></div>`);
   const part = (title, tip, rows, none) => `<section><h4>${title}${tip ? ` ${inf(tip)}` : ""}</h4>${rows.length ? rows.join("") : `<p>${none}</p>`}</section>`;
-  return `<div class="bi9"><header><img src="${icon(esc(x.img), 217)}" alt=""><div><b>${x.name}</b><small>${fmtInt(x.n)} pieces${x.p ? `, ${fmtInt(x.p)} each, ${fmtInt(Math.round(x.n * x.p))} together` : ", no price today"}</small>${x.id === x.key ? "" : `<a class="tl8" href="${esc(priceLink(x))}" target="_blank" rel="noopener">Prices in every city</a>`}</div><button class="ib" data-click="bankItem(null)" aria-label="Close this item"><span class="ms">close</span></button></header>
-    <div class="bi9-g">${part("Where it lies", "", lies)}${part("Sell all of it in", `What a sell order at the cheapest price of today leaves after ${S.premium ? "4" : "8"}% tax and the setup fee. Selling many of one thing at once lowers its price.`, pays, "Nobody sells it today.")}${inGuild() ? "" : part("What came and went", "What changed between two looks into a chest while the game is connected, or in a chest log you pasted.", went, "No change noted yet.")}</div></div>`;
+  return `<div class="bi9"><header><img src="${icon(esc(x.img), 217)}" alt=""><div><b>${x.name}</b><small>${plural(x.n, "piece")}${x.p ? `, ${fmtInt(x.p)} each${x.n > 1 ? `, ${fmtInt(Math.round(x.n * x.p))} together` : ""}` : ", no price today"}</small>${x.p ? `<small class="hw ${x.src}">${how(x)[0].toUpperCase()}${how(x).slice(1)}</small>` : ""}${x.id === x.key ? "" : `<a class="tl8" href="${esc(priceLink(x))}" target="_blank" rel="noopener">Prices in every city</a>`}</div>${ownPrice(x)}<button class="ib" data-click="bankItem(null)" aria-label="Close this item"><span class="ms">close</span></button></header>
+    <div class="bi9-g">${part("Where it lies", "", lies)}${part("Sell all of it in", `What a sell order at the cheapest price of today leaves after ${S.premium ? "4" : "8"}% tax and the setup fee. Selling many of one thing at once lowers its price.`, pays, "Nobody sells it today.")}${part("What came and went", inGuild() ? "From the chest logs your officers paste." : "What changed between two looks into a chest while the game is connected, or in a chest log you pasted.", went, "No change noted yet.")}</div></div>`;
 }
 /** The items on screen, for a click on one of them. */
 let shown = [];
@@ -174,22 +196,21 @@ function rowHTML(x, i, isles) {
   const [h, c] = x.in[0];
   const where = x.in.length > 1 ? `${x.in.length} chests` : whereOf(h, c, view.at ? [] : isles);
   const on = view.item === x.key;
-  if (view.tiles) return `<button class="bk-tile ${on ? "on" : ""}" aria-expanded="${on}" data-click="bankItem(${i})" title="${x.name}, ${where}"><span><img src="${icon(esc(x.id), 96)}" alt="${x.name}" loading="lazy"><i class="num">${x.n < 1e4 ? fmtInt(x.n) : fmt(x.n)}</i></span><b class="num">${x.p ? fmt(x.n * x.p) : "–"}</b></button>`;
-  return `<button class="bk-row ${on ? "on" : ""}" aria-expanded="${on}" data-click="bankItem(${i})"><img src="${icon(esc(x.id), 64)}" alt="" loading="lazy"><span class="nm"><b>${x.name}</b><small>${where}</small></span><span class="num">${fmtInt(x.n)}</span><span class="num w mv">${sign(x.d)}</span><span class="num w">${x.p ? fmt(x.p) : "–"}</span><span class="w">${x.top ? x.top[0] : "–"}</span><b class="num">${x.p ? fmt(x.n * x.p) : "–"}</b></button>`;
+  if (view.tiles) return `<button class="bk-tile ${on ? "on" : ""}" aria-expanded="${on}" data-click="bankItem(${i})" title="${x.name}, ${where}"><span><img src="${icon(esc(x.id), 96)}" alt="${x.name}" loading="lazy"><i class="num">${x.n < 1e4 ? fmtInt(x.n) : fmt(x.n)}</i></span><b class="num">${x.p ? priceOf(x, x.n * x.p) : "–"}</b></button>`;
+  return `<button class="bk-row ${on ? "on" : ""}" aria-expanded="${on}" data-click="bankItem(${i})"><img src="${icon(esc(x.id), 64)}" alt="" loading="lazy"><span class="nm"><b>${x.name}</b><small>${where}</small></span><span class="num">${fmtInt(x.n)}</span><span class="num w mv">${sign(x.d)}</span><span class="num w">${x.p ? priceOf(x, x.p) : "–"}</span><span class="w">${x.top ? x.top[0] : "–"}</span><b class="num">${x.p ? fmt(x.n * x.p) : "–"}</b></button>`;
 }
 /** Everything below the search: filters, the sum, the items. */
 function itemsHTML() {
   const isles = islands();
   const items = together(chosen(isles));
   if (!items.length) return `<div class="no9">${emptyHTML(isles)}</div>`;
-  const words = view.q.toLowerCase().split(/\s+/).filter(Boolean);
   const tierOf = (x) => +(/^T(\d)/.exec(x.id)?.[1] ?? 0);
   const tiers = [...new Set(items.map(tierOf))].filter(Boolean).sort();
   if (!tiers.includes(view.tier)) view.tier = 0;
   const counts = { many: items.filter((x) => x.in.length > 1).length, moved: items.filter((x) => x.d).length };
   for (const k of ["many", "moved"]) if (!counts[k]) view[k] = false;
   const hits = items.filter(
-    (x) => (!view.many || x.in.length > 1) && (!view.moved || x.d) && (!view.tier || tierOf(x) === view.tier) && words.every((w) => `${x.raw} t${tierOf(x)} ${x.in.map(([h, c]) => `${h.raw} ${c.raw} ${h.city}`).join(" ")}`.toLowerCase().includes(w))
+    (x) => (!view.many || x.in.length > 1) && (!view.moved || x.d) && (!view.tier || tierOf(x) === view.tier) && fitsItem(view.q, `${x.raw} t${tierOf(x)}`, x.in.map(([h, c]) => `${c.raw} ${h.raw} ${h.city}`))
   );
   const kinds = kindsOf(items);
   const found = kindsOf(hits);
@@ -221,7 +242,7 @@ function itemsHTML() {
 function emptyHTML(isles) {
   if (!isles.some((x) => x.v || x.chests.some(([, c]) => c.items.length)))
     return `Nothing stored here yet.<small>${inGuild() ? "Officers fill the chests from the chest log of the game." : "Connect the game and open your chests there, then they fill themselves. Or add a chest and paste its log."}</small>${inGuild() || !canChange() ? "" : '<button class="btn primary" data-click="closeBank();openReader()">Connect the game</button>'}`;
-  if (!view.at?.key) return "The chests of this island are empty.";
+  if (view.at?.j == null) return view.at?.key ? "Nothing lies in here." : "The chests of this island are empty.";
   const [, c] = chosen(isles)[0];
   return c.state === "new" ? "Not opened yet.<small>Open this chest once in the game while it is connected, then it is here.</small>" : "This chest is empty.";
 }
@@ -231,12 +252,68 @@ function toolsHTML(isles) {
   if (!at) return "";
   const isle = isles.find((x) => isAt(x));
   if (!at.key) return `<div class="bm9"><b>${isle.name}</b></div>`;
+  if (at.j == null) return `<div class="bm9"><b>${isle.houses.find((h) => h.key === at.key).n}</b></div>`;
   const [h, c] = chosen(isles)[0];
   const show = `<button class="tl8" data-click="bankMap('${h.key}',${c.j})">Show it on the island</button>`;
   // only the island shown can be changed; the game may have gone on to another one
   if (!canChange() || !isAt({ ch: S.ch, city: S.city })) return `<div class="bm9"><b>${c.n}</b></div>`;
   const form = chestForm(h.key, c.j, view.msg, "bank");
   return `<div class="bm9"><div><label><input maxlength="24" value="${c.n}" aria-label="Chest name" spellcheck="false" data-change="renameChest('${h.key}',${c.j},this.value)" data-enter=""><span class="ms">edit</span></label>${show}</div>${form.chips}${more("Fill or remove it", form.log + form.cut)}</div>`;
+}
+
+// ---- the search: what one can open right away
+
+/** The suggestions on screen, for the arrow keys and a click: [go, html]. */
+let hits = [];
+function hitsHTML() {
+  hits = [];
+  if (!view.q.trim()) return "";
+  const isles = islands();
+  const f = findInBank(isles, together(isles.flatMap((x) => x.chests)).sort(SORT.worth), view.q);
+  const many = isles.length > 1;
+  const line = (go, img, name, sub, v) => {
+    const i = hits.push(go) - 1;
+    return `<button role="option" id="bh-${i}" class="${i === view.hit ? "on" : ""}" aria-selected="${i === view.hit}" tabindex="-1" data-click="bankHit(${i})">${img}<span><b>${name}</b><small>${sub}</small></span><em>${v}</em></button>`;
+  };
+  const sign = (name) => `<i class="ms">${name}</i>`;
+  const part = (title, { list, more }, draw) => (list.length ? `<h5>${title}${more ? `<small>${fmtInt(more)} more, keep typing</small>` : ""}</h5>${list.map(draw).join("")}` : "");
+  const peek = (c) => (c.items.length ? `<img src="${icon(esc(c.items[0].id), 64)}" alt="">` : sign("inventory_2"));
+  const html =
+    part("Chests", f.chests, ({ h, c }) => line(["at", h.ch, h.city, h.key, c.j], peek(c), c.n, [many && isles.find((x) => isAt(h, x)).name, h.n, state(c)].filter(Boolean).join(", "), c.v ? fmt(c.v) : "")) +
+    part("Houses, banks, islands", f.places, ({ x, h }) => (h ? line(["at", h.ch, h.city, h.key], sign(h.key === "bank" ? "storefront" : "home"), h.n, [many && x.name, plural(h.chests.length, "chest")].filter(Boolean).join(", "), h.v ? fmt(h.v) : "") : line(["at", x.ch, x.city], sign("sailing"), x.name, plural(x.chests.length, "chest"), x.v ? fmt(x.v) : ""))) +
+    part("Items", f.items, ({ x }) => line(["item", x.key], `<img src="${icon(esc(x.id), 64)}" alt="">`, x.name, x.in.length > 1 ? `${x.in.length} chests` : whereOf(...x.in[0], isles), `${fmtInt(x.n)}×`));
+  if (view.hit >= hits.length) view.hit = 0;
+  return html || "<p>No chest, house or item is called like that.</p>";
+}
+function drawHits() {
+  $("#bankH").innerHTML = hitsHTML();
+  $("#bankQ").setAttribute("aria-expanded", String(!!hits.length));
+}
+/** Opens a suggestion: a chest, a house, an island or an item. */
+function openHit(i) {
+  const [kind, ...to] = hits[i] ?? [];
+  if (!kind) return;
+  $("#bankQ")?.blur();
+  view.q = "";
+  if (kind === "item") return pickTreasure(...to);
+  goAt(...to);
+}
+/** Arrows choose a suggestion, Enter opens it. */
+function onSearchKey(e) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    return openHit(view.hit);
+  }
+  const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (!by || !hits.length) return;
+  e.preventDefault();
+  view.hit = (view.hit + by + hits.length) % hits.length;
+  document.querySelectorAll("#bankH button").forEach((b, i) => {
+    b.classList.toggle("on", i === view.hit);
+    b.setAttribute("aria-selected", String(i === view.hit));
+    if (i === view.hit) b.scrollIntoView({ block: "nearest" });
+  });
+  $("#bankQ").setAttribute("aria-activedescendant", `bh-${view.hit}`);
 }
 
 // ---- drawing
@@ -263,10 +340,11 @@ function draw() {
   el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeBank()" aria-label="Close"><span class="ms">close</span></button><div class="tz9">${treasuresHTML(isles)}</div>
     <div class="bk9"><header><div><h2>Bank</h2><small>${inGuild() ? `${esc(ui.visit.d.n)}, guild island` : "Everything you own, on every island"}</small></div></header>${headHTML(isles)}
     <div class="bk9-m">${navHTML(isles)}<div class="bk9-r">
-      <div class="bf9"><input class="search" type="search" id="bankQ" placeholder="Search an item, a chest or a city" aria-label="Search the chests" value="${esc(view.q)}" data-input="bankFind(this.value)"><div class="seg">${way(false, "view_list", "As a list")}${way(true, "grid_view", "As pictures")}</div></div>
+      <div class="bf9"><div class="bq9"><span class="ms">search</span><input class="search" type="search" id="bankQ" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="bankH" placeholder="${innerWidth > 700 ? "Chest 23, a house, a bank or an item" : "Chest 23 or an item"}" aria-label="Search the chests" value="${esc(view.q)}" data-input="bankFind(this.value)"><kbd>/</kbd><div id="bankH" role="listbox" aria-label="Found"></div></div><div class="seg">${way(false, "view_list", "As a list")}${way(true, "grid_view", "As pictures")}</div></div>
       ${toolsHTML(isles)}<div id="bankR">${itemsHTML()}</div></div></div></div>`;
   el.scrollTop = top;
   Object.assign($("#bank9 .bk9-n"), { scrollTop: down, scrollLeft: along });
+  $("#bankQ").onkeydown = onSearchKey;
   runNumbers(el, numbers, el.classList.contains("enter") ? 1300 : 0);
 }
 function drawItems() {
@@ -354,6 +432,20 @@ export function silverOf(text) {
   return Math.min(1e13, Math.round((plain || 0) * ({ k: 1e3, m: 1e6, b: 1e9 }[unit.toLowerCase()] ?? 1)));
 }
 
+/** Opens everything (no arguments), an island, a house or a chest: that island is shown then, so it can be changed. */
+function goAt(ch, city, key, j) {
+  if (city && !inGuild()) {
+    const other = !isAt({ ch: S.ch, city: S.city }, { ch, city });
+    if (ch !== S.ch) setCh(ch);
+    if (other) switchCity(city);
+  }
+  Object.assign(view, { at: city ? { ch, city, ...(key && { key, ...(j != null && { j }) }) } : null, item: null, msg: "", all: false });
+  draw();
+  // of a hundred chests the open one is in sight
+  const nav = $("#bank9 .bk9-n");
+  const on = nav.querySelector(".on");
+  if (on && (on.offsetTop < nav.scrollTop || on.offsetTop + on.offsetHeight > nav.scrollTop + nav.clientHeight)) nav.scrollTop = on.offsetTop - nav.clientHeight / 3;
+}
 /** Changes what is seen and draws the items again. */
 function look(change) {
   Object.assign(view, { item: null, all: false }, change);
@@ -363,14 +455,13 @@ register({
   openBank,
   closeBank,
   bankShow: pickTreasure,
-  /** Everything (no arguments), an island, or one of its chests: that island is shown then, so it can be changed. */
-  bankAt(ch, city, key, j) {
-    if (city && !inGuild()) {
-      const other = !isAt({ ch: S.ch, city: S.city }, { ch, city });
-      if (ch !== S.ch) setCh(ch);
-      if (other) switchCity(city);
-    }
-    Object.assign(view, { at: city ? { ch, city, ...(key && { key, j }) } : null, item: null, msg: "", all: false });
+  bankAt: goAt,
+  bankHit: openHit,
+  bankPrice(key, text) {
+    const p = silverOf(text);
+    if (p) (S.px ??= {})[key] = p;
+    else if (S.px) delete S.px[key];
+    save();
     draw();
   },
   bankAdd(key) {
@@ -386,7 +477,10 @@ register({
     openCv();
     cvGo(key, j);
   },
-  bankFind: (text) => look({ q: text }),
+  bankFind(text) {
+    look({ q: text, hit: 0 });
+    drawHits();
+  },
   bankKind: (kind) => look({ kind }),
   bankTier: (tier) => look({ tier: +tier }),
   bankOnly: (k) => look({ [k]: !view[k] }),

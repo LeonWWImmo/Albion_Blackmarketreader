@@ -90,6 +90,7 @@ export default async function handler(req, res) {
       now: () => new Date(),
       valueOf,
       trophiesOf: (userId, region) => trophiesOf(trophies, userId, region),
+      looksOf: (userIds, region) => trophies.looks(userIds, region),
       itemList: loadItemList,
       closeChannel: (guildId) => closeGuildChannel(guildId, { store: channels, discord }),
       limiter,

@@ -3,11 +3,12 @@ import * as T from "three";
 import { plotValue, spotName, timerOf } from "../core/calc.js";
 import { PLOTS, stationOf, unlockLevel } from "../core/data.js";
 import { dur, fmt } from "../core/format.js";
-import { P, S, ui, unlocked } from "../core/state.js";
+import { P, S, inGuild, ui, unlocked } from "../core/state.js";
 import { deselect, openMerchant, selectSpot } from "../ui/app.js";
 import { openBank } from "../ui/bank.js";
 import { roomChest } from "../ui/chests.js";
 import { goGuild, houseName } from "../ui/guild.js";
+import { openGuildHall } from "../ui/guildHall.js";
 import { openHall } from "../ui/hall.js";
 import { openRank } from "../ui/ranking.js";
 import { goIsland, openSea } from "../ui/sea.js";
@@ -17,7 +18,7 @@ import { visitIsland } from "../ui/visit.js";
 import { CV, E, INN, PICK, POIPICK, PV, SEA, SP } from "./base.js";
 import { DS } from "./camera.js";
 import { wake } from "./index.js";
-import { SIGN, burst, poiLive } from "./labels.js";
+import { burst, poiLive, signOf } from "./labels.js";
 import { seaPick } from "./sea.js";
 
 export const POI_CLICK = {
@@ -27,7 +28,7 @@ export const POI_CLICK = {
   MATE: (id) => void visitIsland(id),
   FARMING_MERCHANT: openMerchant,
   BANK_ISLAND: () => openBank(),
-  BOARD: openBoard
+  BOARD: () => (inGuild() ? openGuildHall() : openBoard())
 };
 
 export const pickAt = (x, y, list = PICK) => {
@@ -43,7 +44,8 @@ const NDC = new T.Vector2();
 
 function cardHTML(u) {
   const card = (a, b) => `<b>${a}</b>${b ? `<span>${b}</span>` : ""}`;
-  if (u.poi) return card(u.name ?? SIGN[u.poi][1], u.tip ?? SIGN[u.poi][2]);
+  if (u.card) return u.card;
+  if (u.poi) return card(u.name ?? signOf(u.poi)[1], u.tip ?? signOf(u.poi)[2]);
   const { kind, i } = u,
     p = P[S.city][kind][i];
   if (!unlocked(kind, i)) return card("Locked", `Opens at level ${unlockLevel(kind, i, PLOTS)}`);

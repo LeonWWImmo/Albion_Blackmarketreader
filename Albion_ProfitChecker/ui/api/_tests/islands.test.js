@@ -261,6 +261,11 @@ describe("a guild island", () => {
     expect(clean.id).toBe(2);
     expect(clean.rg).toEqual(doc.rg);
     expect(cleanGuildDoc("x")).toBeNull();
+    expect(clean).not.toHaveProperty("mv");
+    const line = { at: 5, w: "Bo", k: "Bag|0", n: -2, h: "farm0", b: "Loot" };
+    const more = cleanGuildDoc({ ...doc, sets: [{ n: "Tank", items: ["Bag|0"], want: 5 }, { n: "DPS", items: [], want: "x" }], mv: [{ ...line, evil: 1 }, { ...line, k: "<b>" }, { ...line, h: "sea" }, { ...line, n: 0 }, null] });
+    expect(more.sets).toEqual([{ n: "Tank", items: ["Bag|0"], want: 5 }, { n: "DPS", items: [] }]);
+    expect(more.mv).toEqual([line]);
     const items = { "Elder's Mace|0": -5, "Bag|0": "x", "Cape|0": 0 };
     expect(cleanGuildDoc({ ...doc, st: { bank: { chests: [{ id: "c1", n: "A", items, seen: [] }] } } }).st.bank.chests).toEqual([{ id: "c1", n: "A", items: { "Elder's Mace|0": -5 }, seen: [] }]);
   });
@@ -276,6 +281,10 @@ describe("island prices", () => {
       [80, 0, 0, 70, 0, 0, 0]
     ]);
   });
+  it("takes the cheapest quality of a mount", () => {
+    const of = (quality, sell, buy) => ({ ...row("Caerleon", sell, buy), item_id: "T8_MOUNT_OX", quality });
+    expect(parseIslandPrices([of(1, 0, 5), of(2, 900, 60), of(4, 800, 70)], NOW).T8_MOUNT_OX.map((side) => side[0])).toEqual([800, 70]);
+  });
   it("uses old prices when there are no others, up to two weeks", () => {
     expect(parse(row("Caerleon", 100, 0, 300))?.[0][0]).toBe(100);
     expect(parse(row("Caerleon", 100, 0, 400))).toBeUndefined();
@@ -290,7 +299,14 @@ describe("around one's own island", () => {
     await save("di", "Di", "public");
     const found = await call("near");
     expect(found.body.rows.map((r) => r.n)).toEqual(["Ann", "Di"]);
-    expect(Object.keys(found.body.rows[0])).toEqual(["id", "n", "v"]);
+    expect(Object.keys(found.body.rows[0])).toEqual(["id", "n", "v", "isl"]);
+    expect(found.body.rows[0].isl).toMatchObject({ c: "Lymhurst", lv: expect.any(Number) });
+    expect(JSON.stringify(found.body)).not.toMatch(/silver|chests/);
+    deps.looksOf = async (ids) => new Map([[ids[1], { a: "AVATAR_WOLF_01", r: "RING1" }]]);
+    expect((await call("near")).body.rows.map((r) => r.look)).toEqual([undefined, { a: "AVATAR_WOLF_01", r: "RING1" }]);
+    deps.looksOf = async () => Promise.reject(new Error("database"));
+    expect((await call("ranking")).status).toBe(200);
+    delete deps.looksOf;
     expect(found.maxAge).toBeGreaterThan(0);
     expect(await call("near", { user: "ann" })).toEqual(found);
   });

@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { parseEvents } from "../_lib/gameinfo.js";
 import { priceEvent } from "../_lib/guildApi.js";
-import { rowValue, unitValue, valueTable } from "../_lib/itemValue.js";
+import { rareIn, unitValue, valueTable } from "../_lib/itemValue.js";
+import { parseSales } from "../_lib/aodp.js";
+import { worthOf } from "../_lib/worth.js";
 import { GID, killEvent, setup } from "./guild-kit.js";
 
 const none = [0, 0, 0, 0, 0, 0];
@@ -25,9 +27,35 @@ describe("item values", () => {
   });
 
   it("is not fooled by one huge buy order or a 1-silver troll sell order", () => {
-    expect(rowValue([1, 5_000_000, [10000, 11000, 0, 0, 0, 0], none])).toBe(11000);
-    expect(rowValue([1, 0, none, [1, 48000, 50000, 52000, 0, 0]])).toBe(48000);
-    expect(rowValue([1, 0, none, none])).toBe(0);
+    expect(worthOf(none, [5_000_000, 10000, 11000, 0, 0, 0, 0])).toEqual({ p: 11000, src: "bid" });
+    expect(worthOf([1, 48000, 50000, 52000, 0, 0])).toEqual({ p: 48000, src: "offer" });
+    expect(worthOf(none, none)).toEqual({ p: 0, src: "" });
+  });
+
+  it("goes by what rare things really sold for, not by a joke of a buy order or a single odd offer", () => {
+    const sales = [260_000_000, 9];
+    expect(worthOf(none, [7_000_000], sales)).toEqual({ p: 260_000_000, src: "sales" });
+    expect(worthOf([5_000_000], [], sales)).toEqual({ p: 260_000_000, src: "sales" });
+    expect(worthOf([900_000_000], [], sales)).toEqual({ p: 260_000_000, src: "sales" });
+    expect(worthOf([240_000_000], [], sales)).toEqual({ p: 240_000_000, src: "offer" });
+    const prices = { MAMMOTH: [[1, 0, [7_000_000, 0, 0, 0, 0, 0], none]], OX: [[1, 0, [100, 0, 0, 0, 0, 0], none], [4, 0, none, [0, 9000, 9100, 0, 0, 0]]] };
+    expect(rareIn(prices, ["MAMMOTH", "OX", "GONE"])).toEqual(["MAMMOTH", "GONE"]);
+    const found = valueTable(prices, { MAMMOTH: sales, GONE: [50, 2] });
+    expect(unitValue(found, "MAMMOTH", 1)).toBe(260_000_000);
+    expect(unitValue(found, "OX", 1)).toBe(9000); // only sold in another quality
+    expect(unitValue(found, "GONE", 3)).toBe(50);
+  });
+
+  it("takes the middle of the last sales, piece by piece", () => {
+    const day = (avg_price, item_count) => ({ avg_price, item_count, timestamp: "2026-12-20T00:00:00" });
+    const raw = [
+      { item_id: "T8_X", location: "Lymhurst", quality: 1, data: [day(100, 3), day(1_000_000, 1)] },
+      { item_id: "T8_X", location: "Martlock", quality: 4, data: [day(110, 2), day(0, 5)] },
+      { item_id: "bad id", data: [day(1, 1)] },
+      null
+    ];
+    expect(parseSales(raw)).toEqual({ T8_X: [100, 6] });
+    expect(parseSales({})).toEqual({});
   });
 
   it("prices a kill: each item, each side's gear, the victim's bag and the silver lost, without changing the cached event", () => {
