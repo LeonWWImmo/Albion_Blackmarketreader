@@ -633,14 +633,20 @@ tbody td {
 
 /* Whole row links into the Crafting Calculator. */
 .bm-clickable-row { cursor: pointer; }
-.bm-open-calc-icon {
-  margin-left: 5px;
-  font-size: 12px;
-  color: var(--primary, var(--fx-accent));
-  opacity: 0;
-  transition: opacity 0.12s ease;
+/* the line the blueprint belongs to; held by a click */
+.bm-clickable-row.is-current > td {
+  background: var(--t-field);
 }
-.bm-clickable-row:hover .bm-open-calc-icon { opacity: 1; }
+.bm-clickable-row.is-current > td:first-child {
+  box-shadow: inset 4px 0 0 var(--bp-edge, #2f5fae);
+}
+.bm-clickable-row.is-held > td {
+  background: color-mix(in srgb, #2f5fae 24%, transparent);
+}
+.bm-clickable-row:focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: -2px;
+}
 
 .item-meta {
   font-size: 12px;
@@ -648,8 +654,8 @@ tbody td {
 }
 
 /* Suspect price (BM >= 10x craft cost): grey the row out, keep it visible, with a yellow note. */
-.bm-suspect-row td { opacity: 0.5; }
-.bm-suspect-row:hover td { opacity: 0.8; }
+.bm-suspect-row td { opacity: 0.8; }
+.bm-suspect-row:hover td { opacity: 1; }
 .bm-suspect-note {
   font-size: 13px;
   font-weight: 800;
@@ -1829,7 +1835,6 @@ body.panel-open::before {
   body.bm-crafter thead .bm-cell-pct,
   body.bm-crafter thead .bm-cell-sold,
   body.bm-crafter .item-meta,
-  body.bm-crafter .bm-open-calc-icon,
   body.bm-crafter .bm-suspect-note {
     display: none;
   }
@@ -1939,7 +1944,7 @@ body.panel-open::before {
   body.bm-crafter .bm-suspect-row .bm-cell-profit,
   body.bm-crafter .bm-suspect-row .bm-cell-pct,
   body.bm-crafter .bm-suspect-row .bm-cell-sold {
-    opacity: 0.45;
+    opacity: 0.8;
   }
 
   body.bm-crafter .table-footer {

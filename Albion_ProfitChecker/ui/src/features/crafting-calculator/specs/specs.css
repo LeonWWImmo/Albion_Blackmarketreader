@@ -214,7 +214,7 @@
 /* Guest read-only: block spec edits but keep station/category browsing usable. */
 .specs-body.readonly {
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .specs-readonly-note {

@@ -2,8 +2,8 @@
 .prem .prem-note {
   margin: -4px 0 10px;
   font-size: 13px;
-  opacity: 0.6;
-  line-height: 1.4;
+  color: var(--t-soft);
+  line-height: 1.45;
 }
 /* the trial's terms right under its button */
 .prem .prem-btn + .prem-note {
@@ -21,16 +21,15 @@
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 8px;
-  background:
-    var(--t-ink);
-  box-shadow: none;
+  background: linear-gradient(180deg, #f3d791, #d3a44b);
+  color: #251802;
 }
 .prem-card::after {
   content: "";
   position: absolute;
   inset: -40% auto -40% -60%;
   width: 40%;
-  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
+  background: rgba(255, 255, 255, 0.28);
   transform: skewX(-18deg);
   animation: prem-sheen 5s ease-in-out infinite;
   pointer-events: none;
@@ -43,20 +42,19 @@
   flex: none;
   padding: 7px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
-  box-shadow: inset 0 0 0 1px var(--t-edge);
+  background: #251802;
 }
 .prem-card-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .prem-card-title {
   font-family: "Cinzel", Georgia, serif;
   font-size: 17px;
   font-weight: 900;
-  color: var(--t-ink);
+  color: #251802;
 }
-.prem-card-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--t-soft); }
-.prem-card-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--t-ink); box-shadow: none; }
-.prem-card.is-ending .prem-card-status i { background: var(--t-ink); box-shadow: none; }
-.prem-card.is-due .prem-card-status i { background: oklch(var(--tf) 0.170 25); box-shadow: none; }
+.prem-card-status { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #4a3308; }
+.prem-card-status i { width: 7px; height: 7px; border-radius: 50%; background: #17683b; }
+.prem-card.is-ending .prem-card-status i { background: #4a3308; }
+.prem-card.is-due .prem-card-status i { background: #a11d14; }
 @media (prefers-reduced-motion: reduce) {
   .prem-card::after { animation: none; display: none; }
 }
@@ -67,9 +65,9 @@
   gap: 6px;
   padding: 8px 12px;
   border-radius: 7px;
-  border: 1px solid var(--t-line);
-  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
-  color: var(--fx-accent, var(--t-gold));
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, #f3d791, #d3a44b);
+  color: #251802;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -78,8 +76,7 @@
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 .prem-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
-  border-color: var(--t-edge);
+  background: #f3d791;
 }
 .prem-btn:disabled {
   opacity: 0.6;
@@ -96,11 +93,9 @@
   display: block;
   margin-top: 10px;
   font-size: 13px;
-  color: var(--fx-accent, var(--t-gold));
-  opacity: 0.8;
+  color: var(--t-ink);
   text-decoration: none;
 }
 .prem-more:hover {
-  opacity: 1;
   text-decoration: underline;
 }

@@ -632,7 +632,7 @@ body.price-checker-body {
 }
 
 .pc-row.is-empty {
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 .pc-head-row {
@@ -707,7 +707,7 @@ body.price-checker-body {
 
 .pc-price.is-stale {
   --age: var(--t-bad);
-  opacity: 0.45;
+  opacity: 0.75;
 }
 
 .pc-price.is-stale b {

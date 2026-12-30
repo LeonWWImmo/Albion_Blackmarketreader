@@ -480,15 +480,15 @@ select.fp-control option {
 }
 
 .fp-missing-chip {
-  background: color-mix(in srgb, var(--t-ink) 17.6%, transparent);
-  color: var(--t-soft);
+  background: color-mix(in srgb, var(--t-ink) 10%, transparent);
+  color: var(--t-ink);
   border: 1px solid var(--t-edge);
 }
 
 /* Suspect price (sell >= 10x craft cost): grey the whole row out but keep it visible,
    with a yellow note next to the recipe explaining why the numbers look off. */
-.fp-suspect-row td { opacity: 0.5; }
-.fp-suspect-row:hover td { opacity: 0.8; }
+.fp-suspect-row td { opacity: 0.88; }
+.fp-suspect-row:hover td { opacity: 1; }
 .fp-suspect-note {
   font-size: 13px;
   font-weight: 800;
@@ -531,8 +531,8 @@ strong.fp-return-rate {
 .chip.fp-enchant-chip-active.fp-enchant-2 { background: oklch(var(--tf) 0.139 233 / 20%); color: oklch(var(--tl) 0.139 233); border-color: oklch(var(--tf) 0.139 233 / 60%); }
 .chip.fp-enchant-chip-active.fp-enchant-3 { background: oklch(var(--tf) 0.170 304 / 22%); color: oklch(var(--tl) 0.170 306); border-color: oklch(var(--tf) 0.170 304 / 60%); }
 
-.fp-unpriced-row td { opacity: 0.55; }
-.fp-unpriced-row:hover td { opacity: 0.8; }
+.fp-unpriced-row td { opacity: 0.88; }
+.fp-unpriced-row:hover td { opacity: 1; }
 
 .fp-clickable-row { cursor: pointer; }
 .fp-clickable-row:hover td { background: color-mix(in srgb, var(--t-ink) 3%, transparent); }
@@ -1030,7 +1030,7 @@ strong.fp-return-rate {
   body.food-potion-crafter-body .fp-suspect-row .fp-cell-pct,
   body.food-potion-crafter-body .fp-suspect-row .fp-cell-sold,
   body.food-potion-crafter-body .fp-suspect-row .fp-cell-spf {
-    opacity: 0.45;
+    opacity: 0.8;
   }
 
   body.food-potion-crafter-body .fp-main .table-footer {
@@ -1128,4 +1128,22 @@ strong.fp-return-rate {
 .fp-live-field .lv-switch {
   width: fit-content;
   max-width: 100%;
+}
+
+/* The list belongs to the page: one scrollbar, and its head stays right under the site's header. */
+@media (min-width: 1001px) {
+  .fp-page .fp-main-scanner,
+  .fp-page .fp-main-scanner .bm-table,
+  .fp-page .fp-main-scanner .fp-scanner-scroll {
+    height: auto;
+    overflow: visible;
+    contain: none;
+  }
+  .fp-page .fp-scanner-scroll thead th {
+    position: sticky;
+    top: 72px;
+    z-index: 3;
+    background: var(--t-ground);
+    box-shadow: inset 0 -1px 0 var(--t-line);
+  }
 }

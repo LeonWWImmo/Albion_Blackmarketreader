@@ -33,7 +33,7 @@
   top: 10px;
   left: 24px;
   margin: 0;
-  color: var(--t-soft);
+  color: var(--t-ink);
   font-size: 14px;
   font-weight: 600;
 }
@@ -118,7 +118,7 @@
 .sh-tag small {
   overflow: hidden;
   font-size: 13px;
-  opacity: 0.72;
+  opacity: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

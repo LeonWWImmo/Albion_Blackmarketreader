@@ -70,7 +70,7 @@
   letter-spacing: -0.02em;
 }
 .pl li small {
-  color: var(--t-soft);
+  color: var(--t-ink);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -87,10 +87,10 @@
 }
 .pl li.is-sell small {
   color: inherit;
-  opacity: 0.75;
+  opacity: 0.9;
 }
 .pl li.is-stale {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 @media (max-width: 900px) {
   .pl {

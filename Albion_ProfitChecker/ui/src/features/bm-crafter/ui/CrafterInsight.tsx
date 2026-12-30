@@ -23,6 +23,10 @@ type CrafterInsightProps = {
   artefactCost: number | null;
   /** premium live prices: where the BM price and the artefact price came from */
   sources?: { bm?: PriceSource; artefact?: PriceSource };
+  /** beside the list: a click held this line */
+  held?: boolean;
+  /** beside the list: the way to the calculator (the phone's sheet has its own button) */
+  onCalculator?: (itemId: string) => void;
 };
 
 const MATERIAL_NAMES: Record<string, string> = { METALBAR: "Metal bars", PLANKS: "Planks", CLOTH: "Cloth", LEATHER: "Leather", STONEBLOCK: "Stone blocks" };
@@ -44,7 +48,7 @@ function Lines({ count }: { count: number }) {
  * One craft as a blueprint: its materials on top, lines down to the item, and under it what the Black
  * Market's price is made of, to scale. Shared by the desktop panel and the phone sheet.
  */
-export function CrafterInsight({ row, materials, artefactCost, sources }: CrafterInsightProps) {
+export function CrafterInsight({ row, materials, artefactCost, sources, held, onCalculator }: CrafterInsightProps) {
   if (!row) return <div className="bp"><h2>Select an item</h2></div>;
   const { item, economics } = row;
   const tier = item.id.slice(0, 2);
@@ -105,6 +109,12 @@ export function CrafterInsight({ row, materials, artefactCost, sources }: Crafte
         {line("Sales tax", formatNumber(economics.salesTax))}
         {journal > 0 ? line("Journals", `+${formatNumber(journal)}`, "is-gain") : null}
       </dl>
+      {onCalculator ? (
+        <div className="bp-more">
+          <p>{held ? "Held: click its line again to let go." : "Click a line to hold it here."}</p>
+          <button type="button" onClick={() => onCalculator(item.id)}>Open in the Crafting Calculator<span aria-hidden="true"> →</span></button>
+        </div>
+      ) : null}
       <p className="bp-id">{item.id}</p>
     </div>
   );

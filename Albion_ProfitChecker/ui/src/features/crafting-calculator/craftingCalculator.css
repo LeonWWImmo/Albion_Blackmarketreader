@@ -120,7 +120,7 @@ body.crafting-calculator-body {
 
 .cc-brand p {
   margin: 0;
-  opacity: 0.75;
+  opacity: 1;
   font-size: 13px;
 }
 
@@ -593,7 +593,6 @@ body.crafting-calculator-body {
   flex-direction: column;
   gap: 0.8rem;
   overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 1rem;
   background:
     var(--cc-bg-panel);
@@ -717,7 +716,7 @@ body.crafting-calculator-body {
 
 /* Suspect price (sell >= 10x material cost): grey the numbers, keep them visible, and
    overlay a yellow note across the row so it clearly reads as "probably not real data". */
-.cc-suspect-row td { opacity: 0.5; }
+.cc-suspect-row td { opacity: 0.8; }
 .cc-suspect-row td:first-child { position: static; opacity: 1; }
 .cc-suspect-overlay {
   position: absolute;
@@ -1689,7 +1688,7 @@ body.panel-open::before {
   body.crafting-calculator-body .cc-suspect-row .cc-cell-profit,
   body.crafting-calculator-body .cc-suspect-row .cc-cell-gain,
   body.crafting-calculator-body .cc-suspect-row .cc-cell-spf {
-    opacity: 0.45;
+    opacity: 0.8;
   }
 
   /* which item the tiers belong to, above the list */

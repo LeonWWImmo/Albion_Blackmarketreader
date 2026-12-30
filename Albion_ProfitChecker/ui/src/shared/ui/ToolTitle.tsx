@@ -20,7 +20,7 @@ export function ToolTitle() {
       <span className="tool-title-name">{tool.label}</span>
       {guide ? (
         <Link className="tool-title-guide" to={`/guides/${guide.slug}`} reloadDocument={leavesDashboard(pathname)} title={`How the ${tool.label} works`}>
-          Guide
+          Tool Guide
         </Link>
       ) : null}
     </span>

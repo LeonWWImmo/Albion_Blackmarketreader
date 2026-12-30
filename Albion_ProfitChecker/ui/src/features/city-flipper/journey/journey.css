@@ -459,7 +459,7 @@
   font-weight: 700;
 }
 .is-suspect :is(.jt-gain, .jt-pct, .jt-sell) {
-  opacity: 0.5;
+  opacity: 0.8;
 }
 .jt-more .cc-detail {
   display: grid;
@@ -687,7 +687,7 @@
   font-weight: 800;
 }
 .jy-item.is-done :is(.cut, .jy-what) {
-  opacity: 0.45;
+  opacity: 0.65;
 }
 .jy-item.is-done b {
   text-decoration: line-through;
@@ -736,7 +736,7 @@
   text-decoration: none;
 }
 .jy-panel footer button:disabled {
-  opacity: 0.4;
+  opacity: 0.6;
   cursor: default;
 }
 .jy-lock {

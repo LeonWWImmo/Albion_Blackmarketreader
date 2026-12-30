@@ -24,12 +24,12 @@
   max-height: 100%;
 }
 
+/* no overscroll-behavior here: it takes the wheel away from the page wherever such a box has nothing to
+   scroll itself, and these rules stay for the Food & Potion Crafter (same classes) */
 .rc-page .table-wrap,
 .rc-price-table-wrap,
 .rc-page .side-card {
   contain: layout paint;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
 }
 
 .rc-page .high-density-row {
@@ -595,7 +595,7 @@
 
 .rc-focus-table-wrap.readonly {
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .rc-focus-table-wrap {
@@ -686,8 +686,8 @@
 }
 
 /* Suspect price (sell >= 10x material cost): grey the row out, keep it visible, with a yellow note. */
-.rc-suspect-row td { opacity: 0.5; }
-.rc-suspect-row:hover td { opacity: 0.8; }
+.rc-suspect-row td { opacity: 0.8; }
+.rc-suspect-row:hover td { opacity: 1; }
 .rc-suspect-note {
   font-size: 13px;
   font-weight: 800;
@@ -1288,7 +1288,7 @@
   body.refining-calculator-body .rc-suspect-row .rc-cell-profit,
   body.refining-calculator-body .rc-suspect-row .rc-cell-pct,
   body.refining-calculator-body .rc-suspect-row .rc-cell-pf {
-    opacity: 0.45;
+    opacity: 0.8;
   }
 
   body.refining-calculator-body .table-footer {

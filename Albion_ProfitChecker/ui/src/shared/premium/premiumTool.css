@@ -60,6 +60,9 @@ body.premium-tool {
 .premium-tool .tool-rail {
   --tone: #cf9f45;
 }
+:root[data-theme="light"] .premium-tool .tool-rail {
+  --tone: #96660f;
+}
 
 /* ---------- picked ---------- */
 .premium-tool .cc-seg:not(.is-all) :is(button, .cc-seg-pick).is-on,

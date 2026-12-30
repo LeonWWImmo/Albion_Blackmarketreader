@@ -128,6 +128,12 @@ export function BmCrafterPage() {
 
   // Open the clicked item in the Crafting Calculator, pre-set to sell to the Black Market
   // and craft in the city selected here.
+  // resting on a line shows its details on the right, a click holds them there until the next click
+  const [held, setHeld] = useState<string | null>(null);
+  const holding = held !== null && held === selectedRow?.rowKey;
+  const look = useRef(0);
+  useEffect(() => () => window.clearTimeout(look.current), []);
+
   const openInCraftingCalculator = useCallback((itemId: string) => {
     const tier = parseTier(itemId);
     const enchant = parseEnchant(itemId);
@@ -785,14 +791,25 @@ export function BmCrafterPage() {
                   return (
                     <tr
                       key={row.rowKey}
-                      className={`high-density-row bm-clickable-row ${idx % 2 === 1 ? "alt" : ""} ${suspect ? "bm-suspect-row" : ""}`}
-                      title={isPhone ? undefined : "Click: open in Crafting Calculator · Right-click: show craft details here"}
+                      className={`high-density-row bm-clickable-row ${idx % 2 === 1 ? "alt" : ""} ${suspect ? "bm-suspect-row" : ""}${!isPhone && row.rowKey === selectedRow?.rowKey ? (holding ? " is-current is-held" : " is-current") : ""}`}
+                      tabIndex={isPhone ? undefined : 0}
                       onClick={() => {
                         setSelectedRowKey(row.rowKey);
                         if (isPhone) setDetailOpen(true);
-                        else openInCraftingCalculator(row.item.id);
+                        else setHeld(holding && row.rowKey === held ? null : row.rowKey);
                       }}
-                      onContextMenu={(e) => { e.preventDefault(); setSelectedRowKey(row.rowKey); }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !isPhone) setHeld(holding && row.rowKey === held ? null : row.rowKey);
+                      }}
+                      onFocus={(e) => {
+                        if (!isPhone && !holding && e.currentTarget.matches(":focus-visible")) setSelectedRowKey(row.rowKey);
+                      }}
+                      onPointerEnter={(e) => {
+                        if (isPhone || holding || e.pointerType === "touch") return;
+                        window.clearTimeout(look.current);
+                        look.current = window.setTimeout(() => setSelectedRowKey(row.rowKey), 70);
+                      }}
+                      onPointerLeave={() => window.clearTimeout(look.current)}
                     >
                       <td className="bm-cell-item">
                         <div className="item">
@@ -807,7 +824,7 @@ export function BmCrafterPage() {
                               />
                             </div>
                             <div>
-                              <div className="item-name">{row.displayName}<DailyBonusTag percent={row.dailyBonusPercent ?? 0} /><span className="bm-open-calc-icon" aria-hidden="true">↗</span></div>
+                              <div className="item-name">{row.displayName}<DailyBonusTag percent={row.dailyBonusPercent ?? 0} /></div>
                               {suspect ? <div className="bm-suspect-note">This profit looks unrealistic — market price probably not real</div> : null}
                               {suspect ? <span className="bm-suspect-chip">Check price</span> : null}
                               <div className="item-meta">{baseId}</div>
@@ -845,7 +862,7 @@ export function BmCrafterPage() {
 
         {isPhone ? null : (
           <aside className="bm-side" aria-label="The craft's details">
-            <CrafterInsight row={selectedRow} materials={materialBreakdown} artefactCost={artefactCost} sources={insightSources} />
+            <CrafterInsight row={selectedRow} materials={materialBreakdown} artefactCost={artefactCost} sources={insightSources} held={holding} onCalculator={openInCraftingCalculator} />
           </aside>
         )}
       </main>

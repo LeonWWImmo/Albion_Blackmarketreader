@@ -89,7 +89,7 @@
 }
 .cc-city.is-locked {
   text-decoration: none;
-  opacity: 0.55;
+  opacity: 0.8;
 }
 .cc-city.is-locked:hover {
   opacity: 0.85;
@@ -361,6 +361,7 @@ a.cc-row {
   font-size: 15px;
 }
 .cc-lock-card .cc-cta {
+  justify-self: start;
   margin-top: 4px;
 }
 

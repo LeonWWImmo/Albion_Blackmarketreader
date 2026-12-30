@@ -144,7 +144,7 @@ a.pa-item-name:hover { text-decoration: underline; }
 .pa-rule { color: var(--pc-muted); font-size: 13px; }
 .pa-rule b { color: var(--pc-text); }
 .pa-status { display: flex; flex-direction: column; align-items: flex-end; padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: 800; white-space: nowrap; }
-.pa-status small { font-weight: 600; opacity: 0.75; }
+.pa-status small { font-weight: 600; opacity: 0.9; }
 .pa-status.is-armed { color: var(--pc-accent); background: color-mix(in srgb, var(--t-ink) 6%, transparent); }
 .pa-status.is-fired { color: var(--pc-gold); background: color-mix(in srgb, var(--t-ink) 6%, transparent); }
 .pa-del {

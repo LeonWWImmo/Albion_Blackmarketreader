@@ -72,17 +72,21 @@ body.with-rail .bm-header {
   letter-spacing: -0.022em;
 }
 
+/* a button of its own, clearly apart from the name */
 .tool-title-guide {
   align-self: center;
-  margin-left: 12px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--t-line);
+  flex: none;
+  margin-left: 26px;
+  padding: 8px 13px;
+  border: 1px solid var(--t-line);
+  border-radius: 999px;
   color: var(--t-soft);
   font: 500 14px/1 var(--t-font);
   text-decoration: none;
+  white-space: nowrap;
 }
 .tool-title-guide:hover {
-  border-color: currentColor;
+  border-color: var(--t-edge);
   color: var(--t-ink);
 }
 
@@ -240,6 +244,11 @@ body.with-rail .bm-header {
   width: 38px;
   height: 38px;
   box-shadow: none;
+}
+
+/* the picture of an account without one is black ink */
+:root:is([data-theme="dark"], [data-theme="city"]) .with-rail img[src$="/accountsymbol.png"] {
+  filter: invert(1);
 }
 
 /* small windows: the age goes first, then the name gets smaller */

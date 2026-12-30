@@ -20,13 +20,13 @@ import { CRAFT_CITIES, type CityCraftRow, type MatFrom, type SellMode } from "..
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "../city-crafter/core/quality";
 import { CraftDetail } from "../city-crafter/CraftDetail";
 import { CityTabs } from "@shared/paper/CityTabs";
-import { calm, CityMark } from "@shared/paper/kit";
+import { CityMark } from "@shared/paper/kit";
 import { InfoTip } from "@shared/ui/InfoTip";
 import { Chips, CITY_BONUS, DATA_MODES, ENCHANT_COLOR, ENCHANTS, FilterLine, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
 import { computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
 import { SpecsModal } from "../crafting-calculator/specs/SpecsModal";
 import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs";
-import { FocusRibbon } from "./FocusRibbon";
+import { FocusHead, FocusSteps } from "./FocusSteps";
 import { focusRows, planFocus, rankFocus, type FocusCandidate } from "./core/plan";
 import "../bm-crafter/ui/bmCrafter.css";
 import "../city-crafter/cityCrafter.css";
@@ -246,51 +246,21 @@ export function FocusPlannerPage() {
           <p className="cc-note">Loading the market…</p>
         ) : (
           <>
-            <section className="fp-hero" aria-label="Your day">
-              <p className="fp-hero-line">
-                <span className="fp-focus">
-                  <input
-                    aria-label="Focus to spend"
-                    inputMode="numeric"
-                    value={silver(budget)}
-                    onChange={(e) => setBudget(Math.max(0, Number(e.target.value.replace(/\D/g, "")) || 0))}
-                  />
-                  focus<InfoTip label="About the focus to spend">{INFO.budget}</InfoTip>
-                </span>
-                <i aria-hidden="true">→</i>
-                <strong>+{silver(plan.total)}</strong>
-                <span className="fp-unit">silver today</span>
-              </p>
-              <div className="fp-hero-chips">
-                {where === ALL ? null : <button type="button" className="fp-all" onClick={() => setWhere(ALL)}>All cities</button>}
-                <div className="cc-seg" role="group" aria-label="Focus presets">
-                  {BUDGETS.map((b) => (
-                    <button key={b} type="button" className={budget === b ? "is-on" : ""} aria-pressed={budget === b} onClick={() => setBudget(b)}>
-                      {b / 1000}k
-                    </button>
-                  ))}
-                </div>
-                <span>
-                  <b>{crafts}</b> crafts
-                </span>
-                <span>
-                  <b>{plan.used > 0 ? (plan.total / plan.used).toFixed(1) : "–"}</b> silver / focus
-                </span>
+            <FocusHead
+              budget={budget}
+              onBudget={setBudget}
+              presets={BUDGETS}
+              onPreset={setBudget}
+              total={plan.total}
+              used={plan.used}
+              crafts={crafts}
+              specs={
                 <button type="button" className={`fp-specs${specsSet ? " is-set" : ""}`} onClick={() => setShowSpecs(true)}>
                   {specsSet ? `✓ Specs (${specsSet})` : "Add your specs"}
                 </button>
-              </div>
-            </section>
-            <FocusRibbon
-              lines={plan.lines}
-              budget={budget}
-              rest="left"
-              onPick={({ row, city }) => {
-                const key = `p-${row.id}-${city}`;
-                setOpen(key);
-                window.requestAnimationFrame(() => document.getElementById(key)?.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }));
-              }}
+              }
             />
+            <p className="fp-ask">Where do you craft? Each city shows what your focus earns when you stay there.</p>
             <CityTabs
               label="The city you craft in"
               cities={CRAFT_CITIES}
@@ -329,7 +299,18 @@ export function FocusPlannerPage() {
             </FilterLine>
 
             <section className="cc-results" aria-label="Today's plan">
-              <PlanTable lines={plan.lines} plan open={open} setOpen={setOpen} sell={sell} now={now} usageFee={usageFee} />
+              <h3 className="fp-sub">
+                Do this today <b>· best silver per focus first, click a step for its materials</b>
+              </h3>
+              <FocusSteps
+                steps={plan.lines}
+                open={open}
+                onOpen={setOpen}
+                soldText={soldText}
+                detail={(l) => (
+                  <CraftDetail row={l.row} city={l.city} sell={sell} now={now} usageFee={usageFee} focus={{ perCraft: l.focus, perFocus: l.perFocus, efficiency: l.efficiency }} />
+                )}
+              />
               {!plan.lines.length ? (
                 <p className="cc-note">{snap && !hasSales(snap) ? NO_SALES : "Nothing fits: more focus, more tiers or a lower sold-per-day floor."}</p>
               ) : null}
@@ -337,7 +318,7 @@ export function FocusPlannerPage() {
 
             <section className="cc-results" aria-label="More crafts">
               <h3 className="fp-sub">
-                Next best per focus point <b>· {rest.length} more pay</b>
+                Next in line <b>· {rest.length} more crafts that pay, when you have focus left or want something else</b>
               </h3>
               <PlanTable lines={rest.slice(0, shown)} open={open} setOpen={setOpen} sell={sell} now={now} usageFee={usageFee} />
               {rest.length > shown ? (
@@ -371,10 +352,7 @@ export function FocusPlannerPage() {
 }
 
 type TableProps = {
-  lines: Array<Line | PreviewLine>;
-  plan?: boolean;
-  /** the free preview's rows lead to sign in or premium, no detail */
-  href?: string;
+  lines: Line[];
   open: string | null;
   setOpen: (key: string | null) => void;
   sell: SellMode;
@@ -382,13 +360,12 @@ type TableProps = {
   usageFee: number;
 };
 
-function PlanTable({ lines, plan = false, href, open, setOpen, sell, now, usageFee }: TableProps) {
+function PlanTable({ lines, open, setOpen, sell, now, usageFee }: TableProps) {
   return (
     <div className="cc-table" role="table">
-      <div className={`cc-row cc-row-head fp-row${plan ? " is-plan" : ""}`} role="row">
-        <span role="columnheader">{plan ? "Today's plan" : "Item"}</span>
+      <div className="cc-row cc-row-head fp-row" role="row">
+        <span role="columnheader">Item</span>
         <span role="columnheader">City</span>
-        {plan ? <span role="columnheader">Crafts</span> : null}
         <span role="columnheader">
           Focus<InfoTip label="About focus">{INFO.focusCost}</InfoTip>
         </span>
@@ -399,10 +376,9 @@ function PlanTable({ lines, plan = false, href, open, setOpen, sell, now, usageF
         <span role="columnheader">
           Sold / day<InfoTip label="About sold / day">{INFO.sold}</InfoTip>
         </span>
-        {plan ? <span role="columnheader">Total</span> : null}
       </div>
       {lines.map((l) => {
-        const key = `${plan ? "p" : "c"}-${l.row.id}-${l.city}`;
+        const key = `c-${l.row.id}-${l.city}`;
         const isOpen = open === key;
         const cells = (
           <>
@@ -423,33 +399,17 @@ function PlanTable({ lines, plan = false, href, open, setOpen, sell, now, usageF
               <CityMark city={l.city} size={20} />
               {l.city}
             </span>
-            {plan ? (
-              <span role="cell" data-label="Crafts" className="fp-crafts">
-                × {l.crafts}
-              </span>
-            ) : null}
             <span role="cell" data-label="Focus">{silver(l.focus)}</span>
             <span role="cell" data-label="Profit" className="cc-profit">+{silver(l.row.profit)}</span>
             <span role="cell" data-label="Silver / focus" className="cc-daily">{l.perFocus.toFixed(1)}</span>
             <span role="cell" data-label="Sold / day">{soldText(l.row.sold)}</span>
-            {plan ? (
-              <span role="cell" data-label="Total" className="cc-daily">
-                +{short(l.total ?? 0)}
-              </span>
-            ) : null}
           </>
         );
         return (
           <div key={key} id={key} className={`cc-item${isOpen ? " is-open" : ""}`} role="rowgroup">
-            {href ? (
-              <a className={`cc-row fp-row${plan ? " is-plan" : ""}`} role="row" href={href}>
-                {cells}
-              </a>
-            ) : (
-              <button type="button" className={`cc-row fp-row${plan ? " is-plan" : ""}`} role="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>
-                {cells}
-              </button>
-            )}
+            <button type="button" className="cc-row fp-row" role="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>
+              {cells}
+            </button>
             {isOpen && "efficiency" in l ? (
               <CraftDetail
                 row={l.row}
@@ -511,42 +471,33 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
 
   return (
     <>
-      <section className="fp-hero" aria-label="Your day">
-        <p className="fp-hero-line">
-          <span className="fp-focus">
-            <input aria-label="Focus to spend" value={silver(plan.budget)} readOnly />
-            focus
-          </span>
-          <i aria-hidden="true">→</i>
-          <strong>+{silver(plan.total)}</strong>
-          <span className="fp-unit">silver today</span>
-        </p>
-        <div className="fp-hero-chips">
-          <div className="cc-seg" role="group" aria-label="Focus presets">
-            {data.plans.map((p) => (
-              <button key={p.budget} type="button" className={budget === p.budget ? "is-on" : ""} aria-pressed={budget === p.budget} onClick={() => setBudget(p.budget)}>
-                {p.budget / 1000}k
-              </button>
-            ))}
-          </div>
-          <span>
-            <b>{plan.crafts}</b> crafts
-          </span>
-          <span>
-            <b>{plan.used > 0 ? (plan.total / plan.used).toFixed(1) : "–"}</b> silver / focus
-          </span>
-          <a className="fp-specs" href={href}>
-            Add your specs
-          </a>
-        </div>
-      </section>
-      <FocusRibbon lines={plan.top} budget={plan.budget} rest="planned in Premium" href={href} />
+      <FocusHead
+        budget={plan.budget}
+        presets={data.plans.map((p) => p.budget)}
+        onPreset={setBudget}
+        total={plan.total}
+        used={plan.used}
+        crafts={plan.crafts}
+        specs={<a className="fp-specs" href={href}>Add your specs</a>}
+      />
 
       <section className="cc-results" aria-label="Today's plan">
         <h3 className="fp-sub">
-          Free preview: the first {plan.top.length} of {plan.lineCount} crafts in today&apos;s plan
+          Do this today <b>· free preview: the first {plan.top.length} of {plan.lineCount} steps</b>
         </h3>
-        <PlanTable lines={plan.top} plan href={href} open={null} setOpen={() => undefined} sell="order" now={nowMinute()} usageFee={1000} />
+        <FocusSteps
+          steps={plan.top}
+          href={href}
+          soldText={soldText}
+          more={
+            plan.lineCount > plan.top.length ? (
+              <a className="fs-card is-locked" href={href}>
+                <b>{plan.lineCount - plan.top.length} more steps</b>
+                <span>for the other {silver(Math.max(0, plan.used - plan.top.reduce((sum, l) => sum + l.focus * l.crafts, 0)))} focus, in Premium</span>
+              </a>
+            ) : null
+          }
+        />
         {!plan.top.length ? <p className="cc-note">Nothing pays with focus right now with the preview&apos;s settings.</p> : null}
         <div className="cc-lock">
           <div className="cc-lock-rows" aria-hidden="true">
