@@ -10,6 +10,11 @@ describe("readVisit", () => {
     expect(readVisit({ region: "eu" })).toEqual({ region: "eu", pick: false });
     expect(readVisit({ region: "us", pick: "yes" })).toEqual({ region: "us", pick: false });
   });
+  it("takes a known look with it", () => {
+    expect(readVisit({ region: "eu", look: "city", own: true })).toEqual({ region: "eu", pick: false, look: "city", own: true });
+    expect(readVisit({ region: "eu", look: "dark" })).toEqual({ region: "eu", pick: false, look: "dark", own: false });
+    expect(readVisit({ region: "eu", look: "pink", own: true })).toEqual({ region: "eu", pick: false });
+  });
   it("refuses anything else", () => {
     for (const body of [null, "eu", {}, { region: "EU" }, { region: "mars" }, { region: ["eu"] }]) expect(readVisit(body)).toBeNull();
   });
@@ -62,6 +67,18 @@ describe("weeklyReport", () => {
     expect(table[4]).toMatch(/^Total\s+1,400\s+100\s+\+17%$/);
   });
 
+  it("shows the looks of the week once some were counted", () => {
+    expect(weeklyReport(rows, now).content).not.toContain("Light, dark or city");
+    const looks = [
+      { week: "2026-12-14", look: "dark", people: 300, own: 100 },
+      { week: "2026-12-14", look: "light", people: 100, own: 90 }
+    ];
+    const table = weeklyReport(rows, now, looks).content.split("```")[3].trim().split("\n");
+    expect(table[1]).toMatch(/^Dark\s+300\s+75%\s+100$/);
+    expect(table[2]).toMatch(/^Light\s+100\s+25%\s+90$/);
+    expect(table[3]).toMatch(/^City\s+0\s+0%\s+0$/);
+  });
+
   it("still reports a week without any count", () => {
     const table = weeklyReport([], now).content.split("```")[1].trim().split("\n");
     expect(table).toHaveLength(5);
@@ -112,6 +129,15 @@ describe("POST /api/stats and GET /api/stats/weekly", () => {
       ["count_region_visit", { p_region: "eu", p_pick: false }],
       ["count_region_visit", { p_region: "asia", p_pick: true }]
     ]);
+  });
+
+  it("counts a look, and goes on without its table", async () => {
+    expect((await post({ region: "eu", look: "dark", own: true })).statusCode).toBe(204);
+    expect(rpc.mock.calls[1]).toEqual(["count_look", { p_look: "dark", p_own: true }]);
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    rpc.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { code: "PGRST202", message: "missing" } });
+    expect((await post({ region: "eu", look: "dark" })).statusCode).toBe(204);
+    expect(log).not.toHaveBeenCalled();
   });
 
   it("refuses other sites, other methods and bad bodies", async () => {

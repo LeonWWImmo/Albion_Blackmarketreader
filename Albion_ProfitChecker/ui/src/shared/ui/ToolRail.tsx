@@ -7,6 +7,7 @@ import { ThemeIcon, useNextTheme } from "@shared/theme/ThemePicker";
 import { hasOwnLook } from "@shared/theme/theme";
 import { DiscordIcon } from "./DiscordIcon";
 import "./toolRail.css";
+import "@shared/premium/premiumTool.css";
 
 const PIN_KEY = "bmr-rail-open";
 /** From here on the page has room beside the pinned rail (the same width in toolRail.css). */
@@ -45,6 +46,13 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
     document.body.classList.toggle("rail-pinned", shown && wide && pinned);
     return () => document.body.classList.remove("with-rail", "rail-pinned");
   }, [shown, wide, pinned]);
+
+  // a premium tool wears gold (premiumTool.css)
+  const gold = Boolean(active?.premium && active.group);
+  useLayoutEffect(() => {
+    document.body.classList.toggle("premium-tool", gold);
+    return () => document.body.classList.remove("premium-tool");
+  }, [gold]);
 
   useLayoutEffect(() => {
     const place = () => {

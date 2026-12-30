@@ -26,6 +26,8 @@ let picked: Theme | null = stored();
 
 const system = (): Theme => (window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark");
 export const currentTheme = (): Theme => picked ?? system();
+/** Whether the player picked the look; else it is the system's. */
+export const hasPickedTheme = () => picked !== null;
 const changed = () => listeners.forEach((listener) => listener());
 
 export function setTheme(theme: Theme) {

@@ -1,6 +1,8 @@
 // Which server region the visitors play on (table region_visits, migration 20261221120000).
 //   POST /api/stats                {region, pick}: one page load of the live site (src/shared/region/regionStats.ts);
 //                                  pick: true for a first-visit region choice. Only counts, nothing about the visitor.
+//                                  Once a week a browser adds {look, own}: light, dark or city (table look_weeks,
+//                                  migration 20270101120000; without the table the looks are just not counted).
 //   GET  /api/stats/weekly         Vercel Cron, Monday: last week's numbers to the private Discord #📊-stats
 //                                  channel (tools/discord/statschannel.mjs). ?dry=1 answers the message instead.
 // Env: SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY, DISCORD_BOT_TOKEN, CRON_SECRET.
@@ -45,6 +47,11 @@ async function count(req, res) {
     console.error("region count failed:", error.message);
     return res.status(500).send("Not counted");
   }
+  if (visit.look) {
+    const counted = await live.db.rpc("count_look", { p_look: visit.look, p_own: visit.own });
+    // PGRST202: the migration has not run yet
+    if (counted.error && counted.error.code !== "PGRST202") console.error("look count failed:", counted.error.message);
+  }
   return res.status(204).end();
 }
 
@@ -57,7 +64,8 @@ async function weekly(req, res) {
   const weeks = reportWeeks(now);
   const { data, error } = await live.db.from("region_visits").select("day, region, visits, picks").gte("day", weeks.previousFrom).lte("day", weeks.to);
   if (error) return res.status(500).send(`Database: ${error.message}`);
-  const message = weeklyReport(data ?? [], now);
+  const looks = await live.db.from("look_weeks").select("week, look, people, own").gte("week", weeks.from).lte("week", weeks.to);
+  const message = weeklyReport(data ?? [], now, looks.error ? [] : (looks.data ?? []));
   if (req.query?.dry === "1") return res.status(200).json(message);
 
   const discord = await fetch(`https://discord.com/api/v10/channels/${STATS_CHANNEL}/messages`, {

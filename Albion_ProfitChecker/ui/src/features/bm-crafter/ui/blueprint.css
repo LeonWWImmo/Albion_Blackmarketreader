@@ -1,0 +1,211 @@
+/* The Blackmarket Crafter's details as a blueprint (CrafterInsight.tsx): white lines on blue paper, in every look. */
+.bp {
+  --bp-line: rgba(224, 236, 255, 0.5);
+  --bp-soft: #b9cbe8;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 18px 24px 24px;
+  background-color: #1f3a63;
+  background-image:
+    linear-gradient(rgba(214, 230, 255, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(214, 230, 255, 0.075) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: #fff;
+  font-family: var(--t-font);
+  font-variant-numeric: tabular-nums;
+  --t-gold: #ffd98c;
+  --t-good: #97efb9;
+}
+.bp :is(p, h2, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.bp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--bp-soft);
+  font-size: 15px;
+}
+.bp-top b {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+.bp h2 {
+  margin-top: 6px;
+  font-size: clamp(27px, 2.2vw, 36px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-align: left;
+}
+.bp-plan {
+  margin-top: 16px;
+}
+.bp-parts {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+}
+.bp-parts li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+  padding: 8px 4px 9px;
+  border: 1.5px solid var(--bp-line);
+  text-align: center;
+}
+.bp-parts .cut {
+  width: 58px;
+  height: 52px;
+  object-fit: contain;
+}
+.bp-parts b {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.bp-parts strong {
+  font-size: 19px;
+  font-weight: 700;
+}
+.bp-parts small {
+  color: var(--bp-soft);
+  font-size: 13px;
+}
+.bp-lines {
+  display: block;
+  width: 100%;
+  height: 34px;
+}
+.bp-lines path {
+  fill: none;
+  stroke: var(--bp-line);
+  stroke-width: 1.5;
+}
+/* the item in corner marks, like a part on a drawing */
+.bp-item {
+  display: grid;
+  place-items: center;
+  width: 172px;
+  height: 150px;
+  margin: 0 auto 16px;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 18px 2px, linear-gradient(#fff, #fff) 0 0 / 2px 18px,
+    linear-gradient(#fff, #fff) 100% 0 / 18px 2px, linear-gradient(#fff, #fff) 100% 0 / 2px 18px,
+    linear-gradient(#fff, #fff) 0 100% / 18px 2px, linear-gradient(#fff, #fff) 0 100% / 2px 18px,
+    linear-gradient(#fff, #fff) 100% 100% / 18px 2px, linear-gradient(#fff, #fff) 100% 100% / 2px 18px;
+  background-repeat: no-repeat;
+}
+.bp-item .cut {
+  width: 134px;
+  height: 126px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(5, 15, 35, 0.45));
+}
+/* what the price is made of, to scale */
+.bp-scale {
+  display: flex;
+  height: 16px;
+  border-inline: 2px solid #fff;
+}
+.bp-scale i {
+  flex: none;
+  height: 100%;
+}
+.bp-scale .is-craft {
+  background: #fff;
+}
+.bp-scale .is-fee {
+  background: repeating-linear-gradient(135deg, #fff 0 1.5px, transparent 1.5px 5px);
+}
+.bp-scale .is-left {
+  flex: 1;
+  background: var(--t-good);
+}
+.bp-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px !important;
+  color: var(--bp-soft);
+  font-size: 14px;
+}
+.bp-ends span:last-child {
+  text-align: right;
+}
+.bp-ends b {
+  display: block;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 700;
+}
+.bp-gain {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 14px !important;
+  color: var(--t-good);
+  line-height: 1;
+}
+.bp-gain strong {
+  font-size: clamp(42px, 3.6vw, 58px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.bp-gain span {
+  font-size: 23px;
+  font-weight: 650;
+}
+.bp .is-loss {
+  color: #ffb3a6;
+}
+.bp-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px !important;
+  padding-top: 12px !important;
+  border-top: 1.5px solid var(--bp-line);
+}
+.bp-facts dt {
+  color: var(--bp-soft);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.bp-facts dd {
+  font-size: 19px;
+  font-weight: 700;
+}
+.bp-facts .is-gain {
+  color: var(--t-good);
+}
+.bp .bp-id {
+  margin-top: 14px;
+  color: var(--bp-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+/* beside the list: from under the filters to the foot of the window, out to its edge */
+body.bm-crafter .bm-side {
+  position: sticky;
+  top: 168px;
+  align-self: flex-start;
+  width: clamp(350px, 29vw, 470px);
+  height: calc(100svh - 168px);
+  margin-right: -24px;
+  overflow: hidden auto;
+  background: #1f3a63;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(224, 236, 255, 0.4) transparent;
+}
+.bm-sheet .bp {
+  margin: 0 -16px -16px;
+  padding: 16px;
+}

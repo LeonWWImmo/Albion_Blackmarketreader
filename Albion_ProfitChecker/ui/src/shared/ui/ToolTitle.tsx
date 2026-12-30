@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import guideLinks from "virtual:guide-links";
+import { TOOL_ICONS } from "./toolIcons";
 import { currentTool, leavesDashboard } from "./toolTabs";
 import "./toolNav.css";
 
@@ -15,6 +16,7 @@ export function ToolTitle() {
   const guide = (guideLinks as Record<string, { slug: string } | undefined>)[GUIDE_OF[page] ?? page];
   return (
     <span key={tool.to} className={`tool-title${tool.premium ? " is-premium" : ""}`}>
+      {tool.premium && tool.group ? <svg className="tool-title-crown" viewBox="0 0 24 24" role="img" aria-label="Premium">{TOOL_ICONS["/premium"]}</svg> : null}
       <span className="tool-title-name">{tool.label}</span>
       {guide ? (
         <Link className="tool-title-guide" to={`/guides/${guide.slug}`} reloadDocument={leavesDashboard(pathname)} title={`How the ${tool.label} works`}>

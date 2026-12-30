@@ -107,3 +107,113 @@ a.fp-specs {
   text-underline-offset: 4px;
   cursor: pointer;
 }
+
+/* ---------- the day's focus as one bar (FocusRibbon.tsx) ---------- */
+.fr-bar {
+  display: flex;
+  gap: 3px;
+  height: 172px;
+}
+.fr-piece,
+.fr-rest {
+  flex: var(--w) 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.fr-piece {
+  display: grid;
+  grid-template-rows: 24px minmax(0, 1fr) auto auto;
+  justify-items: center;
+  align-items: center;
+  padding: 7px 4px 8px;
+  border: 0;
+  border-top: 5px solid var(--city-card);
+  background: oklch(0.285 calc(0.034 * var(--city-c, 0)) var(--city-h, 80));
+  color: var(--t-ink);
+  font: inherit;
+  line-height: 1.15;
+  text-decoration: none;
+  cursor: pointer;
+  transition: flex-grow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s;
+}
+:root[data-theme="light"] .fr-piece {
+  background: oklch(0.9 calc(0.048 * var(--city-c, 0)) var(--city-h, 80));
+}
+:root[data-theme="city"] .fr-piece {
+  background: oklch(0.36 calc(0.07 * var(--city-c, 0)) var(--city-h, 80));
+}
+.fr-piece:hover {
+  filter: brightness(1.07) saturate(1.2);
+}
+.fr-piece:focus-visible {
+  outline: 2.5px solid var(--t-ink);
+  outline-offset: -4px;
+}
+.fr-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.fr-piece .cut {
+  width: min(86px, 92%);
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.3));
+}
+.fr-piece strong {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.fr-piece small {
+  color: var(--t-soft);
+  font-size: 13px;
+}
+@container (max-width: 74px) {
+  .fr-piece strong {
+    font-size: 15px;
+  }
+  .fr-top .city-mark {
+    display: none;
+  }
+}
+@container (max-width: 44px) {
+  .fr-top,
+  .fr-piece :is(strong, small) {
+    visibility: hidden;
+  }
+}
+.fr-rest {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  background: repeating-linear-gradient(135deg, var(--t-field) 0 6px, transparent 6px 12px);
+  font-size: 15px;
+  text-align: center;
+}
+.fr-rest.is-thin span {
+  display: none;
+}
+.fr-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: 5px;
+  color: var(--t-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .fr-bar {
+    height: 132px;
+    gap: 2px;
+  }
+  .fr-piece small {
+    display: none;
+  }
+}

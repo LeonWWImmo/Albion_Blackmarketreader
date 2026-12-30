@@ -844,29 +844,8 @@ export function BmCrafterPage() {
         </section>
 
         {isPhone ? null : (
-          <aside className="bm-side">
-            <div className="side-card teal-glow custom-scrollbar">
-              <div className="side-header">
-                <h3>Crafter Insight</h3>
-                <span className="material-symbols-outlined">info</span>
-              </div>
-              <CrafterInsight row={selectedRow} materials={materialBreakdown} artefactCost={artefactCost} sources={insightSources} />
-              <div className="side-chart">
-                <div className="side-chart-head">
-                  <span className="material-symbols-outlined">trending_up</span>
-                  <span>Monthly Avg Profit</span>
-                </div>
-                <div className="chart-bars">
-                  <span style={{ height: "40%" }}></span>
-                  <span style={{ height: "60%" }}></span>
-                  <span style={{ height: "55%" }}></span>
-                  <span style={{ height: "75%" }}></span>
-                  <span style={{ height: "90%" }}></span>
-                  <span style={{ height: "85%" }}></span>
-                  <span className="strong" style={{ height: "100%" }}></span>
-                </div>
-              </div>
-            </div>
+          <aside className="bm-side" aria-label="The craft's details">
+            <CrafterInsight row={selectedRow} materials={materialBreakdown} artefactCost={artefactCost} sources={insightSources} />
           </aside>
         )}
       </main>
