@@ -84,6 +84,16 @@
   height: 26px;
   object-fit: contain;
 }
+@media (min-width: 769px) {
+  .fx-picker-phone {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .fx-picker-wide {
+    display: none;
+  }
+}
 @media (max-width: 520px) {
   .fx-picker-card {
     padding: 22px 18px;

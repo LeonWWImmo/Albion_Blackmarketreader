@@ -6,7 +6,7 @@
     <!-- the look before the first paint (src/shared/theme/theme.ts) -->
     <script>
       (function () {
-        if (/^\/($|islands|premium|guides|login|account|community|legal)/.test(location.pathname)) return;
+        if (/^\/($|islands|premium|login|account|legal)/.test(location.pathname)) return;
         var t;
         try { t = localStorage.getItem("bmr-theme"); } catch (e) {}
         document.documentElement.dataset.theme = /^(light|dark|city)$/.test(t) ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import "./factionTheme.css";
 import { factionFromAvatar, type Faction } from "./factions";
+import { currentTheme, hasPickedTheme, setTheme } from "./theme";
 
 /**
  * Applies the account's faction colours to a tool page.
@@ -23,8 +24,17 @@ function readStoredAvatar(): string | null {
   }
 }
 
-/** True once the player has answered the style picker, however they answered it. */
+/**
+ * True once the player has answered the look picker, however they answered it. The look is newer than the
+ * crests: who picked a crest before there were looks ("factionChosenV1") has not answered yet and is
+ * asked once more, on the first visit after the new design.
+ */
 export function hasChosenFaction(): boolean {
+  return hasPickedTheme();
+}
+
+/** Somebody who was here before the looks came: the picker then says what is new. */
+export function knowsOldLook(): boolean {
   try {
     return localStorage.getItem(CHOSEN_KEY) === "1";
   } catch {
@@ -33,6 +43,7 @@ export function hasChosenFaction(): boolean {
 }
 
 export function markFactionChosen(): void {
+  setTheme(currentTheme()); // "Continue" keeps what is on screen, and is an answer too
   try {
     localStorage.setItem(CHOSEN_KEY, "1");
   } catch {

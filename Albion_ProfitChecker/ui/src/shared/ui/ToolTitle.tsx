@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import guideLinks from "virtual:guide-links";
 import { TOOL_ICONS } from "./toolIcons";
-import { currentTool, leavesDashboard } from "./toolTabs";
+import { currentTool, leavesDashboard, sitePage } from "./toolTabs";
 import "./toolNav.css";
 
 /** The guide's name in toolContent.json where it is not the page's own. */
@@ -11,7 +11,10 @@ const GUIDE_OF: Record<string, string> = { prices: "price-checker" };
 export function ToolTitle() {
   const { pathname } = useLocation();
   const tool = currentTool(pathname);
-  if (!tool) return null;
+  if (!tool) {
+    const page = sitePage(pathname);
+    return page ? <span className="tool-title"><span className="tool-title-name">{page.label}</span></span> : null;
+  }
   const page = tool.to.slice(1);
   const guide = (guideLinks as Record<string, { slug: string } | undefined>)[GUIDE_OF[page] ?? page];
   return (

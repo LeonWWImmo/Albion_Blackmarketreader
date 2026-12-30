@@ -468,4 +468,9 @@
   .tool-rail-pin.is-discord:hover {
     color: #5865f2;
   }
+  .tool-rail-pin.is-here {
+    background: var(--t-field);
+    color: var(--t-ink);
+    font-weight: 600;
+  }
 }

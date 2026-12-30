@@ -32,5 +32,12 @@ export const isActiveTab = (to: string, pathname: string) => pathname === to || 
 /** The tool of this page, or undefined on the pages around the tools (landing, guides, login). */
 export const currentTool = (pathname: string) => TOOL_TABS.find((tab) => tab.to !== "/" && isActiveTab(tab.to, pathname));
 
+/** The pages beside the tools that wear the tools' frame (SiteShell.tsx): they have the rail, but no row in its list. */
+const SITE_PAGES = [
+  { to: "/community", label: "Discord" },
+  { to: "/guides", label: "Guides" }
+];
+export const sitePage = (pathname: string) => SITE_PAGES.find((page) => isActiveTab(page.to, pathname));
+
 /** dashboard.css styles bare class names (.profit, .pill) and stays loaded: leaving the dashboard loads the next page fresh. */
 export const leavesDashboard = (pathname: string) => isActiveTab("/dashboard", pathname);

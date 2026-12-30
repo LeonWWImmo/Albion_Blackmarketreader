@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useMediaQuery } from "@shared/hooks/useMediaQuery";
-import { currentTool, leavesDashboard, toolTabs } from "./toolTabs";
+import { currentTool, leavesDashboard, sitePage, toolTabs } from "./toolTabs";
 import { TOOL_ICONS } from "./toolIcons";
 import { ThemeIcon, useNextTheme } from "@shared/theme/ThemePicker";
 import { hasOwnLook } from "@shared/theme/theme";
@@ -32,7 +32,8 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
   const aim = useRef(0);
   const { pathname } = useLocation();
   const active = currentTool(pathname);
-  const shown = Boolean(active);
+  const beside = sitePage(pathname);
+  const shown = Boolean(active || beside);
   const [pinned, setPinned] = useState(readPinned);
   const wide = useMediaQuery(PIN_QUERY);
   const [peek, setPeek] = useState(false);
@@ -91,7 +92,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [peek]);
 
-  if (!active) return null;
+  if (!shown) return null;
 
   const open = wide ? pinned : peek;
   const toggle = () => {
@@ -115,7 +116,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
         <span className="tool-rail-label">Blackmarket Reader</span>
       </Link>
       <nav className="tool-rail-list" aria-label="Tools">
-        {mark ? (
+        {mark && active ? (
           <span
             className={`tool-rail-mark${active.to === "/premium" ? " is-premium" : ""}`}
             style={{ height: mark.height, transform: `translateY(${mark.top}px)` }}
@@ -123,7 +124,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
           />
         ) : null}
         {tools.map((tab, i) => {
-          const on = tab.to === active.to;
+          const on = tab.to === active?.to;
           return (
             <Fragment key={tab.to}>
               {tab.group !== tools[i - 1]?.group ? (
@@ -160,7 +161,7 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
           );
         })}
       </nav>
-      <Link className="tool-rail-pin is-discord" to="/community" reloadDocument={leavesDashboard(pathname)} title="Our Discord">
+      <Link className={`tool-rail-pin is-discord${beside?.to === "/community" ? " is-here" : ""}`} to="/community" aria-current={beside?.to === "/community" ? "page" : undefined} reloadDocument={leavesDashboard(pathname)} title="Our Discord">
         <span className="tool-rail-icon"><DiscordIcon /></span>
         <span className="tool-rail-label">Discord</span>
       </Link>
