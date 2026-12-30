@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { unpackGold } from "./goldPack";
 import type { RegionId } from "@shared/region/regions";
 import type { GoldPoint } from "./goldStats";
 
@@ -57,10 +58,10 @@ export function fetchGoldHistory(region: GoldRegion, fresh = false): Promise<Gol
   if (cached) return Promise.resolve(cached);
   const pending = inflight.get(region);
   if (pending) return pending;
-  const request = fetch(`/api/aodp/gold?region=${region}`, { headers: { Accept: "application/json" } })
+  const request = fetch(`/api/aodp/gold?region=${region}&short=1`, { headers: { Accept: "application/json" } })
     .then(async (response) => {
       if (!response.ok) throw new Error(`gold: HTTP ${response.status}`);
-      const body: unknown = await response.json();
+      const body: unknown = unpackGold(await response.json());
       if (!isValid(body)) throw new Error("gold: bad response");
       writeCache(region, body);
       return body;

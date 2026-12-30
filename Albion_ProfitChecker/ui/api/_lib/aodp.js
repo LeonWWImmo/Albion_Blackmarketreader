@@ -111,6 +111,22 @@ export function parseGoldHistory(raw) {
   return [...byTime.entries()].sort((a, b) => a[0] - b[0]);
 }
 
+/**
+ * The same history in a tenth of the bytes: the first point, then only what changed from hour to hour;
+ * `gaps` has the seconds to the point before where it is not an hour ([index, seconds]).
+ * src/features/gold-tracker/goldPack.ts unpacks it.
+ */
+export function packGold({ points, ...rest }) {
+  const gaps = [];
+  const steps = points.map(([at, price], i) => {
+    if (!i) return price;
+    const seconds = at - points[i - 1][0];
+    if (seconds !== 3600) gaps.push([i, seconds]);
+    return price - points[i - 1][1];
+  });
+  return { ...rest, start: points[0][0], steps, gaps };
+}
+
 function ticksToIso(ticks) {
   const n = Number(ticks);
   if (!Number.isFinite(n) || n <= TICKS_AT_UNIX_EPOCH) return null;
@@ -492,7 +508,7 @@ export async function getIslandPrices(regionInput, now = new Date()) {
 /**
  * GET /api/aodp/<endpoint>?... — one Vercel function (api/aodp.js, reached through a vercel.json rewrite) and the Vite dev
  * server both answer through this table, so every endpoint is wired in exactly one place.
- *   gold         ?region                  hourly gold price, 90 days
+ *   gold         ?region[&short=1]        hourly gold price, 90 days (short: only the changes)
  *   festivities  ?region                  daily crafting bonuses and weekly events
  *   prices       ?region&ids (<= 300)     Loot Split: best order per city and quality
  *   quotes       ?region&ids (<= 5)       Price Checker: every market's orders with their age
@@ -501,7 +517,10 @@ export async function getIslandPrices(regionInput, now = new Date()) {
  *   history      ?region&id&scale (6|24)  Price Checker: average price and items sold over time
  */
 export const AODP_ENDPOINTS = {
-  gold: (query) => getGold(query.region),
+  gold: async (query) => {
+    const answer = await getGold(query.region);
+    return query.short && answer.status === 200 ? { ...answer, body: packGold(answer.body) } : answer;
+  },
   festivities: (query) => getFestivities(query.region),
   prices: (query) => getPrices(query.region, query.ids),
   quotes: (query) => getQuotes(query.region, query.ids),

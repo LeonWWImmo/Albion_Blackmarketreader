@@ -8,7 +8,7 @@
 // - the guild clip uses the public guild pages (the real killboard through the dev server).
 //   node scripts/e2e/record-premium-demos.mjs [key ...]      (keys: market enchant alerts guild craft city focus)
 // GUILD_REGION=us / PICK=<n> when Albion's killboard for Europe is down or the top guild had no fights.
-// writes public/picture/premium/<key>.webp and public/video/premium/<key>.mp4 + <key>.jpg (needs ffmpeg).
+// writes public/picture/premium/<key>.webp and public/video/premium/<key>.mp4 + <key>.webp (needs ffmpeg).
 import { chromium } from "@playwright/test";
 import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
@@ -279,7 +279,7 @@ async function record(browser, key) {
   const video = p.video();
   await ctx.close();
   const webm = await video.path();
-  encodeClip(webm, start, path.join(CLIPS, `${key}.mp4`), path.join(CLIPS, `${key}.jpg`));
+  encodeClip(webm, start, path.join(CLIPS, `${key}.mp4`), path.join(CLIPS, `${key}.webp`));
   rmSync(webm, { force: true });
   console.log(`${key}: done (clip from ${start.toFixed(1)} s)`);
 }

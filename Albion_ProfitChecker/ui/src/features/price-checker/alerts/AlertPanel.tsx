@@ -2,7 +2,7 @@
 // open: "instant buy" (a sell order at or below the price) or "instant sell" (a buy order at or above
 // it) for this item, see and delete its alerts, connect Discord.
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { iconUrl } from "../core/items";
+import { iconPicture } from "../core/items";
 import { MARKETS } from "../core/quotes";
 import { ENCHANT_COLOR, QUALITIES } from "../ui/badges";
 import { useAlerts, type NewAlert, type PriceAlert } from "./useAlerts";
@@ -228,7 +228,7 @@ export function AlertRow({ alert, busy, onDelete, showItem = false }: { alert: P
   const where = alert.market === "ANY" ? (buy ? "any city" : "any market") : alert.market;
   return (
     <li className={`pa-item ${alert.armed ? "" : "is-fired"}`}>
-      <img className="pa-icon" src={iconUrl(alert.itemId, alert.quality)} alt="" width={44} height={44} loading="lazy" />
+      <img {...iconPicture(alert.itemId, 44, alert.quality)} className="pa-icon" loading="lazy" />
       <span className="pa-item-main">
         {showItem ? (
           <a href={alert.path} className="pa-item-name">

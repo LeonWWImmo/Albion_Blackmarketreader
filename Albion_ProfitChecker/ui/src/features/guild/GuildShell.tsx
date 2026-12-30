@@ -1,6 +1,5 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import guideLinks from "virtual:guide-links";
 import type { ToolSlug } from "@shared/content/toolContentData";
@@ -36,9 +35,6 @@ export function GuildShell({ children }: { children: (region: Region, setRegion:
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true">
-                <img src={assetUrl("picture/testo ohne background.png")} alt="" />
-              </div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />

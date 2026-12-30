@@ -90,7 +90,7 @@ export function FocusSteps<S extends Step>({ steps, href, open, onOpen, detail, 
         const inside = (
           <>
             <span className="fs-top"><i>{i + 1}</i><CityMark city={city} size={20} /><span>{city}</span>{row.bonusCity ? <em>City bonus</em> : null}{row.dailyBonus ? <em>+{row.dailyBonus}% today</em> : null}</span>
-            <CutOut id={row.id} spare={iconUrl(row.id)} eager={i < 6} />
+            <CutOut id={row.id} spare={iconUrl(row.id, 1, 80)} eager={i < 6} />
             <span className="fs-do">Craft <b>{crafts}×</b></span>
             <b className="fs-name">{row.name} <small>T{row.tier}.{row.enchant}</small></b>
             <strong>+{short(step.total)}</strong>

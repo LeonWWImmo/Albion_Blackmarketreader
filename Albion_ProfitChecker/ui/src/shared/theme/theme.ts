@@ -61,7 +61,7 @@ function subscribe(listener: () => void) {
 export const useTheme = (): Theme => useSyncExternalStore(subscribe, currentTheme, () => "dark");
 
 /** Pages with a look of their own (the same list in index.html, for the first paint). */
-export const hasOwnLook = (pathname: string) => /^\/($|islands|premium|login|account|legal|guides)/.test(pathname);
+export const hasOwnLook = (pathname: string) => /^\/($|islands|premium|login|account|legal)/.test(pathname);
 
 /** Puts the look on the page; once, in App. */
 export function useThemeOnPage(pathname: string) {

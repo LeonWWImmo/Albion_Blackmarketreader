@@ -3,17 +3,6 @@ export type CraftingItemLike = {
   categoryKey?: string;
 };
 
-export type ResultPriceEntry = {
-  city?: string;
-  id?: string;
-  itemId?: string;
-  price?: number;
-  prices?: Record<string, number>;
-  lym?: number;
-  bm?: number;
-  sold?: number;
-};
-
 export type EconomyCalculationInput = {
   mat1: number;
   mat2: number;
@@ -183,45 +172,6 @@ export function buildMaterialItemId(base: string, tier: number, enchant: number)
   return `T${tier}_${base}`;
 }
 
-export function normalizeResultPriceEntry(entry: unknown): ResultPriceEntry | null {
-  if (Array.isArray(entry)) {
-    const city = String(entry[0] || "").trim();
-    const id = String(entry[1] || "").trim();
-    if (!city || !id) return null;
-    return {
-      city,
-      id,
-      itemId: id,
-      lym: toFiniteNumber(entry[2]),
-      bm: toFiniteNumber(entry[3]),
-      sold: toFiniteNumber(entry[4])
-    };
-  }
-
-  if (!isRecord(entry)) return null;
-  const itemId = String(entry.id || entry.itemId || "").trim();
-  const city = typeof entry.city === "string" ? entry.city.trim() : undefined;
-  if (!itemId && !entry.prices) return null;
-
-  const prices = isRecord(entry.prices)
-    ? Object.fromEntries(
-      Object.entries(entry.prices)
-        .map(([key, value]) => [key, toFiniteNumber(value) || 0])
-    )
-    : undefined;
-
-  return {
-    city,
-    id: itemId || undefined,
-    itemId: itemId || undefined,
-    price: toFiniteNumber(entry.price),
-    prices,
-    lym: toFiniteNumber(entry.lym),
-    bm: toFiniteNumber(entry.bm),
-    sold: toFiniteNumber(entry.sold)
-  };
-}
-
 export function resolvePriceByCity(prices: Record<string, number> | undefined, city: string): number {
   if (!prices) return 0;
   if (city !== "ALL") return Number(prices[city] || 0);
@@ -246,35 +196,4 @@ export function resolveArtefactPriceByCity(prices: Record<string, number> | unde
     return cheapestAnywhere();
   }
   return cheapestAnywhere();
-}
-
-export function resolveResultPrice(entries: ResultPriceEntry[], city: string): number {
-  const mappedValues = city === "ALL"
-    ? entries.flatMap((entry) =>
-      KNOWN_CITIES
-        .map((name) => Number(entry.prices?.[name] || 0))
-        .filter((value) => Number.isFinite(value) && value > 0)
-    )
-    : entries
-      .map((entry) => Number(entry.prices?.[city] || 0))
-      .filter((value) => Number.isFinite(value) && value > 0);
-  if (mappedValues.length) return Math.min(...mappedValues);
-
-  const source = city !== "ALL"
-    ? entries.filter((entry) => String(entry.city || "").toLowerCase() === city.toLowerCase())
-    : entries;
-  if (!source.length) return 0;
-
-  const values = source
-    .map((entry) => Number(entry.price || entry.bm || entry.lym || 0))
-    .filter((value) => Number.isFinite(value) && value > 0);
-  return values.length ? Math.min(...values) : 0;
-}
-
-export function resolveBlackMarketPrice(entries: ResultPriceEntry[]): number {
-  if (!entries.length) return 0;
-  const values = entries
-    .map((entry) => Number(entry.bm || 0))
-    .filter((value) => Number.isFinite(value) && value > 0);
-  return values.length ? Math.max(...values) : 0;
 }

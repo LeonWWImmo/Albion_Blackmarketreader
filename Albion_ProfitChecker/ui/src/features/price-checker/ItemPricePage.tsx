@@ -5,7 +5,7 @@ import { useSeo } from "../../shared/seo/useSeo";
 import type { Region } from "@shared/types";
 import { REGIONS } from "@shared/region/regions";
 import { lastDays, seriesFor, soldPerDay } from "./core/history";
-import { categoryLabel, craftingCalculatorPath, familyKey, iconUrl, type ItemEntry, type ItemIndex } from "./core/items";
+import { categoryLabel, craftingCalculatorPath, familyKey, iconUrl, iconPicture, type ItemEntry, type ItemIndex } from "./core/items";
 import { MARKETS, bestFlip, bestInstantSell, cheapestBuy, marketQuotes, type QuoteRow } from "./core/quotes";
 import { useHistory, useItemIndex, useNow, useQuotes, useStoredList } from "./hooks/usePriceData";
 import { ENCHANT_COLOR, MARKET_COLOR, QUALITIES, TierBadge } from "./ui/badges";
@@ -127,7 +127,7 @@ function ItemView({ index, item, region, setRegion }: { index: ItemIndex; item: 
       <section className="pc-card pc-head" style={{ "--quality": QUALITIES[quality - 1].color, "--enchant": ENCHANT_COLOR[enchant] } as CSSProperties}>
         <div className="pc-head-main">
           <div className="pc-icon">
-            <img key={`${id}.${quality}`} src={iconUrl(id, quality, 217)} alt="" width={128} height={128} onError={onIconError} />
+            <img {...iconPicture(id, 128, quality)} key={`${id}.${quality}`} onError={onIconError} />
           </div>
           <div className="pc-head-text">
             <p className="pc-head-cat">

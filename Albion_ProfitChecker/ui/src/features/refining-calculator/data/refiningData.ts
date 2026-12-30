@@ -1,3 +1,4 @@
+import { smallIcon } from "@shared/assets/assets";
 import type { City, Enchant, MaterialKey, RefineIngredient, RefineVariant, Tier } from "../core";
 
 type RefinedToken = "METALBAR" | "PLANKS" | "CLOTH" | "LEATHER" | "STONEBLOCK";
@@ -137,10 +138,10 @@ export function enchantsForTier(tier: Tier): ReadonlyArray<Enchant> {
   return ENCHANTS.filter((enchant) => isEnchantAvailable(tier, enchant));
 }
 
-// 160 px: the largest icon here is 70 CSS px (side panel), so it stays sharp on 2x screens, at
-// about half the bytes of the 217 px default (the page shows ~270 of them)
+// our own small picture where there is one: a sixth of the game's PNG
 function iconFor(materialKey: MaterialKey, tier: Tier, enchant: Enchant): string {
-  return `https://render.albiononline.com/v1/item/${refinedItemIdFor(materialKey, tier, enchant)}.png?size=96`;
+  const id = refinedItemIdFor(materialKey, tier, enchant);
+  return tier >= 4 && materialKey !== "stone" ? smallIcon(id) : `https://render.albiononline.com/v1/item/${id}.png?size=80`;
 }
 
 function labelFor(tier: Tier, enchant: Enchant): string {

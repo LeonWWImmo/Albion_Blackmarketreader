@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSeo } from "../../shared/seo/useSeo";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
-import { CATEGORIES, baseName, familyKey, iconUrl, type ItemEntry, type ItemIndex } from "./core/items";
+import { CATEGORIES, baseName, familyKey, iconPicture, iconUrl, type ItemEntry, type ItemIndex } from "./core/items";
 import { useItemIndex, useStoredList } from "./hooks/usePriceData";
 import { TierBadge } from "./ui/badges";
 import { onIconError } from "./ui/icon";
@@ -39,7 +39,7 @@ function SavedRow({ title, items, index }: { title: string; items: SavedItem[]; 
         {shown.map(({ saved, item }) => (
           <li key={`${saved.slug}.${saved.e}.${saved.q}`}>
             <Link to={itemPath(item, saved.e, item.qualities ? saved.q : 1)}>
-              <img src={iconUrl(item.variants[saved.e] ?? item.id, item.qualities ? saved.q : 1)} alt="" loading="lazy" width={52} height={52} onError={onIconError} />
+              <img {...iconPicture(item.variants[saved.e] ?? item.id, 52, item.qualities ? saved.q : 1)} loading="lazy" onError={onIconError} />
               <span>
                 <b>{item.name}</b>
                 <TierBadge tier={item.tier} enchant={saved.e} />
@@ -96,7 +96,7 @@ export function PriceCheckerPage() {
                 const item = index?.bySlug.get(slug);
                 return item ? (
                   <Link key={slug} to={itemPath(item)}>
-                    <img src={iconUrl(item.id)} alt="" width={22} height={22} loading="lazy" onError={onIconError} />
+                    <img {...iconPicture(item.id, 22)} loading="lazy" onError={onIconError} />
                     {item.name}
                   </Link>
                 ) : null;
@@ -123,7 +123,7 @@ export function PriceCheckerPage() {
                     setShowAll(false);
                   }}
                 >
-                  <img src={iconUrl(c.icon, 1, 128)} alt="" loading="lazy" width={56} height={56} onError={onIconError} />
+                  <img src={`/picture/shop/${c.key}.avif`} data-spare={iconUrl(c.icon)} alt="" width={56} height={56} loading="lazy" onError={onIconError} />
                   <b>{c.label}</b>
                   <small>{counts.get(c.key) ?? "…"}</small>
                 </button>
@@ -133,7 +133,7 @@ export function PriceCheckerPage() {
               <div className="pc-family-grid">
                 {(showAll ? browse : browse.slice(0, BROWSE_FIRST)).map(({ lead, tiers }) => (
                   <Link key={lead.id} to={itemPath(lead)} className="pc-family">
-                    <img src={iconUrl(lead.id, 1, 128)} alt="" loading="lazy" width={64} height={64} onError={onIconError} />
+                    <img {...iconPicture(lead.id, 64)} loading="lazy" onError={onIconError} />
                     <b>{tiers.length > 1 ? baseName(lead.name) : lead.name}</b>
                     <small>{tiers.length > 1 ? `T${tiers[0]}–T${tiers[tiers.length - 1]}` : tiers.length ? `T${tiers[0]}` : ""}</small>
                   </Link>

@@ -6,7 +6,7 @@
     <!-- the look before the first paint (src/shared/theme/theme.ts) -->
     <script>
       (function () {
-        if (/^\/($|islands|premium|login|account|legal|guides)/.test(location.pathname)) return;
+        if (/^\/($|islands|premium|login|account|legal)/.test(location.pathname)) return;
         var t;
         try { t = localStorage.getItem("bmr-theme"); } catch (e) {}
         document.documentElement.dataset.theme = /^(light|dark|city)$/.test(t) ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
@@ -75,11 +75,14 @@
       }
     </script>
 
+    <!-- the tools have their own font (paper.css): Google's do not hold up the first paint -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
     />
     <!-- Only the icons the app uses, sorted (Google needs that): a new icon goes in icon_names here and in bmCrafter.css, src/shared/ui/iconFont.test.ts checks it. -->
     <link

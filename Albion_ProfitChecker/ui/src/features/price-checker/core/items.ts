@@ -50,7 +50,7 @@ export function buildItemIndex(rows: ItemRow[]): ItemIndex {
   return { items, bySlug, byFamily };
 }
 
-/** Shop categories in the order the browse tiles show them, with their labels. */
+/** Shop categories in the order the browse tiles show them, with their labels; the tile's picture is public/picture/shop/<key>.avif, made from `icon`. */
 export const CATEGORIES: { key: string; label: string; icon: string }[] = [
   { key: "weapons", label: "Weapons", icon: "T6_2H_CROSSBOW" },
   { key: "armors", label: "Armor", icon: "T6_ARMOR_PLATE_SET1" },
@@ -78,6 +78,18 @@ const TIER_PREFIX = /^(Beginner's|Novice's|Journeyman's|Adept's|Expert's|Master'
 /** "Adept's Bag" -> "Bag", for a family shown once across all its tiers. */
 export const baseName = (name: string) => name.replace(TIER_PREFIX, "");
 
-/** An item's picture from Albion's render service: 96 px (sharp up to 48 CSS px on a 2x screen) is a fifth of the full 217 px in bytes. */
+/** An item's picture from Albion's render service, `size` px wide. In a page use iconPicture(), it asks for no more than the screen shows. */
 export const iconUrl = (id: string, quality = 1, size = 96) =>
   `https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=${size}${quality > 1 ? `&quality=${quality}` : ""}`;
+
+/** The largest the render service has. */
+const LARGEST = 217;
+
+/**
+ * What an <img> `px` wide needs: the picture in just the size of the screen (a 40 px one is 3 KB, twice
+ * as fine for a phone 12 KB), and its place.
+ */
+export function iconPicture(id: string, px: number, quality = 1) {
+  const at = (scale: number) => iconUrl(id, quality, Math.min(LARGEST, Math.round(px * scale)));
+  return { src: at(1), srcSet: `${at(1)} 1x, ${at(1.5)} 1.5x, ${at(2)} 2x`, width: px, height: px, alt: "" };
+}

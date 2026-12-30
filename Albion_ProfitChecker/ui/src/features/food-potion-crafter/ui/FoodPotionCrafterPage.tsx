@@ -1,7 +1,10 @@
 import { fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { itemIcon, assetUrl, onItemIconError } from "@shared/assets/assets";
-import { createAuthService, type AuthService } from "@shared/auth/authService";
+import { smallIcon, onItemIconError } from "@shared/assets/assets";
+import type { AuthService } from "@shared/auth/authService";
+import { openAuth } from "@shared/auth/openAuth";
+import { CrestGrid } from "@shared/account/CrestGrid";
+import { crestPicture } from "@shared/theme/factions";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
 import { parseRegion } from "@shared/region/regions";
@@ -40,7 +43,7 @@ const PRICE_STORAGE_KEY = "food-potion-prices-v1";
 
 function iconUrl(itemId: string): string {
   // Enchanted food shares the base item's icon (the @N variants are our synthetic ids).
-  return itemIcon(itemId.replace(/@\d+$/, ""));
+  return smallIcon(itemId.replace(/@\d+$/, ""));
 }
 
 /** Fish sauce used to enchant food: enchant level → sauce item. Fish sauce IS subject to the return rate. */
@@ -199,16 +202,6 @@ interface AccountUser {
   region: MarketRegion | null;
 }
 
-const ACCOUNT_AVATARS = [
-  "/picture/accountsymbol.png",
-  "/picture/Bridgewatch.png",
-  "/picture/Carleon.png",
-  "/picture/Martlockwappen.png",
-  "/picture/Lymhurstwappen.png",
-  "/picture/Thefortwappen.png",
-  "/picture/Fortsterlingwappen.png",
-];
-
 export function FoodPotionCrafterPage() {
   const [region, setRegion] = useRegion();
   const [recipes, setRecipes] = useState<ConsumableRecipe[]>([]);
@@ -273,11 +266,7 @@ export function FoodPotionCrafterPage() {
     return () => document.body.classList.remove("food-potion-crafter-body");
   }, []);
 
-  useEffect(() => {
-    const cfg = window.env;
-    if (!cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) return;
-    setAuthService(createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY }));
-  }, []);
+  useEffect(() => openAuth(setAuthService), []);
 
   useEffect(() => {
     if (!authService) return;
@@ -589,7 +578,6 @@ export function FoodPotionCrafterPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true"><img src={assetUrl("picture/testo ohne background.png")} alt="" /></div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />
@@ -604,7 +592,7 @@ export function FoodPotionCrafterPage() {
             <LastUpdatedBadge stamp={liveUpdated} emptyLabel="Manual pricing" />
             <div className="account-wrap">
               <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount((p) => !p)} aria-label="Account">
-                <img src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="avatar" />
+                <img src={crestPicture(user?.avatar || "/picture/accountsymbol.png")} alt="avatar" />
               </button>
             </div>
           </div>
@@ -615,7 +603,7 @@ export function FoodPotionCrafterPage() {
         <div ref={accountPanelRef} className={`account-panel ${showAccount ? "open" : ""}`} onClick={(e) => e.stopPropagation()}>
           <div className="account-header">
             <div className="avatar-ring">
-              <img className="avatar-big" src={user.avatar} alt="avatar" />
+              <img className="avatar-big" src={crestPicture(user.avatar)} alt="avatar" />
               <span className="status-dot" aria-hidden="true"></span>
             </div>
             <div className="user-info">
@@ -642,11 +630,7 @@ export function FoodPotionCrafterPage() {
 
           <div className="panel-section">
             <h4>Select profile avatar</h4>
-            <div className="avatar-grid">
-              {ACCOUNT_AVATARS.filter((src) => !src.includes("accountsymbol")).map((src) => (
-                <img key={src} src={assetUrl(src.replace(/^\//, ""))} alt="" onClick={() => onAvatarChange(src)} />
-              ))}
-            </div>
+            <CrestGrid open={showAccount} onPick={(avatar) => void onAvatarChange(avatar)} />
           </div>
 
           <div className="panel-section">

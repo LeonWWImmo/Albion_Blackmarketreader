@@ -8,7 +8,7 @@
     "predev": "node scripts/data-branch.mjs pull --if-missing",
     "dev": "vite",
     "prebuild": "node scripts/data-branch.mjs pull",
-    "build": "tsc -b && node scripts/flipper-icons.mjs && vite build && node scripts/prerender-seo.mjs",
+    "build": "tsc -b && node scripts/flipper-icons.mjs && node scripts/small-pictures.mjs && vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -322,7 +322,7 @@ export function LoginPage() {
               <div className="auth-actions">
                 <button className="cta" onClick={onLogin}>Login</button>
                 <button className="ghost btn-google" onClick={onGoogle}>
-                  <img src={assetUrl("picture/Googleicon.png")} alt="Google Login" />
+                  <img src={assetUrl("picture/google-48.webp")} alt="Google Login" />
                 </button>
               </div>
               <div className="auth-guest-row">

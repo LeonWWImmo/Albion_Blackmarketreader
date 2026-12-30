@@ -73,6 +73,7 @@ export function useSeo(options: SeoOptions) {
       heroPreload = document.createElement("link");
       heroPreload.rel = "preload";
       heroPreload.as = "image";
+      if (/\.avif$/.test(options.preloadHero.href)) heroPreload.type = "image/avif";
       heroPreload.href = options.preloadHero.href;
       if (options.preloadHero.imageSrcSet) {
         heroPreload.setAttribute("imagesrcset", options.preloadHero.imageSrcSet);

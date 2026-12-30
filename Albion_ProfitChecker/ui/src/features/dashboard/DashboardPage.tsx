@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sanitizeAvatarUrl } from "@shared/account/avatarUrl";
 import type { AuthService } from "@shared/auth/authService";
+import { mayBeSignedIn } from "@shared/auth/openAuth";
 import { buildGuestProfile, enterGuest, exitGuest, isGuest } from "@shared/auth/guestMode";
 import { useDataVersion } from "@shared/data/dataVersion";
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
@@ -57,15 +58,6 @@ declare global {
 
 function readStoredRegion(): Region | null {
   return parseRegion(localStorage.getItem("region"));
-}
-
-/** Whether this browser holds a sign-in, or comes back from one: only then the sign-in code is needed. */
-function mayBeSignedIn(): boolean {
-  try {
-    return Object.keys(localStorage).some((key) => /^sb-.+-auth-token/.test(key)) || /[#&?](access_token|code|error_description)=/.test(location.hash + location.search);
-  } catch {
-    return false;
-  }
 }
 
 /** Who is here, from this browser alone: the page is there at once, a sign-in is checked behind it. */

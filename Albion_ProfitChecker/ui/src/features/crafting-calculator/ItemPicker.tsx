@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { itemIcon, onItemIconError } from "@shared/assets/assets";
+import { smallIcon, onItemIconError } from "@shared/assets/assets";
 import { BottomSheet, lockBodyScroll } from "../../shared";
 
 export type PickerItem = { id: string; name: string; categoryKey?: string };
@@ -112,7 +112,7 @@ export function ItemPicker<T extends PickerItem>({ open, onClose, items, categor
                 className={`cc-picker-item${item.id === selectedId ? " is-current" : ""}`}
                 onClick={() => pick(item)}
               >
-                <img src={itemIcon(`T4_${item.id}`)} alt="" loading="lazy" onError={onItemIconError} />
+                <img src={smallIcon(`T4_${item.id}`)} alt="" loading="lazy" onError={onItemIconError} />
                 <span>{item.name}</span>
               </button>
             </li>

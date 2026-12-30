@@ -53,12 +53,18 @@ export type QuickStep = {
   image: string;
 };
 
-/** The short, visual part at the top of a guide: a sentence, a recorded clip and three steps. */
+/** The part of a guide that is for beginners: everything above its folded details. */
 export type QuickStart = {
+  /** What the tool is good for, as the reader would say it: the big heading. */
+  want: string;
   tagline: string;
   video: string;
   poster: string;
   steps: QuickStep[];
+  /** A made-up case with numbers. */
+  example: string;
+  /** The words of the page to explain: keys of guideWords.json. */
+  words: string[];
 };
 
 export type ToolContentEntry = {

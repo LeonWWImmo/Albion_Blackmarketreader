@@ -1,10 +1,13 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { fetchData, useDataVersion } from "@shared/data/dataVersion";
-import { blackMarketResultsFiles, parseRegion, type RegionId } from "@shared/region/regions";
+import { parseRegion, type RegionId } from "@shared/region/regions";
 import { RegionSwitchDialog } from "@shared/ui/RegionSwitchDialog";
 import { useSearchParams } from "react-router-dom";
 import { itemIcon, assetUrl, onItemIconError } from "@shared/assets/assets";
-import { createAuthService, type AuthService } from "@shared/auth/authService";
+import type { AuthService } from "@shared/auth/authService";
+import { openAuth } from "@shared/auth/openAuth";
+import { CrestGrid } from "@shared/account/CrestGrid";
+import { crestPicture } from "@shared/theme/factions";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
 import { formatUpdated } from "@shared/time/lastUpdated";
@@ -25,10 +28,8 @@ import {
   getBonusCityForItem,
   KNOWN_CITIES,
   MATERIAL_BASES,
-  normalizeResultPriceEntry,
   resolveArtefactPriceByCity,
-  resolvePriceByCity,
-  resolveResultPrice
+  resolvePriceByCity
 } from "./craftingCalculator.logic";
 import {
   DEFAULT_HIDEOUT_POWER,
@@ -42,6 +43,7 @@ import {
 } from "@shared/albion/stationBonus";
 import { SpecsModal } from "./specs/SpecsModal";
 import { CraftRowDetail, type PriceLine, type Tone } from "./CraftRowDetail";
+import { unpackCities, type PackedCities } from "./cityPack";
 import { CraftMap, type MapCell } from "./CraftMap";
 import { CutOut } from "@shared/paper/kit";
 import { ItemPicker, type PickerCategory } from "./ItemPicker";
@@ -130,18 +132,6 @@ type ArtefactsPayload = {
   items?: Array<{ itemId?: string; city?: string; price?: number }>;
 };
 
-type ResultItem = {
-  city?: string;
-  id?: string;
-  itemId?: string;
-  baseId?: string;
-  price?: number;
-  prices?: Record<string, number>;
-  lym?: number;
-  bm?: number;
-  sold?: number;
-};
-
 declare global {
   interface Window {
     env?: {
@@ -156,16 +146,6 @@ const SELL_CITY_OPTIONS = [...KNOWN_CITIES, "Black Market"] as const;
 const BASE_PRODUCTION_BONUS = 18;
 const BONUS_CITY_PRODUCTION_BONUS = 15;
 const FOCUS_PRODUCTION_BONUS = 59;
-
-const allowedAvatars = [
-  "/picture/accountsymbol.png",
-  "/picture/Bridgewatch.png",
-  "/picture/Carleon.png",
-  "/picture/Martlockwappen.png",
-  "/picture/Lymhurstwappen.png",
-  "/picture/Thefortwappen.png",
-  "/picture/Fortsterlingwappen.png"
-];
 
 const TABLE_SECTIONS: TableSection[] = [
   {
@@ -356,50 +336,13 @@ function buildCraftedItemId(baseId: string, tier: number, enchant: number): stri
   return enchant > 0 ? `${root}@${enchant}` : root;
 }
 
-async function loadResultsByRegion(region: MarketRegion): Promise<ResultItem[]> {
-  const all: ResultItem[] = [];
+type CityPrices = Map<string, Record<string, number>>;
 
-  try {
-    const response = await fetchData(`/data/crafting-results-${region}.json`);
-    if (response.ok) {
-      const payload = await response.json();
-      const items = Array.isArray(payload?.items) ? payload.items : [];
-      if (items.length) {
-        const normalized = items
-          .map((entry: unknown) => normalizeResultPriceEntry(entry))
-          .filter((entry: ResultItem | null): entry is ResultItem => Boolean(entry));
-        all.push(...normalized);
-      }
-    }
-  } catch {
-    // keep loading the Black Market shards below
-  }
-
-  // The shards the Dashboard uses. (results-crafting-<region>.js was the same prices as the JSON
-  // above, row by row, and is no longer made; results.js / results-eu.js do not exist.)
-  const files = blackMarketResultsFiles(region);
-
-  for (const file of files) {
-    try {
-      const response = await fetchData(`/${file}`);
-      if (!response.ok) continue;
-      const raw = await response.text();
-      const start = raw.indexOf("[");
-      const end = raw.lastIndexOf("]");
-      if (start < 0 || end <= start) continue;
-      const parsed = JSON.parse(raw.slice(start, end + 1)) as unknown[];
-      if (Array.isArray(parsed)) {
-        const normalized = parsed
-          .map((entry) => normalizeResultPriceEntry(entry))
-          .filter((entry: ResultItem | null): entry is ResultItem => Boolean(entry));
-        all.push(...normalized);
-      }
-    } catch {
-      // ignore broken shard files and keep loading others
-    }
-  }
-
-  return all;
+async function loadCityPrices(region: MarketRegion): Promise<{ at: string | null; items: CityPrices; sold: Record<string, number> }> {
+  const response = await fetchData(`/data/crafting-${region}.json`);
+  if (!response.ok) throw new Error(`crafting prices: HTTP ${response.status}`);
+  const packed = (await response.json()) as PackedCities;
+  return { at: packed.at, items: unpackCities(packed), sold: packed.sold ?? {} };
 }
 
 
@@ -421,22 +364,9 @@ function useRegion(): [MarketRegion, (next: MarketRegion) => void] {
   return [region, update];
 }
 
-/** A crafted item's daily price per city, from its rows of crafting-results (the cheapest per city). */
-function dailyCityRecord(matches: ResultItem[]): Record<string, number> {
-  const record: Record<string, number> = {};
-  const add = (city: string, price: number) => {
-    if (city && price > 0 && (!record[city] || price < record[city])) record[city] = price;
-  };
-  for (const entry of matches) {
-    for (const [city, price] of Object.entries(entry.prices ?? {})) add(city, Number(price) || 0);
-    if (entry.city) add(String(entry.city), Number(entry.price || 0));
-  }
-  return record;
-}
-
 /** Premium live prices: a crafted item's sell price in a city (or anywhere), with its source. */
-function liveMarketPrice(matches: ResultItem[], snap: LiveSnapshot, id: string, city: string, mode: LiveMode): { price: number; source?: PriceSource } {
-  const merged = mergeCities(dailyCityRecord(matches), snap, id, KNOWN_CITIES, mode);
+function liveMarketPrice(daily: Record<string, number>, snap: LiveSnapshot, id: string, city: string, mode: LiveMode): { price: number; source?: PriceSource } {
+  const merged = mergeCities(daily, snap, id, KNOWN_CITIES, mode);
   const exact = resolvePriceByCity(merged.prices, city);
   const price = exact > 0 ? exact : resolvePriceByCity(merged.prices, "ALL");
   return { price, source: sourceOf(merged.prices, merged.sources, exact > 0 ? city : "ALL", price) };
@@ -547,10 +477,16 @@ export function CraftingCalculatorPage() {
   const [materialState, setMaterialState] = useState<MaterialDraft[]>([]);
   const [materialPriceMap, setMaterialPriceMap] = useState<Map<string, Record<string, number>>>(new Map());
   const [artefactPriceMap, setArtefactPriceMap] = useState<Map<string, Record<string, number>>>(new Map());
-  const [resultsItems, setResultsItems] = useState<ResultItem[]>([]);
+  // when the active region's daily prices were made
+  const [craftingUpdatedIso, setCraftingUpdatedIso] = useState<string | null>(null);
+  const [cityPrices, setCityPrices] = useState<CityPrices>(new Map());
+  // which region's prices each file has brought: the map stays empty until all are there
+  const [arrived, setArrived] = useState({ materials: "", results: "", artefacts: "" });
   // Black Market sell prices keyed by full item id (T{tier}_{base}@{enchant}), from the same
   // dataset the Dashboard and BM Crafter use — crafting-results.json has no Black Market prices.
   const [bmSellByItemId, setBmSellByItemId] = useState<Map<string, number>>(new Map());
+  const [otherSold, setOtherSold] = useState<Record<string, number>>({});
+  const [soldByItemId, setSoldByItemId] = useState<Map<string, number>>(new Map());
   // premium: live prices from the 30-minute snapshot (Daily / Live / Live + fill); daily = the maps above
   const live = useLiveMode("crafting", region);
   const materialLive = useMemo(() => mergeCityMap(materialPriceMap, live.snap, live.active, KNOWN_CITIES), [materialPriceMap, live.snap, live.active]);
@@ -721,11 +657,7 @@ export function CraftingCalculatorPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const cfg = window.env;
-    if (!cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) return;
-    setAuthService(createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY }));
-  }, []);
+  useEffect(() => openAuth(setAuthService), []);
 
   useEffect(() => {
     if (!authService) return;
@@ -913,7 +845,7 @@ export function CraftingCalculatorPage() {
 
   // newer daily files while the page is open are loaded too; prices typed by hand stay
   const materialsVersion = useDataVersion(`/data/materials-cities-${region}.json`);
-  const resultsVersion = useDataVersion(`/data/crafting-results-${region}.json`, ...blackMarketResultsFiles(region));
+  const resultsVersion = useDataVersion(`/data/crafting-${region}.json`);
   const bmVersion = useDataVersion(`/data/bm-crafter-${region}.json`);
   const artefactsVersion = useDataVersion(`/data/artefacts-${region}.json`);
   useEffect(() => {
@@ -933,6 +865,8 @@ export function CraftingCalculatorPage() {
         setMaterialPriceMap(map);
       } catch {
         setMaterialPriceMap(new Map());
+      } finally {
+        setArrived((now) => ({ ...now, materials: region }));
       }
     })();
   }, [region, materialsVersion]);
@@ -940,10 +874,15 @@ export function CraftingCalculatorPage() {
   useEffect(() => {
     (async () => {
       try {
-        const rows = await loadResultsByRegion(region);
-        setResultsItems(rows);
+        const loaded = await loadCityPrices(region);
+        setCityPrices(loaded.items);
+        setOtherSold(loaded.sold);
+        setCraftingUpdatedIso(loaded.at);
       } catch {
-        setResultsItems([]);
+        setCityPrices(new Map());
+        setCraftingUpdatedIso(null);
+      } finally {
+        setArrived((now) => ({ ...now, results: region }));
       }
     })();
   }, [region, resultsVersion]);
@@ -959,37 +898,25 @@ export function CraftingCalculatorPage() {
         if (cancelled) return;
         const items = Array.isArray(payload?.items) ? payload.items : [];
         const map = new Map<string, number>();
+        const sold = new Map<string, number>();
         for (const entry of items) {
           if (!Array.isArray(entry)) continue;
           const id = String(entry[0] || "").trim();
           const price = Number(entry[1]) || 0;
           if (id && price > 0) map.set(id, price);
+          if (id && Number(entry[2]) > 0) sold.set(id, Number(entry[2]));
         }
         setBmSellByItemId(map);
+        setSoldByItemId(sold);
       } catch {
-        if (!cancelled) setBmSellByItemId(new Map());
+        if (cancelled) return;
+        setBmSellByItemId(new Map());
+        setSoldByItemId(new Map());
       }
     })();
     return () => { cancelled = true; };
   }, [region, bmVersion]);
 
-  // Real data-refresh timestamp for the active region (from the crafting-results workflow output).
-  const [craftingUpdatedIso, setCraftingUpdatedIso] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetchData(`/data/crafting-results-${region}.json`);
-        const payload = res.ok ? await res.json() : null;
-        if (cancelled) return;
-        const stamp = payload && typeof payload.generatedAt === "string" ? payload.generatedAt : null;
-        setCraftingUpdatedIso(stamp);
-      } catch {
-        if (!cancelled) setCraftingUpdatedIso(null);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [region, resultsVersion]);
   const craftingUpdated = useMemo(() => formatUpdated(craftingUpdatedIso), [craftingUpdatedIso]);
 
   useEffect(() => {
@@ -1017,6 +944,8 @@ export function CraftingCalculatorPage() {
         setArtefactPriceMap(map);
       } catch {
         setArtefactPriceMap(new Map());
+      } finally {
+        setArrived((now) => ({ ...now, artefacts: region }));
       }
     })();
   }, [region, artefactsVersion]);
@@ -1127,33 +1056,24 @@ export function CraftingCalculatorPage() {
   }, [selectedItem, materialLive, craftCity]);
 
   useEffect(() => {
-    // Black Market prices come from bmSellByItemId, not resultsItems, so don't block on the latter
+    // Black Market prices come from bmSellByItemId, not cityPrices, so don't block on the latter
     // being loaded when selling to the Black Market (that left BM sell prices at 0 until/if the
     // city-price dataset finished loading).
     if (!selectedItem) return;
-    if (!isBlackMarketSell && !resultsItems.length) return;
+    if (!isBlackMarketSell && !cityPrices.size) return;
 
     setRowEdits((prev) => {
       const next = { ...prev };
       TABLE_SECTIONS.flatMap((section) => section.rows).forEach((row) => {
         const { tier, enchant } = parseTierEnchant(row.uid);
         const targetItemId = buildCraftedItemId(selectedItem.id, tier, enchant);
-        const matches = resultsItems.filter((entry) => String(entry.id || entry.itemId || "").trim() === targetItemId);
+        const daily = cityPrices.get(targetItemId) ?? {};
         const resolvedMarket = isBlackMarketSell
           ? (bmLive.prices.get(targetItemId) ?? 0)
           : live.snap && live.active !== "daily"
-            ? liveMarketPrice(matches, live.snap, targetItemId, effectiveSellCity, live.active).price
-          : matches.length
-            ? (() => {
-              const exactCityPrice = resolveResultPrice(matches, effectiveSellCity);
-              return exactCityPrice > 0 ? exactCityPrice : resolveResultPrice(matches, "ALL");
-            })()
-            : 0;
-
-        const soldValue = matches
-          .map((entry) => Number(entry.sold || 0))
-          .filter((value) => Number.isFinite(value) && value > 0)
-          .reduce((max, value) => Math.max(max, value), 0);
+            ? liveMarketPrice(daily, live.snap, targetItemId, effectiveSellCity, live.active).price
+          : resolvePriceByCity(daily, effectiveSellCity) || resolvePriceByCity(daily, "ALL");
+        const soldValue = soldByItemId.get(targetItemId) ?? otherSold[targetItemId] ?? 0;
 
         const current = next[row.key] || {
           mat1: parseCompactNumber(row.mat1),
@@ -1167,7 +1087,7 @@ export function CraftingCalculatorPage() {
       });
       return next;
     });
-  }, [selectedItem, resultsItems, effectiveSellCity, isBlackMarketSell, bmLive, live.snap, live.active]);
+  }, [selectedItem, cityPrices, soldByItemId, otherSold, effectiveSellCity, isBlackMarketSell, bmLive, live.snap, live.active]);
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -1234,14 +1154,13 @@ export function CraftingCalculatorPage() {
         const source = bmLive.sources?.get(targetItemId);
         if (source && price > 0) entry.market = { source, value: price };
       } else {
-        const matches = resultsItems.filter((item) => String(item.id || item.itemId || "").trim() === targetItemId);
-        const { price, source } = liveMarketPrice(matches, snap, targetItemId, effectiveSellCity, live.active);
+        const { price, source } = liveMarketPrice(cityPrices.get(targetItemId) ?? {}, snap, targetItemId, effectiveSellCity, live.active);
         if (source && price > 0) entry.market = { source, value: price };
       }
       out[row.key] = entry;
     });
     return out;
-  }, [selectedItem, live.snap, live.active, materialLive, artefactLive, bmLive, resultsItems, craftCity, effectiveSellCity, isBlackMarketSell]);
+  }, [selectedItem, live.snap, live.active, materialLive, artefactLive, bmLive, cityPrices, craftCity, effectiveSellCity, isBlackMarketSell]);
   /** The live / daily mark of a shown price, when it is still the looked-up one. */
   const srcOf = (rowKey: string, field: "mat1" | "mat2" | "artefact" | "market", shown: number): PriceSource | undefined => {
     const hit = rowSources[rowKey]?.[field];
@@ -1595,11 +1514,12 @@ export function CraftingCalculatorPage() {
   }
   const phoneDetail = isPhone ? buildPhoneDetail() : null;
 
+  const pricesHere = Object.values(arrived).every((of) => of === region);
   const mapCells: MapCell[] = TABLE_SECTIONS.flatMap((section) =>
     section.rows.map((row) => {
       const { gain, profit, suspect } = computeRowView(row);
-      // before the prices are there the rows hold sample numbers
-      const known = materialLive.prices.size > 0 && typeof gain === "number" && typeof profit === "number";
+      // before the prices are there the rows hold sample numbers or half of the costs
+      const known = pricesHere && materialLive.prices.size > 0 && typeof gain === "number" && typeof profit === "number";
       return { key: row.key, ...parseTierEnchant(row.uid), gain: known ? gain : null, profit: known ? formatNumber(Math.round(profit)) : "", suspect };
     })
   );
@@ -1616,9 +1536,6 @@ export function CraftingCalculatorPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true">
-                <img src={assetUrl("picture/testo ohne background.png")} alt="" />
-              </div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />
@@ -1629,7 +1546,7 @@ export function CraftingCalculatorPage() {
             <LastUpdatedBadge stamp={craftingUpdated} />
             <div className="account-wrap">
               <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">
-                <img src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="avatar" />
+                <img src={crestPicture(user?.avatar || "/picture/accountsymbol.png")} alt="avatar" />
               </button>
             </div>
           </div>
@@ -1639,7 +1556,7 @@ export function CraftingCalculatorPage() {
       <div ref={accountPanelRef} className={`account-panel ${showAccount ? "open" : ""}`} onClick={(e) => e.stopPropagation()}>
         <div className="account-header">
           <div className="avatar-ring">
-            <img className="avatar-big" src={user.avatar} alt="avatar" />
+            <img className="avatar-big" src={crestPicture(user.avatar)} alt="avatar" />
             <span className="status-dot" aria-hidden="true"></span>
           </div>
           <div className="user-info">
@@ -1666,11 +1583,7 @@ export function CraftingCalculatorPage() {
 
         <div className="panel-section">
           <h4>Select profile avatar</h4>
-          <div className="avatar-grid">
-            {allowedAvatars.filter((src) => !src.includes("accountsymbol")).map((src) => (
-              <img key={src} src={assetUrl(src.replace(/^\//, ""))} alt="" onClick={() => onAvatarChange(src)} />
-            ))}
-          </div>
+          <CrestGrid open={showAccount} onPick={(avatar) => void onAvatarChange(avatar)} />
         </div>
 
         <div className="panel-section">

@@ -29,7 +29,9 @@ The user writes German; answer in German, short. Code, comments, commits and UI 
 | `src/features/<tool>/` | one folder per tool: bm-crafter, crafting-calculator, dashboard, food-potion-crafter, gold-tracker, guild, loot-split, price-checker, refining-calculator |
 | `src/pages/` | landing, guides, legal, login, community |
 | `src/shared/` | account, region switch, theme, item data, SEO, UI pieces (`@shared/...`) |
-| `src/shared/content/toolContent.json` | all guide texts (guide pages are prerendered from it) |
+| `src/shared/content/toolContent.json`, `guideWords.json`, `guideClips.json`, `src/pages/Guide*.tsx`, `scripts/e2e/record-guide-demos.mjs` | the guides, made for beginners: per tool what you want (`want`), a clip with its chapters (loads only when played), 3 steps with a picture each, an example, the words explained (`guideWords.json`), the long texts folded. Pages are prerendered from the same files. The recorder films all 20 (`guide-scenes/`, needs ffmpeg: `FFMPEG`, `E2E_BASE`, `E2E_CHANNEL=chrome`; `STILLS=1` pictures, `STILLS=0` only the start picture) and writes the chapters' times into `guideClips.json`: film again after a tool's look changes |
+| `src/shared/auth/openAuth.ts` | the sign-in code (43 KB) loads only where a sign-in is stored: pages take their service from `openAuth()`, guests get a stand-in. Never import `authService` straight into a tool |
+| `vite.flipper.ts` + `crafting-calculator/cityPack.ts`, `price-checker/core/itemPack.ts`, `gold-tracker/goldPack.ts`, `scripts/small-pictures.mjs` | small files for the pages: `data/crafting-<region>.json` (city prices), `data/items.json` (the item list), `/api/aodp/gold?short=1`, and in the build AVIF copies of our item icons (`smallIcon()`) and guide pictures. Pictures of the game's server through `iconPicture(id, px, quality)`: only the size the screen shows. The large sources stay for the functions and the prerender |
 | `api/` | Vercel functions; shared code in `api/_lib/`, tests in `api/_tests/` |
 | `api/guild.js` → `api/_lib/guildApi.js` | the guild API, one function, `/api/guild/<action>` |
 | `api/_lib/guildStore.js` / `guildMemoryStore.js` | Supabase store / in-memory store (tests, `npm run dev`) |
@@ -131,7 +133,7 @@ Everything premium is built and hidden; the launch is these switches, in this or
    `STRIPE_WEBHOOK_SECRET` = `stripe-live-webhook-secret`, `STRIPE_PRICE_ID` = the live price
    (`price_1Ug6L5RqAJOrSmOsFsocg5Rf`), `PREMIUM_LAUNCHED` = `1`. Remove `STRIPE_TEST_MODE` by hand in
    the Vercel dashboard (env.mjs has no delete).
-2. Code: `PREMIUM_OPEN = true` in `src/shared/premium/premium.ts` (shows the premium UI, the Premium
+2. Code: `PREMIUM_OPEN = true` in `src/shared/premium/visible.ts` (the prerender reads it there, too) (shows the premium UI, the Premium
    part of `/legal` and points the city crafting guide at the City Crafter); add `/premium`,
    `/city-crafter`, `/focus-planner` to `public/sitemap.xml`.
 3. Release (steps above), then a real purchase and a cancel with the test account.
