@@ -1,5 +1,6 @@
 // The tables of the battle trophies (supabase/migrations/*_battle_trophies.sql), service role only,
 // and the same in memory for the tests and `npm run dev`.
+import { rowsOrNone } from "./islandsStore.js";
 import { KEEP } from "./trophies.js";
 
 function must({ data, error }) {
@@ -10,6 +11,7 @@ function must({ data, error }) {
 export function trophyStoreOn(db) {
   const fighters = () => db.from("island_fighters");
   const kills = () => db.from("island_kills");
+  const fameDays = () => db.from("island_fame_days");
   return {
     async fighterOf(userId, region) {
       return must(await fighters().select("*").match({ user_id: userId, region }).maybeSingle());
@@ -41,8 +43,19 @@ export function trophyStoreOn(db) {
     async kills(region, playerId) {
       return must(await kills().select("*").match({ region, player_id: playerId }).order("fame", { ascending: false }).limit(2 * KEEP));
     },
+    /** A character's whole kill fame day by day, the oldest first: [{ d, f }]. */
+    async fameDays(region, playerId) {
+      const rows = await rowsOrNone(fameDays().select("day, fame").match({ region, player_id: playerId }).order("day", { ascending: false }).limit(400));
+      return rows.reverse().map((x) => ({ d: x.day, f: Number(x.fame) }));
+    },
+    async noteFame(row) {
+      await rowsOrNone(fameDays().upsert(row, { onConflict: "region,player_id,day" }));
+    },
     async addKills(rows) {
       must(await kills().upsert(rows, { onConflict: "region,event_id", ignoreDuplicates: true }));
+    },
+    async changeKill(region, id, data) {
+      must(await kills().update({ data }).match({ region, event_id: id }));
     },
     async removeKills(region, ids) {
       must(await kills().delete().eq("region", region).in("event_id", ids));
@@ -64,9 +77,14 @@ export function trophyStoreOn(db) {
 export function memoryTrophyStore(islandOf = async () => null) {
   let fighters = [];
   let kills = [];
+  let days = [];
   const at = (f) => fighters.find((x) => x.region === f.region && x.player_id === f.player_id);
   const drop = (test) => {
-    for (const f of fighters.filter(test)) kills = kills.filter((k) => k.region !== f.region || k.player_id !== f.player_id);
+    const other = (f) => (x) => x.region !== f.region || x.player_id !== f.player_id;
+    for (const f of fighters.filter(test)) {
+      kills = kills.filter(other(f));
+      days = days.filter(other(f));
+    }
     fighters = fighters.filter((f) => !test(f));
   };
   const best = (list) => structuredClone([...list].sort((a, b) => b.fame - a.fame));
@@ -100,8 +118,18 @@ export function memoryTrophyStore(islandOf = async () => null) {
     async kills(region, playerId) {
       return best(kills.filter((k) => k.region === region && k.player_id === playerId));
     },
+    async fameDays(region, playerId) {
+      return days.filter((x) => x.region === region && x.player_id === playerId).sort((a, b) => a.day.localeCompare(b.day)).map((x) => ({ d: x.day, f: x.fame }));
+    },
+    async noteFame(row) {
+      days = [...days.filter((x) => x.region !== row.region || x.player_id !== row.player_id || x.day !== row.day), row];
+    },
     async addKills(rows) {
       for (const row of rows) if (!kills.some((k) => k.region === row.region && k.event_id === row.event_id)) kills.push(structuredClone(row));
+    },
+    async changeKill(region, id, data) {
+      const row = kills.find((k) => k.region === region && k.event_id === id);
+      if (row) row.data = structuredClone(data);
     },
     async removeKills(region, ids) {
       kills = kills.filter((k) => k.region !== region || !ids.includes(k.event_id));

@@ -14,6 +14,7 @@ import { storedHTML } from "./stored.js";
 import { renderDemo, renderPointer } from "./demo.js";
 import { closeHall, stepKill } from "./hall.js";
 import { closeReader } from "./live.js";
+import { closeRank } from "./ranking.js";
 import { boardHTML } from "./today.js";
 import { renderHeat, renderNav, viewPop } from "./view.js";
 import { visitHTML } from "./visit.js";
@@ -214,6 +215,7 @@ function onKey(e) {
   if ($("#con9")) return closeReader();
   if ($("#hall9")) return closeHall();
   if (escapeBank()) return;
+  if ($("#rank9")) return closeRank();
   if ($("#pop8.show")) return closePop();
   if (drawer) return closeDr();
   if (S.cv) return escapeChests(typing, e.target);

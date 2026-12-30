@@ -7,6 +7,11 @@ import { cityRows, idByName, itemOf, itemPrice } from "./market.js";
 import { labOf } from "./calc.js";
 import { P, ST, inGuild, openSpots } from "./state.js";
 
+/** A chest nobody opened for this long may hold something else by now. */
+export const OLD_MS = 5 * 86_400_000;
+/** What our program knows of a chest: "new" (it stands there, nobody opened it), "old" (opened long ago), "" (fine, or filled by hand). */
+export const chestState = ({ g, at }, now = Date.now()) => (!g ? "" : !at ? "new" : now - at > OLD_MS ? "old" : "");
+
 /** Colours of the chests in the guild's houses, one per house. */
 const HOUSE_COLORS = ["#c0392b", "#3f7fbf", "#d0a13a", "#4a9a5b", "#8a63b8", "#c9743a", "#4aa3a0", "#b8547e"];
 
@@ -25,7 +30,7 @@ function chestsOf(store, house, regears) {
     }
     items.sort((a, b) => b.n * b.p - a.n * a.p);
     const b = regears.filter((r) => r.st !== "taken" && r.h === house && r.j === j);
-    return { j, n: esc(c.n), raw: c.n, items, v: items.reduce((a, x) => a + x.n * x.p, 0), fill: items.length || b.length ? 1 : 0, b };
+    return { j, n: esc(c.n), raw: c.n, state: chestState(c), at: c.at, items, v: items.reduce((a, x) => a + x.n * x.p, 0), fill: items.length || b.length ? 1 : 0, b };
   });
 }
 
@@ -78,18 +83,6 @@ export function itemCity(id) {
   const rows = cityRows(id).flatMap(([city, sell]) => (sell ? [[city, sell]] : []));
   const low = Math.min(...rows.map(([, p]) => p));
   return rows.filter(([, p]) => p <= 3 * low).sort((a, b) => b[1] - a[1]);
-}
-/** What all of these items would bring in one city, the best city first: { city, v, n (items with a price there) }. */
-export function sellAll(items) {
-  const out = new Map();
-  for (const x of items)
-    for (const [city, p] of itemCity(x.id)) {
-      const c = out.get(city) ?? { city, v: 0, n: 0 };
-      c.v += p * x.n;
-      c.n++;
-      out.set(city, c);
-    }
-  return [...out.values()].sort((a, b) => b.v - a.v);
 }
 
 // ---- search
@@ -152,7 +145,11 @@ export function collectRoute(list, need, city) {
     }
     if (left) buy.push([id, left]);
   }
-  const rest = [...stops.values()];
+  return { way: walk([...stops.values()], city), buy };
+}
+
+/** Stops ({ h }) in walking order: always the nearest next, from where one arrives. */
+function walk(rest, city) {
   const way = [];
   let here = at(city, "FASTTRAVEL_POINT_ISLAND");
   const away = (s) => Math.hypot(...spotAt(city, s.h).map((v, k) => v - here[k]));
@@ -162,7 +159,14 @@ export function collectRoute(list, need, city) {
     way.push(next);
     here = spotAt(city, next.h);
   }
-  return { way, buy };
+  return way;
+}
+/** The houses (and the bank) with chests to open in the game, in walking order: [{ h, chests }]. */
+export function openRoute(list, city) {
+  return walk(list.flatMap((h) => {
+    const chests = h.chests.filter((c) => c.state);
+    return chests.length ? [{ h, chests }] : [];
+  }), city);
 }
 
 // ---- the game's chest log
@@ -174,16 +178,21 @@ function lineKey(text) {
   return (h >>> 0).toString(36);
 }
 
+/** When a line was written: the game writes "12/29/2026 10:00:00", month first, in UTC. 0 when it says something else. */
+function logTime(text) {
+  const [, mo, d, y, h, mi, s] = /^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2}):(\d{2})$/.exec(text)?.map(Number) ?? [];
+  return mo >= 1 && mo <= 12 && d <= 31 ? Date.UTC(y, mo - 1, d, h, mi, s) : 0;
+}
 /** The log copied from a chest in game (date, player, item, enchantment, quality, amount). */
 export function parseChestLog(text) {
   const out = [];
   for (const line of String(text).split(/\r?\n/)) {
     const cells = (line.includes("\t") ? line.split("\t") : line.split(/","|";"/)).map((x) => x.trim().replace(/^"|"$/g, "").trim());
     if (cells.length < 6) continue;
-    const [, who, name, enchant, , amount] = cells;
+    const [date, who, name, enchant, , amount] = cells;
     const n = Number(amount);
     if (!who || !name || !Number.isInteger(n) || !n) continue;
-    out.push({ who, k: `${name}|${Math.min(4, Math.max(0, +enchant || 0))}`, n, line: lineKey(cells.slice(0, 6).join("|")) });
+    out.push({ who, k: `${name}|${Math.min(4, Math.max(0, +enchant || 0))}`, n, at: logTime(date), line: lineKey(cells.slice(0, 6).join("|")) });
   }
   return out;
 }

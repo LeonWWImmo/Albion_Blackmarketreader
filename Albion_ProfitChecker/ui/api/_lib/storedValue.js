@@ -1,6 +1,6 @@
 // What a player has stored on their islands, in silver: the ranking of the Islands tool. The items
-// in every chest at today's market prices plus the silver noted in the houses and the bank, for all
-// characters. What islands and buildings cost does not count. Worked out here on every save, never
+// in every chest at today's market prices plus the silver of every character: what our Windows program read
+// in the game, else what the player noted in the houses and the bank. What islands and buildings cost does not count. Worked out here on every save, never
 // taken from the browser; what lies in the chests is what the player (or our Windows program) wrote.
 import { createRequire } from "node:module";
 import { CITY_NAMES, marketId } from "./islandData.js";
@@ -28,14 +28,19 @@ const amount = (x, max) => (Number.isFinite(+x) && +x > 0 ? Math.min(max, Math.f
 export function storedIn(data, idOf = idOfName) {
   const items = new Map();
   let silver = 0;
-  const packed = Array.isArray(data?.s?.chars) ? data.s.chars.slice(0, CHARACTERS_MAX).map((c) => c?.d) : [];
-  for (const { ST, P } of [data, ...packed].filter(isObject))
+  const chars = Array.isArray(data?.s?.chars) ? data.s.chars.slice(0, CHARACTERS_MAX).filter(isObject) : [];
+  // the islands of the character shown lie at the top of the plan, the others' are packed with them
+  const open = chars.find((c) => c.id === data.s.ch) ?? chars.find((c) => !isObject(c.d));
+  const all = [{ who: open, plan: data }, ...chars.filter((c) => c !== open).map((c) => ({ who: c, plan: c.d }))].filter((x) => isObject(x.plan));
+  for (const { who, plan } of all) {
+    const { ST, P } = plan;
+    let noted = 0;
     for (const city of CITY_NAMES)
       for (const [key, store] of Object.entries(isObject(ST?.[city]) ? ST[city] : {})) {
         // like the page: a chest counts as long as its house stands
         const [, spot] = PLACE.exec(key) ?? [];
         if (!spot || !isObject(store) || (spot !== "bank" && P?.[city]?.farm?.[+spot.slice(4)]?.type !== "house")) continue;
-        silver += amount(store.silver, SILVER_MAX);
+        noted += amount(store.silver, SILVER_MAX);
         for (const chest of Array.isArray(store.chests) ? store.chests : [])
           for (const [name, n] of Object.entries(isObject(chest?.items) ? chest.items : {})) {
             const [plain, enchant] = name.split("|");
@@ -43,6 +48,8 @@ export function storedIn(data, idOf = idOfName) {
             if (id) items.set(marketId(id, +enchant || 0), (items.get(marketId(id, +enchant || 0)) ?? 0) + amount(n, ITEM_MAX));
           }
       }
+    silver += isObject(who?.money) ? amount(who.money.silver, SILVER_MAX) : noted;
+  }
   return { items, silver: Math.min(silver, SILVER_MAX) };
 }
 

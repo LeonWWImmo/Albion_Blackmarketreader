@@ -4,6 +4,7 @@
 // up while they walk; what was not seen yet stays as it was planned.
 import { LAB, LIVE, MAPS, PETS, PSIZE, SEEDS, STATIONS } from "./data.js";
 import { OPT, bestOf } from "./calc.js";
+import { difference, noteMove } from "./ledger.js";
 import { addNames } from "./market.js";
 import { LV, P, ST, TIMERS, blankCh, chOf, chars, S, ui, withCh } from "./state.js";
 
@@ -36,7 +37,7 @@ export function hangUp() {
   clear();
 }
 function clear() {
-  Object.assign(seen, { fresh: false, focus: null, money: null, server: null, place: null, houses: [], point: null, things: new Map(), grown: new Map(), jobs: new Map(), tabs: new Map(), chests: new Map(), harvested: new Set(), log: [], changed: false });
+  Object.assign(seen, { fresh: false, focus: null, money: null, server: null, place: null, houses: [], point: null, things: new Map(), grown: new Map(), jobs: new Map(), tabs: new Map(), chests: new Map(), harvested: new Set(), log: [], changed: false, owner: null });
 }
 forget();
 
@@ -246,9 +247,29 @@ function putTabs(city) {
     else chests.push({ n, items: {}, seen: [], g });
   }
 }
+/** Every chest that stands in a house gets its place, also the ones not opened yet: known by where it stands. */
+function putBoxes(city) {
+  for (const { type, x, z } of seen.things.values()) {
+    if (!type.includes("_CHEST")) continue;
+    const at = plotAt(x, z);
+    if (at?.kind !== "farm" || P[city].farm[at.i]?.type !== "house") continue;
+    const { chests } = ((ST[city] ??= {})[`farm${at.i}`] ??= { chests: [], silver: 0, gold: 0 });
+    const g = `${x},${z}`;
+    if (chests.some((c) => c.g === g)) continue;
+    const empty = chests.find((c) => !c.g && !Object.keys(c.items).length);
+    if (empty) empty.g = g;
+    else chests.push({ n: freeName(chests), items: {}, seen: [], g });
+  }
+}
+function freeName(chests) {
+  let n = chests.length + 1;
+  while (chests.some((c) => c.n === `Chest ${n}`)) n++;
+  return `Chest ${n}`;
+}
 /** Puts the chests that were opened into their house (or the bank): the same chest again, a new one otherwise. */
 function putChests(city, knownNames) {
   putTabs(city);
+  putBoxes(city);
   for (const f of seen.chests.values()) {
     const thing = seen.things.get(f.id);
     if (!thing || !items) continue;
@@ -262,14 +283,14 @@ function putChests(city, knownNames) {
     const name = tab ? tabName(tab) : null;
     let chest = store.chests.find((c) => c.g === g) ?? store.chests.find((c) => !c.g && (name ? c.n === name : !Object.keys(c.items).length));
     if (!chest) {
-      let n = store.chests.length + 1;
-      while (store.chests.some((c) => c.n === `Chest ${n}`)) n++;
-      store.chests.push((chest = { n: `Chest ${n}`, items: {}, seen: [] }));
+      store.chests.push((chest = { n: freeName(store.chests), items: {}, seen: [] }));
     }
     const [list, news] = contents(f.items);
     knownNames(news);
     chest.g = g;
     if (name) chest.n = name;
+    // the first look at a chest is no movement: it was full before
+    if (chest.at) for (const [k, n] of Object.entries(difference(chest.items, list))) noteMove(k, n, { ch: seen.owner, c: city, h: key, b: chest.n }, f.at);
     chest.items = list;
     chest.at = f.at; // when it was last read
   }
@@ -315,7 +336,11 @@ function write() {
   const { city, level, who } = seen.place;
   const owner = chOf(characterFor(who));
   const paid = !!seen.money && seen.money.at !== owner.money?.at;
-  if (paid) owner.money = seen.money;
+  if (paid) {
+    if (owner.money) noteMove("silver", seen.money.silver - owner.money.silver, { ch: owner.id }, seen.money.at);
+    owner.money = seen.money;
+  }
+  seen.owner = owner.id;
   return withCh(owner.id, () => {
     const state = () => JSON.stringify([P[city], LV[city], TIMERS[city], ST[city]]);
     const before = state();

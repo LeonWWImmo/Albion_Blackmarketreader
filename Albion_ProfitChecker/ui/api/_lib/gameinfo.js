@@ -384,6 +384,11 @@ export async function getPlayerFame(region, playerId) {
   return [raw?.KillFame, life.PvE?.Total, life.Gathering?.All?.Total, life.Crafting?.Total, life.FishingFame].reduce((sum, x) => sum + (Number(x) > 0 ? Number(x) : 0), 0);
 }
 
+/** All the kill fame a character ever made. */
+export async function getPlayerKillFame(region, playerId) {
+  return num((await fetchJson(`${HOSTS[region]}/players/${playerId}`))?.KillFame);
+}
+
 /** Every kill of one fight, both sides. */
 export async function getBattleEvents(region, battleId) {
   return remembered(`battle:${region}:${battleId}`, async () => parseEvents(await fetchJson(`${HOSTS[region]}/events/battle/${battleId}?offset=0&limit=51`)));

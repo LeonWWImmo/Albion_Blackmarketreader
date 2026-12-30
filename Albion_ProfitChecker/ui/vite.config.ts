@@ -100,7 +100,7 @@ function devApi(): Plugin {
       const devKeys = import("./api/_lib/webPush.js").then((m) => m.pushKeys(randomBytes(32).toString("base64url")));
       server.middlewares.use("/api/islands", async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");
-        const [{ handleIslands }, { sendResult }, { findPlayer, getPlayerFame, getPlayerTopKills }, { loadValues }, { loadItemList }, { createClient }, envJs] = await Promise.all([
+        const [{ handleIslands }, { sendResult }, { findPlayer, getPlayerFame, getPlayerKillFame, getPlayerTopKills }, { loadValues }, { loadItemList }, { createClient }, envJs] = await Promise.all([
           import("./api/_lib/islandsApi.js"),
           import("./api/_lib/aodp.js"),
           import("./api/_lib/gameinfo.js"),
@@ -185,6 +185,7 @@ function devApi(): Plugin {
               now: () => new Date(),
               findPlayer,
               playerFame: getPlayerFame,
+              killFame: getPlayerKillFame,
               topKills: getPlayerTopKills,
               values: loadValues
             }

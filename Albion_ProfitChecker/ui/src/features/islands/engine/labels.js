@@ -2,6 +2,7 @@
 import { storedIn } from "../core/calc.js";
 import { fmt } from "../core/format.js";
 import { S, ui } from "../core/state.js";
+import { tasksLeft } from "../ui/today.js";
 import { BURST, E, INN, PV } from "./base.js";
 import { phone } from "./camera.js";
 import { POI_CLICK } from "./input.js";
@@ -13,7 +14,7 @@ export const place = (e, [x, y]) => {
 export const SIGN = {
   BANK_ISLAND: ["account_balance", "Bank", "Chests and silver"],
   FARMING_MERCHANT: ["storefront", "Seeds", "What the farming merchant sells"],
-  BOARD: ["checklist", "Today", "Shopping list and what to do"],
+  BOARD: ["checklist", "To do", "What to do on your islands today"],
   HALL: ["swords", "Battle trophies", "The best kills on display"],
   RANK: ["leaderboard", "Ranking", "Who has the most stored"],
   GUILD: ["flag", "Guild", "The guild's island and its chests"],
@@ -73,6 +74,11 @@ export function signsFrame(W, Hh, tick) {
     if (!p) continue;
     if (tick && n === "BANK_ISLAND") {
       const text = bank ? `Bank ${fmt(storedIn(S.city)[0].v)}` : name0(ch);
+      if (e.lastChild.textContent !== text) Object.assign(e.lastChild, { textContent: text }) && delete e.w8;
+    }
+    if (tick && n === "BOARD" && !ui.visit) {
+      const todo = tasksLeft();
+      const text = `To do${todo ? ` ${todo}` : ""}`;
       if (e.lastChild.textContent !== text) Object.assign(e.lastChild, { textContent: text }) && delete e.w8;
     }
     place(e, p);

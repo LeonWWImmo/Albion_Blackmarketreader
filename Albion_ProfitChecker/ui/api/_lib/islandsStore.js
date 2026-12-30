@@ -4,11 +4,18 @@ import { createClient } from "@supabase/supabase-js";
 
 const UNIQUE_VIOLATION = "23505";
 const RANK_FIELDS = "id, user_id, name, look, value";
+/** What the database says when a table or function is not there (yet). */
+const MISSING = new Set(["42P01", "42883", "PGRST202", "PGRST205"]);
 
 /** Throws on a Supabase error, returns the data otherwise. */
 function must({ data, error }) {
   if (error) throw Object.assign(new Error(`database: ${error.message}`), { code: error.code });
   return data;
+}
+/** The history is an extra: without its tables (supabase/migrations/*_islands_history.sql) it is empty. */
+export async function rowsOrNone(query) {
+  const result = await query;
+  return MISSING.has(result.error?.code) ? [] : must(result);
 }
 async function count(query) {
   const { count: n, error } = await query;
@@ -20,6 +27,7 @@ export function createIslandsStore(db) {
   const islands = () => db.from("islands");
   const guilds = () => db.from("island_guilds");
   const members = () => db.from("island_guild_members");
+  const days = () => db.from("island_days");
   /** False when the player is on a guild island of this server already (the primary key). */
   const addMember = async (guild, { user_id, name, role = "member" }) => {
     const result = await members().insert({ user_id, region: guild.region, guild_id: guild.id, name, role });
@@ -61,6 +69,24 @@ export function createIslandsStore(db) {
       const row = must(await islands().select(RANK_FIELDS).eq("user_id", userId).eq("region", region).gt("value", 0).maybeSingle());
       if (!row) return null;
       return { row, rank: 1 + (await count(islands().select("id", { count: "exact", head: true }).eq("region", region).gt("value", row.value))) };
+    },
+
+    /** Notes today's total and place of everybody in the ranking (once a day is enough, the last time counts). */
+    async noteDays() {
+      await rowsOrNone(db.rpc("note_island_days"));
+    },
+    /** How these islands stood on the first day noted from `from` on, before `today`: { day, rows: [{ id, v, r }] }, or null. */
+    async stoodAt(ids, from, today) {
+      if (!ids.length) return null;
+      const [first] = await rowsOrNone(days().select("day").in("island_id", ids).gte("day", from).lt("day", today).order("day").limit(1));
+      if (!first) return null;
+      const rows = await rowsOrNone(days().select("island_id, value, place").eq("day", first.day).in("island_id", ids));
+      return { day: first.day, rows: rows.map((x) => ({ id: x.island_id, v: x.value, r: x.place })) };
+    },
+    /** One island day by day, the oldest first: [{ d, v, r }]. */
+    async daysOf(id) {
+      const rows = await rowsOrNone(days().select("day, value, place").eq("island_id", id).order("day", { ascending: false }).limit(400));
+      return rows.reverse().map((x) => ({ d: x.day, v: x.value, r: x.place }));
     },
 
     /** The guild island this player is on, with everyone on it, or null. Its plan (`data`) only on request: it can be big. */

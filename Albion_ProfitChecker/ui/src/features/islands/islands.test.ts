@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,6 +15,7 @@ const state = await load("./core/state.js");
 const market = await load("./core/market.js");
 const calc = await load("./core/calc.js");
 const places = await load("./core/places.js");
+const ledger = await load("./core/ledger.js");
 const sync = await load("./core/sync.js");
 const { setToken } = await load("./core/api.js");
 await load("./index.js"); // registers every action
@@ -35,7 +37,82 @@ describe("the bank's page", () => {
     market.setPrices({ T4_A: [[100, 150, 9000], []], T4_B: [[10], []] }, ["Lymhurst", "Martlock", "Thetford"]);
     const [first, second] = market.cityRows("T4_A").map(([city]: [string]) => city);
     expect(places.itemCity("T4_A")).toEqual([[second, 150], [first, 100]]);
-    expect(places.sellAll([x("T4_A", 2, 1), x("T4_B", 3, 1)])).toEqual([{ city: second, v: 300, n: 1 }, { city: first, v: 230, n: 2 }]);
+  });
+  it("understands an amount however it is typed", async () => {
+    const { silverOf } = await load("./ui/bank.js");
+    expect(["5m", "1.5M", "2,5 m", "750k", "1b", "12,345,678", "12.345.678", "12'000", "", "abc", "-5"].map(silverOf)).toEqual([5e6, 1.5e6, 2.5e6, 750e3, 1e9, 12345678, 12345678, 12000, 0, 0, 0]);
+  });
+});
+
+describe("the player's money", () => {
+  const DAY = 86_400_000;
+  const NOW = Date.UTC(2026, 11, 29, 12);
+  it("one value a day, a day without a look keeps the one before", () => {
+    state.S.worth = [{ d: "2026-12-25", s: 5, i: 1 }, { d: "2026-12-28", s: 7, i: 2 }];
+    expect(ledger.worthDays(3, NOW).map((d: any) => [d.d, d.v])).toEqual([["2026-12-27", 6], ["2026-12-28", 9], ["2026-12-29", 9]]);
+    expect(ledger.worthDays(30, NOW)).toHaveLength(5);
+  });
+  it("silver counts as the game says it, else as typed in", () => {
+    state.ST.Lymhurst = { bank: { chests: [], silver: 400 } };
+    expect(ledger.wealth().silver).toBe(400);
+    state.chars()[0].money = { silver: 9000, gold: 1, at: NOW };
+    expect(ledger.wealth().silver).toBe(9000);
+    expect(calc.storedIn("Lymhurst")[0].silver).toBe(0);
+  });
+  it("puts what moves back and forth together", () => {
+    state.S.moves = [];
+    const at = { c: "Lymhurst", h: "bank", b: "Bank" };
+    ledger.noteMove("silver", 500, {}, NOW - DAY);
+    ledger.noteMove("Rune|0", 5, at, NOW);
+    ledger.noteMove("Rune|0", -5, at, NOW + 60_000);
+    ledger.noteMove("silver", -200, {}, NOW);
+    ledger.noteMove("silver", -100, {}, NOW + 60_000);
+    expect(ledger.movesOf(() => true).map((m: any) => m.n)).toEqual([-300, 500]);
+    ledger.noteMove("silver", 7, {}, NOW - 5 * DAY);
+    expect(state.S.moves.at(-1).n).toBe(7);
+    expect(places.parseChestLog('"12/29/2026 10:00:00","Me","Rune","0","1","3"\n"29.12.2026","Me","Rune","0","1","3"').map((r: any) => r.at)).toEqual([Date.UTC(2026, 11, 29, 10), 0]);
+    expect(ledger.difference({ a: 1, b: 2 }, { b: 5, c: 1 })).toEqual({ a: -1, b: 3, c: 1 });
+  });
+});
+
+describe("a number day by day", () => {
+  const days = [[25, 100], [27, 130], [30, 90]].map(([d, v]) => ({ d: `2026-12-${d}`, v }));
+  it("says how much it changed, as far as the days reach back", async () => {
+    const { since } = await load("./ui/curve.js");
+    expect([1, 3, 5, 7].map((n) => since(days, n))).toEqual([-40, -40, -10, null]);
+    expect(since(days.slice(0, 1), 1)).toBeNull();
+  });
+  it("has round lines, whole ones for places", async () => {
+    const { ticks } = await load("./ui/curve.js");
+    expect(ticks(41e6, 58e6)).toEqual([40e6, 50e6, 60e6]);
+    expect(ticks(3, 4, true)).toEqual([3, 4]);
+    expect(ticks(5, 5, true).every(Number.isInteger)).toBe(true);
+  });
+  it("puts the first place on top and keeps names from becoming code", async () => {
+    const { curveHTML } = await load("./ui/curve.js");
+    const top = (html: string) => [...html.matchAll(/<span style="top:([\d.]+)%">#(\d+)/g)].map((m) => [+m[2], +m[1]]).sort((a, b) => a[1] - b[1]);
+    const html = curveHTML("x", [{ d: "2026-12-29", v: 9 }, { d: "2026-12-30", v: 2, note: "<i>" }], { what: '"><script>', places: true });
+    expect(top(html)[0][0]).toBeLessThan(top(html).slice(-1)[0][0]);
+    expect(html).not.toMatch(/<script>|<i>/);
+  });
+});
+
+describe("the ranking", () => {
+  it("puts everybody into a league", async () => {
+    const { leagueOf } = await load("./ui/ranking.js");
+    expect([0, 5e6, 24e6, 25e6, 100e6, 9e9].map((v) => leagueOf(v).k)).toEqual(["iron", "bronze", "bronze", "silver", "gold", "legendary"]);
+  });
+});
+
+describe("the chests to open", () => {
+  it("are the new and the old ones, not those just read", () => {
+    const now = Date.now();
+    const chest = (g: string, at?: number) => ({ n: g, items: {}, g, at });
+    expect(places.chestState(chest("1,1"))).toBe("new");
+    expect(places.chestState(chest("1,2", now - 6 * 86_400_000))).toBe("old");
+    expect(places.chestState(chest("1,3", now - 3_600_000))).toBe("");
+    const list = ["farm0", "bank", "farm1"].map((key, i) => ({ key, i, n: key, chests: [{ state: i === 1 ? "" : "new" }] }));
+    expect(places.openRoute(list, "Lymhurst").map((r: any) => r.h.key).sort()).toEqual(["farm0", "farm1"]);
   });
 });
 
@@ -51,6 +128,23 @@ describe("the ranking of the best kills", () => {
     expect(ids(withOwn(rows, mine, "all", NOW))).toEqual([3, 1, 2, 4]);
     expect(withOwn(rows, mine, "all", NOW)[0].isle).toBe("abc");
     expect(withOwn(rows, { fighter: null, kills: [] }, "all", NOW)).toBe(rows);
+  });
+});
+
+describe("the two sets of a kill", () => {
+  it("come from the killboard's slots, for an old kill from what the items are", async () => {
+    const { setOf } = await load("./core/trophies.js");
+    const kill = { killer: { n: "a", w: "T8_2H_BOW" }, victim: { n: "b", set: { MainHand: "T7_MAIN_SWORD" } }, gear: ["T8_HEAD_PLATE_SET1", "T8_BAG"] };
+    expect(setOf(kill, "killer")).toEqual({ MainHand: "T8_2H_BOW" });
+    expect(setOf(kill, "victim")).toEqual({ MainHand: "T7_MAIN_SWORD" });
+    expect(setOf({ ...kill, victim: { n: "b" } }, "victim")).toEqual({ Head: "T8_HEAD_PLATE_SET1", Bag: "T8_BAG" });
+  });
+});
+
+describe("the Windows program", () => {
+  it("is the one version.json is signed for", () => {
+    const at = (name: string) => readFileSync(new URL(`../../../public/download/${name}`, import.meta.url));
+    expect(createHash("sha256").update(at("blackmarketreader.exe")).digest("hex")).toBe(JSON.parse(at("version.json").toString()).sha256);
   });
 });
 

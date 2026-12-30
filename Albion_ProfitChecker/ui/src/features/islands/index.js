@@ -19,6 +19,7 @@ import { loadIsles, resetIsles } from "./ui/isles.js";
 import { $, layer, stopTimers, toast } from "./ui/kit.js";
 import { settleReader, startReader, stopReader } from "./ui/live.js";
 import { resetRank } from "./ui/ranking.js";
+import { noteDay, resetBank } from "./ui/bank.js";
 import { flushRemind, openRemind, resetRemind, startRemind } from "./ui/remind.js";
 import { rgGo } from "./ui/regears.js";
 import { BAR, SHELL } from "./ui/shell.js";
@@ -167,6 +168,7 @@ export function openIslands(root, bar, region, pickRegion) {
       }
       if (signal.aborted) return;
       startRemind();
+      noteDay();
       const hall = startHall();
       void loadIsles();
       if (first) {
@@ -185,6 +187,7 @@ export function openIslands(root, bar, region, pickRegion) {
       resetRemind();
       resetTrophies();
       resetHall();
+      resetBank();
       resetWho();
       stopTimers();
       stopSync();

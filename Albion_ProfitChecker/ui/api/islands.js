@@ -5,7 +5,7 @@
 // VAPID_PRIVATE_KEY (reminders to browsers) and DISCORD_BOT_TOKEN (deleting a channel).
 import { sendResult } from "./_lib/aodp.js";
 import { discordClient } from "./_lib/discordApi.js";
-import { findPlayer, getPlayerFame, getPlayerTopKills } from "./_lib/gameinfo.js";
+import { findPlayer, getPlayerFame, getPlayerKillFame, getPlayerTopKills } from "./_lib/gameinfo.js";
 import { closeGuildChannel, handleGuildChannel, isChannelAction } from "./_lib/guildChannel.js";
 import { userFromToken } from "./_lib/guildStore.js";
 import { handleIslands } from "./_lib/islandsApi.js";
@@ -77,7 +77,7 @@ export default async function handler(req, res) {
     const answer = await handleTrophies(
       name,
       { method: req.method, query, body: readBody(req.body), token: String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null, client: clientAddress(req) },
-      { store: trophies, userFromToken: (token) => userFromToken(live.db, token), now: () => new Date(), cronSecret: process.env.CRON_SECRET, findPlayer, playerFame: getPlayerFame, topKills: getPlayerTopKills, values: loadValues, limiter: fighterLimiter, findLimiter }
+      { store: trophies, userFromToken: (token) => userFromToken(live.db, token), now: () => new Date(), cronSecret: process.env.CRON_SECRET, findPlayer, playerFame: getPlayerFame, killFame: getPlayerKillFame, noteDays: () => live.store.noteDays(), topKills: getPlayerTopKills, values: loadValues, limiter: fighterLimiter, findLimiter }
     );
     return sendResult(res, answer, req);
   }

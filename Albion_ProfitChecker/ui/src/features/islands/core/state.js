@@ -47,11 +47,11 @@ const FRESH = {
   pQ: "",
   seaCh: "all"
 };
-const SAVED = "detail px premium water first spec specs daily have shopH remind alerts sellMode city heat wx shareName signs chars ch look craft".split(" ");
+const SAVED = "detail px premium water first spec specs daily remind alerts sellMode city heat wx shareName signs chars ch look craft worth moves".split(" ");
 /** How the player looks at it: kept in this browser, but no change of the plan. */
-const VIEW = ["city", "heat", "wx", "detail", "shopH", "signs"];
+const VIEW = ["city", "heat", "wx", "detail", "signs", "worth"];
 /** What belongs to a character, not to the account. */
-const CH_KEYS = ["premium", "spec", "specs", "have"];
+const CH_KEYS = ["premium", "spec", "specs"];
 
 export const saveKey = (region) => `bmr-islands:${region}`;
 
@@ -200,7 +200,7 @@ function putCh(d) {
 }
 
 export function blankCh() {
-  const d = { P: {}, LV: {}, TIMERS: {}, ST: {}, s: { premium: S.premium, spec: 0, specs: null, have: {} } };
+  const d = { P: {}, LV: {}, TIMERS: {}, ST: {}, s: { premium: S.premium, spec: 0, specs: null } };
   for (const c of CITY_NAMES) {
     d.P[c] = spots(c);
     d.LV[c] = 6;

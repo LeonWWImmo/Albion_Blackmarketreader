@@ -32,7 +32,7 @@ namespace IslandReader
         sealed class Spot { public RectangleF At; public Action Do; }
         sealed class Question { public string Origin; public bool Yes; public readonly ManualResetEvent Done = new ManualResetEvent(false); }
 
-        const int W = 440, H = 640, Pad = 28;
+        const int W = 440, H = 740, Pad = 28;
         const string MainSite = "https://blackmarketreader.com";
         static readonly Color Back = Color.FromArgb(9, 11, 15), Card = Color.FromArgb(18, 22, 28), CardOver = Color.FromArgb(25, 31, 39), Edge = Color.FromArgb(38, 45, 55),
             Bright = Color.FromArgb(240, 244, 248), Muted = Color.FromArgb(148, 163, 184), Dim = Color.FromArgb(104, 118, 138),
@@ -55,11 +55,22 @@ namespace IslandReader
         int over = -1, chosen = -1;
         Point? grip;
         bool closing;
+        /// <summary>Started by Windows: no window until the player opens it.</summary>
+        bool quiet;
+        /// <summary>Whether the window is on screen, for the other threads.</summary>
+        public volatile bool Seen;
+        /// <summary>Called when the window comes up.</summary>
+        public Action Opened;
+        bool autostart = Autostart.On, switching, autostartFailed;
+        NewVersion update;
+        bool updating;
+        string updateSays;
         /// <summary>The website that read along last; "Open my island" goes there.</summary>
         string site;
 
-        public Window()
+        public Window(bool startQuietly = false)
         {
+            quiet = startQuietly;
             using (Graphics g = CreateGraphics()) scale = g.DpiX / 96f;
             Text = "Blackmarketreader.com";
             AutoScaleMode = AutoScaleMode.None;
@@ -74,11 +85,14 @@ namespace IslandReader
 
             tray = new NotifyIcon { Icon = Icon, Text = Text, Visible = true };
             tray.DoubleClick += (s, e) => Reopen();
+            tray.BalloonTipClicked += (s, e) => Reopen();
             tray.ContextMenu = new ContextMenu(new[] { new MenuItem("Show", (s, e) => Reopen()), new MenuItem("Quit", (s, e) => Quit()) });
             clock = new System.Windows.Forms.Timer { Interval = 60 };
             clock.Tick += (s, e) =>
             {
-                if (!Visible || WindowState == FormWindowState.Minimized) return;
+                bool seen = Visible && WindowState != FormWindowState.Minimized;
+                clock.Interval = seen ? 60 : 1000; // nothing to draw
+                if (!seen) return;
                 if (Now != null) now = Now();
                 Invalidate();
             };
@@ -244,17 +258,101 @@ namespace IslandReader
             Write(g, Line(), card.X + 111, card.Y + 51, 14, color);
             using (var pen = new Pen(on ? Bright : Dim, 1.8f)) g.DrawLines(pen, new[] { new PointF(card.Right - 28, card.Y + 38), new PointF(card.Right - 20, card.Y + 46), new PointF(card.Right - 28, card.Y + 54) });
 
-            var more = new RectangleF(Pad, 462, W - 2 * Pad, 70);
-            Outline(g, more, 16, Edge, true);
-            Write(g, "More is coming", more.X + 20, more.Y + 14, 15, Muted, true);
-            Write(g, "The next tools show up here.", more.X + 20, more.Y + 37, 13, Dim);
+            if (!Newer(g, 462)) Write(g, "More tools show up here later.", Pad, 470, 13, Dim);
             Foot(g);
         }
 
         void Foot(Graphics g)
         {
-            Write(g, "Only listens. Never touches the game.", Pad, H - 72, 13, Dim);
+            Start(g, H - 178);
+            Write(g, "Version " + Program.Version, W - Pad - 58, H - 46, 13, Dim);
             Link(g, "What exactly is read", Pad, H - 46, () => Browse(site + "/legal#reader"));
+        }
+
+        /// <summary>The switch for the start with Windows, and what it means.</summary>
+        void Start(Graphics g, float y)
+        {
+            var box = new RectangleF(Pad, y, W - 2 * Pad, 116);
+            bool on = Clickable(g, box, 16, Switch);
+            Fill(g, box, 16, on ? CardOver : Card);
+            Outline(g, box, 16, Edge);
+            Write(g, "Start with Albion", box.X + 18, box.Y + 14, 16, Bright, true);
+            var knob = new RectangleF(box.Right - 60, box.Y + 14, 42, 24);
+            Fill(g, knob, 11.9f, autostart ? Accent : Edge);
+            Dot(g, autostart ? knob.Right - 12 : knob.X + 12, knob.Y + 12, 8.5f, autostart ? OnAccent : Muted);
+            Lines(g, autostartFailed ? "Windows did not allow it. Try again, or look whether a virus scanner stopped it."
+                : "Always there when you play. It waits next to the clock, listens to nothing until Albion runs and does not slow the game down. Turn it off here any time.", box.X + 18, box.Y + 45, box.Width - 36, 13, autostartFailed ? Warn : Muted);
+        }
+        void Switch()
+        {
+            if (switching) return;
+            switching = true;
+            bool want = autostart = !autostart;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                bool done = Autostart.Set(want);
+                Later(() =>
+                {
+                    switching = false;
+                    autostartFailed = !done;
+                    autostart = Autostart.On;
+                });
+            });
+        }
+
+        /// <summary>A newer version and the button for it; false when there is none.</summary>
+        bool Newer(Graphics g, float y)
+        {
+            if (update == null) return false;
+            var box = new RectangleF(Pad, y, W - 2 * Pad, 74);
+            Outline(g, box, 16, Accent);
+            Write(g, "Version " + update.Version + " is here", box.X + 18, box.Y + 15, 16, Bright, true);
+            Lines(g, updateSays ?? (updating ? "Loading" : "Takes a few seconds."), box.X + 18, box.Y + 39, box.Width - 150, 13, updateSays != null ? Warn : Muted);
+            if (!updating) Button(g, "Update", new RectangleF(box.Right - 110, box.Y + 16, 94, 42), true, Renew);
+            return true;
+        }
+        void Renew()
+        {
+            updating = true;
+            updateSays = null;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                string wrong = update.Install(Application.ExecutablePath);
+                Later(() =>
+                {
+                    if (wrong == null && update.Start(Application.ExecutablePath, Program.Updated)) Quit();
+                    else
+                    {
+                        updating = false;
+                        updateSays = wrong ?? "That did not work. Load it from the website.";
+                    }
+                });
+            });
+        }
+        /// <summary>Asks the website now and every six hours; without an answer again after ten minutes.</summary>
+        public void LookForUpdates()
+        {
+            new Thread(() =>
+            {
+                while (true)
+                {
+                    bool answered = false;
+                    try
+                    {
+                        NewVersion found = NewVersion.Look(Program.Version);
+                        answered = true;
+                        if (found != null) Later(() => Found(found));
+                    }
+                    catch (System.Net.WebException) { }
+                    Thread.Sleep(answered ? TimeSpan.FromHours(6) : TimeSpan.FromMinutes(10));
+                }
+            }) { IsBackground = true }.Start();
+        }
+        internal void Found(NewVersion found)
+        {
+            if (updating) return;
+            if ((update == null || update.Version < found.Version) && !Seen) tray.ShowBalloonTip(5000, Text, "Version " + found.Version + " is here. Click to update.", ToolTipIcon.None);
+            update = found;
         }
 
         void Islands(Graphics g)
@@ -268,7 +366,7 @@ namespace IslandReader
             Step(g, y + 76, game, page && !game, "Albion", !now.Listening ? "Close it and start it as administrator" : Changed ? "The game was updated, get the new version" : game ? "Found, " + server : "Start the game, or change the zone once");
             Join(g, y + 76, mine);
             Step(g, y + 152, mine, page && game && !mine, "Your island", mine ? "Reading. Walk around and open your chests" : now.Game == "other" ? "This is not your own: nothing is read" : "Go there in the game");
-            Button(g, Changed ? "Get the new version" : "Open my island", new RectangleF(Pad, 492, W - 2 * Pad, 50), true, () => Browse(site + "/islands"));
+            if (!Newer(g, 474)) Button(g, Changed ? "Get the new version" : "Open my island", new RectangleF(Pad, 484, W - 2 * Pad, 50), true, () => Browse(site + "/islands"));
             Foot(g);
         }
         void Title(Graphics g, string title, string text, Action back)
@@ -385,6 +483,38 @@ namespace IslandReader
         static void Browse(string address)
         {
             using (Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + address + "\"") { UseShellExecute = false })) { }
+        }
+        /// <summary>From another thread; the window may be gone already.</summary>
+        void Later(Action what)
+        {
+            try { BeginInvoke(what); }
+            catch (InvalidOperationException) { }
+        }
+        /// <summary>The program was started a second time: this one comes to the front.</summary>
+        public void Front()
+        {
+            Later(() =>
+            {
+                TopMost = true;
+                Reopen();
+                TopMost = false;
+            });
+        }
+
+        protected override void SetVisibleCore(bool visible)
+        {
+            base.SetVisibleCore(visible && !quiet);
+            quiet = false;
+        }
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            Seen = Visible;
+            if (Seen)
+            {
+                clock.Interval = 60;
+                if (Opened != null) Opened();
+            }
+            base.OnVisibleChanged(e);
         }
         void Reopen()
         {

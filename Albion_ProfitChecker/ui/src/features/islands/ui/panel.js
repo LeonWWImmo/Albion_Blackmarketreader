@@ -10,9 +10,12 @@ import { chests8 } from "./chests.js";
 import { buyCell, closePop, facts, inf, line8, link8, more, opts8, pop8, row, secI, sellCell, spotHead } from "./kit.js";
 import { isDemo } from "./demo.js";
 import { liveStrip, readerSays } from "./live.js";
+import { places } from "./chestView.js";
+import { openRoute } from "../core/places.js";
 import { myRank } from "./ranking.js";
 import { FOCUS_A_DAY, laborers } from "./spots.js";
 import { trophies } from "../core/trophies.js";
+import { tasksLeft } from "./today.js";
 import { remindOn } from "./remind.js";
 
 const growText = (h) => (h >= 48 ? `${Math.round(h / 24)} days` : `${h} h`);
@@ -23,7 +26,7 @@ const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export function islandHTML() {
   const t = islandTotals(S.city);
   const spots = openSpots(S.city);
-  const head = `<div class="top8"><button class="city8" data-click="pickCity(this)" data-pop>${S.city}<span class="ms">expand_more</span></button><button class="lv8" data-click="pickLevel(this)" data-pop>Level ${LV[S.city]}<span class="ms">expand_more</span></button></div>${liveStrip()}${roundStrip()}`;
+  const head = `<div class="top8"><button class="city8" data-click="pickCity(this)" data-pop>${S.city}<span class="ms">expand_more</span></button><button class="lv8" data-click="pickLevel(this)" data-pop>Level ${LV[S.city]}<span class="ms">expand_more</span></button></div>${liveStrip()}${missingStrip()}${roundStrip()}`;
   if (!t.rows.length)
     return `${head}<div class="emp"><b>Nothing here yet</b><p>Bring your real island from Albion, or click a free spot and plan it yourself.</p><button class="btn primary wide pc9" data-click="openReader()">Show my real island</button><button class="btn wide" data-click="autoFill()">Fill with test</button></div>${placesHTML()}`;
   const paid = t.profit > 0 ? `, paid back in ${Math.ceil(t.setup / t.profit)} days` : "";
@@ -79,9 +82,15 @@ function placesHTML() {
   const chests = Object.values(ST[S.city] || {}).reduce((n, s) => n + s.chests.length, 0);
   const bank = storeVal(storeOf("bank"));
   const rank = myRank();
-  return `<div class="pls">${link8("Chests", chests, "openCv()")}${link8("Shopping list", "", "openBoard()")}${link8("Bank", bank ? fmt(bank) : "", "openBank()")}${link8("Ranking", rank && `#${rank}`, "openRank()")}${link8("Battle trophies", trophies.kills.length, "openHall()")}${link8("Guild island", "", "openGuild()")}</div>`;
+  return `<div class="pls">${link8("Chests", chests, "openCv()")}${link8("To do", tasksLeft() || "", "openBoard()")}${link8("Bank", bank ? fmt(bank) : "", "openBank()")}${link8("Ranking", rank && `#${rank}`, "openRank()")}${link8("Battle trophies", trophies.kills.length, "openHall()")}${link8("Guild island", "", "openGuild()")}</div>`;
 }
 
+/** Chests the game shows but nobody opened yet, while it is connected: the way to them. */
+function missingStrip() {
+  if (!readerSays().on) return "";
+  const n = openRoute(places(), S.city).reduce((sum, s) => sum + s.chests.length, 0);
+  return n ? `<div class="nx"><div><b>${plural(n, "chest")} left to open</b><small>The shortest way is on the map</small></div><button class="btn" data-click="cvMissing()">Show me</button></div>` : "";
+}
 /** Where one is on a harvest round over several islands. */
 function roundStrip() {
   const r = S.round;

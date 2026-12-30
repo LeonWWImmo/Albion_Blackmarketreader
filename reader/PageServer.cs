@@ -16,8 +16,6 @@ namespace IslandReader
     sealed class PageServer : IDisposable
     {
         const int MaxPages = 8;
-        /// <summary>What a page has to understand; it asks for the newer program when this is too low.</summary>
-        const int Version = 4;
         static readonly string[] Pages =
         {
             "https://blackmarketreader.com", "https://www.blackmarketreader.com",
@@ -101,7 +99,7 @@ namespace IslandReader
                 string origin = head["origin"];
                 var visitor = new Page { Client = client, Stream = stream };
                 bool before = allowed(origin);
-                Frame(visitor, "{\"e\":\"app\",\"v\":" + Version + ",\"ask\":" + (before ? "false" : "true") + "}");
+                Frame(visitor, "{\"e\":\"app\",\"v\":" + Program.Version + ",\"ask\":" + (before ? "false" : "true") + "}");
                 if (!before)
                 {
                     bool yes = ask(origin);

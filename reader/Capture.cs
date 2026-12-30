@@ -1,7 +1,8 @@
 // Listens to the UDP packets between this PC and Albion's servers (ports 5055 and 5056), the way the
-// Albion Data Client does. Windows hands out copies of the packets: nothing is changed, held back or sent.
+// Albion Data Client does. Started by Windows ("Start with Albion") it listens to nothing until the game runs. Windows hands out copies of the packets: nothing is changed, held back or sent.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -16,20 +17,46 @@ namespace IslandReader
         public delegate void PacketHandler(byte[] buffer, int start, int length, bool incoming, string region);
 
         readonly PacketHandler onPacket;
+        /// <summary>Whether to listen although the game does not run.</summary>
+        readonly Func<bool> always;
         readonly Dictionary<string, Socket> sockets = new Dictionary<string, Socket>();
         readonly Timer look;
         bool closed;
+        /// <summary>Nothing to listen to: Albion does not run.</summary>
+        public volatile bool Resting;
 
-        public Capture(PacketHandler handler)
+        public Capture(PacketHandler handler, Func<bool> evenWithoutGame)
         {
+            always = evenWithoutGame;
+            Resting = !always();
             onPacket = handler;
             look = new Timer(_ => Follow(), null, 0, 15000); // a VPN or another network may come and go
         }
 
         public int Count { get { lock (sockets) return sockets.Count; } }
 
+        /// <summary>Looks right now instead of at the next turn.</summary>
+        public void Look() { look.Change(0, 15000); }
+
+        /// <summary>Only the names of what runs are looked at.</summary>
+        static bool GameRuns()
+        {
+            bool found = false;
+            foreach (Process p in Process.GetProcesses())
+                using (p)
+                    try { found |= p.ProcessName.StartsWith("Albion", StringComparison.OrdinalIgnoreCase); }
+                    catch (InvalidOperationException) { } // ended in the meantime
+            return found;
+        }
+
         void Follow()
         {
+            if (!always() && !GameRuns())
+            {
+                Resting = true;
+                lock (sockets) foreach (Socket s in sockets.Values) s.Close();
+                return;
+            }
             var now = NetworkInterface.GetAllNetworkInterfaces()
                 .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
                 .SelectMany(n => n.GetIPProperties().UnicastAddresses)
@@ -55,6 +82,7 @@ namespace IslandReader
                     sockets[address.ToString()] = socket;
                     new Thread(() => Listen(address.ToString(), socket)) { IsBackground = true }.Start();
                 }
+            Resting = false;
         }
 
         void Listen(string name, Socket socket)
@@ -66,7 +94,7 @@ namespace IslandReader
             }
             catch (SocketException) { }
             catch (ObjectDisposedException) { }
-            lock (sockets) sockets.Remove(name);
+            lock (sockets) if (sockets.ContainsKey(name) && sockets[name] == socket) sockets.Remove(name);
             socket.Close();
         }
 

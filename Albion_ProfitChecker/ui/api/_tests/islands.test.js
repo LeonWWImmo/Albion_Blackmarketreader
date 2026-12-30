@@ -91,6 +91,15 @@ describe("the value of a plan", () => {
     expect(storedIn(data, ids)).toEqual({ items: new Map([["T4_BAG@1", 3], ["T4_RUNE", 10]]), silver: 1205 });
     expect(storedIn(stored({}), ids)).toEqual({ items: new Map(), silver: 0 });
   });
+  it("takes the silver read in the game over what the player noted, character by character", () => {
+    const money = (silver) => ({ silver, gold: 3, at: 1 });
+    const second = { id: 2, n: "Two", d: stored({ bank: { chests: [], silver: 5 } }) };
+    const with_ = (one, two) => stored({ bank: { chests: [], silver: 200 } }, { s: { ch: 1, chars: [{ id: 1, n: "One", ...one }, { ...second, ...two }] } });
+    expect(storedIn(with_({}, {}), ids).silver).toBe(205);
+    expect(storedIn(with_({ money: money(1000) }, {}), ids).silver).toBe(1005);
+    expect(storedIn(with_({ money: money(1000) }, { money: money(70) }), ids).silver).toBe(1070);
+    expect(storedIn(with_({ money: money(-9) }, { money: "x" }), ids).silver).toBe(5);
+  });
   it("leaves out chests of a house that is gone, nonsense and minus amounts", () => {
     expect(storedIn(stored({ farm1: { silver: 7 }, farm9: { silver: 7 }, x: { silver: 7 }, farm0: { ...chest({ "Bag|0": -3, "Rune|0": "x" }), silver: -5 } }), ids)).toEqual({ items: new Map(), silver: 0 });
     expect(storedIn(stored({ bank: { silver: 1e300 } }), ids).silver).toBe(1e12);
@@ -154,6 +163,23 @@ describe("the ranking", () => {
     expect(body).toMatchObject({ n: "Ann", hall: [] });
     expect(body.islands[0]).toMatchObject({ c: "Lymhurst", lv: 6 });
     expect(JSON.stringify(body)).not.toMatch(/Secret|silver|Hidden/);
+  });
+  it("remembers how everybody stood and says how it changed", async () => {
+    const day = (back) => new Date(NOW.getTime() - back * 86_400_000).toISOString().slice(0, 10);
+    const rows = async (query, user) => (await call("ranking", { user, query })).body;
+    expect((await rows({})).since).toBeNull();
+    await store.noteDays(day(5));
+    const before = (await rows({})).rows;
+    await save("bo", "Bo", "private", { ...plan(), ST: { Lymhurst: { bank: { chests: [], silver: 2e7 } } } });
+    await store.noteDays(day(0));
+    const now = await rows({ days: "7" });
+    expect(now.since).toBe(day(5));
+    expect(now.rows.map((r) => [r.n, r.r, r.was, r.v0])).toEqual([["Bo", 1, 2, before[1].v], ["Ann", 2, 1, 9e6]]);
+    expect((await rows({ days: "1" })).since).toBeNull(); // nothing between yesterday and today
+    const { body, maxAge } = await call("history", { query: { id: now.rows[0].id } });
+    expect(body.days).toEqual([{ d: day(5), v: before[1].v, r: 2 }, { d: day(0), v: 2e7, r: 1 }]);
+    expect(maxAge).toBeGreaterThan(0);
+    expect((await call("history", { query: { id: "x" } })).status).toBe(400);
   });
   it("keeps private islands closed", async () => {
     const id = await idOf("bo");

@@ -30,6 +30,8 @@ export function cityRows(id) {
 
 export const SETUP_FEE = 0.025;
 export const taxRate = () => (S.premium ? 0.04 : 0.08);
+/** What a sell order at this price leaves after tax and fee. */
+export const afterTax = (p) => p * (1 - taxRate() - SETUP_FEE);
 
 /** The cheapest offer and the best bid of all cities. */
 export function mk(id) {

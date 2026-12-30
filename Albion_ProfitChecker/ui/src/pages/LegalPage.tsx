@@ -68,11 +68,13 @@ export function LegalPage() {
             <li>
               Islands battle trophies, only if you link a character: its name, guild and its best kills from Albion's
               public killboard. Everyone sees them in the ranking of the best kills, and visitors see them on your island.
+              Its total kill fame is noted once a day, for up to 400 days. Only you see that.
               Unlinking the character deletes this.
             </li>
             <li>
               Islands, when you are signed in: your island plan with its chests and timers. The ranking shows the name you
-              entered there and the total value of what you have stored, never what lies in your chests.
+              entered there and one total: what you have stored and your silver together. Never what lies in your chests or how much of it is silver.
+              Total and place are noted once a day, for up to 400 days: everyone can see how they changed.
             </li>
             <li>No advertising: the site shows no ads and sells no data.</li>
             <li>
@@ -104,7 +106,7 @@ export function LegalPage() {
             <li>Laborers: which ones, their tier, the journal they work on and when they are back.</li>
             <li>Chests and bank tabs: the names of the tabs, and of those you open the items with their amounts.</li>
             <li>Your focus: how much you had when you got to the island, and how much you can have.</li>
-            <li>Your silver and gold: how much your character has while you are on the island. Only you see it: not the ranking, not visitors of your island.</li>
+            <li>Your silver and gold: how much your character has while you are on the island. It counts in your total in the ranking. Others see only that total there, never how much of it is silver, and visitors of your island see nothing of it.</li>
           </ul>
           <h3>What it does not pass on</h3>
           <ul>
@@ -116,7 +118,8 @@ export function LegalPage() {
           </ul>
           <h3>Where it goes</h3>
           <ul>
-            <li>Only to the Islands page in the browser on the same PC (address 127.0.0.1, port 47655). Only our own website is let in, and only after you clicked Allow in the program. The program itself sends nothing to the internet.</li>
+            <li>Only to the Islands page in the browser on the same PC (address 127.0.0.1, port 47655). Only our own website is let in, and only after you clicked Allow in the program. The program itself sends nothing of this to the internet.</li>
+            <li>The program asks our website when it starts and every six hours whether there is a newer version. It sends nothing about you with it; like for every page you open, our server sees your IP address. A new version is only put in place after you clicked Update.</li>
             <li>The page puts it into your island plan. Without an account the plan stays in your browser. Signed in, it is saved to your account like a plan you typed in (see Privacy Policy above).</li>
             <li>To name the items in your chests, the page loads the list of all items from our server. It does not send what is in your chests for that. To show what they are worth, it asks our server for the prices of the items you have.</li>
             <li>If you linked a character for Battle trophies, the page sends us the short code once, to confirm that the character is yours.</li>
@@ -127,7 +130,8 @@ export function LegalPage() {
             <li>While it runs there is a firewall rule named "Blackmarketreader.com", so Windows lets the game's packets through to it. The rule is removed when you quit.</li>
             <li>It keeps two small files in %LocalAppData%\BlackmarketReader. allowed-pages.txt holds the pages you allowed; delete it to be asked again.</li>
             <li>last-run.txt helps to find a mistake: when an island was read and left, and which kinds of messages came (their numbers and how they are built, never what they said). It is written anew on every start and stays on your PC, unless you send it to us yourself.</li>
-            <li>Nothing is installed and it does not start with Windows. To remove it, quit it and delete the program and that folder.</li>
+            <li>It only starts with Windows if you turn on "Start with Albion" in the program. Then it puts a copy of itself into Program Files\Blackmarketreader.com and makes a task named "Blackmarketreader.com" in Windows' task planner. Until Albion runs it listens to nothing; it only looks at the names of the running programs to see whether Albion is one of them. The same switch turns it off and removes the task.</li>
+            <li>To remove everything, turn that switch off, quit the program and delete it, together with the two folders named here.</li>
           </ul>
           <h3>Is it allowed?</h3>
           <p>
