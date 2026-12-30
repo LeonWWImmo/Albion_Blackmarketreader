@@ -1,0 +1,256 @@
+/* The shared table of deals. A look sets --dt-* on something around it. */
+.dt {
+  container-type: inline-size;
+  --cols: minmax(220px, 1.7fr) 1fr 1fr 0.9fr 1fr 1.1fr;
+  --row: 46px;
+  --e0: color-mix(in srgb, var(--lk-ink) 66%, transparent);
+  --e1: #2c7a37;
+  --e2: #1c61ad;
+  --e3: #7a3cbb;
+  --e4: #9a6400;
+  color: var(--lk-ink);
+  font-variant-numeric: tabular-nums;
+}
+.dt.has-city {
+  --cols: minmax(220px, 1.7fr) 1fr 1fr 1fr 0.9fr 1fr 1.1fr;
+}
+.dt-head,
+.fl .dt-row {
+  display: grid;
+  grid-template-columns: 44px var(--cols);
+  align-items: center;
+  gap: 0 12px;
+  width: 100%;
+  padding: 0 14px 0 8px;
+  text-align: right;
+}
+.dt-head {
+  position: sticky;
+  top: var(--dt-top, 130px);
+  z-index: 3;
+  height: 34px;
+  background: var(--dt-ground, var(--lk-ground));
+  color: var(--lk-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dt-head > :first-child {
+  grid-column: 1 / 3;
+  padding-left: 6px;
+  text-align: left;
+}
+.has-city .dt-head > :nth-child(2) {
+  text-align: left;
+}
+.fl .dt-head > span > button {
+  height: 34px;
+  font-weight: inherit;
+}
+.fl .dt-head > span > button:hover {
+  color: var(--lk-ink);
+}
+.fl .dt-head .is-on > button {
+  color: var(--lk-ink);
+  font-weight: 750;
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+.dt-head .itip > .itip-btn {
+  border-color: var(--lk-line);
+  background: none;
+  color: var(--lk-soft);
+}
+.dt-head .itip-text {
+  text-align: left;
+  white-space: normal;
+}
+.fl .dt-row {
+  height: var(--row);
+  border-top: 1px solid var(--dt-line, var(--lk-line));
+  border-radius: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.fl .dt-row:hover,
+.fl .dt-row.is-current {
+  background: var(--dt-hit, var(--lk-field));
+}
+.dt-row .cut {
+  width: 44px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+.dt-row .cut.is-framed {
+  border-radius: 7px;
+}
+.dt-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+.dt-name b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+.dt-name em {
+  font-size: 14.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+.dt :is(.dt-name, .br-top) [data-enchant="0"] { color: var(--e0); }
+.dt :is(.dt-name, .br-top) [data-enchant="1"] { color: var(--e1); }
+.dt :is(.dt-name, .br-top) [data-enchant="2"] { color: var(--e2); }
+.dt :is(.dt-name, .br-top) [data-enchant="3"] { color: var(--e3); }
+.dt :is(.dt-name, .br-top) [data-enchant="4"] { color: var(--e4); }
+.dt-name i {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--lk-ink);
+  color: var(--dt-ground, var(--lk-ground));
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 650;
+}
+.dt-city {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.dt-city img {
+  width: 20px;
+  height: 22px;
+  object-fit: contain;
+}
+.dt-gain {
+  font-size: 17px;
+  font-weight: 750;
+}
+.dt-pct {
+  position: relative;
+}
+.dt-pct i {
+  position: absolute;
+  right: 62px;
+  top: 50%;
+  width: 50px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--dt-bar, var(--lk-city)) var(--p), var(--lk-line) 0);
+}
+.dt-row.is-suspect :is(.dt-gain, .dt-pct, .dt-sell),
+.dt-row.is-bought > :not(.dt-name) {
+  opacity: 0.45;
+}
+
+/* too narrow for both on one line: the level goes under the name */
+@container (min-width: 500px) and (max-width: 860px) {
+  .dt-name {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    line-height: 1.15;
+  }
+  .dt-name b {
+    flex: 0 0 100%;
+    font-size: 15.5px;
+  }
+  .dt-name em {
+    font-size: 13.5px;
+  }
+}
+@container (min-width: 500px) and (max-width: 760px) {
+  .dt-name b {
+    font-size: 14px;
+    letter-spacing: -0.015em;
+  }
+}
+@media (max-width: 1000px) and (min-width: 641px) {
+  .dt,
+  .dt.has-city {
+    --cols: minmax(0, 1fr) 82px 92px 88px 88px 78px;
+  }
+  .dt.has-city {
+    --cols: minmax(0, 1fr) 30px 82px 92px 88px 88px 78px;
+  }
+  .dt-head,
+  .fl .dt-row {
+    gap: 0 8px;
+  }
+  .dt-city span,
+  .has-city .dt-head > :nth-child(2),
+  .dt-pct i {
+    font-size: 0;
+  }
+  .dt-pct i {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .dt-head {
+    display: none;
+  }
+  .fl .dt .dt-row {
+    display: grid;
+    grid-template-columns: 46px auto auto auto minmax(0, 1fr) auto;
+    grid-template-rows: 21px 19px;
+    align-content: center;
+    gap: 0;
+    height: 58px;
+    padding: 0 4px 0 0;
+    font-size: 14px;
+  }
+  .dt-row .cut {
+    grid-row: 1 / 3;
+    width: 40px;
+  }
+  .dt-name {
+    grid-area: 1 / 2 / 2 / 6;
+  }
+  .dt-gain {
+    grid-area: 1 / 6;
+  }
+  .dt-city {
+    grid-area: 2 / 2;
+    padding-right: 6px;
+  }
+  .dt-city span,
+  .dt-pct i {
+    display: none;
+  }
+  .dt-city img {
+    height: 16px;
+    width: 15px;
+  }
+  .dt-buy {
+    grid-area: 2 / 3;
+  }
+  .dt-sell {
+    grid-area: 2 / 4;
+  }
+  .dt-sell::before {
+    content: "→";
+    padding: 0 5px;
+    opacity: 0.6;
+  }
+  .dt-sold {
+    grid-area: 2 / 5;
+    padding-left: 10px;
+    overflow: hidden;
+    color: var(--lk-soft);
+    text-align: left;
+  }
+  .dt-sold::after {
+    content: " a day";
+  }
+  .dt-pct {
+    grid-area: 2 / 6;
+    padding-left: 8px;
+    font-weight: 600;
+  }
+}

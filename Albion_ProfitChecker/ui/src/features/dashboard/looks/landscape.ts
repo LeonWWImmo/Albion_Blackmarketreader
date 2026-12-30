@@ -1,8 +1,7 @@
-// The drawing of the landscape look: each deal is a piece of its city's country (trees, crags, snowy peaks,
-// mushrooms, mesas, towers), as high as the silver it brings a day, from cheap on the left to dear on the
-// right. Everything here is SVG as text, made of numbers and our own colours only.
-import { CITIES, short, type City, type Deal } from "../deals";
-import { cutOut } from "@shared/looks/kit";
+// The drawing of the landscape look: the six cities as one horizon, each with its own country (trees, crags,
+// snowy peaks, mushrooms, mesas, towers), as high as the silver in its pot. Everything here is SVG as text,
+// made of numbers and our own colours only.
+import { CITIES, type City } from "../deals";
 
 type Palette = { sky: [string, string, string]; sun: string; far: string; mid: string; light: string; dark: string; cap: string; ground: string; ink: string };
 const colours = (...[a, b, c, sun, far, mid, light, dark, cap, ground, ink]: string[]): Palette => ({ sky: [a, b, c], sun, far, mid, light, dark, cap, ground, ink });
@@ -21,7 +20,7 @@ const random = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 21
 type Point = [number, number];
 const poly = (points: Point[], fill: string, more = "") => `<path d="M${points.map((point) => point.map((value) => value.toFixed(1)).join(" ")).join("L")}Z" fill="${fill}"${more}/>`;
 
-/** One deal in its country: x its middle, b the ground, w and h its size. */
+/** One piece of a city's country: x its middle, b the ground, w and h its size. */
 function piece(city: City, x: number, b: number, w: number, h: number, seed: number): string {
   const { light, dark, cap } = PALETTES[city];
   const next = random(seed * 97 + 13);
@@ -102,67 +101,30 @@ function hills(city: City, width: number, b: number, h: number, fill: string, se
   return poly(ends(points), fill);
 }
 
-/** The deals that stand in the landscape, cheapest first, and the price at every point of the slider. */
-export type Scene = {
-  svg: string;
-  list: Deal[];
-  priceAt: (part: number) => number;
-  partOf: (deal: Deal) => number;
-};
-const potOf = (deal: Deal) => deal.gain * deal.sold;
-
-export function makeScene(deals: Deal[], city: City | null, width: number, height: number, foot: number, phone: boolean): Scene {
-  const look = paletteOf(city);
-  const country = city ?? "Martlock";
+/** Six countries beside each other between left and right, their feet at `base`; `here` is the open city. */
+export function makeHorizon(pots: Map<City, number>, here: City | null, width: number, height: number, left: number, right: number, base: number, phone: boolean): string {
+  const look = paletteOf(here);
+  const country = here ?? "Martlock";
   const seedOf = CITIES.indexOf(country);
-  // the best deal of every price range, each kind of item once
-  const slots = phone ? 5 : width < 1100 ? 7 : 9;
-  const real = deals.filter((deal) => !deal.suspect && deal.gain > 0).sort((a, b) => a.buy - b.buy);
-  const low = Math.max(300, (real[0]?.buy ?? 1000) * 0.8);
-  const high = Math.max(low * 2, (real[real.length - 1]?.buy ?? 1e6) * 1.15);
-  const range = (deal: Deal) => Math.min(slots - 1, Math.max(0, Math.floor((Math.log(deal.buy / low) / Math.log(high / low)) * slots)));
-  const kinds = new Set<string>();
-  const list: Deal[] = [];
-  const best = [...real].sort((a, b) => potOf(b) - potOf(a));
-  for (let i = 0; i < slots; i += 1) {
-    const hit = best.find((deal) => range(deal) === i && !kinds.has(deal.name));
-    if (!hit) continue;
-    kinds.add(hit.name);
-    list.push(hit);
-  }
-  list.sort((a, b) => a.buy - b.buy);
-  const at = (i: number) => (i + 0.5) / list.length;
-  // the deals stand at even distances; between two of them the slider runs evenly from price to price
-  const stops: Point[] = [[0, low], ...list.map((deal, i): Point => [at(i), deal.buy]), [1, high]];
-  const priceAt = (part: number) => {
-    let i = 1;
-    while (i < stops.length - 1 && part > stops[i][0]) i += 1;
-    const [[a, from], [b, to]] = [stops[i - 1], stops[i]];
-    return part >= 1 ? Infinity : from * (to / from) ** ((part - a) / (b - a));
-  };
-
-  const base = height - foot + 6;
-  const side = phone ? 20 : 44;
-  const most = Math.max(1, ...list.map(potOf));
-  const wide = (width - 2 * side) / slots;
   const next = random(seedOf * 31 + 5);
   const [skyTop, skyMid, skyLow] = look.sky;
-  let svg = `<defs><linearGradient id="ld-sky-${seedOf}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${skyTop}"/><stop offset=".5" stop-color="${skyMid}"/><stop offset=".84" stop-color="${skyLow}"/></linearGradient><radialGradient id="ld-sun-${seedOf}"><stop stop-color="${look.sun}" stop-opacity=".75"/><stop offset="1" stop-color="${look.sun}" stop-opacity="0"/></radialGradient></defs><rect width="${width}" height="${height}" fill="url(#ld-sky-${seedOf})"/>`;
-  if (city === "Caerleon") for (let i = 0; i < 70; i += 1) svg += `<circle cx="${next() * width}" cy="${next() * height * 0.5}" r="${0.6 + next() * 1.1}" fill="#fff" opacity="${0.3 + next() * 0.6}"/>`;
-  const [sx, sy, sr] = phone ? [width * 0.8, height * 0.3, 26] : [width * 0.37, height * 0.19, 42];
-  svg += `<g data-move="6"><circle cx="${sx}" cy="${sy}" r="${sr * 5}" fill="url(#ld-sun-${seedOf})"/><circle cx="${sx}" cy="${sy}" r="${sr}" fill="${look.sun}"/></g>`;
-  svg += `<g data-move="10">${hills(country, width, base, height * 0.32, look.far, seedOf * 7 + 3, phone ? 7 : 13)}</g><g data-move="16">${hills(country, width, base, height * 0.2, look.mid, seedOf * 11 + 8, phone ? 9 : 19)}</g><g data-move="26">`;
-  const w = wide * (phone ? 1.12 : 0.98);
-  const icon = Math.min(phone ? 58 : 92, wide * 0.92);
-  // the figures above left and right keep their sky
-  const room = (x: number) => (phone ? base - 560 : base - (x < 460 || x > width - 380 ? 400 : 260)) - icon;
-  list.forEach((deal, i) => {
-    const x = side + (width - 2 * side) * at(i);
-    const h = Math.max(phone ? 54 : 74, Math.min(room(x), (phone ? 54 : 74) + (height * 0.38 - 74) * Math.sqrt(potOf(deal) / most)));
-    const y = base - h;
-    const sink = deal.city === "Thetford" || deal.city === "Bridgewatch" || deal.city === "Martlock" ? 4 : -6;
-    svg += `<g class="pk" data-i="${i}" style="--w:${i * 50}ms"><g class="pk-grow">${piece(deal.city, x, base + 8, w, h, i + 1)}</g><g class="pk-item"><image href="${cutOut(deal.id)}" x="${x - icon / 2}" y="${y - icon * 0.98 + sink}" width="${icon}" height="${icon}" preserveAspectRatio="xMidYMax meet"/><text x="${x}" y="${y - icon - 8 + sink}" text-anchor="middle">+${short(deal.gain)}</text></g></g>`;
+  let svg = `<defs><linearGradient id="hz-sky-${seedOf}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${skyTop}"/><stop offset=".55" stop-color="${skyMid}"/><stop offset="1" stop-color="${skyLow}"/></linearGradient><radialGradient id="hz-sun-${seedOf}"><stop stop-color="${look.sun}" stop-opacity=".7"/><stop offset="1" stop-color="${look.sun}" stop-opacity="0"/></radialGradient></defs><rect width="${width}" height="${height}" fill="url(#hz-sky-${seedOf})"/>`;
+  if (here === "Caerleon") for (let i = 0; i < 60; i += 1) svg += `<circle cx="${next() * width}" cy="${next() * height * 0.6}" r="${0.6 + next()}" fill="#fff" opacity="${0.3 + next() * 0.6}"/>`;
+  const wide = (right - left) / CITIES.length;
+  // the sun stands over the open city
+  const sx = here ? left + wide * (CITIES.indexOf(here) + 0.5) : left + wide * 4;
+  const r = phone ? 20 : 34;
+  svg += `<circle cx="${sx}" cy="${base * 0.52}" r="${r * 5}" fill="url(#hz-sun-${seedOf})"/><circle cx="${sx}" cy="${base * 0.52}" r="${r}" fill="${look.sun}"/>`;
+  svg += hills(country, width, base, base * 0.34, look.far, seedOf * 7 + 3, phone ? 7 : 15) + hills(country, width, base, base * 0.2, look.mid, seedOf * 11 + 8, phone ? 9 : 21);
+  const most = Math.max(1, ...pots.values());
+  // under the filter line, or on a phone under the choice of the order
+  const room = phone ? 62 : 112;
+  CITIES.forEach((city, i) => {
+    const x = left + wide * (i + 0.5);
+    const h = Math.max(phone ? 16 : 30, room * Math.sqrt((pots.get(city) ?? 0) / most));
+    const w = Math.min(wide * 0.5, phone ? 34 : 104);
+    const part = (by: number, size: number, seed: number) => piece(city, x + w * by, base + 6, w * (0.55 + size * 0.45), h * size, seed);
+    svg += `<g class="hz-land${here && here !== city ? " is-off" : ""}" data-city="${city}" style="--w:${i * 60}ms">${part(-0.62, 0.56, i * 3 + 2)}${part(0.6, 0.7, i * 3 + 3)}${part(0, 1, i * 3 + 1)}</g>`;
   });
-  svg += `</g><path d="M0 ${base + 4}Q${width * 0.2} ${base - 20} ${width * 0.45} ${base - 3}T${width} ${base - 10}V${height}H0Z" fill="${look.ground}"/>`;
-  return { svg, list, priceAt, partOf: (deal) => { const i = list.indexOf(deal); return i < 0 ? 0 : at(i); } };
+  return `${svg}<path d="M0 ${base + 3}Q${width * 0.2} ${base - 9} ${width * 0.45} ${base}T${width} ${base - 5}V${height}H0Z" fill="${look.ground}"/>`;
 }

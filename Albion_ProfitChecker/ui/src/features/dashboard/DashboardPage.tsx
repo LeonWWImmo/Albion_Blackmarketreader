@@ -499,7 +499,7 @@ export function DashboardPage() {
           <CityBoard {...board} />
         ) : (
           <Suspense fallback={null}>
-            <LookBoard look={look} {...board} every={deals} onView={setByCity} />
+            <LookBoard look={look} {...board} every={deals} onView={setByCity} onSort={setSort} />
           </Suspense>
         )}
         {looksVisible() ? (

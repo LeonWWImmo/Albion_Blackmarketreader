@@ -1,438 +1,322 @@
-/* Poster: the city's colour from edge to edge, black type, one item. PosterBoard sets --lk-ground. */
+/* Poster: a printed list on paper, and one deal as a poster in its city's colour. */
 body[data-look="poster"] {
-  --lk-ground: #4d8bc9;
-  --lk-panel: var(--lk-ground);
+  --lk-ground: #f3efe6;
+  --lk-panel: #f3efe6;
   --lk-ink: #15110f;
-  --lk-soft: color-mix(in srgb, var(--lk-ink) 82%, var(--lk-ground));
   --lk-font: "Instrument Look", Inter, sans-serif;
 }
-[data-look="poster"] .fl-bar {
-  position: relative;
-  top: 0;
-  padding-bottom: 8px;
-}
-.ps h2,
-.ps-level > b,
-.ps-gain b,
-.ps dd,
-.ps-index h2,
-.ps-card b {
+:is(.ps h2, .ps-where b, .ps-gain, .ps dd) {
   font-family: "Grenze Look", serif;
   font-weight: 800;
 }
+.ps-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 35vw, 620px);
+  align-items: start;
+  gap: 20px;
+}
+
+/* ---------- the list ---------- */
 .ps-cities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 26px;
-  border-bottom: 3px solid var(--lk-ink);
+  display: grid;
+  grid-template-columns: 0.7fr repeat(6, 1fr);
+  gap: 4px;
+  margin-bottom: 2px;
 }
 .fl .ps-cities button {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 7px;
-  height: 42px;
-  font-weight: 600;
-  opacity: 0.72;
+  gap: 0 8px;
+  height: 50px;
+  padding: 0 9px;
+  border-radius: 0;
+  border-bottom: 4px solid var(--card, var(--lk-ink));
+  line-height: 1.15;
+  text-align: left;
 }
 .fl .ps-cities button:hover {
-  opacity: 1;
+  background: var(--lk-field);
 }
 .fl .ps-cities button.is-on {
-  opacity: 1;
-  box-shadow: inset 0 -4px 0 var(--lk-ink);
+  background: var(--card, var(--lk-ink));
+}
+.fl .ps-cities button:first-child {
+  --card: var(--lk-ink);
+}
+.fl .ps-cities button.is-on:first-child {
+  color: var(--lk-ground);
 }
 .ps-cities img {
-  height: 21px;
+  grid-row: 1 / 3;
+  width: 22px;
+  height: 27px;
+  object-fit: contain;
   filter: brightness(0);
 }
-.ps {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: calc(100svh - 246px);
-  min-height: 500px;
+.ps-cities b {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.ps-stage {
+.ps-cities small {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.ps-cities button:first-child > * {
+  grid-column: 1 / 3;
+}
+.ps-list {
+  --dt-line: rgba(21, 17, 15, 0.12);
+}
+.ps-list .dt-row {
+  --dt-hit: color-mix(in srgb, var(--lk-city) 46%, #f3efe6);
+}
+.ps-list .dt.dt {
+  --cols: minmax(0, 1fr) 86px 98px 92px 86px 78px;
+}
+.ps-list .dt.has-city {
+  --cols: minmax(0, 1fr) 26px 86px 98px 92px 86px 78px;
+}
+.ps-list :is(.dt-head, .dt-row) {
+  gap: 0 9px;
+}
+.ps-list :is(.dt-city span, .dt-pct i) {
+  display: none;
+}
+.ps-list .has-city .dt-head > :nth-child(2) {
+  font-size: 0;
+}
+
+/* ---------- the poster ---------- */
+.ps {
+  position: sticky;
+  top: 130px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - 130px);
+  min-height: 560px;
+  margin: 0 -24px -76px 0;
+  padding: 16px 22px 20px;
+  overflow: hidden;
+  background: var(--card);
+  color: #15110f;
+  transition: background-color 0.15s;
+}
+.ps-where {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.ps-where img {
+  height: 32px;
+  filter: brightness(0);
+}
+.ps-where b {
+  margin-left: auto;
+  font-size: 54px;
+  line-height: 0.7;
+}
+.ps-art {
   position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 12px;
 }
 .ps h2 {
-  position: absolute;
-  inset: 12px 0 auto -5px;
-  margin: 0;
-  line-height: 0.74;
+  margin: 0 0 0 -3px;
+  line-height: 0.76;
   letter-spacing: -0.025em;
 }
 .ps h2 span {
   display: block;
   white-space: nowrap;
 }
-.fl .ps-item {
+.ps-art .cut {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(540px, 54vh);
-  height: min(540px, 54vh);
-  transform: translate(-28%, -46%);
-}
-.ps-item .cut {
-  width: 100%;
-  height: 100%;
+  right: -2%;
+  bottom: -5%;
+  width: 78%;
+  height: 72%;
   object-fit: contain;
-  filter: drop-shadow(0 34px 26px rgba(0, 0, 0, 0.4));
+  object-position: 60% 100%;
+  filter: drop-shadow(0 24px 18px rgba(0, 0, 0, 0.4));
 }
-[data-turned] .ps-item .cut {
-  animation: ps-fly 0.5s cubic-bezier(0.15, 0.9, 0.25, 1.12);
-}
-[data-turned] h2 {
-  animation: ps-slide 0.36s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes ps-fly {
-  from {
-    transform: translateX(46vw) rotate(24deg);
-  }
-}
-@keyframes ps-slide {
-  from {
-    opacity: 0;
-    transform: translateX(-60px);
-  }
-}
-.ps-level {
-  position: absolute;
-  top: 24px;
-  right: 0;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: right;
-}
-.ps-level > b {
-  display: block;
-  font-size: 100px;
+.ps-gain {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
   line-height: 0.8;
 }
-.ps-level img {
-  display: block;
-  height: 54px;
-  margin: 16px 0 6px auto;
-  filter: brightness(0);
-}
-.ps-level p {
-  margin: 0;
-}
-.ps-level em {
-  display: block;
-  margin-top: 6px;
-  padding: 3px 9px;
-  background: var(--lk-ink);
-  color: var(--lk-ground);
-  font-style: normal;
-}
-.ps-foot {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: end;
-  gap: 40px;
-}
 .ps-gain b {
-  display: block;
-  font-size: clamp(86px, 10.4vw, 160px);
-  line-height: 0.74;
+  font-size: clamp(56px, 5.9vw, 112px);
   letter-spacing: -0.03em;
 }
-.ps-gain p {
-  margin: 18px 0 0;
-  font-size: 17px;
+.ps-gain span {
+  font-size: clamp(28px, 2.7vw, 40px);
 }
 .ps dl {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: start;
-  gap: 0 26px;
-  margin: 0;
+  display: flex;
+  gap: 14px;
+  margin: 18px 0 12px;
 }
 .ps dl > div {
-  min-width: 88px;
-  padding-top: 8px;
-  border-top: 3px solid var(--lk-ink);
+  flex: 1;
+  padding-top: 5px;
+  border-top: 3px solid;
 }
 .ps dt {
-  font-size: 16px;
+  font-size: 14.5px;
 }
 .ps dd {
   margin: 0;
-  font-size: 36px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1;
-  white-space: nowrap;
+}
+.ps p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
 }
 .ps-go {
-  display: flex;
-  gap: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
 }
 .fl .ps-go button {
-  display: grid;
-  place-items: center;
-  min-width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 3px solid var(--lk-ink);
+  height: 50px;
+  border: 3px solid #15110f;
+  border-radius: 0;
   font-size: 16px;
   font-weight: 700;
-  white-space: nowrap;
-}
-.fl .ps-go button:not([aria-label]) {
-  padding: 0 18px;
 }
 .fl .ps-go button:hover {
   background: rgba(21, 17, 15, 0.12);
 }
 .fl .ps-go button.is-main {
-  background: var(--lk-ink);
-  color: var(--lk-ground);
-}
-.fl .ps-go button.is-main.is-done {
-  background: none;
-  color: var(--lk-ink);
-}
-.ps-go svg {
-  width: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-}
-
-/* ---------- every deal ---------- */
-.ps-index {
-  margin: 76px -24px -76px;
-  padding: 46px 24px 96px;
-  background: #fff;
-}
-.ps-index h2 {
-  margin: 0;
-  font-size: 96px;
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-}
-.ps-index > p {
-  margin: 22px 0;
-  font-size: 17px;
-}
-.ps-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
-  gap: 12px;
-}
-.fl .ps-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 256px;
-  padding: 12px 14px;
-  overflow: hidden;
-  background: var(--card);
-  text-align: left;
-}
-.fl .ps-card.is-on {
-  outline: 4px solid var(--lk-ink);
-  outline-offset: -4px;
-}
-.ps-card > b {
-  z-index: 1;
-  font-size: 29px;
-  font-weight: 750;
-  line-height: 0.86;
-}
-.ps-card .cut {
-  position: absolute;
-  top: 24%;
-  left: 14%;
-  width: 72%;
-  height: 54%;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 9px rgba(0, 0, 0, 0.33));
-  transition: transform 0.25s;
-}
-.ps-card:hover .cut {
-  transform: scale(1.1) rotate(-4deg);
-}
-.ps-card > span {
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  font-weight: 600;
-}
-.ps-card > span b {
-  font-size: 34px;
-  line-height: 0.9;
-}
-.ps-card small {
-  font-size: 14px;
-}
-.ps-card.is-bought::after {
-  content: "Bought";
-  position: absolute;
-  top: 42%;
-  left: -8%;
-  z-index: 2;
-  width: 120%;
-  background: var(--lk-ink);
-  color: var(--card);
-  font: 800 32px/1.35 "Grenze Look", serif;
-  text-align: center;
-  transform: rotate(-9deg);
-}
-.fl .ps-more {
-  display: block;
-  height: 56px;
-  margin: 26px auto 0;
-  padding: 0 34px;
-  background: var(--lk-ink);
+  background: #15110f;
   color: #fff;
-  font-size: 17px;
-  font-weight: 700;
+}
+.fl .ps-go button.is-main[aria-pressed="true"] {
+  background: none;
+  color: inherit;
+}
+.ps-done {
+  position: fixed;
+  left: calc(var(--rail-w, 0px) + 24px);
+  bottom: 14px;
+  z-index: 5;
+  margin: 0;
+  padding: 11px 16px;
+  background: #15110f;
+  color: #fff;
 }
 [data-look="poster"] :is(.fl > .rk-community-tile, .tool-guide-link-bar) {
   display: none;
 }
 
-@media (max-width: 1720px) and (min-width: 641px) {
-  .ps-foot {
-    grid-template-columns: auto 1fr;
-    gap: 18px 34px;
+@media (max-width: 1330px) and (min-width: 1181px) {
+  .ps-page.ps-page {
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 14px;
   }
   .ps-gain b {
-    font-size: 96px;
+    font-size: 58px;
   }
-  .ps-go {
-    grid-column: 1 / -1;
+  .ps-gain span {
+    font-size: 27px;
   }
-  .fl .ps-go .is-main {
-    min-width: 220px;
-  }
-}
-@media (max-width: 900px) and (min-width: 641px) {
-  /* clear of the level and the city at the right */
-  .fl .ps-item {
-    transform: translate(-46%, -34%);
-  }
-  .ps dl {
-    grid-template-columns: repeat(2, auto);
-    gap: 10px 20px;
-  }
-  .ps-cities button span {
-    display: none;
-  }
-}
-@media (max-width: 640px) {
-  .fl .ps-cities {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 0;
-  }
-  .ps-cities button span {
+  .ps-cities img {
     display: none;
   }
   .fl .ps-cities button {
-    padding: 0 5px;
-    white-space: nowrap;
-  }
-  .ps {
-    display: block;
-    height: auto;
-    min-height: 0;
-  }
-  .ps-stage {
-    height: min(118vw, 470px);
-  }
-  .fl .ps-item {
-    top: 54%;
-    width: 74vw;
-    height: 74vw;
-    max-width: 310px;
-    max-height: 310px;
-    transform: translate(-50%, -48%);
-  }
-  .ps-level {
-    top: auto;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 15px;
-    text-align: left;
-  }
-  .ps-level > b {
-    font-size: 44px;
-  }
-  .ps-level img {
-    height: 30px;
-    margin: 0;
-  }
-  .ps-foot {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    margin-top: 22px;
-  }
-  .ps-gain b {
-    font-size: 25vw;
-  }
-  .ps-gain p {
-    margin-top: 12px;
-    font-size: 15px;
-  }
-  .ps dl {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0 9px;
-  }
-  .ps dl > div {
-    min-width: 0;
-  }
-  .ps dt {
-    font-size: 13.5px;
-    white-space: nowrap;
-  }
-  .ps dd {
-    font-size: 23px;
-    white-space: nowrap;
-  }
-  .ps-go {
-    display: grid;
-    grid-template-columns: 56px 56px 1fr 1fr;
-  }
-  .fl .ps-go button:not([aria-label]) {
-    padding: 0 4px;
-  }
-  .ps-index {
-    margin: 36px -12px -76px;
-    padding: 34px 12px 100px;
-  }
-  .ps-index h2 {
-    font-size: 62px;
-  }
-  .ps-cards {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .fl .ps-card {
-    height: 214px;
-    padding: 10px;
-  }
-  .ps-card > b {
-    font-size: 24px;
-  }
-  .ps-card > span b {
-    font-size: 27px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ps *,
-  .ps-card .cut {
-    animation: none !important;
-    transition: none !important;
+@media (max-width: 1180px) {
+  .ps-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  /* the poster of the best deal stands on top */
+  .ps {
+    position: relative;
+    top: 0;
+    order: -1;
+    height: 440px;
+    min-height: 0;
+    margin: 0;
+  }
+  .ps-art .cut {
+    width: 60%;
+    height: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .ps {
+    height: auto;
+    padding: 12px 14px 14px;
+  }
+  .ps-where b {
+    font-size: 38px;
+  }
+  .ps-art {
+    flex: none;
+    height: 84px;
+    margin-top: 6px;
+  }
+  .ps h2 {
+    max-height: 100%;
+    font-size: 50px !important;
+  }
+  .ps-art .cut {
+    right: -8px;
+    bottom: -50px;
+    width: 44%;
+    height: 134px;
+  }
+  .ps-gain b {
+    font-size: 48px;
+  }
+  .ps-gain span {
+    display: none;
+  }
+  /* its line in the list says the rest */
+  .ps :is(dl, p),
+  .ps-go {
+    display: none;
+  }
+  .ps-cities {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .fl .ps-cities button {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    height: 52px;
+    padding: 4px 0;
+  }
+  .ps-cities button:not(:first-child) b {
+    display: none;
+  }
+  .ps-cities img {
+    grid-row: auto;
+    height: 23px;
+  }
+  .ps-cities small {
+    font-size: 12.5px;
+  }
+  .ps-cities button:first-child > * {
+    grid-column: auto;
+  }
+  .ps-done {
+    position: static;
   }
 }

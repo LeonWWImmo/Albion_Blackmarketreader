@@ -1,4 +1,4 @@
-/* Wall: white, wide black figures, colour only where silver is. */
+/* Wall: white, wide black figures, colour only where it says something. */
 body[data-look="wall"] {
   --lk-ground: #fff;
   --lk-panel: #fff;
@@ -6,7 +6,7 @@ body[data-look="wall"] {
   --lk-font: "Archivo Look", Inter, sans-serif;
 }
 .wl-pot,
-.wl-foot b {
+.br-main b {
   font-stretch: 125%;
   font-weight: 750;
   letter-spacing: -0.035em;
@@ -14,16 +14,16 @@ body[data-look="wall"] {
 .wl-head {
   order: -1;
   display: flex;
-  align-items: flex-end;
-  gap: 26px;
-  padding: 8px 0 18px;
-}
-.wl-head img {
+  align-items: center;
+  gap: 16px;
   height: 58px;
 }
+.wl-head > img {
+  height: 42px;
+}
 .wl-pot {
-  font-size: 66px;
-  line-height: 0.86;
+  font-size: 50px;
+  line-height: 1;
   white-space: nowrap;
 }
 .wl-pot .is-loading {
@@ -31,177 +31,22 @@ body[data-look="wall"] {
 }
 .wl-head p {
   margin: 0;
+  color: var(--lk-soft);
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.wl-head p b {
+  display: block;
+  color: var(--lk-ink);
   font-size: 16px;
-  line-height: 1.35;
+}
+.wl-head .itip > .itip-btn {
+  border-color: var(--lk-line);
+  background: none;
+  color: var(--lk-soft);
 }
 
-/* ---------- tiles ---------- */
-.wl-grid {
-  display: grid;
-  gap: 5px;
-}
-.wl-grid.is-column {
-  grid-template-columns: 1fr 1fr;
-}
-.wl-grid.is-wall {
-  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
-  gap: 7px;
-}
-.fl .wl-tile {
-  position: relative;
-  isolation: isolate;
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  height: 152px;
-  padding: 8px 9px;
-  overflow: hidden;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--lk-city) 20%, #fff);
-  color: #121418;
-  text-align: left;
-  transition: transform 0.15s;
-}
-.is-wall .wl-tile {
-  height: 224px;
-  padding: 10px 12px 11px;
-}
-.fl .wl-tile:hover,
-.fl .wl-tile:focus-visible {
-  z-index: 2;
-  transform: scale(1.06);
-  box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.5);
-}
-.is-wall .wl-tile:hover {
-  transform: scale(1.03);
-}
-.wl-fill {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: -1;
-  height: var(--p);
-  background: var(--lk-city);
-  border-top: 2px solid color-mix(in srgb, var(--lk-city) 76%, #000);
-  animation: wl-fill 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  animation-delay: var(--w);
-}
-.is-wall .wl-fill,
-.wl-tile[style*="--p: 100%"] .wl-fill {
-  border-top: 0;
-}
-@keyframes wl-fill {
-  from {
-    height: 0;
-  }
-}
-.wl-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 17px;
-  font-size: 13.5px;
-  font-weight: 650;
-}
-.wl-top img {
-  height: 20px;
-}
-.wl-tile > .cut {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  margin: 2px auto 3px;
-  object-fit: contain;
-  filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.27));
-}
-.wl-foot {
-  position: relative;
-  display: block;
-}
-.wl-name {
-  display: block;
-  overflow: hidden;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wl-foot b {
-  display: block;
-  font-size: 20px;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-.is-wall .wl-name {
-  font-size: 14px;
-}
-.is-wall .wl-foot b {
-  font-size: 27px;
-}
-/* buy, sells, sold a day: always there on a large tile, under the pointer on a small one */
-.wl-facts {
-  display: none;
-}
-.wl-facts > span {
-  display: flex;
-  align-items: baseline;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.wl-facts u {
-  margin-right: auto;
-  font-weight: 500;
-  text-decoration: none;
-}
-@container (min-width: 128px) {
-  .wl-facts {
-    display: block;
-    margin-top: 5px;
-  }
-}
-@media (hover: hover) {
-  .is-column .wl-tile:is(:hover, :focus-visible) .wl-facts {
-    display: block;
-  }
-  .is-column .wl-tile:is(:hover, :focus-visible) .wl-name {
-    white-space: normal;
-  }
-  .is-column .wl-tile:is(:hover, :focus-visible) .cut {
-    opacity: 0.16;
-    margin-bottom: -40px;
-  }
-}
-.wl-tile.is-suspect {
-  background: repeating-linear-gradient(135deg, #e4e6e9 0 8px, #eff0f2 8px 16px);
-}
-.wl-tile.is-suspect .wl-fill {
-  display: none;
-}
-.wl-tile.is-bought::after {
-  content: "Bought";
-  position: absolute;
-  inset: 0 0 auto;
-  padding: 7px 0;
-  background: #121418;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
-}
-.fl .wl-more {
-  width: 100%;
-  height: 42px;
-  margin-top: 6px;
-  border-radius: 9px;
-  background: var(--lk-field);
-  font-weight: 650;
-}
-.fl .wl-more:hover {
-  background: var(--lk-line);
-}
-
-/* ---------- six cities ---------- */
+/* ---------- the board ---------- */
 .wl-columns {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -210,54 +55,169 @@ body[data-look="wall"] {
 .fl .wl-city {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   width: 100%;
-  height: 58px;
-  border-radius: 9px;
+  height: 50px;
+  border-bottom: 3px solid var(--lk-city);
+  border-radius: 0;
   color: var(--lk-soft);
-  font-size: 13px;
-  line-height: 1.3;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
   text-align: left;
   white-space: nowrap;
 }
 .wl-city img {
-  width: 30px;
-  height: 32px;
+  width: 27px;
+  height: 30px;
   object-fit: contain;
-}
-.wl-city span {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .wl-city b {
   display: block;
   color: var(--lk-ink);
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 700;
 }
 .wl-city:hover b {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.fl .br-line {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-rows: 17px 23px 17px;
+  align-content: center;
+  column-gap: 7px;
+  width: 100%;
+  height: 63px;
+  padding: 0 7px 3px 3px;
+  border-radius: 0;
+  text-align: left;
+}
+/* the profit in percent, under the line */
+.br-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lk-city) var(--p), color-mix(in srgb, var(--lk-city) 20%, #fff) 0);
+}
+/* the best deal of a city */
+.fl .br-line.is-best {
+  grid-template-columns: 66px minmax(0, 1fr);
+  grid-template-rows: 22px 34px 24px;
+  height: 106px;
+  padding: 0 8px 0 7px;
+  background: color-mix(in srgb, var(--lk-city) 78%, #fff);
+}
+.br-line.is-best .cut {
+  grid-row: 2 / 4;
+  width: 66px;
+  height: 68px;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.32));
+}
+.br-line.is-best .br-bar {
+  display: none;
+}
+.br-line.is-best :is(.br-top em, .br-more) {
+  color: inherit;
+}
+.br-line.is-best .br-top {
+  grid-area: 1 / 1 / 2 / 3;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.br-line.is-best .br-main b {
+  font-size: 22px;
+}
+.fl .br-line:hover {
+  background: color-mix(in srgb, var(--lk-city) 24%, #fff);
+}
+.br-line .cut {
+  grid-row: 1 / 4;
+  align-self: center;
+  width: 42px;
+  height: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
+}
+.br-line > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.br-top {
+  font-size: 13px;
+  font-weight: 600;
+}
+.br-top > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.br-top em {
+  font-style: normal;
+  font-weight: 700;
+}
+.br-main b {
+  font-size: 20px;
+}
+.br-main > span {
+  font-size: 15px;
+  font-weight: 700;
+}
+.br-more {
+  color: #44494f;
+  font-size: 12.5px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+.fl .br-line.is-best:hover {
+  background: var(--lk-city);
+}
+.br-line.is-suspect {
+  background: repeating-linear-gradient(135deg, #e9ebee 0 8px, #f4f5f6 8px 16px);
+}
+.br-line.is-bought > * {
+  opacity: 0.4;
+}
+.fl .wl-more {
+  width: 100%;
+  height: 36px;
+  color: var(--lk-soft);
+  font-size: 14px;
+  font-weight: 650;
+}
+.fl .wl-more:hover {
+  color: var(--lk-ink);
+  text-decoration: underline;
+}
 .wl-nothing {
   color: var(--lk-soft);
 }
 
-/* ---------- one city ---------- */
+/* ---------- one city, or every deal in one list ---------- */
+.wl-open {
+  --dt-line: #ebedef;
+}
+.wl-open .dt-row {
+  --dt-hit: color-mix(in srgb, var(--lk-city) 24%, #fff);
+}
 .wl-cities {
   display: flex;
   gap: 6px;
-  margin-bottom: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  margin-bottom: 4px;
 }
 .fl .wl-cities button {
   display: flex;
   flex: 1 0 auto;
   align-items: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 14px;
+  gap: 7px;
+  height: 42px;
+  padding: 0 12px;
   border-radius: 9px;
   background: color-mix(in srgb, var(--lk-city, #c9cdd3) 20%, #fff);
   font-weight: 650;
@@ -270,70 +230,65 @@ body[data-look="wall"] {
   background: var(--lk-city);
 }
 .wl-cities img {
-  height: 24px;
+  height: 22px;
 }
 .wl-cities .is-on img {
   filter: brightness(0);
 }
 .wl-cities span {
   margin-left: auto;
-  padding-left: 10px;
-  font-weight: 500;
+  padding-left: 8px;
+  font-weight: 550;
 }
 
-@media (max-width: 1330px) and (min-width: 641px) {
+@media (max-width: 1330px) and (min-width: 1001px) {
   .wl-columns {
-    gap: 8px;
+    gap: 7px;
   }
-  .wl-columns .wl-foot b {
-    font-size: 16px;
+  .fl .br-line {
+    grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: 5px;
+    padding-right: 5px;
   }
-  .wl-city b {
-    font-size: 15px;
+  .br-line .cut {
+    width: 32px;
   }
-  .wl-city img {
-    width: 24px;
+  .fl .br-line.is-best {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .br-line.is-best .cut {
+    width: 54px;
+  }
+  .br-line.is-best .br-main b {
+    font-size: 18px;
+  }
+  .br-main b {
+    font-size: 17px;
+  }
+  .br-more {
+    font-size: 12px;
   }
 }
 @media (max-width: 1000px) and (min-width: 641px) {
-  .wl-grid.is-column {
-    grid-template-columns: 1fr;
+  .wl-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 10px;
   }
-  .fl .wl-city {
-    white-space: normal;
-  }
-  .wl-city img {
-    display: none;
-  }
-  .wl-cities span {
+  .wl-cities span,
+  .wl-cities img {
     display: none;
   }
 }
 @media (max-width: 640px) {
   .wl-head {
-    display: block;
-    padding: 4px 0 12px;
+    height: 52px;
+    gap: 11px;
+  }
+  .wl-head > img {
+    height: 34px;
   }
   .wl-pot {
-    font-size: 50px;
-  }
-  .wl-head p {
-    margin-top: 9px;
-    font-size: 15px;
-  }
-  .wl-grid.is-wall {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-  }
-  .fl .is-wall .wl-tile {
-    height: 154px;
-    padding: 8px 9px;
-  }
-  .is-wall .wl-foot b {
-    font-size: 19px;
-  }
-  .is-wall .wl-name {
-    font-size: 12.5px;
+    font-size: 40px;
   }
   .wl-dock {
     position: sticky;
@@ -342,28 +297,26 @@ body[data-look="wall"] {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     margin: 14px -12px 0;
-    padding: 6px 8px 52px;
+    padding: 5px 8px 52px;
     border-top: 1px solid var(--lk-line);
     background: #fff;
   }
   .fl .wl-dock button {
     display: grid;
-    place-items: center;
-    height: 52px;
+    justify-items: center;
+    gap: 2px;
+    height: 54px;
+    padding: 5px 0;
     border-radius: 12px;
   }
   .fl .wl-dock .is-on {
     background: var(--lk-field);
   }
   .wl-dock img {
-    height: 33px;
+    height: 27px;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wl-fill {
-    animation: none;
-  }
-  .fl .wl-tile {
-    transition: none;
+  .wl-dock small {
+    font-size: 12.5px;
+    font-weight: 650;
   }
 }

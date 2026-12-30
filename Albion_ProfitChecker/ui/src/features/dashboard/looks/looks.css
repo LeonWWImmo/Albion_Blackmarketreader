@@ -110,7 +110,7 @@
 [data-look] .fl > .rk-community-tile {
   color: var(--lk-ink);
 }
-[data-look] :is(.wl-tile, .ps-card, .pk) {
+[data-look] .hz-zone {
   cursor: pointer;
 }
 @media (max-width: 768px) {

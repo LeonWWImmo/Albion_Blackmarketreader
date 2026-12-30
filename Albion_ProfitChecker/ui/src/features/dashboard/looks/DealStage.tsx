@@ -25,7 +25,7 @@ type StageProps = {
 };
 
 const TAX_KEY = "bmr-flip-tax";
-const readTax = () => {
+export const readTax = () => {
   try {
     return localStorage.getItem(TAX_KEY) === "8" ? 8 : 4;
   } catch {

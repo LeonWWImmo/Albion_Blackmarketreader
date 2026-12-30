@@ -1,15 +1,16 @@
-// Journey: the City Flipper as a trip over the continent. The player says how much silver and how many free
-// slots there are; the best load comes from the page's own flips (same prices, filters and markets as the
-// list below), the way is drawn on the island, and the packing list is ticked off while buying.
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+// Journey: the City Flipper beside a map of the continent. Every flip of the page's own filters stands in a
+// list with all its numbers, its way lights up on the map, a click on a city buys only there. "My trip" packs
+// the best load for the player's silver and free slots and turns into a list to tick off.
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InfoTip } from "@shared/ui/InfoTip";
 import { useSessionState } from "@shared/hooks/useSessionState";
 import { PHONE_QUERY, useMediaQuery } from "@shared/hooks/useMediaQuery";
-import { Count, crestImage, CutOut, useBought, useBox } from "@shared/looks/kit";
+import { Count, CutOut, useBought, useBox } from "@shared/looks/kit";
 import "@shared/looks/fonts.css";
 import "@shared/looks/frame.css";
 import { short, silver } from "../../city-crafter/kit";
-import { ageLabel, BLACK_MARKET, tierOf, type Flip } from "../core/flips";
+import { ageLabel, BLACK_MARKET, type Flip, type FlipOptions } from "../core/flips";
+import { FlipTable, levelOf, Mark } from "./FlipTable";
 import { island, type Island } from "./island";
 import { planTrip, type Load } from "./plan";
 import "./journey.css";
@@ -33,9 +34,6 @@ const silverAt = (part: number) => {
 const partOf = (value: number) => Math.min(1, Math.max(0, Math.log(Math.max(LOW, value) / LOW) / Math.log(RATIO)));
 
 const million = (value: number) => (Math.abs(value) >= 1e6 ? `${(value / 1e6).toFixed(2)}m` : silver(value));
-const levelOf = (id: string) => `${tierOf(id).slice(1)}.${id.match(/@(\d)/)?.[1] ?? 0}`;
-const Mark = ({ market }: { market: string }) =>
-  market === "Brecilien" ? <i className="jy-mark">B</i> : <img src={crestImage(market === BLACK_MARKET ? "Caerleon" : market)} alt="" />;
 
 type JourneyProps = {
   /** every flip that passes the page's filters */
@@ -51,8 +49,16 @@ type JourneyProps = {
   onFrom: (from: string) => void;
   /** what each city's flips could make a day */
   perDay: Map<string, number>;
-  /** to the filters and the whole list */
-  onList: () => void;
+  /** every flip once, from where it earns the most, in the player's order */
+  rows: Flip[];
+  sort: FlipOptions["sort"];
+  onSort?: (sort: FlipOptions["sort"]) => void;
+  /** the page's settings: the three used most, the others, and how old the prices are */
+  settings?: { main: ReactNode; more: ReactNode; changed: boolean };
+  status?: ReactNode;
+  /** the time to the next prices */
+  next?: ReactNode;
+  detail?: (flip: Flip) => ReactNode;
   /** the free preview: its flips and the way to the rest */
   locked?: { href: string; title: string; cta: string };
 };
@@ -67,7 +73,10 @@ function Row({ load, name, now, done, showTo, onTick }: { load: Load; name: stri
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
       </button>
       <button type="button" className="jy-what" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span><b>{silver(count)} × {name} {levelOf(flip.id)}</b><small>{silver(flip.buy)} each{showTo ? `, to ${flip.to}` : ""}</small></span>
+        <span><b>{silver(count)} × {name}</b> <i data-enchant={flip.id.match(/@(\d)/)?.[1] ?? 0}>{levelOf(flip.id)}</i>{showTo ? <small> to {flip.to}</small> : null}</span>
+        <span className="jy-each">{silver(flip.buy)}<small>{ageLabel(flip.buyAt, now)}</small></span>
+        <span className="jy-each">{silver(flip.sell)}<small>{ageLabel(flip.sellAt, now)}</small></span>
+        <span>{Math.round(flip.profitPct)}%</span>
         <em>+{short(flip.profit * count)}</em>
       </button>
       {open ? (
@@ -83,7 +92,7 @@ function Row({ load, name, now, done, showTo, onTick }: { load: Load; name: stri
   );
 }
 
-export default function Journey({ flips, region, nameOf, now, to, onTo, from, onFrom, perDay, onList, locked }: JourneyProps) {
+export default function Journey({ flips, region, nameOf, now, to, onTo, from, onFrom, perDay, rows, sort, onSort, settings, status, next, detail, locked }: JourneyProps) {
   const phone = useMediaQuery(PHONE_QUERY);
   const stacked = useMediaQuery(STACKED);
   const [purse, setPurse] = useSessionState("jy-silver", 2_200_000);
@@ -93,6 +102,9 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
   const [out, setOut] = useSessionState<string[]>("jy-out", []);
   const { bought, mark } = useBought(`trip-${region}`);
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useSessionState<"flips" | "trip">("jy-tab", "flips");
+  const [more, setMore] = useState(false);
+  const isTrip = tab === "trip";
 
   const stops = PLACES.filter((city) => city !== to && (from === "ALL" ? !out.includes(city) : city === from));
   const wanted = useDeferredValue(purse);
@@ -137,11 +149,11 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
     };
   }, []);
   const wide = box.width > 0;
-  useEffect(() => model.current?.shift(stacked ? [0, -30] : [0, 30], stacked && !phone ? 1.35 : 1), [stacked, phone, wide]);
+  useEffect(() => model.current?.shift(phone ? [0, 22] : stacked ? [0, 20] : [0, 46], phone ? 0.97 : stacked ? 1.25 : 0.93), [stacked, phone, wide]);
   // the way, once per change of where it goes
   const trades = trip.loads.map(({ flip }) => `${flip.from}>${flip.to}`);
   const used = [...new Set(trades)].join("|");
-  useEffect(() => {
+  const draw = () => {
     const pairs = used ? used.split("|").map((pair) => pair.split(">")) : [];
     const cities = [...new Set(pairs.map(([city]) => city))];
     if (!model.current) return setOrder(cities);
@@ -149,7 +161,17 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
       model.current.links(pairs.map(([a, b]): [number, number] => [placeOf(a), placeOf(b)]).filter(([a, b]) => a !== b));
       setOrder(cities);
     } else setOrder(cities.length ? model.current.route(cities.map(placeOf), placeOf(to)).map((place) => PLACES[place]) : (model.current.links([]), []));
-  }, [used, to]);
+  };
+  useEffect(draw, [used, to]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the way of the flip under the pointer, then the trip's again
+  const looked = useRef<string | null>(null);
+  const lookAt = (flip: Flip | null) => {
+    const way = flip ? `${flip.from}>${flip.to}` : null;
+    if (way === looked.current) return;
+    looked.current = way;
+    if (!flip) draw();
+    else model.current?.links(placeOf(flip.from) === placeOf(flip.to) ? [] : [[placeOf(flip.from), placeOf(flip.to)]]);
+  };
 
   // ---------- the packing list ----------
   const keyOf = ({ flip }: Load) => `${flip.id}|${flip.from}|${flip.to}`;
@@ -158,6 +180,7 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
   // what was bought stays bought, also when another filter or price takes it off the plan
   const spent = Object.values(bought).reduce((sum, { cost }) => sum + cost, 0);
   const planned = new Set(trip.loads.map(keyOf));
+  const taken = new Map(trip.loads.map((load) => [keyOf(load), load.count]));
   const extra = Object.keys(bought).filter((key) => !planned.has(key));
   const copy = async () => {
     const text = groups.map(({ city, loads }) => `${city}\n${loads.map(({ flip, count }) => `${count}x ${nameOf(flip.id)} ${levelOf(flip.id)}, ${silver(flip.buy)} each${to === "ALL" ? `, to ${flip.to}` : ""}`).join("\n")}`).join("\n\n");
@@ -177,88 +200,115 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
     } else setOut(out.includes(city) ? out.filter((other) => other !== city) : [...out, city]);
   };
   const note = (city: string) => {
-    if (locked) return `${short(perDay.get(city) ?? 0)}${stacked ? "" : " a day"}`;
-    if (!stops.includes(city)) return "left out";
+    if (!isTrip) return short(perDay.get(city) ?? 0);
+    if (!stops.includes(city)) return "out";
     const gain = gainIn(city);
-    return gain ? `+${short(gain)}` : stacked ? "0" : "nothing today";
+    return gain ? `+${short(gain)}` : "0";
   };
-  const end = (market: string) => (
-    <span className="jy-tag is-end" data-place={placeOf(market)}>
-      <Mark market={market} />
-      <span><b>{market}</b><small>{trip.pieces ? `sell ${silver(trip.pieces)}` : "sell here"}</small></span>
-    </span>
-  );
+  // a click on a city: buy only there; while packing: leave it out or take it back in
+  const onCity = (city: string) => (isTrip ? toggle(city) : onFrom(city === from ? "ALL" : city));
+  const isOff = (city: string) => (isTrip ? !stops.includes(city) : from !== "ALL" && city !== from);
+  const hint = (city: string) => (isTrip ? (stops.includes(city) ? `Leave ${city} out` : `Buy in ${city} too`) : city === from ? "Buy in every city" : `Buy only in ${city}`);
+  const lock = locked ? (
+    <div className="jy-lock">
+      <b>{locked.title}</b>
+      <p>With Premium you see every flip in all eight markets with your own filters, and the trip is planned from all of them.</p>
+      <a href={locked.href}>{locked.cta}</a>
+    </div>
+  ) : null;
+  const potential = [...perDay.values()].reduce((sum, value) => sum + value, 0);
 
   return (
-    <section className="jy" ref={frame} aria-label="Your trip">
-      <div className="jy-sea" ref={sea} role="img" aria-label="The continent with your way on it" />
-      <div className="jy-tags" ref={tags}>
-        {PLACES.filter((city) => city !== to).map((city) => {
-          const place = placeOf(city);
-          const below = city === "Caerleon" && to === BLACK_MARKET ? "1" : undefined;
-          const text = <><Mark market={city} /><span><b>{city}</b><small>{note(city)}</small></span></>;
-          return locked ? (
-            <a key={city} className="jy-tag" href={locked.href} data-place={place} data-below={below}>{text}</a>
+    <section className={`jy is-${tab}`} ref={frame} aria-label="City Flipper">
+      <div className="jy-map">
+        <div className="jy-sea" ref={sea} role="img" aria-label="The continent with your way on it" />
+        <div className="jy-tags" ref={tags}>
+          {PLACES.filter((city) => city !== to).map((city) => {
+            const place = placeOf(city);
+            const below = city === "Caerleon" && to === BLACK_MARKET ? "1" : undefined;
+            const text = <><Mark market={city} /><span><b>{city}</b><small>{note(city)}</small></span></>;
+            return locked ? (
+              <a key={city} className="jy-tag" href={locked.href} data-place={place} data-below={below} title={city}>{text}</a>
+            ) : (
+              <button key={city} type="button" className={`jy-tag${isOff(city) ? " is-out" : ""}${city === from ? " is-from" : ""}`} data-place={place} data-below={below} aria-pressed={isTrip ? stops.includes(city) : city === from} title={hint(city)} onClick={() => onCity(city)}>{text}</button>
+            );
+          })}
+          {to === "ALL" ? null : (
+            <span className="jy-tag is-end" data-place={placeOf(to)}><Mark market={to} /><span><b>{to}</b><small>{isTrip ? `sell ${silver(trip.pieces)}` : "sell"}</small></span></span>
+          )}
+        </div>
+        <div className="jy-sum">
+          {isTrip ? (
+            <>
+              <b><Count value={trip.gain} format={(value) => `+${million(value)}`} /></b>
+              <p>profit after tax. You leave with <strong>{silver(trip.cost)}</strong> and come home with <strong>{silver(trip.cost + trip.gain)}</strong>.</p>
+            </>
           ) : (
-            <button key={city} type="button" className={`jy-tag${stops.includes(city) ? "" : " is-out"}`} data-place={place} data-below={below} aria-pressed={stops.includes(city)} title={stops.includes(city) ? `Leave ${city} out` : `Buy in ${city} too`} onClick={() => toggle(city)}>{text}</button>
-          );
-        })}
-        {to === "ALL" ? null : end(to)}
+            <>
+              <b><Count value={from === "ALL" ? potential : (perDay.get(from) ?? 0)} format={short} /></b>
+              <p>
+                potential silver a day {from === "ALL" ? "from every city" : <>out of <strong>{from}</strong></>}
+                <InfoTip label="About the potential">Profit per item times pieces a day, of the 10 best items of each city. Pieces: what the target market sells a day, but never more than the city you buy in trades. With other flippers it is less.</InfoTip>
+              </p>
+              {next}
+            </>
+          )}
+        </div>
       </div>
 
-      <div className="jy-sum">
-        <h2>Your trip today</h2>
-        <b><Count value={trip.gain} format={(value) => `+${million(value)}`} /></b>
-        <p>silver profit after tax. You leave with <strong>{silver(trip.cost)}</strong> and come home with <strong>{silver(trip.cost + trip.gain)}</strong>.</p>
-      </div>
+      <div className="jy-panel jy-paper">
+        <header className="jy-tabs">
+          <button type="button" className={isTrip ? "" : "is-on"} aria-pressed={!isTrip} onClick={() => setTab("flips")}>Flips <span>{silver(rows.length)}</span></button>
+          <button type="button" className={isTrip ? "is-on" : ""} aria-pressed={isTrip} onClick={() => setTab("trip")}>My trip <span>+{short(trip.gain)}</span></button>
+          {status}
+        </header>
 
-      <div className="jy-set">
-        <div>
-          <label className="jy-purse">
-            <span>Silver you take along</span>
-            <input
-              inputMode="numeric"
-              value={typed ?? silver(purse)}
-              onFocus={(event) => event.target.select()}
-              onChange={(event) => {
-                setTyped(event.target.value);
-                const value = Number(event.target.value.replace(/\D/g, ""));
-                if (value) setPurse(value);
-              }}
-              onBlur={() => setTyped(null)}
-              onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-            />
-          </label>
-          <input type="range" min={0} max={1} step={0.005} value={partOf(purse)} aria-label="Silver you take along" aria-valuetext={`${silver(purse)} silver`} style={{ "--at": `${partOf(purse) * 100}%` } as CSSProperties} onChange={(event) => setPurse(silverAt(Number(event.target.value)))} />
-        </div>
-        <div className="jy-pair">
-          <div role="group" aria-label="Free slots">
-            <span>Free slots<InfoTip label="About free slots">Empty places in your bag and on your mount. Gear takes one a piece, materials, food and potions lie in stacks. The weight is not counted.</InfoTip></span>
-            <div className="jy-seg">{SLOTS.map((value) => <button key={value} type="button" className={value === slots ? "is-on" : ""} aria-pressed={value === slots} onClick={() => setSlots(value)}>{value}</button>)}</div>
+        {isTrip ? (
+          <div className="jy-set">
+            <div>
+              <label className="jy-purse">
+                <span>Silver you take along</span>
+                <input
+                  inputMode="numeric"
+                  value={typed ?? silver(purse)}
+                  onFocus={(event) => event.target.select()}
+                  onChange={(event) => {
+                    setTyped(event.target.value);
+                    const value = Number(event.target.value.replace(/\D/g, ""));
+                    if (value) setPurse(value);
+                  }}
+                  onBlur={() => setTyped(null)}
+                  onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+                />
+              </label>
+              <input type="range" min={0} max={1} step={0.005} value={partOf(purse)} aria-label="Silver you take along" aria-valuetext={`${silver(purse)} silver`} style={{ "--at": `${partOf(purse) * 100}%` } as CSSProperties} onChange={(event) => setPurse(silverAt(Number(event.target.value)))} />
+            </div>
+            <div role="group" aria-label="Free slots">
+              <span>Free slots<InfoTip label="About free slots">Empty places in your bag and on your mount. Gear takes one a piece, materials, food and potions lie in stacks. The weight is not counted.</InfoTip></span>
+              <div className="jy-seg">{SLOTS.map((value) => <button key={value} type="button" className={value === slots ? "is-on" : ""} aria-pressed={value === slots} onClick={() => setSlots(value)}>{value}</button>)}</div>
+            </div>
+            <div role="group" aria-label="Share of a day's sales">
+              <span>Of a day&rsquo;s sales<InfoTip label="About the share of a day's sales">The most of one item you take, as a part of what its market sells a day. Less is safer: other players flip too.</InfoTip></span>
+              <div className="jy-seg">{SHARES.map(([value, text]) => <button key={value} type="button" className={value === share ? "is-on" : ""} aria-pressed={value === share} onClick={() => setShare(value)}>{text}</button>)}</div>
+            </div>
           </div>
-          <div role="group" aria-label="Share of a day's sales">
-            <span>Of a day&rsquo;s sales<InfoTip label="About the share of a day's sales">The most of one item you take, as a part of what its market sells a day. Less is safer: other players flip too.</InfoTip></span>
-            <div className="jy-seg">{SHARES.map(([value, text]) => <button key={value} type="button" className={value === share ? "is-on" : ""} aria-pressed={value === share} onClick={() => setShare(value)}>{text}</button>)}</div>
+        ) : settings ? (
+          <div className="jy-filters cc-filters">
+            {phone && !more ? null : settings.main}
+            <button type="button" className="jy-more" aria-expanded={more} onClick={() => setMore(!more)}>{phone ? (more ? "Hide the filters" : "Filters") : more ? "Fewer filters" : "More filters"}{settings.changed && !more ? <i aria-label="changed" /> : null}</button>
+            {more ? settings.more : null}
           </div>
-        </div>
-        {locked ? null : (
-          <div className="jy-to">
-            <label>
-              <span>Sell in</span>
-              <select value={to} onChange={(event) => onTo(event.target.value)}>
-                <option value={BLACK_MARKET}>Black Market</option>
-                <option value="ALL">Anywhere, best price</option>
-                {PLACES.map((city) => <option key={city} value={city}>{city}</option>)}
-              </select>
-            </label>
-            <button type="button" onClick={onList}>All filters and flips</button>
-          </div>
+        ) : null}
+
+        {isTrip ? null : (
+          <FlipTable flips={rows} nameOf={nameOf} now={now} sort={sort} onSort={onSort} taken={taken} onLook={lookAt} detail={detail}>
+            {!rows.length ? <p className="jy-none">No flip matches these settings right now. Try a lower profit % or another city.</p> : null}
+            {lock}
+          </FlipTable>
         )}
-      </div>
-
-      <aside className="jy-list" aria-label="Packing list">
-        <header><h2>Packing list</h2><span>{trip.slots} of {slots} slots</span></header>
-        <div className="jy-scroll">
+        {isTrip ? <><div className="jy-scroll">
+          <p className="jy-from">{trip.slots} of {slots} slots, packed from the {silver(flips.length)} ways your filters leave. {to === "ALL" ? "Sold wherever it brings the most." : `Sold in ${to === BLACK_MARKET ? "the Black Market" : to}.`}</p>
+          {groups.length ? <div className="jy-cols"><span>Item</span><span>Buy</span><span>Sell</span><span>%</span><span>Profit</span></div> : null}
           {groups.map(({ city, loads }, place) => (
             <section key={city}>
               <h3><Mark market={city} />{to === "ALL" ? "" : `${place + 1}. `}{city}<span>{short(loads.reduce((sum, { flip, count }) => sum + flip.buy * count, 0))}</span></h3>
@@ -269,7 +319,7 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
               })}
             </section>
           ))}
-          {!groups.length ? <p>{flips.length ? "Not enough silver for any flip here. Take a little more along, or let the trip stop in more cities." : "No flip matches your filters right now."}</p> : null}
+          {!groups.length ? <p className="jy-none">{flips.length ? "Not enough silver for any flip here. Take a little more along, or let the trip stop in more cities." : "No flip matches your filters right now."}</p> : null}
           {extra.length ? (
             <section>
               <h3>Bought before<span>no longer on the plan</span></h3>
@@ -287,19 +337,13 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
               })}
             </section>
           ) : null}
-          {locked ? (
-            <div className="jy-lock">
-              <b>{locked.title}</b>
-              <p>With Premium the trip is planned from every flip in all eight markets, with your own filters.</p>
-              <a href={locked.href}>{locked.cta}</a>
-            </div>
-          ) : null}
+          {lock}
         </div>
         <footer>
           <p><span>Bought so far</span><b>{spent ? `${silver(spent)} silver` : "nothing yet"}</b></p>
           <button type="button" disabled={!groups.length} onClick={() => void copy()}>{copied ? "Copied" : "Copy the list"}</button>
-        </footer>
-      </aside>
+        </footer></> : null}
+      </div>
     </section>
   );
 }

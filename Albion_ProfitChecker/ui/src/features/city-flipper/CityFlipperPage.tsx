@@ -159,7 +159,6 @@ export function CityFlipperPage() {
   const [region, setRegion] = useRegion();
   const [look, setLook] = useLook("city-flipper", CITY_FLIPPER_LOOKS);
   const isJourney = look === "journey";
-  const main = useRef<HTMLElement>(null);
   // the free preview's time; with premium the snapshot's own (both: when the live prices were taken)
   const [previewAt, setPreviewAt] = useState<string | null>(null);
   const [live, setLive] = useState<LiveStatus>({ kind: "loading" });
@@ -260,9 +259,91 @@ export function CityFlipperPage() {
   const sinceMin = pricesAt ? now - pricesAt / 60000 : 0;
   const sellCities = (snap?.locations ?? BUY_CITIES).filter((m) => m !== BLACK_MARKET && m !== opts.from);
 
-  const openList = () => main.current?.scrollIntoView({ behavior: "smooth" });
   // buying where it was to be sold: sell anywhere instead of an empty list
   const pickFrom = (from: string) => setOpts((o) => ({ ...o, from, to: o.to === from ? "ALL" : o.to }));
+
+  const hasMoreFilters = (["mode", "albionPremium", "minProfitPct", "maxCost", "minSold", "maxAgeH"] as const).some((key) => picks[key] !== DEFAULTS[key]);
+  // the settings, each drawn once: this page shows them in a row, Journey the most used ones first
+  const pricesAndTarget = (
+    <>
+      <Seg label="Prices" info={INFO.flipPrices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
+      <Seg
+        label="Sell to"
+        value={opts.to}
+        onChange={(v) => set("to", v)}
+        options={[
+          ["ALL", "Anywhere"],
+          [BLACK_MARKET, "Black Market"]
+        ]}
+      >
+        <select
+          className={`cc-seg-pick${opts.to !== "ALL" && opts.to !== BLACK_MARKET ? " is-on" : ""}`}
+          aria-label="Sell in one city"
+          value={opts.to !== "ALL" && opts.to !== BLACK_MARKET ? opts.to : ""}
+          onChange={(e) => set("to", e.target.value)}
+        >
+          <option value="" disabled hidden>
+            One city
+          </option>
+          {sellCities.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </Seg>
+    </>
+  );
+  const saleSettings = (
+    <>
+      <Seg
+        label="Sell in cities"
+        info="Sell order: you list it, pay the 2.5 % setup fee and the tax, and wait for a buyer. Instantly: into the best buy order, tax only. The Black Market always buys instantly."
+        value={opts.mode}
+        onChange={(v) => set("mode", v)}
+        options={[
+          ["order", "Sell order"],
+          ["instant", "Instantly"]
+        ]}
+      />
+      <Seg
+        label="Tax"
+        info="Sales tax: 4 % with Albion Premium, 8 % without."
+        value={opts.albionPremium ? "4" : "8"}
+        onChange={(v) => set("albionPremium", v === "4")}
+        options={[
+          ["4", "4 %"],
+          ["8", "8 %"]
+        ]}
+      />
+    </>
+  );
+  const tierSetting = (
+    <>
+      <Seg label="Tier" value={opts.tier} onChange={(v) => set("tier", v)} options={TIERS.map((t) => [t, t === "ALL" ? "All" : t] as [string, string])} />
+    </>
+  );
+  const limits = (
+    <>
+      <NumberField label="Profit % ≥" value={opts.minProfitPct} onChange={(v) => set("minProfitPct", v)} />
+      <label className="cc-field cc-num">
+        <Label text="Max cost" info="Only items you can buy for at most this much. Empty: any price." />
+        <input inputMode="numeric" placeholder="any" value={opts.maxCost ?? ""} onChange={(e) => set("maxCost", Number(e.target.value.replace(/\D/g, "")) || null)} />
+      </label>
+      <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
+      <label className="cc-field">
+        <Label text="Live prices max" info="Live prices older than this are ignored: an old order may be gone already. With Live + daily the daily data takes their place (Auto: 24 hours). With Live, Auto is 6 hours, or 24 while few prices of this server are that young." />
+        <select className="cf-select" value={picks.maxAgeH} disabled={dataMode === "daily"} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
+          <option value={AUTO}>Auto ({autoAge} h)</option>
+          {AGES.map((h) => (
+            <option key={h} value={h}>
+              {h} h old
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
 
   return (
     <div className="cc-root cf-root">
@@ -295,7 +376,18 @@ export function CityFlipperPage() {
             from={opts.from}
             onFrom={pickFrom}
             perDay={new Map(cities.map((c) => [c.city, c.perDay]))}
-            onList={openList}
+            rows={flips}
+            sort={opts.sort}
+            onSort={(sort) => set("sort", sort)}
+            settings={{ main: <>{pricesAndTarget}{tierSetting}</>, more: <>{saleSettings}{limits}</>, changed: hasMoreFilters }}
+            status={
+              <span className="cf-status">
+                <span className="cc-live"><i /> {dataMode === "daily" ? "Daily prices" : `Live, ${span(sinceMin)} ago`}</span>
+                <button type="button" className="cf-badge cf-refresh" onClick={() => void refresh()} disabled={busy}>{busy ? "Loading…" : "↻ Refresh"}</button>
+              </span>
+            }
+            next={pricesAt ? <NextPrices pricesAt={pricesAt} /> : null}
+            detail={(flip) => <FlipDetail flip={flip} snap={market} now={now} albionPremium={opts.albionPremium} />}
           />
         </Suspense>
       ) : null}
@@ -306,7 +398,7 @@ export function CityFlipperPage() {
       ) : null}
       {isJourney && (live.kind === "guest" || live.kind === "locked") ? <Teaser region={region} guest={live.kind === "guest"} nameOf={nameOf} onTime={setPreviewAt} journey /> : null}
 
-      <main className="cc-main" ref={main}>
+      <main className="cc-main">
         {isJourney && market ? null : market && pricesAt ? (
           <section className="cc-hero cf-hero">
             <div className="cf-hero-main">
@@ -344,7 +436,7 @@ export function CityFlipperPage() {
           </p>
         ) : null}
 
-        {snap && market ? (
+        {snap && market && !isJourney ? (
           <>
             <section className="cf-strip" aria-label="The city you buy in">
               {cities.map((c) => (
@@ -370,70 +462,10 @@ export function CityFlipperPage() {
             </section>
 
             <section className="cc-filters" aria-label="Settings">
-              <Seg label="Prices" info={INFO.flipPrices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
-              <Seg
-                label="Sell to"
-                value={opts.to}
-                onChange={(v) => set("to", v)}
-                options={[
-                  ["ALL", "Anywhere"],
-                  [BLACK_MARKET, "Black Market"]
-                ]}
-              >
-                <select
-                  className={`cc-seg-pick${opts.to !== "ALL" && opts.to !== BLACK_MARKET ? " is-on" : ""}`}
-                  aria-label="Sell in one city"
-                  value={opts.to !== "ALL" && opts.to !== BLACK_MARKET ? opts.to : ""}
-                  onChange={(e) => set("to", e.target.value)}
-                >
-                  <option value="" disabled hidden>
-                    One city
-                  </option>
-                  {sellCities.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </Seg>
-              <Seg
-                label="Sell in cities"
-                info="Sell order: you list it, pay the 2.5 % setup fee and the tax, and wait for a buyer. Instantly: into the best buy order, tax only. The Black Market always buys instantly."
-                value={opts.mode}
-                onChange={(v) => set("mode", v)}
-                options={[
-                  ["order", "Sell order"],
-                  ["instant", "Instantly"]
-                ]}
-              />
-              <Seg
-                label="Tax"
-                info="Sales tax: 4 % with Albion Premium, 8 % without."
-                value={opts.albionPremium ? "4" : "8"}
-                onChange={(v) => set("albionPremium", v === "4")}
-                options={[
-                  ["4", "4 %"],
-                  ["8", "8 %"]
-                ]}
-              />
-              <Seg label="Tier" value={opts.tier} onChange={(v) => set("tier", v)} options={TIERS.map((t) => [t, t === "ALL" ? "All" : t] as [string, string])} />
-              <NumberField label="Profit % ≥" value={opts.minProfitPct} onChange={(v) => set("minProfitPct", v)} />
-              <label className="cc-field cc-num">
-                <Label text="Max cost" info="Only items you can buy for at most this much. Empty: any price." />
-                <input inputMode="numeric" placeholder="any" value={opts.maxCost ?? ""} onChange={(e) => set("maxCost", Number(e.target.value.replace(/\D/g, "")) || null)} />
-              </label>
-              <NumberField label="Sold / day ≥" value={opts.minSold} onChange={(v) => set("minSold", v)} />
-              <label className="cc-field">
-                <Label text="Live prices max" info="Live prices older than this are ignored: an old order may be gone already. With Live + daily the daily data takes their place (Auto: 24 hours). With Live, Auto is 6 hours, or 24 while few prices of this server are that young." />
-                <select className="cf-select" value={picks.maxAgeH} disabled={dataMode === "daily"} onChange={(e) => set("maxAgeH", Number(e.target.value))}>
-                  <option value={AUTO}>Auto ({autoAge} h)</option>
-                  {AGES.map((h) => (
-                    <option key={h} value={h}>
-                      {h} h old
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {pricesAndTarget}
+              {saleSettings}
+              {tierSetting}
+              {limits}
             </section>
 
             <section className="cc-results" aria-label="Flips">
@@ -715,7 +747,8 @@ function Teaser({ region, guest, nameOf, onTime, journey }: { region: string; gu
           from="ALL"
           onFrom={() => undefined}
           perDay={new Map(data.cities.map((c) => [c.city, c.perDay]))}
-          onList={() => undefined}
+          rows={data.top}
+          sort="silver"
           locked={{ href, title: more > 0 ? `${more} more flips out of ${data.city}, and every other city` : "Every flip between all 8 markets", cta: guest ? TRIAL_CTA_GUEST : TRIAL_CTA }}
         />
       </Suspense>

@@ -1,12 +1,12 @@
 // The Blackmarket Flipper's other looks: the same deals, filters and order as the six cities of CityBoard,
-// drawn as a wall of tiles, a landscape or posters. A deal opens on the scales in every one of them.
+// drawn as a wall of rankings, a landscape over the list, or the list beside a poster. A deal opens on the scales in every one of them.
 import { useMemo } from "react";
 import { useBought } from "@shared/looks/kit";
 import type { Look } from "@shared/looks/looks";
 import "@shared/looks/fonts.css";
 import "@shared/looks/frame.css";
 import type { BoardProps } from "../CityBoard";
-import type { Deal } from "../deals";
+import type { Deal, Sort } from "../deals";
 import { DealStage } from "./DealStage";
 import { LandBoard } from "./LandBoard";
 import { PosterBoard } from "./PosterBoard";
@@ -17,6 +17,7 @@ export type LookProps = BoardProps & {
   /** every deal of the server, also what the filters hide: other cities' prices of the same item */
   every: Deal[];
   onView: (byCity: boolean) => void;
+  onSort: (sort: Sort) => void;
 };
 export type ViewProps = LookProps & ReturnType<typeof useBought> & {
   /** a city, or null for all of them, whatever the view was before */

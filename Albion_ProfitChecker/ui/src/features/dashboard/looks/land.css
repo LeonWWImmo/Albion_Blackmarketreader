@@ -42,16 +42,12 @@ body[data-look="land"] {
   position: relative;
   top: 0;
 }
-.ld {
-  --foot: 262px;
-}
 .ld-scene {
   position: absolute;
   top: -72px;
   left: calc(-1 * var(--rail-w, 0px));
   right: 0;
-  height: 100svh;
-  min-height: 700px;
+  height: 400px;
   overflow: hidden;
 }
 .ld-scene svg {
@@ -60,416 +56,260 @@ body[data-look="land"] {
   width: 100%;
   height: 100%;
 }
-.ld-scene g[data-move] {
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.pk {
-  transition: opacity 0.35s;
-}
-.pk.is-far {
-  opacity: 0.26;
-}
-.pk image {
-  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.27));
-}
-.pk text {
-  fill: var(--lk-ink);
-  font: 650 17px "Urbanist Look", sans-serif;
-}
-.pk.is-on text {
-  font-size: 21px;
-  font-weight: 800;
-}
-.pk:hover .pk-item {
-  transform: translateY(-6px);
-}
-.pk-item {
-  transition: transform 0.2s;
-}
-.ld-scene svg:not(.is-still) .pk-grow {
+.hz-land {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: ld-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transition: opacity 0.3s;
+}
+.hz-land.is-off {
+  opacity: 0.42;
+}
+.ld-scene svg:not(.is-still) .hz-land {
+  animation: hz-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: var(--w);
 }
-.ld-scene svg:not(.is-still) .pk-item {
-  animation: ld-land 0.5s backwards;
-  animation-delay: calc(var(--w) + 450ms);
-}
-@keyframes ld-grow {
+@keyframes hz-grow {
   from {
     transform: scaleY(0.02);
   }
 }
-@keyframes ld-land {
-  from {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-}
 
-/* ---------- over the scene ---------- */
-.ld-hero {
+/* ---------- the cities over their countries ---------- */
+.hz {
   position: relative;
-  width: fit-content;
-  padding: 10px 0 0 6px;
-  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  height: 204px;
 }
-.ld-hero .itip {
-  pointer-events: auto;
+.fl .hz-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 6px 4px;
+  border-radius: 14px;
+  color: #fff;
+  text-align: center;
+  transition: background 0.2s;
 }
-.ld-hero h2,
-.ld-pick h3 {
-  margin: 0;
-  font-size: 29px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+.fl .hz-zone:hover {
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.16));
 }
-.ld-hero > b {
+.hz-zone.is-off > * {
+  opacity: 0.66;
+}
+.hz-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.hz-top img {
+  height: 21px;
+}
+.hz-top b {
+  font-size: 17px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.hz strong {
   display: block;
   min-height: 1em;
-  margin-left: -4px;
-  font-size: 108px;
-  font-weight: 250;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-size: 33px;
+  font-weight: 350;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
 }
-.ld-hero p {
-  margin: 0;
-  font-size: 19px;
-}
-.ld-pick {
-  position: absolute;
-  top: 74px;
-  right: 30px;
-  width: 270px;
-  text-align: right;
-}
-.ld-pick strong {
+.hz small {
   display: block;
-  font-size: 54px;
-  font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  font-size: 14.5px;
+  font-weight: 600;
 }
-.ld-pick dl {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 18px;
-  margin: 6px 0 0;
-  font-size: 17px;
+.fl .hz-zone.is-on {
+  background: linear-gradient(transparent 40%, rgba(255, 255, 255, 0.2));
 }
-.ld-pick dd {
-  margin: 0;
-  font-weight: 700;
+.hz-zone.is-on strong {
+  font-weight: 650;
 }
-.fl .ld-pick button {
-  height: 44px;
-  margin-top: 14px;
-  padding: 0 20px;
-  border-radius: 22px;
-  background: var(--lk-ink);
-  color: var(--lk-panel);
-  font-size: 16px;
-  font-weight: 700;
-}
-.ld-pick.is-empty {
-  padding: 0;
-}
-.ld-foot {
-  position: absolute;
-  top: calc(max(100svh, 700px) - 72px - var(--foot));
-  left: 24px;
-  right: 24px;
-  height: var(--foot);
+
+/* ---------- every deal, on the ground ---------- */
+.ld-list {
+  --lk-ink: #fff;
+  --lk-soft: rgba(255, 255, 255, 0.74);
+  --lk-line: rgba(255, 255, 255, 0.22);
+  --lk-field: rgba(255, 255, 255, 0.12);
+  --dt-ground: var(--lk-ground);
+  --dt-line: rgba(255, 255, 255, 0.11);
+  --dt-hit: rgba(255, 255, 255, 0.12);
+  --dt-top: 72px;
+  position: relative;
+  margin: 0 -24px -76px;
+  padding: 0 24px 70px;
+  background: var(--lk-ground);
   color: #fff;
 }
-.ld-foot input {
+.ld-list .dt {
+  --e1: #8fdc8a;
+  --e2: #8fc3f7;
+  --e3: #d3a8f7;
+  --e4: #ffcf6b;
+}
+.ld-list .dt-row {
+  font-size: 16px;
+}
+.ld-line {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 46px;
+  white-space: nowrap;
+}
+.ld-line h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ld-line h2 > span:first-of-type {
+  padding: 0 4px 0 8px;
+  color: var(--lk-soft);
+  font-size: 16px;
+  font-weight: 550;
+}
+.ld-line .itip {
+  white-space: normal;
+}
+.ld-line .itip > .itip-btn {
+  border-color: var(--lk-line);
+  background: none;
+  color: var(--lk-soft);
+}
+.fl .ld-all {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ld-line label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  color: var(--lk-soft);
+  font-size: 15.5px;
+}
+.ld-line label b {
+  color: #fff;
+}
+.ld-line input {
   appearance: none;
-  display: block;
-  width: 100%;
-  height: 44px;
+  width: 260px;
+  height: 34px;
   margin: 0;
   background: none;
   cursor: grab;
 }
-.fl .ld-foot :focus-visible {
-  outline-color: #fff;
-}
-.ld-foot input::-webkit-slider-runnable-track {
-  height: 2px;
+.ld-line input::-webkit-slider-runnable-track {
+  height: 3px;
   background: linear-gradient(90deg, #fff var(--at), rgba(255, 255, 255, 0.32) 0);
 }
-.ld-foot input::-moz-range-track {
-  height: 2px;
+.ld-line input::-moz-range-track {
+  height: 3px;
   background: linear-gradient(90deg, #fff var(--at), rgba(255, 255, 255, 0.32) 0);
 }
-.ld-foot input::-webkit-slider-thumb {
+.ld-line input::-webkit-slider-thumb {
   appearance: none;
-  width: 30px;
-  height: 30px;
-  margin-top: -14px;
+  width: 22px;
+  height: 22px;
+  margin-top: -9.5px;
   border-radius: 50%;
   background: #fff;
 }
-.ld-foot input::-moz-range-thumb {
-  width: 30px;
-  height: 30px;
+.ld-line input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
   border: 0;
   border-radius: 50%;
   background: #fff;
-}
-.ld-foot p {
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  font-size: 17px;
-}
-.ld-foot p button {
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.4);
-  text-underline-offset: 4px;
-}
-.ld-foot b {
-  font-weight: 750;
-}
-.ld-foot nav {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-  margin-top: 16px;
-}
-.fl .ld-foot nav button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 64px;
-  padding: 0 16px;
-  border-radius: 32px;
-  line-height: 1.2;
-  text-align: left;
-  white-space: nowrap;
-  transition: background 0.3s;
-}
-.fl .ld-foot nav button:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-.fl .ld-foot nav button.is-on {
-  background: rgba(255, 255, 255, 0.17);
-}
-.ld-foot img {
-  width: 30px;
-  height: 34px;
-  object-fit: contain;
-}
-.ld-foot nav i {
-  display: none;
-}
-.ld-foot nav b {
-  display: block;
-  font-size: 16px;
-}
-.ld-foot small {
-  font-size: 14.5px;
-  opacity: 0.78;
-}
-
-/* ---------- the list on the ground ---------- */
-.ld-list {
-  --lk-ink: #fff;
-  --lk-soft: rgba(255, 255, 255, 0.72);
-  --ink: #fff;
-  --soft: rgba(255, 255, 255, 0.72);
-  --lit: var(--lk-ground);
-  --tone: #fff;
-  position: absolute;
-  top: calc(max(100svh, 700px) - 72px);
-  left: 0;
-  right: 0;
-  padding: 26px 24px 90px;
-  background: var(--lk-ground);
-  color: #fff;
-  scroll-margin-top: 72px;
-}
-.ld-list > h2 {
-  max-width: 1180px;
-  margin: 0 auto 14px;
-  padding: 0 14px;
-  font-size: 34px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.fl .ld-list .fl-city {
-  max-width: 1180px;
-  margin: 0 auto;
-  background: none;
-}
-.ld-list .fl-scroll {
-  padding: 0;
-  overflow: visible;
-}
-.ld-list .fl-cols {
-  position: static;
-  font-size: 14px;
-}
-.ld-list .fl-name {
-  font-size: 17px;
-}
-.ld-list :is(.fl-num, .fl-gain strong) {
-  color: #fff;
-  font-size: 17px;
-}
-.fl .ld-list .fl-more {
-  display: flex;
-  margin: 14px auto 0;
-  height: 44px;
-  padding: 0 22px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: 16px;
 }
 [data-look="land"] :is(.fl > .rk-community-tile, .tool-guide-link-bar) {
   display: none;
 }
 
-@media (max-width: 1240px) and (min-width: 641px) {
-  .ld-hero > b {
-    font-size: 78px;
+@media (max-width: 1000px) and (min-width: 641px) {
+  .hz-top b {
+    font-size: 14.5px;
   }
-  .ld-pick {
-    width: 230px;
-  }
-  .ld-pick strong {
-    font-size: 42px;
-  }
-  .fl .ld-foot nav button {
-    gap: 8px;
-    padding: 0 10px;
-  }
-  .ld-foot small,
-  .ld-foot img {
+  .hz-top img {
     display: none;
   }
-}
-@media (max-width: 768px) {
-  .ld-scene {
-    top: -60px;
+  .hz strong {
+    font-size: 26px;
+  }
+  .ld-line input {
+    width: 130px;
+  }
+  .ld-line h2 > span:first-of-type {
+    display: none;
   }
 }
 @media (max-width: 640px) {
-  [data-look="land"] .fl {
-    min-height: 100svh;
-  }
-  .ld-scene {
-    top: -112px;
-    height: max(100svh, 1060px);
-  }
-  .ld {
-    --foot: 204px;
-  }
-  .ld-hero {
-    padding: 2px 0 0;
-  }
-  .ld-hero h2 {
-    font-size: 21px;
-  }
-  .ld-hero > b {
-    font-size: 60px;
-    margin-left: -2px;
-  }
-  .ld-hero p {
-    font-size: 15.5px;
-  }
-  .ld-pick {
-    position: relative;
-    inset: auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2px 12px;
-    width: auto;
-    margin-top: 10px;
-    text-align: left;
-  }
-  .ld-pick h3 {
-    font-size: 19px;
-  }
-  .ld-pick strong {
-    font-size: 26px;
-    font-weight: 500;
-  }
-  .ld-pick dl {
-    grid-template: auto auto / auto auto auto;
-    grid-auto-flow: column;
-    gap: 0 14px;
-    margin: 0;
-    font-size: 14px;
-  }
-  .ld-pick dd {
-    font-size: 16px;
-  }
-  .fl .ld-pick button {
-    height: 38px;
-    margin: 0;
-    padding: 0 14px;
-    font-size: 0;
-  }
-  .ld-pick button::before {
-    content: "Open";
-    font-size: 15px;
-  }
-  .ld-foot {
-    top: calc(max(100svh, 1060px) - 112px - var(--foot));
-    left: 14px;
-    right: 14px;
-  }
-  .ld-foot p {
-    flex-wrap: wrap;
-    font-size: 15px;
-  }
-  .ld-foot nav {
-    gap: 2px;
-    margin-top: 12px;
-  }
-  .fl .ld-foot nav button {
-    justify-content: center;
-    height: 56px;
-    padding: 0;
-  }
-  .ld-foot nav span {
+  /* behind the controls the sun would hide what they say */
+  .ld-scene circle {
     display: none;
   }
-  .ld-foot nav i {
-    display: block;
-    font-style: normal;
-    font-weight: 750;
+  .ld-scene {
+    top: -116px;
+    height: 520px;
   }
-  .ld-foot img {
-    display: block;
+  .hz {
+    height: 124px;
+    margin-top: 6px;
   }
-  .pk text {
-    font-size: 14px;
+  .fl .hz-zone {
+    padding: 0 0 4px;
   }
-  .pk.is-on text {
-    font-size: 16px;
+  .hz-top b,
+  .hz small {
+    display: none;
+  }
+  .hz-top img {
+    height: 22px;
+  }
+  .hz strong {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0;
   }
   .ld-list {
-    top: calc(max(100svh, 1060px) - 112px);
-    padding: 22px 12px 90px;
+    --dt-top: 60px;
+    margin: 0 -12px -76px;
+    padding: 0 12px 90px;
   }
-  .ld-list > h2 {
-    padding: 0 4px;
-    font-size: 24px;
+  .ld-line {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    height: auto;
+    padding-bottom: 4px;
+  }
+  .ld-line h2 {
+    font-size: 20px;
+  }
+  .ld-line h2 > span:first-of-type {
+    font-size: 14.5px;
+    padding-left: 4px;
+  }
+  .ld-line label {
+    width: 100%;
+    margin: 0;
+    font-size: 14.5px;
+  }
+  .ld-line input {
+    flex: 1;
+    width: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ld-scene svg :is(.pk-grow, .pk-item) {
+  .hz-land {
     animation: none !important;
-  }
-  .ld-scene g[data-move],
-  .pk-item {
-    transition: none;
   }
 }
