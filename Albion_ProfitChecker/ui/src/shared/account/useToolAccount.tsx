@@ -297,12 +297,7 @@ export function useToolAccount(
       ) : null}
       {showStylePicker && !showRegionPicker ? (
         <StylePicker
-          onPick={(faction) => {
-            markFactionChosen();
-            setShowStylePicker(false);
-            void onAvatarChange(faction.crest);
-          }}
-          onSkip={() => {
+          onDone={() => {
             markFactionChosen();
             setShowStylePicker(false);
           }}

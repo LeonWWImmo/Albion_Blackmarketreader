@@ -348,7 +348,7 @@
   top: 0;
   z-index: 2;
   height: 32px;
-  background: var(--t-ground);
+  background: var(--t-back);
   color: var(--t-soft);
   font-size: 13px;
   font-weight: 600;
@@ -664,7 +664,7 @@
   z-index: 2;
   height: 28px;
   padding-left: 59px;
-  background: var(--t-ground);
+  background: var(--t-back);
   color: var(--t-soft);
   font-size: 13px;
   font-weight: 600;

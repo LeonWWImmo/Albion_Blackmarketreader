@@ -1,5 +1,5 @@
-/* A list beside the details of one of its lines: the page's two halves. The details lie on a calm wash of
-   the city they belong to (data-city), its full colour is only the edge: the numbers come first. */
+/* A list beside the details of one of its lines: the page's two halves. The details have no box: the colour of the city
+   they belong to (data-city) falls in from the window's edge and runs out before it reaches the list or the top. */
 .pp {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(360px, 33vw, 560px);
@@ -11,8 +11,7 @@
   container-type: inline-size;
 }
 .pp-side {
-  --t-ground: oklch(0.285 calc(0.034 * var(--city-c, 0)) var(--city-h, 80));
-  --t-panel: oklch(0.345 calc(0.036 * var(--city-c, 0)) var(--city-h, 80));
+  --tint: oklch(0.62 calc(0.13 * var(--city-c, 0)) var(--city-h, 80));
   --t-soft: color-mix(in srgb, var(--t-ink) 76%, var(--t-ground));
   position: sticky;
   top: 72px;
@@ -20,22 +19,16 @@
   height: calc(100svh - 72px);
   margin: 0 -24px 0 0;
   padding: 18px 24px 22px;
-  border-top: 6px solid var(--city-card, var(--t-ink));
   overflow: hidden auto;
-  background: var(--t-ground);
+  background:
+    radial-gradient(118% 46% at 100% 36%, color-mix(in oklab, var(--tint) 30%, transparent), color-mix(in oklab, var(--tint) 13%, transparent) 38%, transparent 78%);
   color: var(--t-ink);
   scrollbar-width: thin;
   scrollbar-color: var(--t-edge) transparent;
-  transition: background-color 0.15s;
 }
 :root[data-theme="light"] .pp-side {
-  --t-ground: oklch(0.915 calc(0.036 * var(--city-c, 0)) var(--city-h, 80));
-  --t-panel: rgba(255, 255, 255, 0.72);
+  --tint: oklch(0.76 calc(0.13 * var(--city-c, 0)) var(--city-h, 80));
   --t-good: #0b5a33;
-}
-:root[data-theme="city"] .pp-side {
-  --t-ground: oklch(0.335 calc(0.062 * var(--city-c, 0)) var(--city-h, 80));
-  --t-panel: oklch(0.4 calc(0.066 * var(--city-c, 0)) var(--city-h, 80));
 }
 .pp-side:focus {
   outline: none;

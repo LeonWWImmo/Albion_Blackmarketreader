@@ -1,10 +1,14 @@
-// The choice of the site's look: light, dark or city colours (theme.ts), as three small pages.
-import { THEMES, setTheme, useTheme } from "./theme";
+// The choice of the site's look: light, dark or city colours (theme.ts), as three small pages; with the city look
+// the cities below it.
+import { crestImage } from "@shared/paper/kit";
+import { LOOK_CITIES, THEMES, setLookCity, setTheme, useLookCity, useTheme } from "./theme";
 import "./themePicker.css";
 
 export function ThemePicker({ onPick }: { onPick?: () => void }) {
   const theme = useTheme();
+  const city = useLookCity();
   return (
+    <>
     <div className="tp" role="group" aria-label="Look">
       {THEMES.map(({ id, name, note }) => (
         <button
@@ -18,11 +22,22 @@ export function ThemePicker({ onPick }: { onPick?: () => void }) {
             onPick?.();
           }}
         >
-          <i data-look={id} aria-hidden="true"><b /><b /><b /></i>
+          <i data-look={id} data-city={id === "city" ? city : undefined} aria-hidden="true"><b /><b /><b /></i>
           {name}
         </button>
       ))}
     </div>
+    {theme === "city" ? (
+      <div className="tp-cities" role="group" aria-label="City of the look">
+        {LOOK_CITIES.map((name) => (
+          <button key={name} type="button" data-city={name} className={name === city ? "is-on" : ""} aria-pressed={name === city} onClick={() => setLookCity(name)}>
+            <img src={crestImage(name)} alt="" />
+            {name}
+          </button>
+        ))}
+      </div>
+    ) : null}
+    </>
   );
 }
 

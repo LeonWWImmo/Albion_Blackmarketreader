@@ -1,7 +1,7 @@
 /* The cities' colours: one hue each on the same scale (Fort Sterling is silver, so nearly grey), so no
    city shouts and they read as one set. Who uses them picks lightness and saturation:
    oklch(0.78 calc(0.1 * var(--city-c)) var(--city-h)).
-   data-city: an element that stands for a city, and <body> while a tool has one picked (useRailCity.ts). */
+   data-city: an element that stands for a city. */
 [data-city] { --city-c: 1; }
 [data-city="Lymhurst"] { --city-h: 152; }
 [data-city="Martlock"] { --city-h: 250; }
@@ -11,18 +11,14 @@
 [data-city="Caerleon"] { --city-h: 24; }
 [data-city="Brecilien"] { --city-h: 195; }
 
-/* The side rail (toolRail.css) and the page's ground (factionTheme.css) wear the city the tool has picked, else the account's crest. */
-:root[data-faction] { --rail-c: 1; }
-:root[data-faction="lymhurst"] { --rail-h: 152; }
-:root[data-faction="martlock"] { --rail-h: 250; }
-:root[data-faction="fortsterling"] { --rail-h: 240; --rail-c: 0.16; }
-:root[data-faction="thetford"] { --rail-h: 312; }
-:root[data-faction="bridgewatch"] { --rail-h: 72; }
-:root[data-faction="caerleon"] { --rail-h: 24; }
-body[data-city] {
-  --rail-h: var(--city-h);
-  --rail-c: var(--city-c);
-}
+/* The city look (theme.ts): the one city the player picked, on <html data-look-city>. */
+:root[data-look-city] { --look-c: 1; }
+:root[data-look-city="Lymhurst"] { --look-h: 158; }
+:root[data-look-city="Martlock"] { --look-h: 245; }
+:root[data-look-city="Fort Sterling"] { --look-h: 240; --look-c: 0.3; }
+:root[data-look-city="Thetford"] { --look-h: 305; }
+:root[data-look-city="Bridgewatch"] { --look-h: 66; }
+:root[data-look-city="Caerleon"] { --look-h: 24; }
 
 /* a city's colour as an area under dark writing: the same in every theme */
 [data-city] { --city-card: oklch(0.73 calc(0.12 * var(--city-c)) var(--city-h)); }

@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
-import "./community.css";
+import { useEffect, useState, type CSSProperties } from "react";
+import { RollNumber } from "@shared/paper/RollNumber";
+import { DiscordIcon } from "@shared/ui/DiscordIcon";
+import { SiteBar, SiteFoot } from "@shared/ui/SiteBar";
+import "@shared/ui/siteShell.css";
+import "./discord.css";
 import "./bandit.css";
 
 const INVITE = "https://discord.gg/HF2Ctg73m5";
@@ -24,34 +28,14 @@ function nextWindow(now: number): number {
 
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
+/** "1:04:09" */
 function countdown(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  return `${h > 0 ? `${h}h ` : ""}${String(m).padStart(h > 0 ? 2 : 1, "0")}m ${String(sec).padStart(2, "0")}s`;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${Math.floor(s / 3600)}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`;
 }
 
-function DiscordLogo() {
-  return (
-    <svg className="cm-discord-logo" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"
-      />
-    </svg>
-  );
-}
-
-function JoinButton() {
-  return (
-    <a className="cm-join" href={INVITE} target="_blank" rel="noopener noreferrer">
-      <DiscordLogo />
-      <span>Get the Bandit Ping</span>
-      <span className="material-symbols-outlined" aria-hidden="true">north_east</span>
-    </a>
-  );
-}
+const JoinButton = () => <a className="dc-join" href={INVITE} target="_blank" rel="noopener noreferrer"><DiscordIcon />Get the Bandit Ping</a>;
 
 type Stage = {
   readonly id: string;
@@ -82,44 +66,18 @@ function PingCard({ stage, hour }: { stage: number; hour: number }) {
   const ends = [hour, hour + 45 * MIN, hour + FIGHT];
   const lines = ["🔴 Warning · fight starts", "🟠 Fight · last phase", "🟣 Last phase · ends"];
   return (
-    <div className="cm-msg">
-      <div className="cm-avatar cm-avatar-bot bp-avatar" aria-hidden="true">⚔</div>
-      <div className="cm-msg-body">
-        <div className="cm-msg-head">
-          <b>Bandit Ping</b>
-          <span className="cm-app">APP</span>
-          <span className="cm-time">Today at {clock(now)}</span>
-        </div>
-        <div className="cm-card bp-card" style={{ ["--accent" as string]: s.color }}>
-          <p className="cm-kicker">BANDIT PING · EU</p>
-          <p className="bp-card-title">{s.title}</p>
-          {stage === 0 && (
-            <>
-              <p className="cm-big">Starts {relative(hour - now)}</p>
-              <p className="cm-line">
-                At <b>{clock(hour)}</b> your time · get ready.
-              </p>
-            </>
-          )}
-          {stage === 1 && (
-            <p className="cm-big">
-              Running since {clock(hour)} · last phase {relative(ends[1] - now)}
-            </p>
-          )}
-          {stage === 2 && <p className="cm-big">Ends {relative(ends[2] - now)}</p>}
-          <div className="bp-fields">
-            <p>
-              <small>Server</small>🇪🇺 Europe
-            </p>
-            <p>
-              <small>Starts</small>{clock(hour)}
-            </p>
-          </div>
-          <p className="cm-muted">Timeline</p>
+    <div className="dc-msg">
+      <span className="dc-face" aria-hidden="true">⚔</span>
+      <div>
+        <p className="dc-who"><b>Bandit Ping</b><i>APP</i><small>Today at {clock(now)}</small></p>
+        <div className="dc-card" style={{ "--tone": s.color } as CSSProperties}>
+          <b>{s.title}</b>
+          <p className="dc-big">
+            {stage === 0 ? `Starts ${relative(hour - now)}` : stage === 1 ? `Running since ${clock(hour)}, last phase ${relative(ends[1] - now)}` : `Ends ${relative(ends[2] - now)}`}
+          </p>
+          <p>🇪🇺 Europe, starts at {clock(hour)} your time</p>
           {lines.slice(0, stage + 1).map((line, i) => (
-            <p key={line} className={`cm-line${i === stage ? " bp-now" : ""}`}>
-              {line} {clock(ends[i])}
-            </p>
+            <p key={line}>{i === stage ? <b>{line} {clock(ends[i])}</b> : <>{line} {clock(ends[i])}</>}</p>
           ))}
         </div>
       </div>
@@ -134,11 +92,6 @@ export function BanditPingPage() {
 
   useEffect(() => {
     document.title = "Bandit Assault Ping for Albion Online · Blackmarket Reader";
-    document.body.classList.add("community-page");
-    document.body.classList.remove("landing-body", "dashboard-body", "bm-crafter", "panel-open");
-    return () => {
-      document.body.classList.remove("community-page");
-    };
   }, []);
 
   useEffect(() => {
@@ -161,160 +114,80 @@ export function BanditPingPage() {
   });
 
   return (
-    <>
-      <div className="aurora-blob aurora-emerald" aria-hidden="true" />
-      <div className="aurora-blob aurora-purple" aria-hidden="true" />
-
-      <header className="community-header">
-        <a className="brand" href="/">
-          <span className="brand-name">Blackmarket Reader</span>
-        </a>
-        <nav className="community-nav">
-          <a className="nav-link" href="/community">
-            Community
-          </a>
-          <a className="nav-link" href={INVITE} target="_blank" rel="noopener noreferrer">
-            Discord
-          </a>
-        </nav>
-      </header>
-
-      <main className="cm-hero bp-hero" id="top">
-        <p className="cm-eyebrow bp-eyebrow">ALBION ONLINE · FREE ON DISCORD</p>
-        <h1 className="cm-title">
-          Bandit Assault?
-          <br />
-          <span className="bp-title-hot">Get pinged before it starts.</span>
-        </h1>
-        <p className="cm-sub">
-          Europe and the Americas. One ping the moment the game announces a Bandit Assault, about 15 minutes before
-          the fight. The message updates itself until it is over.
-        </p>
-        <div className="bp-next" aria-live="off">
-          <p className="bp-next-label">Next possible assault</p>
-          <p className="bp-next-time">{countdown(hour - now)}</p>
-          <p className="bp-next-sub">
-            at <b>{clock(hour)}</b> your time · ping ~15 min earlier · not every window has one
-          </p>
-          <ul className="bp-windows" aria-label="Next possible starts">
-            {upcoming.map((t, i) => (
-              <li key={t} className={i === 0 ? "is-next" : undefined}>
-                {clock(t)}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="cm-cta bp-cta">
-          <JoinButton />
-        </div>
-      </main>
-
-      <section className="cm-preview" aria-label="What the ping looks like">
-        <h2 className="cm-h2">What you get</h2>
-        <div className="cm-window">
-          <div className="cm-side" role="tablist" aria-label="Stages of an assault">
-            <p className="cm-server">Blackmarket Reader</p>
-            <p className="cm-cat">🏴‍☠️ BANDIT</p>
-            {STAGES.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                role="tab"
-                aria-selected={i === stage}
-                className={`cm-chan${i === stage ? " is-active" : ""}`}
-                onClick={() => {
-                  setTouched(true);
-                  setStage(i);
-                }}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-          <div className="cm-main" role="tabpanel">
-            <p className="cm-main-head">
-              # bandit-ping
-              <small>example, next window in your time</small>
+    <div className="site bp">
+      <SiteBar />
+      <main className="dc">
+        <section className="bp-top">
+          <div>
+            <h1>Bandit Assault?<br />Get pinged before it starts.</h1>
+            <p>
+              Europe and the Americas. One ping the moment the game announces a Bandit Assault, about 15 minutes before
+              the fight. The message updates itself until it is over.
             </p>
-            <div className="cm-feed" key={STAGES[stage].id}>
-              <PingCard stage={stage} hour={hour} />
-            </div>
-            {!touched && (
-              <div className="cm-progress" aria-hidden="true">
-                <span key={stage} />
-              </div>
-            )}
+            <JoinButton />
+          </div>
+          <div className="bp-next">
+            <p>Next possible assault</p>
+            <RollNumber value={countdown(hour - now)} />
+            <p>at <b>{clock(hour)}</b> your time. The ping comes about 15 minutes earlier. Not every window has one.</p>
+            <ul aria-label="Next possible starts">{upcoming.map((t) => <li key={t}>{clock(t)}</li>)}</ul>
+          </div>
+        </section>
+
+        <h2>15 minutes warning, 60 minutes fight</h2>
+        <div className="bp-bar" role="img" aria-label="Warning 15 minutes, fight 45 minutes, last phase 15 minutes">
+          <span style={{ flex: 15 }}><b>Warning</b>15 min</span>
+          <span style={{ flex: 45 }}><b>Fight</b>45 min</span>
+          <span style={{ flex: 15 }}><b>Last phase</b>15 min</span>
+          <i aria-hidden="true">ping</i>
+        </div>
+        <p className="bp-note">The ping arrives 1 to 4 minutes after the announcement, so you have about 10 minutes to get there.</p>
+
+        <h2>What you get</h2>
+        <div className="dc-window">
+          <div className="dc-side" role="tablist" aria-label="Stages of an assault">
+            <p className="dc-server">Blackmarket Reader</p>
+            <small>Bandit</small>
+            {STAGES.map((s, i) => (
+              <button key={s.id} type="button" role="tab" aria-selected={i === stage} className={i === stage ? "is-on" : ""} onClick={() => { setTouched(true); setStage(i); }}>{s.label}</button>
+            ))}
+          </div>
+          <div className="dc-main" role="tabpanel">
+            <p className="dc-head"># bandit-ping<small>example, next window in your time</small></p>
+            <div className="dc-feed" key={STAGES[stage].id}><PingCard stage={stage} hour={hour} /></div>
+            {touched ? null : <i className="dc-time" key={stage} style={{ animationDuration: `${ROTATE_MS}ms` }} aria-hidden="true" />}
           </div>
         </div>
-      </section>
 
-      <section className="cm-preview bp-phases" aria-label="How an assault runs">
-        <h2 className="cm-h2">15 minutes warning, 60 minutes fight</h2>
-        <div className="bp-bar" role="img" aria-label="Warning 15 minutes, fight 45 minutes, last phase 15 minutes">
-          <span className="bp-seg bp-seg-1" style={{ flex: 15 }}>
-            <b>Warning</b>
-            <small>15 min</small>
-          </span>
-          <span className="bp-seg bp-seg-2" style={{ flex: 45 }}>
-            <b>Fight</b>
-            <small>45 min</small>
-          </span>
-          <span className="bp-seg bp-seg-3" style={{ flex: 15 }}>
-            <b>Last phase</b>
-            <small>15 min</small>
-          </span>
-          <span className="bp-marker" aria-hidden="true">
-            <i />
-            ping
-          </span>
-        </div>
-        <p className="bp-bar-note">
-          The ping arrives 1 to 4 minutes after the announcement, so you have about 10 minutes to get there.
-        </p>
-      </section>
-
-      <section className="cm-preview" aria-label="How it works">
-        <h2 className="cm-h2">How it works</h2>
+        <h2>How it works</h2>
         <ol className="bp-steps">
-          <li>
-            <span aria-hidden="true">🛰️</span>
-            <b>Players report it</b>
-            <p>Players running the Albion Data Client send the assault to the Albion Online Data Project.</p>
-          </li>
-          <li>
-            <span aria-hidden="true">👁️</span>
-            <b>We watch every window</b>
-            <p>Europe and the Americas, around every time an assault can start, day and night.</p>
-          </li>
-          <li>
-            <span aria-hidden="true">🔔</span>
-            <b>Discord pings you</b>
-            <p>One message per assault in #bandit-ping. It edits itself through the phases, no spam.</p>
-          </li>
+          <li><b>Players report it</b><p>Players running the Albion Data Client send the assault to the Albion Online Data Project.</p></li>
+          <li><b>We watch every window</b><p>Europe and the Americas, around every time an assault can start, day and night.</p></li>
+          <li><b>Discord pings you</b><p>One message per assault in #bandit-ping. It edits itself through the phases, no spam.</p></li>
         </ol>
-      </section>
 
-      <section className="cm-faq" aria-label="Good to know">
-        <h2 className="cm-h2">Good to know</h2>
-        <details>
+        <section className="dc-know" aria-labelledby="bp-know">
+          <h2 id="bp-know">Good to know</h2>
+          <div>
+        <details className="site-fold">
           <summary>How early is the ping?</summary>
           <p>
             The game announces an assault 15 minutes before the fight starts. The ping comes as soon as enough players
             have seen that announcement, usually within one to four minutes, so you have about ten minutes to get ready.
           </p>
         </details>
-        <details>
+        <details className="site-fold">
           <summary>How do I get notified?</summary>
           <p>
             Join the Discord, open #bandit-ping and set its notifications to &ldquo;All Messages&rdquo;. Each assault
             is one message, so your phone buzzes once per assault.
           </p>
         </details>
-        <details>
+        <details className="site-fold">
           <summary>Which servers?</summary>
           <p>Europe and the Americas. Asia is not covered yet.</p>
         </details>
-        <details>
+        <details className="site-fold">
           <summary>Does it cost anything?</summary>
           <p>
             No. The Bandit Ping is free, like the Discord. It works because players share game data: if you run the{" "}
@@ -324,17 +197,10 @@ export function BanditPingPage() {
             , you help it, and every price tool here.
           </p>
         </details>
-      </section>
-
-      <section className="cm-preview bp-bottom">
-        <div className="cm-cta">
-          <JoinButton />
-        </div>
-      </section>
-
-      <footer className="community-footer">
-        <p className="metallic-text">Blackmarket Reader &copy; {new Date().getFullYear()}</p>
-      </footer>
-    </>
+          </div>
+        </section>
+      </main>
+      <SiteFoot />
+    </div>
   );
 }

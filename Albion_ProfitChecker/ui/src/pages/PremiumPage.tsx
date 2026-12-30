@@ -1,193 +1,58 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Navigate } from "react-router-dom";
+// /premium: the price first, then what live means, every premium tool as a clip of the real thing, and what it adds to the rest.
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { assetUrl } from "@shared/assets/assets";
+import { useToolAccount } from "@shared/account/useToolAccount";
+import { CityMark, CutOut } from "@shared/paper/kit";
+import { useRegion } from "@shared/region/useRegion";
+import { DiscordIcon } from "@shared/ui/DiscordIcon";
+import { SiteBar, SiteFoot } from "@shared/ui/SiteBar";
+import clips from "@shared/content/guideClips.json";
 import { useSeo } from "../shared/seo/useSeo";
 import { checkoutUrl, PREMIUM_OPEN, portalUrl, premiumVisible } from "../shared/premium/premium";
 import { premiumDay, usePremium, type PremiumState } from "../shared/premium/usePremium";
-import { useToolAccount } from "@shared/account/useToolAccount";
-import { useRegion } from "@shared/region/useRegion";
-import { useMediaQuery } from "@shared/hooks/useMediaQuery";
-import { MobileNavBurger } from "@shared/ui/MobileNavBurger";
-// the account panel, region pill and modals (as on every tool), then this page on top
+// the account panel and its dialogs, as on every tool
 import "../features/bm-crafter/ui/bmCrafter.css";
+import "@shared/ui/siteShell.css";
 import "./premium-page.css";
 
-// /premium: "obsidian and gold". Few words, a few effects: a spotlight that follows the pointer and
-// reveals the market underneath, gold foil type, a magnetic button, a live deal tape, the showcase
-// (the features as chapters, beside them a gold-framed stage shows the one being read) and the
-// price in a turning gold ring. Hidden until the launch.
-
-/** hue: the feature's light, "r, g, b" */
-type Feature = { key: string; title: string; line: string; points: string[]; where: string; hue: string };
-
-const FEATURES: Feature[] = [
+const TOOLS = [
   {
-    key: "market",
+    slug: "city-flipper",
     title: "City Flipper",
     line: "Every item, every city and the Black Market, fresh every 30 minutes.",
-    points: ["City to city flips", "Black Market deals", "Price age and sales per day"],
-    where: "City Flipper",
-    hue: "95, 224, 160"
+    points: ["City to city flips and Black Market deals", "Your trip packed: what to buy, how many, where to sell", "Price age and sales per day"]
   },
   {
-    key: "enchant",
+    slug: "enchant-flipper",
     title: "Enchant Flipper",
     line: "Buy it, put runes, souls or relics in, sell it higher. Same city, nothing to carry.",
-    points: ["Every gear item from .0 to .3", "Same quality in and out, enchanting keeps it", "Profit a day from what the city sells"],
-    where: "Enchant Flipper",
-    hue: "192, 132, 252"
+    points: ["Every gear item from .0 to .3", "Same quality in and out, enchanting keeps it", "Profit a day from what the city sells"]
   },
   {
-    key: "alerts",
-    title: "Price alerts",
-    line: "Name your price. Discord pings you when the market hits it.",
-    points: ["Up to 25 items, any tier, enchant and quality", "Instant buy (sell order below) or instant sell (buy order above)", "Straight to your own channel"],
-    where: "Price Checker",
-    hue: "224, 178, 82"
-  },
-  {
-    key: "guild",
-    title: "Guild Pro",
-    line: "A report in Discord after every big fight. Attendance over 90 days.",
-    points: ["ZvZ report with MVP and regear", "Up to 5 guilds per server", "30 and 90 day attendance"],
-    where: "Guild",
-    hue: "248, 113, 113"
-  },
-  {
-    key: "craft",
-    title: "Live prices",
-    line: "All four calculators and the Blackmarket Flipper on live prices, each price marked live or daily.",
-    points: ["Crafting, BM Crafter, Refining and Food & Potion", "Blackmarket Flipper: the deals as they stand now", "Live, or live filled with daily"],
-    where: "Calculators, Blackmarket Flipper",
-    hue: "255, 214, 130"
-  },
-  {
-    key: "city",
+    slug: "city-crafter",
     title: "City Crafter",
     line: "Buy, craft and sell in one city. No transport, nothing to lose on the road.",
-    points: ["Every craft in every city, T4 to T8, .0 to .4", "Materials from the cheapest city, journals filled in", "Profit a day from what the city really sells"],
-    where: "City Crafter",
-    hue: "120, 200, 255"
+    points: ["Every craft in every city, T4 to T8, .0 to .4", "Materials from the cheapest city, journals filled in", "Profit a day from what the city really sells"]
   },
   {
-    key: "focus",
+    slug: "focus-planner",
     title: "Focus Planner",
     line: "Type your focus, get the day's plan: what to craft, where and how often.",
-    points: ["Every craft ranked by silver per focus point", "Your specs from the Crafting Calculator, synced", "Never more than the city sells a day"],
-    where: "Focus Planner",
-    hue: "224, 178, 82"
+    points: ["Every craft ranked by silver per focus point", "Your specs from the Crafting Calculator, synced", "Never more than the city sells a day"]
   }
 ];
 
-/** Each feature's picture and clip of the real tool, recorded by scripts/e2e/record-premium-demos.mjs. */
-const media = (key: string) => ({ picture: `/picture/premium/${key}.webp`, clip: `/video/premium/${key}.mp4`, poster: `/video/premium/${key}.webp` });
-
-type Shown = { feature: Feature; kind: "picture" | "clip" };
-
 /** What stays free, said once more next to the price. */
-const FREE: string[] = ["Blackmarket Flipper", "Price Checker", "All calculators", "Loot Split", "Gold Tracker", "Guild tools"];
-
-/** The tape: example deals as the live market finds them. */
-const TAPE: Array<[string, string, string]> = [
-  ["Grandmaster's Bow", "Martlock → Black Market", "+68.900"],
-  ["Adept's Plate Helmet", "Thetford → Caerleon", "+14.200"],
-  ["Expert's Fire Staff", "Lymhurst → Black Market", "+24.700"],
-  ["Master's Cowl", "Bridgewatch → Fort Sterling", "+9.800"],
-  ["Elder's Bloodletter", "Fort Sterling → Black Market", "+312.000"],
-  ["Adept's Bag", "Lymhurst → Thetford", "+3.100"],
-  ["Expert's Mercenary Jacket", "Brecilien → Black Market", "+41.500"],
-  ["Master's Hunter Hood", "Caerleon → Martlock", "+12.700"]
-];
-
-/** What the spotlight reveals: a field of market numbers. Fixed, so it is the same on every visit. */
-const FIELD = Array.from({ length: 160 }, (_, i) => {
-  const n = ((i * 7919) % 9973) * 37 + 1200;
-  const up = (i * 31) % 3 !== 0;
-  return `${up ? "▲" : "▼"} ${n.toLocaleString("de-DE")}`;
-});
+const FREE: [string, string][] = [["Blackmarket Flipper", "/dashboard"], ["Blackmarket Crafter", "/bm-crafter"], ["All calculators", "/crafting-calculator"], ["Price Checker", "/prices"], ["Gold Tracker", "/gold-tracker"], ["Loot Split", "/loot-split"], ["Guild tools", "/guild"]];
 
 const welcomeBack = () => new URLSearchParams(window.location.search).get("premium") === "welcome";
-const calm = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** The spotlight and the magnetic button follow the pointer (CSS variables, no re-render). */
-function usePointerLight(hero: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = hero.current;
-    if (!el || calm() || !window.matchMedia("(pointer: fine)").matches) return;
-    let frame = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty("--x", `${e.clientX - r.left}px`);
-        el.style.setProperty("--y", `${e.clientY - r.top}px`);
-        el.classList.add("is-pointing");
-        const cta = el.querySelector<HTMLElement>(".ob-magnet");
-        if (cta) {
-          const c = cta.getBoundingClientRect();
-          const dx = e.clientX - (c.left + c.width / 2);
-          const dy = e.clientY - (c.top + c.height / 2);
-          const near = Math.hypot(dx, dy) < 160;
-          cta.style.setProperty("--mx", `${near ? dx * 0.25 : 0}px`);
-          cta.style.setProperty("--my", `${near ? dy * 0.35 : 0}px`);
-        }
-      });
-    };
-    el.addEventListener("pointermove", move);
-    return () => {
-      cancelAnimationFrame(frame);
-      el.removeEventListener("pointermove", move);
-    };
-  }, [hero]);
-}
-
-/** The showcase chapter in the middle of the screen (desktop: the stage shows its picture). */
-function useActiveChapter(on: boolean): number {
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    if (!on || !("IntersectionObserver" in window)) return;
-    const chapters = [...document.querySelectorAll<HTMLElement>(".ob-chapter")];
-    // a thin band across the middle of the screen: the chapter crossing it is the one being read
-    const watch = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(chapters.indexOf(e.target as HTMLElement));
-      },
-      { rootMargin: "-48% 0px -48% 0px" }
-    );
-    chapters.forEach((c) => watch.observe(c));
-    return () => watch.disconnect();
-  }, [on]);
-  return active;
-}
-
-/** Adds "is-in" to [data-reveal] blocks as they scroll into view (once). */
-function useReveal() {
-  useEffect(() => {
-    const blocks = document.querySelectorAll<HTMLElement>(".ob [data-reveal]");
-    if (!("IntersectionObserver" in window) || calm()) {
-      blocks.forEach((b) => b.classList.add("is-in"));
-      return;
-    }
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          e.target.classList.add("is-in");
-          seen.unobserve(e.target);
-        }
-      },
-      { rootMargin: "0px 0px -10% 0px" }
-    );
-    blocks.forEach((b) => seen.observe(b));
-    return () => seen.disconnect();
-  }, []);
-}
 
 export function PremiumPage() {
   const visible = premiumVisible();
   const { state, busy, error, go, reload } = usePremium(visible);
   const welcome = useRef(welcomeBack()).current;
   const tries = useRef(0);
-  const hero = useRef<HTMLElement | null>(null);
   const [region, setRegion] = useRegion();
   const { meta, layers } = useToolAccount("/premium", null, region, setRegion);
 
@@ -198,22 +63,6 @@ export function PremiumPage() {
     canonical: "https://blackmarketreader.com/premium",
     noindex: !PREMIUM_OPEN
   });
-
-  useEffect(() => {
-    document.body.classList.add("premium-page-body");
-    document.body.classList.remove("landing-body", "dashboard-body", "bm-crafter", "panel-open", "crafting-calculator-body");
-    return () => {
-      document.body.classList.remove("premium-page-body");
-    };
-  }, []);
-
-  // the stage beside the chapters needs the width; narrower screens show each picture in its chapter
-  const wide = useMediaQuery("(min-width: 961px)");
-  const active = useActiveChapter(wide);
-  const [shown, setShown] = useState<Shown | null>(null);
-
-  useReveal();
-  usePointerLight(hero);
 
   // back from Stripe: the webhook can land a few seconds after the player, so ask again for a while
   const waiting = welcome && typeof state === "object" && state !== null && !state.premium && tries.current < 8;
@@ -231,225 +80,107 @@ export function PremiumPage() {
   const hasPremium = typeof state === "object" && state !== null && state.premium;
 
   return (
-    <div className="ob">
-      <header className="ob-bar">
-        <MobileNavBurger accent="#e0b252" />
-        <a className="ob-brand" href="/">
-          <img src="/apple-touch-icon.png" alt="" width={28} height={28} />
-          Blackmarket Reader
-        </a>
-        {meta}
-      </header>
+    <div className="site pm">
+      <SiteBar right={meta} />
 
-      {/* 1. the spotlight */}
-      <section className="ob-hero" ref={hero} aria-labelledby="ob-title">
-        <div className="ob-field" aria-hidden="true">
-          {FIELD.map((n, i) => (
-            <span key={i} className={n.startsWith("▲") ? "is-up" : "is-down"}>
-              {n}
-            </span>
-          ))}
+      <section className="pm-hero">
+        <div>
+          <h1>Premium</h1>
+          <p className="pm-lead">{hasPremium ? "Welcome back. Everything below is yours." : "See the market before everyone else."}</p>
+          <Day />
         </div>
-        <div className="ob-light" aria-hidden="true" />
-        <div className="ob-hero-in">
-          <p className="ob-kicker">
-            <i />
-            {hasPremium ? "Welcome back" : "Blackmarket Reader"}
-            <i />
+        <div className="pm-price" id="price">
+          {hasPremium ? null : <b className="pm-trial">First 3 days free</b>}
+          <p className="pm-amount"><strong>€4.99</strong> a month</p>
+          <PlanAction state={state} busy={busy} waiting={waiting} onBuy={() => void go(checkoutUrl)} onManage={() => void go(portalUrl)} onRetry={reload} />
+          {error ? <p className="pm-error" role="alert">{error}</p> : null}
+          <p className="pm-fine">
+            {hasPremium ? null : "3 days free for new accounts. "}Cancel any time. Paid through Stripe. <Link to="/legal#premium">Premium terms</Link>
           </p>
-          <h1 id="ob-title" className="ob-foil">
-            Premium
-          </h1>
-          <p className="ob-sub">See the market before everyone else.</p>
-          <a className="ob-cta ob-magnet" href="#price">
-            <span>{hasPremium ? "Your Premium" : "Try 3 days free"}</span>
-            <b>{hasPremium ? "€4.99 / month" : "then €4.99 / month"}</b>
-          </a>
         </div>
-        <span className="ob-scroll" aria-hidden="true" />
       </section>
 
-      {/* 2. the tape */}
-      <div className="ob-tape" aria-hidden="true">
-        {[0, 1].map((row) => (
-          <div key={row} className={`ob-tape-row${row ? " is-back" : ""}`}>
-            {[...TAPE, ...TAPE].map(([item, route, profit], i) => (
-              <span key={i}>
-                <b>{item}</b> {route} <em>{profit}</em>
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-
-      {/* 3. the showcase */}
-      <section className="ob-show" aria-labelledby="ob-show-title">
-        <header className="ob-show-head" data-reveal>
-          <p className="ob-kicker">
-            <i />
-            Seven tools · one plan
-            <i />
-          </p>
-          <h2 id="ob-show-title">
-            What Premium <span className="ob-foil">unlocks</span>
-          </h2>
-        </header>
-        <div className={`ob-show-grid${wide ? " is-wide" : ""}`}>
-          <ol className="ob-chapters">
-            {FEATURES.map((f, i) => (
-              <li key={f.key} className={`ob-chapter${!wide || i === active ? " is-on" : ""}`} style={{ "--hue": f.hue } as CSSProperties}>
-                <span className="ob-num">0{i + 1}</span>
-                <h3>{f.title}</h3>
-                <p>{f.line}</p>
-                <ul>
-                  {f.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-                <span className="ob-where">In: {f.where}</span>
-                <Shots feature={f} onOpen={(kind) => setShown({ feature: f, kind })} />
-              </li>
-            ))}
-          </ol>
-          {wide ? (
-            <div className="ob-stage">
-              <div className="ob-stage-frame" style={{ "--hue": FEATURES[active].hue } as CSSProperties}>
-                <div className="ob-stage-top">
-                  <span className="ob-stage-count">
-                    0{active + 1}
-                    <small> / 0{FEATURES.length}</small>
-                  </span>
-                  <b>{FEATURES[active].title}</b>
-                  <span className="ob-stage-ticks" aria-hidden="true">
-                    {FEATURES.map((f, i) => (
-                      <i key={f.key} className={i === active ? "is-on" : i < active ? "is-past" : ""} />
-                    ))}
-                  </span>
-                </div>
-                <StageClip feature={FEATURES[active]} onOpen={() => setShown({ feature: FEATURES[active], kind: "clip" })} />
-              </div>
+      <main>
+        <h2>Four tools you only get here</h2>
+        {TOOLS.map((tool) => (
+          <section key={tool.slug} className="pm-tool" aria-label={tool.title}>
+            <Clip slug={tool.slug} label={tool.title} />
+            <div>
+              <h3>{tool.title}</h3>
+              <p>{tool.line}</p>
+              <ul>{tool.points.map((point) => <li key={point}>{point}</li>)}</ul>
+              <Link to={`/${tool.slug}`}>Open the {tool.title} <i aria-hidden="true">&rarr;</i></Link>
             </div>
-          ) : null}
-        </div>
-      </section>
+          </section>
+        ))}
 
-      {/* 4. the price */}
-      <section className="ob-price" id="price" aria-labelledby="ob-price-title" data-reveal>
-        <div className="ob-ring" aria-hidden="true" />
-        <div className="ob-price-in">
-          <p className="ob-kicker">
-            <i />
-            One plan. Everything.
-            <i />
-          </p>
-          {hasPremium ? null : <p className="ob-trial">First 3 days free</p>}
-          <h2 id="ob-price-title" className="ob-amount">
-            <span className="ob-foil">€4.99</span>
-            <small>/ month</small>
-          </h2>
-          <div className="ob-action">
-            <PlanAction state={state} busy={busy} waiting={waiting} onBuy={() => void go(checkoutUrl)} onManage={() => void go(portalUrl)} onRetry={reload} />
-            {error ? <p className="ob-error">{error}</p> : null}
-          </div>
-          <p className="ob-fine">
-            3 days free for new accounts · Cancel any time · Paid through Stripe · <a href="/legal#premium">Premium terms</a>
-          </p>
-          <div className="ob-free">
-            <span>Always free</span>
-            {FREE.map((tool) => (
-              <i key={tool}>✓ {tool}</i>
-            ))}
-          </div>
+        <h2>And more in the tools you know</h2>
+        <div className="pm-extras">
+          <Extra title="Price alerts" text="Name your price. Discord pings you when the market hits it. Up to 25 items, any tier, enchantment and quality, straight to your own channel." to="/prices" link="Pick an item">
+            <div className="pm-ping">
+              <DiscordIcon />
+              <CutOut id="T4_BAG" />
+              <span><b>Adept&apos;s Bag</b>is now below your price in <CityMark city="Lymhurst" size={16} /> Lymhurst</span>
+            </div>
+          </Extra>
+          <Extra title="Guild Pro" text="A ZvZ report in your Discord after every big fight, with MVP and regear. Attendance over 30 and 90 days, up to 5 guilds per server." to="/guild" link="Open your guild">
+            <div className="pm-fight"><span>{FIGHT.map((on, i) => <i key={i} className={on ? "is-here" : ""} />)}</span></div>
+          </Extra>
+          <Extra title="Live prices everywhere" text="All four calculators and the Blackmarket Flipper on live prices. Every price is marked, live or daily." to="/dashboard" link="Open the Flipper">
+            <div className="pm-marks">
+              {["T5_METALBAR", "T5_LEATHER", "T5_PLANKS"].map((id, i) => <span key={id}><CutOut id={id} /><i className={i < 2 ? "is-live" : ""} />{i < 2 ? "live" : "daily"}</span>)}
+            </div>
+          </Extra>
         </div>
-      </section>
 
-      <footer className="ob-foot">
-        <a href="/">blackmarketreader.com</a>
-        <span>Data from the Albion Online Data Project and Albion's killboard.</span>
-      </footer>
-      {shown ? <Lightbox shown={shown} onPick={(kind) => setShown({ ...shown, kind })} onClose={() => setShown(null)} /> : null}
+        <section className="pm-free">
+          <h2>What is free stays free</h2>
+          <p>{FREE.map(([name, to]) => <Link key={to} to={to}>{name}</Link>)}</p>
+        </section>
+      </main>
+
+      <SiteFoot />
       {layers}
     </div>
   );
 }
 
-/* ---------- the real tool: picture and clip, larger on a click ---------- */
-
-/** Two cards laid over each other: the picture and the clip of the tool. */
-function Shots({ feature, onOpen }: { feature: Feature; onOpen: (kind: Shown["kind"]) => void }) {
-  const { picture, poster } = media(feature.key);
+/** One day of the market: free prices come once, live ones 48 times. */
+function Day() {
   return (
-    <div className="ob-shots">
-      <button type="button" className="ob-shot is-picture" onClick={() => onOpen("picture")} aria-label={`${feature.title}: see the screenshot larger`}>
-        <img src={picture} alt="" loading="lazy" decoding="async" />
-        <span className="ob-shot-tag">⤢ Screenshot</span>
-      </button>
-      <button type="button" className="ob-shot is-clip" onClick={() => onOpen("clip")} aria-label={`${feature.title}: play the clip`}>
-        <img src={poster} alt="" loading="lazy" decoding="async" />
-        <span className="ob-play" aria-hidden="true" />
-        <span className="ob-shot-tag">▶ Clip</span>
-      </button>
+    <div className="pm-day" role="img" aria-label="In one day: free prices come once, premium prices every 30 minutes, 48 times.">
+      <p><b>Free</b> once a day</p>
+      <div>{Array.from({ length: 48 }, (_, i) => <i key={i} className={i === 17 ? "is-on" : ""} />)}</div>
+      <p><b>Premium</b> every 30 minutes</p>
+      <div className="is-live">{Array.from({ length: 48 }, (_, i) => <i key={i} className="is-on" style={{ animationDelay: `${i * 22}ms` }} />)}</div>
+      <ol aria-hidden="true"><li>0:00</li><li>6:00</li><li>12:00</li><li>18:00</li><li>24:00</li></ol>
     </div>
   );
 }
 
-/** The stage: the lit chapter's clip of the real tool, playing (a still for reduced motion); a click shows it larger. */
-function StageClip({ feature, onOpen }: { feature: Feature; onOpen: () => void }) {
-  const { clip, poster } = media(feature.key);
-  const still = calm();
+const FIGHT = Array.from({ length: 70 }, (_, i) => (i * 37) % 10 > 2);
+
+function Extra({ title, text, to, link, children }: { title: string; text: string; to: string; link: string; children: ReactNode }) {
   return (
-    <button key={feature.key} type="button" className="ob-stage-clip" onClick={onOpen} aria-label={`${feature.title}: play the clip larger`}>
-      {still ? <img src={poster} alt="" /> : <video src={clip} poster={poster} autoPlay muted loop playsInline preload="metadata" />}
-      <span className="ob-shot-tag">⤢ Larger</span>
-    </button>
+    <section>
+      <div className="pm-face" aria-hidden="true">{children}</div>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <Link to={to}>{link} <i aria-hidden="true">&rarr;</i></Link>
+    </section>
   );
 }
 
-/** The picture or clip over the page (a modal dialog: Escape or a click beside it closes it). */
-function Lightbox({ shown, onPick, onClose }: { shown: Shown; onPick: (kind: Shown["kind"]) => void; onClose: () => void }) {
-  const box = useRef<HTMLDialogElement | null>(null);
-  const { picture, clip, poster } = media(shown.feature.key);
-
-  useEffect(() => {
-    const dialog = box.current;
-    if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
-    document.body.classList.add("ob-locked");
-    // no close() here: its "close" event would call onClose again (the dialog leaves with the page part)
-    return () => document.body.classList.remove("ob-locked");
-  }, []);
-
+/** The guide's clip of the tool. Nothing of it loads before a click. */
+function Clip({ slug, label }: { slug: string; label: string }) {
+  const [plays, setPlays] = useState(false);
+  const seconds = (clips as Record<string, { seconds: number }>)[slug]?.seconds ?? 0;
+  if (plays) return <video className="pm-clip" src={`${assetUrl(`video/${slug}-demo.mp4`)}?v=${seconds}`} poster={assetUrl(`video/${slug}-demo.webp`)} width={1280} height={720} controls autoPlay muted playsInline aria-label={label} />;
   return (
-    <dialog
-      ref={box}
-      className="ob-box"
-      aria-label={`${shown.feature.title}: ${shown.kind === "clip" ? "clip" : "screenshot"}`}
-      onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="ob-box-in">
-        <div className="ob-box-head">
-          <b>{shown.feature.title}</b>
-          <div className="ob-box-tabs" role="group" aria-label="Show">
-            <button type="button" className={shown.kind === "picture" ? "is-on" : ""} aria-pressed={shown.kind === "picture"} onClick={() => onPick("picture")}>
-              Screenshot
-            </button>
-            <button type="button" className={shown.kind === "clip" ? "is-on" : ""} aria-pressed={shown.kind === "clip"} onClick={() => onPick("clip")}>
-              Clip
-            </button>
-          </div>
-          <button type="button" className="ob-box-close" onClick={onClose} aria-label="Close">
-            ✕
-          </button>
-        </div>
-        {shown.kind === "clip" ? (
-          <video key={clip} className="ob-box-media" src={clip} poster={poster} controls autoPlay muted playsInline loop />
-        ) : (
-          <img className="ob-box-media" src={picture} alt={`${shown.feature.title} in the tool`} />
-        )}
-        <p className="ob-box-note">The real tool with live prices{shown.kind === "clip" ? " · pause and scrub with the controls" : ""}</p>
-      </div>
-    </dialog>
+    <button type="button" className="pm-clip" onClick={() => setPlays(true)}>
+      <img src={assetUrl(`video/${slug}-demo.webp`)} alt="" width={1280} height={720} loading="lazy" decoding="async" />
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>See it work<small>{Math.round(seconds)} seconds</small></span>
+    </button>
   );
 }
 
@@ -468,7 +199,7 @@ type PlanActionProps = {
 function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActionProps) {
   if (state === null) {
     return (
-      <button type="button" className="ob-cta" disabled>
+      <button type="button" className="pm-cta" disabled>
         <span>Loading…</span>
       </button>
     );
@@ -476,20 +207,20 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
   if (state === "failed") {
     return (
       <>
-        <button type="button" className="ob-cta is-quiet" onClick={onRetry}>
+        <button type="button" className="pm-cta is-quiet" onClick={onRetry}>
           <span>Try again</span>
         </button>
-        <p className="ob-note">Could not load your premium right now.</p>
+        <p className="pm-note">Could not load your premium right now.</p>
       </>
     );
   }
   if (state === "guest") {
     return (
       <>
-        <a className="ob-cta" href={`/login?next=${encodeURIComponent("/premium")}`}>
+        <a className="pm-cta" href={`/login?next=${encodeURIComponent("/premium")}`}>
           <span>Sign in · 3 days free</span>
         </a>
-        <p className="ob-note">Premium belongs to your account. The free trial is for new accounts.</p>
+        <p className="pm-note">Premium belongs to your account. The free trial is for new accounts.</p>
       </>
     );
   }
@@ -504,13 +235,13 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
             : "Active";
     return (
       <>
-        <p className="ob-active">
-          <span className="ob-badge">Premium</span>
+        <p className="pm-active">
+          <span className="pm-badge">Premium</span>
           {until}
         </p>
-        {state.status === "past_due" ? <p className="ob-note ob-warn">Your last payment did not go through: update your card to keep Premium.</p> : null}
+        {state.status === "past_due" ? <p className="pm-note pm-warn">Your last payment did not go through: update your card to keep Premium.</p> : null}
         {state.manage ? (
-          <button type="button" className="ob-cta is-quiet" onClick={onManage} disabled={busy}>
+          <button type="button" className="pm-cta is-quiet" onClick={onManage} disabled={busy}>
             <span>{busy ? "Opening…" : "Manage subscription"}</span>
           </button>
         ) : null}
@@ -520,16 +251,16 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
   if ((state.status === "unpaid" || state.status === "past_due") && state.manage) {
     return (
       <>
-        <button type="button" className="ob-cta is-quiet" onClick={onManage} disabled={busy}>
+        <button type="button" className="pm-cta is-quiet" onClick={onManage} disabled={busy}>
           <span>{busy ? "Opening…" : "Manage subscription"}</span>
         </button>
-        <p className="ob-note ob-warn">Your payment did not go through: update your card to get Premium.</p>
+        <p className="pm-note pm-warn">Your payment did not go through: update your card to get Premium.</p>
       </>
     );
   }
   if (waiting) {
     return (
-      <button type="button" className="ob-cta" disabled>
+      <button type="button" className="pm-cta" disabled>
         <span>Activating your Premium…</span>
       </button>
     );
@@ -537,19 +268,19 @@ function PlanAction({ state, busy, waiting, onBuy, onManage, onRetry }: PlanActi
   if (state.open) {
     return (
       <>
-        <button type="button" className="ob-cta" onClick={onBuy} disabled={busy}>
+        <button type="button" className="pm-cta" onClick={onBuy} disabled={busy}>
           <span>{busy ? "Opening checkout…" : state.trial ? "Start 3-day free trial" : "Get Premium"}</span>
         </button>
-        {state.trial ? <p className="ob-note">Card needed, one free trial per card. Free for 3 days, then €4.99 / month. Cancel before it ends and you pay nothing.</p> : null}
+        {state.trial ? <p className="pm-note">Card needed, one free trial per card. Free for 3 days, then €4.99 / month. Cancel before it ends and you pay nothing.</p> : null}
       </>
     );
   }
   return (
     <>
-      <button type="button" className="ob-cta" disabled>
+      <button type="button" className="pm-cta" disabled>
         <span>Coming soon</span>
       </button>
-      <p className="ob-note">Premium opens soon. Every tool stays free until then and after.</p>
+      <p className="pm-note">Premium opens soon. Every tool stays free until then and after.</p>
     </>
   );
 }

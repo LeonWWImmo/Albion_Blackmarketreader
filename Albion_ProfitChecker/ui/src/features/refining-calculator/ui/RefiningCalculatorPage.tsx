@@ -28,7 +28,6 @@ import { PremiumSection } from "@shared/premium/PremiumSection";
 import { premiumVisible } from "@shared/premium/premium";
 import { overlayLive, useLiveMode } from "@shared/live/liveData";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
-import { useRailCity } from "@shared/theme/useRailCity";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
 
@@ -324,7 +323,6 @@ export function RefiningCalculatorPage() {
   const [usageFeePer100, setUsageFeePer100] = useSessionState("rc:usageFeePer100", "400");
   const [selectedBuyCity, setSelectedBuyCity] = useSessionState<SelectedCity>("rc:selectedBuyCity", getCurrentCity());
   const [selectedRefineCity, setSelectedRefineCity] = useSessionState<SelectedCity>("rc:selectedRefineCity", getCurrentCity());
-  useRailCity(selectedRefineCity);
   const [selectedSellCity, setSelectedSellCity] = useSessionState<SelectedCity>("rc:selectedSellCity", getCurrentCity());
   const [amount, setAmount] = useSessionState("rc:amount", "1");
   const [focusSpecs, setFocusSpecs] = useState<FocusSpecs>(() => readFocusSpecs());
@@ -1230,12 +1228,7 @@ export function RefiningCalculatorPage() {
       ) : null}
       {showStylePicker && !showRegionPicker ? (
         <StylePicker
-          onPick={(faction) => {
-            markFactionChosen();
-            setShowStylePicker(false);
-            void onAvatarChange(faction.crest);
-          }}
-          onSkip={() => {
+          onDone={() => {
             markFactionChosen();
             setShowStylePicker(false);
           }}

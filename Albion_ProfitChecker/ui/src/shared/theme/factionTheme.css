@@ -1,20 +1,10 @@
-/* The page's ground in every tool. In the city look it wears the city the tool has picked (body[data-city]), else the
-   account's crest: --rail-h / --rail-c from cityColors.css give the hue of --t-ground (paper.css). */
 :root {
   --fx-accent: var(--t-ink);
   --fx-accent2: var(--t-ink);
-  /* triples for the pages with a look of their own (Islands, landing) */
+  /* triples for the pages with a look of their own (Islands) */
   --fx-accent-rgb: 92, 240, 200;
   --fx-accent2-rgb: 125, 211, 255;
-  --fx-backdrop: linear-gradient(var(--t-ground) 0 0);
-}
-/* a custom property is worked out where it is set: the picked city sits on <body> */
-:root[data-theme="city"] body[data-city] {
-  --t-ground: oklch(0.27 calc(0.062 * var(--rail-c)) var(--rail-h));
-  --t-panel: oklch(0.31 calc(0.066 * var(--rail-c)) var(--rail-h));
-  --t-pop: oklch(0.355 calc(0.066 * var(--rail-c)) var(--rail-h));
-  --t-on: oklch(0.27 calc(0.062 * var(--rail-c)) var(--rail-h));
-  --t-soft: color-mix(in srgb, var(--t-ink) 72%, var(--t-ground));
+  --fx-backdrop: linear-gradient(transparent 0 0);
 }
 /* the wrappers' own grounds step aside */
 :root[data-theme] :is(.cc-page, .fp-page, .rc-page, .cc-root, .workbench-container, .matrix-side, .detail-side) {

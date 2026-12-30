@@ -1,0 +1,66 @@
+/* A number of wheels (RollNumber.tsx). */
+.gn {
+  display: block;
+  font-variant-numeric: normal;
+  line-height: 1;
+}
+.gn > .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.gn-row {
+  display: flex;
+}
+.gn i {
+  display: block;
+  height: 1em;
+  padding-right: 0.055em; /* room for what the tight spacing would cut off */
+  margin-right: -0.055em;
+  font-style: normal;
+}
+/* struck gold: light from above, a dark edge where the face turns, light again below it */
+.is-gold {
+  --gold: linear-gradient(180deg, #fff6d6 6%, #f7dc93 30%, #e2ae48 49%, #a86f1c 53%, #dba540 62%, #f6d684 82%, #b98128 100%);
+}
+:root[data-theme="light"] .is-gold {
+  --gold: linear-gradient(180deg, #d9a43a 6%, #c48a24 30%, #a86f14 49%, #6f4506 53%, #97630f 62%, #c18a26 82%, #7d4f08 100%);
+}
+.gn.is-gold i {
+  background: var(--gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gn-slot {
+  height: 1em;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 0;
+}
+/* every wheel is as wide as its widest digit: a 1 would stand alone */
+.gn-slot.is-one {
+  margin-right: -0.17em;
+}
+.gn-wheel {
+  display: block;
+  transform: translateY(calc(var(--d) * -1em));
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i) * 45ms);
+  animation: gn-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+@keyframes gn-in {
+  from {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gn-wheel {
+    animation: none;
+    transition: none;
+  }
+}

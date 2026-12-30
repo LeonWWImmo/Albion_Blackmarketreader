@@ -42,7 +42,7 @@ body.with-rail .bm-header {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--t-ground);
+  background: var(--t-back);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -247,7 +247,7 @@ body.with-rail .bm-header {
 }
 
 /* the picture of an account without one is black ink */
-:root:is([data-theme="dark"], [data-theme="city"]) .with-rail img[src$="/accountsymbol.png"] {
+:root:is([data-theme="dark"], [data-theme="city"]) :is(.with-rail, .sb) img[src$="/accountsymbol.png"] {
   filter: invert(1);
 }
 

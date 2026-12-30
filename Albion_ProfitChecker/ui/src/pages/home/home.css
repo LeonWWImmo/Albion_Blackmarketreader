@@ -1,0 +1,731 @@
+/* The homepage (LandingPage.tsx). The drawings of the tools are in faces.css. */
+.hm {
+  --side: clamp(16px, 3.4vw, 56px);
+  overflow-x: clip;
+  background: none;
+}
+body:has(> #root > .hm) {
+  background: var(--t-ground);
+}
+html:has(.hm) {
+  scroll-behavior: smooth;
+}
+.hm a {
+  color: inherit;
+  text-decoration: none;
+}
+.hm h2 {
+  font-size: clamp(30px, 3.9vw, 58px);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+/* ---------- the map ---------- */
+.hm-hero {
+  --map: min(100vw - 2 * var(--side), 1420px, (100svh - 84px) * 1.42);
+  position: relative;
+  min-height: calc(var(--map) * 0.72);
+  padding: 0 var(--side);
+}
+.hm-hero h1 {
+  position: relative;
+  z-index: 3;
+  width: fit-content;
+  padding-top: clamp(10px, 3.4svh, 44px);
+  font-size: clamp(44px, min(7.3vw, 12.4svh), 124px);
+  letter-spacing: -0.058em;
+  line-height: 0.92;
+  pointer-events: none;
+}
+.hm-gold {
+  display: block;
+  padding: 0 0.08em 0.12em 0;
+  background: linear-gradient(180deg, #fff6d6 8%, #f7dc93 32%, #e2ae48 52%, #a86f1c 56%, #dba540 66%, #f6d684 86%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="light"] .hm-gold {
+  background-image: linear-gradient(180deg, #d9a43a 8%, #c48a24 32%, #a86f14 52%, #6f4506 56%, #97630f 66%, #c18a26 86%);
+}
+.hm-map {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: calc(var(--side) * 0.2);
+  width: var(--map);
+  aspect-ratio: 1500 / 1080;
+}
+.hm-land,
+.hm-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hm-land {
+  background: url("/picture/home/albion-night.avif") 50% / 100% 100% no-repeat;
+}
+:root[data-theme="light"] .hm-land {
+  background-image: url("/picture/home/albion-day.avif");
+}
+.hm-map > svg {
+  overflow: visible;
+  pointer-events: none;
+}
+.hm-road,
+.hm-trail {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hm-road {
+  stroke: rgba(255, 246, 225, 0.32);
+  stroke-width: 9;
+}
+.hm-trail {
+  stroke: #ffd983;
+  stroke-width: 7;
+  stroke-dasharray: 1 1;
+}
+:root[data-theme="light"] .hm-road {
+  stroke: rgba(255, 255, 255, 0.6);
+}
+:root[data-theme="light"] .hm-trail {
+  stroke: #c98a12;
+}
+.hm-cargo circle {
+  fill: #fffaf0;
+  stroke: #15110f;
+  stroke-width: 4;
+}
+.hm-cargo {
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
+  transition: opacity 0.3s;
+}
+.is-there .hm-cargo {
+  opacity: 0;
+}
+.hm-city {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 3px 12px 3px 5px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(16, 13, 11, 0.82);
+  color: #fffaf0;
+  font: 600 15px/1 var(--t-font);
+  transform: translate(-50%, 34px);
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s;
+}
+.hm-city img {
+  width: 22px;
+  height: 26px;
+  object-fit: contain;
+}
+.hm-city:hover:not(:disabled) {
+  background: #15110f;
+}
+.hm-city.is-on {
+  background: #fffaf0;
+  color: #15110f;
+}
+.hm-city:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.hm-market {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  color: #fffaf0;
+  transform: translate(-50%, 30px);
+  pointer-events: none;
+}
+.hm-market b {
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: #7d1720;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+.hm-market strong {
+  position: absolute;
+  top: calc(100% + 46px);
+  padding: 9px 15px;
+  border-radius: 12px;
+  background: #0e5a36;
+  font-size: clamp(20px, 1.9vw, 30px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(-40px) scale(0.7);
+  white-space: nowrap;
+}
+.is-there .hm-market strong {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.2s, transform 0.5s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+/* ---------- beside the map: what it is, the deal on the road, the way in ---------- */
+.hm-side {
+  position: absolute;
+  z-index: 3;
+  bottom: 26px;
+  left: var(--side);
+  width: min(372px, 31vw);
+}
+.hm-lead {
+  max-width: 300px;
+  margin-bottom: 14px !important;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.hm .hm-ticket {
+  display: grid;
+  gap: 10px;
+  min-height: 232px;
+  padding: 14px 18px 14px;
+  border-radius: 14px;
+  background: var(--t-pop);
+  box-shadow: 0 16px 40px var(--t-shadow), 0 0 0 1px var(--t-line);
+  font-variant-numeric: tabular-nums;
+}
+.hm .hm-ticket.is-empty {
+  align-content: center;
+  color: var(--t-soft);
+}
+.hm-ticket-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hm-ticket-item .cut {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.35));
+  animation: hm-in 0.4s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes hm-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.86);
+  }
+}
+.hm-ticket-item b {
+  display: block;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.hm-ticket small {
+  color: var(--t-soft);
+  font-size: 15px;
+}
+.hm-ticket dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.hm-ticket dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hm-ticket dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hm-ticket dd {
+  margin: 0;
+  font-weight: 650;
+}
+.hm-ticket-gain {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--t-edge);
+  color: var(--t-good);
+}
+.hm-ticket-gain .gn {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.hm-go {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.hm .hm-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f5d98f, #d9a844);
+  color: #1d1303;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.hm-main i {
+  font-style: normal;
+  transition: transform 0.2s;
+}
+.hm-main:hover i {
+  transform: translateX(5px);
+}
+.hm-server {
+  display: flex;
+  gap: 2px;
+}
+.hm-server button {
+  flex: 1;
+  height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--t-soft);
+  font: 600 15.5px/1 var(--t-font);
+  cursor: pointer;
+}
+.hm-server button:hover {
+  color: var(--t-ink);
+}
+.hm-server button.is-on {
+  background: var(--t-field);
+  color: var(--t-ink);
+}
+
+/* ---------- the tools ---------- */
+.hm-tools,
+.hm-how,
+.hm-more,
+.hm-faq {
+  width: min(1480px, 100%);
+  margin-inline: auto;
+  padding-inline: var(--side);
+}
+.hm-tools {
+  padding-top: clamp(70px, 9vw, 130px);
+}
+.hm-tools > h2 {
+  margin-bottom: 26px;
+}
+.hm-group {
+  padding: 30px 0 34px;
+}
+.hm-group > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+.hm-group > header b {
+  font-size: 25px;
+  letter-spacing: -0.03em;
+}
+.hm-group > header p {
+  color: var(--t-soft);
+  font-size: 17px;
+}
+.hm-group > ul {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-tool {
+  position: relative;
+  display: flex;
+  grid-column: span 4;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 20px 18px;
+  border-radius: 16px;
+  background: var(--t-panel);
+}
+.hm-tool.is-wide {
+  grid-column: span 6;
+}
+.hm-tool.is-5 {
+  grid-column: span 5;
+}
+.hm-tool.is-3 {
+  grid-column: span 3;
+}
+/* a group without its third tool (Islands is hidden until its launch) */
+.hm-tool.is-5:first-child:nth-last-child(2) {
+  grid-column: span 7;
+}
+.hm-tool.is-5 + .is-4:last-child {
+  grid-column: span 5;
+}
+.hm-tool.is-tall {
+  grid-row: span 2;
+}
+.hm-face {
+  position: relative;
+  flex: 1 1 190px;
+  min-height: 190px;
+  margin: 0 -20px 16px;
+}
+.hm-face:has(.fc-deals) {
+  flex: 1 0 auto;
+}
+.hm-tool h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.hm-tool h3 a::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 16px;
+}
+.hm-tool h3 a:focus-visible {
+  outline: 0;
+}
+.hm-tool h3 a:focus-visible::after {
+  outline: 2.5px solid var(--t-ink);
+  outline-offset: -3px;
+}
+.hm-tool:hover h3 a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.hm-tool h3 em {
+  color: var(--t-gold);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.hm-tool p {
+  margin-top: 4px;
+  color: var(--t-soft);
+  font-size: 16.5px;
+  line-height: 1.4;
+}
+.hm-tool .tool-search {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: auto;
+  max-width: none;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: var(--t-field);
+}
+
+.hm-tool .tool-search kbd {
+  display: none;
+}
+
+/* ---------- premium ---------- */
+.hm-premium {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  width: min(1480px, 100% - 2 * var(--side));
+  box-sizing: border-box;
+  margin: 50px auto 0;
+  padding: clamp(28px, 4.4vw, 66px);
+  border-radius: 22px;
+  background: linear-gradient(100deg, #f7dfa0, #dcae52 62%, #b98330);
+  color: #1d1303;
+}
+.hm-premium h2 {
+  color: inherit;
+  font-size: clamp(28px, 3.5vw, 50px);
+}
+.hm-premium p {
+  max-width: 58ch;
+  margin-top: 14px;
+  font-size: 18px;
+}
+.hm .hm-premium a {
+  flex: none;
+  padding: 17px 26px;
+  border-radius: 13px;
+  background: #1d1303;
+  color: #fbe6b2;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+.hm-premium small {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ---------- where the numbers come from, guides, Discord ---------- */
+.hm-how {
+  padding-top: clamp(70px, 8vw, 120px);
+}
+.hm-how ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-how li {
+  padding-top: 16px;
+  border-top: 3px solid var(--t-ink);
+}
+.hm-how b {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.hm-how p {
+  margin-top: 6px;
+  color: var(--t-soft);
+  font-size: 17px;
+}
+.hm-more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 60px;
+}
+.hm-more > a {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 150px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--t-panel);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.hm-more b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.hm-guide img {
+  align-self: stretch;
+  width: 44%;
+  height: auto;
+  object-fit: cover;
+  object-position: 0 0;
+}
+.hm-guide span {
+  padding: 16px 20px 16px 0;
+}
+.hm-more .hm-discord {
+  padding: 16px 28px;
+  background: #4d59dc;
+  color: #fff;
+}
+.hm-discord svg {
+  flex: none;
+  width: 74px;
+  fill: currentColor;
+}
+.hm-more > a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.hm-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px 60px;
+  padding-top: clamp(70px, 8vw, 120px);
+}
+.hm-faq p {
+  max-width: 70ch;
+}
+.hm-faq p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* ---------- small windows and phones ---------- */
+@media (min-width: 1101px) and (max-height: 790px) {
+  .hm-lead {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .hm-tool,
+  .hm-tool:is(.is-wide, .is-5, .is-4, .is-3) {
+    grid-column: span 6;
+  }
+  .hm-tool.is-tall {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .hm-hero {
+    --map: min(100vw + 40px, 940px);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .hm-map {
+    position: relative;
+    right: auto;
+    align-self: center;
+    flex: none;
+    margin-top: clamp(-90px, -9vw, -20px);
+  }
+  .hm-side {
+    position: relative;
+    left: 0;
+    width: min(620px, 100%);
+    margin: 0 auto;
+  }
+  .hm-lead {
+    max-width: none;
+  }
+}
+@media (max-width: 768px) {
+  .hm .hm-ticket {
+    gap: 8px;
+    min-height: 0;
+    padding-block: 10px 12px;
+  }
+  .hm-land {
+    background-image: url("/picture/home/albion-night-s.avif");
+  }
+  :root[data-theme="light"] .hm-land {
+    background-image: url("/picture/home/albion-day-s.avif");
+  }
+  .hm-hero h1 {
+    padding-top: 6px;
+    font-size: min(15.6vw, 84px);
+  }
+  .hm-map {
+    margin-top: -8px;
+  }
+  .hm-city {
+    min-height: 40px;
+    padding: 0;
+    background: none;
+    transform: translate(-50%, 2px);
+  }
+  .hm-city img {
+    width: 26px;
+    height: 30px;
+    padding: 5px 7px;
+    box-sizing: content-box;
+    border-radius: 99px;
+    background: rgba(16, 13, 11, 0.82);
+  }
+  .hm-city.is-on {
+    background: none;
+  }
+  .hm-city.is-on img {
+    background: #fffaf0;
+  }
+  .hm-city span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hm-market {
+    transform: translate(-50%, 14px);
+  }
+  .hm-market b {
+    padding: 6px 10px;
+    font-size: 13.5px;
+  }
+  .hm-market strong {
+    top: calc(100% + 16px);
+    padding: 7px 11px;
+  }
+  .hm-lead {
+    max-width: 270px;
+    margin-bottom: 10px !important;
+    font-size: 17px;
+  }
+  .hm-group > ul {
+    gap: 10px;
+  }
+  .hm-tool {
+    padding: 0 14px 15px;
+    border-radius: 14px;
+  }
+  .hm-face {
+    flex-basis: 128px;
+    min-height: 128px;
+    margin: 0 -14px 12px;
+  }
+  .hm-face:has(.fc-tags) {
+    flex-basis: 176px;
+  }
+  .hm-face:has(.fc-gold) {
+    flex-basis: 158px;
+  }
+  .hm-tool h3 {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    font-size: 18.5px;
+  }
+  .hm-tool p {
+    font-size: 15px;
+  }
+  .hm-tool:is(.is-tall, .has-search, .is-full),
+  .hm-tool.is-5:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+  .hm-premium {
+    display: grid;
+    gap: 22px;
+  }
+  .hm-premium br {
+    display: none;
+  }
+  .hm-how ol,
+  .hm-more,
+  .hm-faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-how ol {
+    gap: 26px;
+  }
+  .hm-more .hm-discord {
+    padding: 20px;
+  }
+  .hm-discord svg {
+    width: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.hm) {
+    scroll-behavior: auto;
+  }
+  .hm-ticket-item .cut {
+    animation: none;
+  }
+}

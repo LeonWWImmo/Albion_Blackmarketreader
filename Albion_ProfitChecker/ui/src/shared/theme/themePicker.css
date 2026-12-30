@@ -51,4 +51,45 @@
 }
 .tp [data-look="light"] { --p: #f3efe6; --w: #15110f; }
 .tp [data-look="dark"] { --p: #151311; --w: #f2ebde; }
-.tp [data-look="city"] { --p: oklch(0.36 0.075 var(--rail-h, 250)); --w: #fff; }
+.tp [data-look="city"] {
+  --p: radial-gradient(ellipse 90% 90% at 10% 0%, oklch(0.55 calc(0.11 * var(--city-c)) var(--city-h) / 0.62), transparent 75%), #14130f;
+  --w: #f4f1ea;
+}
+/* the city look's city */
+.tp-cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.tp-cities button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--t-field);
+  color: var(--t-ink);
+  font: 600 14px var(--t-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tp-cities button:hover {
+  background: color-mix(in srgb, var(--city-card) 20%, transparent);
+}
+.tp-cities .is-on {
+  background: color-mix(in srgb, var(--city-card) 26%, transparent);
+  box-shadow: inset 0 0 0 2px var(--city-card);
+}
+.tp-cities button:focus-visible {
+  outline: 2px solid var(--t-ink);
+  outline-offset: 2px;
+}
+.tp-cities img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}

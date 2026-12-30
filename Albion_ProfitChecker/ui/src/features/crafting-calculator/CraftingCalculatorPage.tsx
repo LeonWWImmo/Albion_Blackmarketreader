@@ -15,7 +15,6 @@ import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { premiumVisible } from "@shared/premium/premium";
 import { BLACK_MARKET, mergeBuyMap, mergeCities, mergeCityMap, sourceOf, useLiveMode, type LiveMode, type LiveSnapshot, type PriceSource } from "@shared/live/liveData";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
-import { useRailCity } from "@shared/theme/useRailCity";
 import { useSeo } from "../../shared/seo/useSeo";
 import { SeoHeading } from "../../shared/seo/SeoHeading";
 import { JournalControls, MobileNavBurger, RegionButton, ToolSearch, ToolTitle, NumberStepper, professionForItem, resolveJournalProfit, useJournals, useSessionState, GuestSignInLink, exitGuestToLogin, useFactionTheme, hasChosenFaction, markFactionChosen, StylePicker, ThemePicker, RegionPicker, needsRegionChoice, ResponsiveFilters, BottomSheet, useMediaQuery, PHONE_QUERY, useFestivities, DailyBonusInfo, craftBonusPercentFor, craftCategoryOf, craftCategoryLabel, nextDailyReset } from "../../shared";
@@ -514,7 +513,6 @@ export function CraftingCalculatorPage() {
   // the bonus follows today's reported Daily Production Bonuses (see dailyBonusPercent below).
   const [dailyBonusOverride, setDailyBonusOverride] = useSessionState<{ itemId: string | null; percent: number; reset?: number } | null>("cc:dailyBonusOverride", null);
   const [stationKind, setStationKind] = useSessionState<StationKind>("cc:stationKind", "city");
-  useRailCity(stationKind === "city" ? craftCity : null);
   const [hideoutPower, setHideoutPower] = useSessionState("cc:hideoutPower", DEFAULT_HIDEOUT_POWER);
   const [zoneQuality, setZoneQuality] = useSessionState("cc:zoneQuality", DEFAULT_ZONE_QUALITY);
   const [sellCity, setSellCity] = useState<string>(() => {
@@ -2069,12 +2067,7 @@ export function CraftingCalculatorPage() {
       ) : null}
       {showStylePicker && !showRegionPicker ? (
         <StylePicker
-          onPick={(faction) => {
-            markFactionChosen();
-            setShowStylePicker(false);
-            void onAvatarChange(faction.crest);
-          }}
-          onSkip={() => {
+          onDone={() => {
             markFactionChosen();
             setShowStylePicker(false);
           }}

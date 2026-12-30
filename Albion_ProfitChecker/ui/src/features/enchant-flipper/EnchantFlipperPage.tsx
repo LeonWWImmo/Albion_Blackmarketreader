@@ -10,7 +10,6 @@ import { loadLive, refreshDue, type LiveSnapshot, type LiveStatus } from "@share
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
-import { useRailCity } from "@shared/theme/useRailCity";
 import { useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { CityMark, toDetails } from "@shared/paper/kit";
 import { CityPick } from "@shared/paper/CityPick";
@@ -207,7 +206,6 @@ export function EnchantFlipperPage() {
 
   const [picks, setOpts] = useSessionState<Settings>("ef-settings-3", DEFAULTS);
   const [dataMode, setDataMode] = useSessionState<DataMode>("ef-data", "fill");
-  useRailCity(picks.buyCity);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);

@@ -1,22 +1,36 @@
-/* The Blackmarket Crafter's details as a blueprint (CrafterInsight.tsx): white lines on blue paper, in every look. */
+/* The Blackmarket Crafter's details as a blueprint (CrafterInsight.tsx): its blue and its squares fall in from the window's
+   edge and run out into the page. */
 .bp {
-  --bp-line: rgba(224, 236, 255, 0.5);
-  --bp-soft: #b9cbe8;
+  --bp-ink: oklch(0.93 0.03 255);
+  --bp-blue: oklch(0.56 0.13 258);
+  --bp-line: color-mix(in srgb, var(--bp-ink) 42%, transparent);
+  --bp-soft: color-mix(in srgb, var(--bp-ink) 74%, transparent);
+  position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   min-height: 100%;
   padding: 18px 24px 24px;
-  background-color: #1f3a63;
-  background-image:
-    linear-gradient(rgba(214, 230, 255, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(214, 230, 255, 0.075) 1px, transparent 1px);
-  background-size: 22px 22px;
-  color: #fff;
+  background: radial-gradient(122% 50% at 100% 39%, color-mix(in oklab, var(--bp-blue) 44%, transparent), color-mix(in oklab, var(--bp-blue) 21%, transparent) 40%, transparent 78%);
+  color: var(--bp-ink);
   font-family: var(--t-font);
   font-variant-numeric: tabular-nums;
-  --t-ink: #fff;
-  --t-edge: rgba(224, 236, 255, 0.6);
-  --t-gold: #ffd98c;
-  --t-good: #97efb9;
+}
+:root[data-theme="light"] .bp {
+  --bp-ink: oklch(0.29 0.09 260);
+  --bp-blue: oklch(0.72 0.11 255);
+}
+.bp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--bp-ink) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--bp-ink) 9%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(120% 52% at 100% 40%, #000 24%, transparent 76%);
+  mask-image: radial-gradient(120% 52% at 100% 40%, #000 24%, transparent 76%);
+  pointer-events: none;
 }
 .bp :is(p, h2, ul, dl, dd) {
   margin: 0;
@@ -33,7 +47,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--bp-ink);
   font-size: 28px;
   font-weight: 700;
   line-height: 1;
@@ -99,33 +113,33 @@
   height: 150px;
   margin: 0 auto 16px;
   background:
-    linear-gradient(#fff, #fff) 0 0 / 18px 2px, linear-gradient(#fff, #fff) 0 0 / 2px 18px,
-    linear-gradient(#fff, #fff) 100% 0 / 18px 2px, linear-gradient(#fff, #fff) 100% 0 / 2px 18px,
-    linear-gradient(#fff, #fff) 0 100% / 18px 2px, linear-gradient(#fff, #fff) 0 100% / 2px 18px,
-    linear-gradient(#fff, #fff) 100% 100% / 18px 2px, linear-gradient(#fff, #fff) 100% 100% / 2px 18px;
+    linear-gradient(var(--bp-ink), var(--bp-ink)) 0 0 / 18px 2px, linear-gradient(var(--bp-ink), var(--bp-ink)) 0 0 / 2px 18px,
+    linear-gradient(var(--bp-ink), var(--bp-ink)) 100% 0 / 18px 2px, linear-gradient(var(--bp-ink), var(--bp-ink)) 100% 0 / 2px 18px,
+    linear-gradient(var(--bp-ink), var(--bp-ink)) 0 100% / 18px 2px, linear-gradient(var(--bp-ink), var(--bp-ink)) 0 100% / 2px 18px,
+    linear-gradient(var(--bp-ink), var(--bp-ink)) 100% 100% / 18px 2px, linear-gradient(var(--bp-ink), var(--bp-ink)) 100% 100% / 2px 18px;
   background-repeat: no-repeat;
 }
 .bp-item .cut {
   width: 134px;
   height: 126px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 10px rgba(5, 15, 35, 0.45));
+  filter: drop-shadow(0 8px 10px var(--t-shadow));
 }
 /* what the price is made of, to scale */
 .bp-scale {
   display: flex;
   height: 16px;
-  border-inline: 2px solid #fff;
+  border-inline: 2px solid var(--bp-ink);
 }
 .bp-scale i {
   flex: none;
   height: 100%;
 }
 .bp-scale .is-craft {
-  background: #fff;
+  background: var(--bp-ink);
 }
 .bp-scale .is-fee {
-  background: repeating-linear-gradient(135deg, #fff 0 1.5px, transparent 1.5px 5px);
+  background: repeating-linear-gradient(135deg, var(--bp-ink) 0 1.5px, transparent 1.5px 5px);
 }
 .bp-scale .is-left {
   flex: 1;
@@ -144,7 +158,7 @@
 }
 .bp-ends b {
   display: block;
-  color: #fff;
+  color: var(--bp-ink);
   font-size: 21px;
   font-weight: 700;
 }
@@ -166,7 +180,7 @@
   font-weight: 650;
 }
 .bp .is-loss {
-  color: #ffb3a6;
+  color: var(--t-bad);
 }
 .bp-facts {
   display: grid;
@@ -189,7 +203,7 @@
   color: var(--t-good);
 }
 /* small laptops: the plan fits above the button */
-@media (max-height: 860px) {
+@media (max-height: 930px) {
   .bp-plan {
     margin-top: 12px;
   }
@@ -224,24 +238,24 @@
   position: sticky;
   bottom: 0;
   margin: 16px -24px 0;
-  padding: 8px 24px 22px;
-  background: #1f3a63;
+  padding: 12px 24px 18px;
+  background: linear-gradient(transparent, var(--t-ground) 12px);
 }
 .bp-more button {
   width: 100%;
   height: 46px;
   border: 0;
   border-radius: 8px;
-  background: #fff;
-  color: #14305f;
+  background: var(--t-ink);
+  color: var(--t-on);
   font: 650 15.5px/1 var(--t-font);
   cursor: pointer;
 }
 .bp-more button:hover {
-  background: #e6eefc;
+  background: color-mix(in srgb, var(--t-ink) 86%, transparent);
 }
 .bp-more button:focus-visible {
-  outline: 2.5px solid #fff;
+  outline: 2.5px solid var(--bp-ink);
   outline-offset: 3px;
 }
 .bp-more p {
@@ -264,9 +278,8 @@ body.bm-crafter .bm-side {
   height: calc(100svh - 168px);
   margin-right: -24px;
   overflow: hidden auto;
-  background: #1f3a63;
   scrollbar-width: thin;
-  scrollbar-color: rgba(224, 236, 255, 0.4) transparent;
+  scrollbar-color: var(--t-edge) transparent;
 }
 .bm-sheet .bp {
   margin: 0 -16px -16px;

@@ -1,8 +1,12 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { useSeo } from "../shared/seo/useSeo";
 import { premiumVisible } from "../shared/premium/premium";
+import { SiteBar, SiteFoot } from "@shared/ui/SiteBar";
+import "@shared/ui/siteShell.css";
 import "./legal.css";
+
+/** in the order of the page */
+const SECTIONS = [["impressum", "Impressum"], ["privacy", "Privacy Policy"], ["reader", "The Windows program"], ["guild", "Guild Tools"], ["premium", "Premium"], ["terms", "Terms of Service"], ["cookies", "Cookies & Tracking"]] as const;
 
 export function LegalPage() {
   // the premium terms are shown once premium is (hidden until the launch)
@@ -13,29 +17,22 @@ export function LegalPage() {
     canonical: "https://blackmarketreader.com/legal"
   });
 
-  useEffect(() => {
-    document.body.classList.add("legal-body");
-    document.body.classList.remove("landing-body", "dashboard-body", "bm-crafter", "panel-open", "crafting-calculator-body");
-    return () => {
-      document.body.classList.remove("legal-body");
-    };
-  }, []);
-
   // "/legal#reader": the browser looked for the section before the page was drawn
   useEffect(() => {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
 
   return (
-    <div className="legal-page">
+    <div className="site legal">
+      <SiteBar />
       <div className="legal-shell">
-        <header className="legal-header">
-          <Link className="legal-back" to="/" aria-label="Back to Landing">
-            Back to Landing
-          </Link>
-          <h1>Legal & Compliance</h1>
-          
+        <header>
+          <h1>Legal &amp; Compliance</h1>
+          <nav aria-label="On this page">
+            {SECTIONS.map(([id, name]) => (id === "premium" && !showPremium ? null : <a key={id} href={`#${id}`}>{name}</a>))}
+          </nav>
         </header>
+        <main>
 
         <section className="legal-section" id="impressum">
           <h2>Impressum</h2>
@@ -268,7 +265,9 @@ export function LegalPage() {
             <li>Item pictures are loaded from Albion Online's render service (render.albiononline.com).</li>
           </ul>
         </section>
+        </main>
       </div>
+      <SiteFoot />
     </div>
   );
 }

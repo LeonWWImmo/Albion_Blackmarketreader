@@ -31,7 +31,6 @@ import { PremiumSection } from "@shared/premium/PremiumSection";
 import { premiumVisible } from "@shared/premium/premium";
 import { overlayLive, useLiveMode } from "@shared/live/liveData";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
-import { useRailCity } from "@shared/theme/useRailCity";
 import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
 import { short } from "../../city-crafter/kit";
@@ -475,7 +474,6 @@ export function FoodPotionCrafterPage() {
 
   const festivities = useFestivities(region);
   const { rows, selectedRow, selectedRowKey, setSelectedRowKey, filters } = useFoodPotionState(scannerRecipes, priceByItemId, specsState.progress, festivities.craftBonuses);
-  useRailCity(filters.stationKind === "city" ? filters.craftCity : null);
   const bonusFor = (itemId: string) => (filters.returnRatePreset === "custom" || filters.stationKind === "island" ? 0 : craftBonusPercentFor(itemId, festivities.craftBonuses));
 
   const updatePrice = (itemId: string, value: string) => setManualPrices((prev) => ({ ...prev, [itemId]: value }));
@@ -1086,12 +1084,7 @@ export function FoodPotionCrafterPage() {
       ) : null}
       {showStylePicker && !showRegionPicker ? (
         <StylePicker
-          onPick={(faction) => {
-            markFactionChosen();
-            setShowStylePicker(false);
-            void onAvatarChange(faction.crest);
-          }}
-          onSkip={() => {
+          onDone={() => {
             markFactionChosen();
             setShowStylePicker(false);
           }}

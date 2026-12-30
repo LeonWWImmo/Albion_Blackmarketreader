@@ -11,7 +11,6 @@ import { hasSales, loadLive, refreshDue, type LiveStatus } from "@shared/live/li
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
-import { useRailCity } from "@shared/theme/useRailCity";
 import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
 import { baseName as withoutTier } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
@@ -103,7 +102,6 @@ export function CityFlipperPage() {
 
   const [picks, setOpts] = useSessionState<Settings>("cf-settings-3", DEFAULTS);
   const [dataMode, setDataMode] = useSessionState<DataMode>("cf-data", "fill");
-  useRailCity(picks.from);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(nowMinute);

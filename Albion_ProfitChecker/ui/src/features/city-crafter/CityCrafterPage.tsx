@@ -10,7 +10,6 @@ import { isGuest } from "@shared/auth/guestMode";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
-import { useRailCity } from "@shared/theme/useRailCity";
 import { hasSales, isNewer, loadLive, refreshDue, type LiveStatus } from "@shared/live/liveData";
 import { MobileNavBurger, ToolSearch, ToolTitle, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
@@ -52,7 +51,6 @@ export function CityCrafterPage() {
   const [fillJournals, setFillJournals] = useSessionState("cc-journals", true);
 
   const [city, setCity] = useSessionState<string>("cc-city", "Lymhurst");
-  useRailCity(city);
   const [dataMode, setDataMode] = useSessionState<DataMode>("cc-data", "fill");
   const [matFrom, setMatFrom] = useSessionState<MatFrom>("cc-mat-from", "cheapest");
   const [matCity, setMatCity] = useSessionState<string>("cc-mat-city", "Caerleon");

@@ -50,39 +50,9 @@
   font: 700 16px var(--t-font);
   cursor: pointer;
 }
-.fx-picker-card .fx-picker-or {
-  margin: 22px 0 10px;
-}
-.fx-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.fx-picker-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--t-field);
-  color: inherit;
-  font: 600 14.5px var(--t-font);
-  text-align: left;
-  cursor: pointer;
-}
-.fx-picker-option:hover {
-  background: color-mix(in srgb, var(--t-ink) 14%, transparent);
-}
 .fx-picker-card :focus-visible {
   outline: 2px solid var(--t-ink);
   outline-offset: 2px;
-}
-.fx-picker-option img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
 }
 @media (min-width: 769px) {
   .fx-picker-phone {
@@ -97,8 +67,5 @@
 @media (max-width: 520px) {
   .fx-picker-card {
     padding: 22px 18px;
-  }
-  .fx-picker-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

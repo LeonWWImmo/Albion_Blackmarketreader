@@ -161,7 +161,7 @@ a.cc-row {
 .cc-row > span:first-child {
   text-align: left;
 }
-.cc-row-head {position:sticky;top:72px;z-index:3;min-height:34px;background:var(--t-ground);color:var(--t-soft);font-size:13px;font-weight:600;white-space:nowrap;
+.cc-row-head {position:sticky;top:72px;z-index:3;min-height:34px;background:var(--t-back);color:var(--t-soft);font-size:13px;font-weight:600;white-space:nowrap;
 }
 .cc-item {border-top:1px solid var(--t-line);
 }

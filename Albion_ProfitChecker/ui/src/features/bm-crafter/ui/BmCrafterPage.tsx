@@ -5,7 +5,6 @@ import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { premiumVisible } from "@shared/premium/premium";
 import { useLiveMode } from "@shared/live/liveData";
-import { useRailCity } from "@shared/theme/useRailCity";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { withLivePrices } from "../data/liveBundle";
 import type { AuthService } from "@shared/auth/authService";
@@ -147,7 +146,6 @@ export function BmCrafterPage() {
   const [user, setUser] = useState<UserState | null>(null);
   // Faction colours follow the account crest; the picker only asks once.
   useFactionTheme(user?.avatar ?? null);
-  useRailCity(filters.bonusCity ? null : filters.craftCity);
   const [showStylePicker, setShowStylePicker] = useState(false);
   // First visit on this tool (not only via the dashboard): ask which server's prices to load.
   const [showRegionPicker, setShowRegionPicker] = useState(false);
@@ -882,12 +880,7 @@ export function BmCrafterPage() {
       ) : null}
       {showStylePicker && !showRegionPicker ? (
         <StylePicker
-          onPick={(faction) => {
-            markFactionChosen();
-            setShowStylePicker(false);
-            void onAvatarChange(faction.crest);
-          }}
-          onSkip={() => {
+          onDone={() => {
             markFactionChosen();
             setShowStylePicker(false);
           }}

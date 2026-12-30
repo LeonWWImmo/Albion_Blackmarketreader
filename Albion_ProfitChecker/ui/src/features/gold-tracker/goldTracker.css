@@ -59,20 +59,6 @@
 
 /* --- stage: price + chart ---------------------------------------------------- */
 
-.gt-stage {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 26px 26px 0;
-  border: 0;
-  border-radius: 10px;
-  background: var(--t-panel);
-}
-
-/* a faint chart-paper grid that fades out from the top-left glow */
-
-/* gold hairline along the top edge */
-
 .gt-stage-top {
   display: flex;
   flex-wrap: wrap;
@@ -95,24 +81,6 @@
   color: var(--t-gold);
   font-size: 13px;
   font-weight: 700;
-}
-
-.gt-coin {
-  position: relative;
-  width: 26px;
-  height: 26px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, oklch(0.93 0.09 95) 0 14%, transparent 15%), oklch(0.8 0.14 88);
-  box-shadow: none;
-}
-
-.gt-coin::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  border: 1.5px solid oklch(0.6 0.12 75);
 }
 
 .gt-price-row {
@@ -751,9 +719,9 @@
   width: 30px;
   height: 30px;
   flex: 0 0 auto;
-  border: 0;
-  border-radius: 50%;
-  background: linear-gradient(-45deg, transparent 46%, currentColor 46% 54%, transparent 54%) 15px 13px / 6px 6px no-repeat;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") center / 24px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") center / 24px no-repeat;
   color: var(--gt-muted);
   transition: transform 0.2s ease;
 }

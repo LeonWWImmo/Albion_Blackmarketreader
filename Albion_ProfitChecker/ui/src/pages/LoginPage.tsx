@@ -4,7 +4,7 @@ import type { AuthService } from "@shared/index";
 import { sendPasswordLink } from "@shared/account/accountMail";
 import { MailHint } from "@shared/account/MailHint";
 import { REGION_IDS } from "@shared/region/regions";
-import "./login.css";
+import { AuthFrame } from "./AuthFrame";
 
 type AuthMode = "login" | "register" | "forgot";
 
@@ -85,14 +85,6 @@ export function LoginPage() {
   const nextPath = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     return getSafeNextPath(params.get("next")) || "/dashboard";
-  }, []);
-
-  useEffect(() => {
-    document.body.classList.add("login-body");
-    document.body.classList.remove("dashboard-body", "landing-body", "bm-crafter", "panel-open");
-    return () => {
-      document.body.classList.remove("login-body");
-    };
   }, []);
 
   useEffect(() => {
@@ -283,19 +275,11 @@ export function LoginPage() {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-bg" />
-      <div className="auth-modal">
-        <div className="auth-card">
-          <div className="auth-header">
-            <img src={assetUrl("apple-touch-icon.png")} className="auth-logo" alt="" />
-            <h2>Blackmarket Reader</h2>
-            <p>Albion Online market tools</p>
-          </div>
+    <AuthFrame title={authMode === "register" ? "Create your account" : authMode === "forgot" ? "Reset your password" : "Welcome back"} text="Your server, your picture and your specs, on every device.">
           {checkingSession ? <div className="auth-hint">Checking session...</div> : null}
           <div className="auth-tabs">
-            <button className={`tab ${authMode !== "register" ? "active" : ""}`} onClick={() => showMode("login")}>Login</button>
-            <button className={`tab ${authMode === "register" ? "active" : ""}`} onClick={() => showMode("register")}>Register</button>
+            <button type="button" aria-pressed={authMode !== "register"} className={`tab ${authMode !== "register" ? "active" : ""}`} onClick={() => showMode("login")}>Login</button>
+            <button type="button" aria-pressed={authMode === "register"} className={`tab ${authMode === "register" ? "active" : ""}`} onClick={() => showMode("register")}>Register</button>
           </div>
           {authMode === "forgot" ? (
             forgotSent ? (
@@ -307,7 +291,7 @@ export function LoginPage() {
             ) : (
               <>
                 <p className="auth-hint">Enter your account's email address. We send you a link to set a new password.</p>
-                <input placeholder="Email" type="email" autoComplete="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onForgot(); } }} />
+                <input aria-label="Email" placeholder="Email" type="email" autoComplete="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onForgot(); } }} />
                 <div className="auth-actions">
                   <button className="cta" onClick={() => void onForgot()} disabled={forgotBusy}>{forgotBusy ? "Sending…" : "Send link"}</button>
                 </div>
@@ -316,13 +300,13 @@ export function LoginPage() {
             )
           ) : authMode === "login" ? (
             <>
-              <input placeholder="Email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onLogin(); } }} />
-              <input placeholder="Password" type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onLogin(); } }} />
+              <input aria-label="Email" placeholder="Email" autoComplete="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onLogin(); } }} />
+              <input aria-label="Password" placeholder="Password" type="password" autoComplete="current-password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onLogin(); } }} />
               <button type="button" className="auth-guest-link auth-forgot" onClick={() => showMode("forgot")}>Forgot password?</button>
               <div className="auth-actions">
                 <button className="cta" onClick={onLogin}>Login</button>
                 <button className="ghost btn-google" onClick={onGoogle}>
-                  <img src={assetUrl("picture/google-48.webp")} alt="Google Login" />
+                  <img src={assetUrl("picture/google-48.webp")} alt="" />Continue with Google
                 </button>
               </div>
               <div className="auth-guest-row">
@@ -332,9 +316,9 @@ export function LoginPage() {
             </>
           ) : (
             <>
-              <input placeholder="Display Name" value={regName} onChange={(e) => setRegName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onRegister(); } }} />
-              <input placeholder="Email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onRegister(); } }} />
-              <input placeholder="Password" type="password" value={regPassword} onChange={(e) => setRegPassword(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onRegister(); } }} />
+              <input aria-label="Display Name" placeholder="Display Name" value={regName} onChange={(e) => setRegName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onRegister(); } }} />
+              <input aria-label="Email" placeholder="Email" autoComplete="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onRegister(); } }} />
+              <input aria-label="Password" placeholder="Password" type="password" autoComplete="new-password" value={regPassword} onChange={(e) => setRegPassword(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void onRegister(); } }} />
               <div className="auth-actions">
                 <button className="cta" onClick={onRegister}>Register</button>
               </div>
@@ -342,23 +326,18 @@ export function LoginPage() {
             </>
           )}
           <div className="auth-error">{authError || ""}</div>
-          <div className="auth-footer">
-            <a href="https://discord.gg/HF2Ctg73m5" target="_blank" rel="noreferrer">Need help? Join Discord</a>
-          </div>
           <div className="auth-trust">Powered by Supabase Secure Authentication</div>
-        </div>
-      </div>
 
       {showConfirmModal ? (
-        <div className="modal-overlay">
-          <div className="modal-card">
-            <h3>Check your email</h3>
+        <div className="auth-over">
+          <div className="auth-over-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-mail">
+            <h3 id="confirm-mail">Check your email</h3>
             <p>We sent you a confirmation email. Please verify it before logging in.</p>
             <MailHint />
-            <button className="cta" onClick={() => setShowConfirmModal(false)}>OK</button>
+            <button className="cta" autoFocus onClick={() => setShowConfirmModal(false)}>OK</button>
           </div>
         </div>
       ) : null}
-    </div>
+    </AuthFrame>
   );
 }

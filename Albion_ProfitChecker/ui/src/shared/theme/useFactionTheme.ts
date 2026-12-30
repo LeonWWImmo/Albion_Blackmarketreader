@@ -1,17 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./factionTheme.css";
 import { factionFromAvatar, type Faction } from "./factions";
-import { currentTheme, hasPickedTheme, setTheme } from "./theme";
+import { keepLook, wasAskedForLook } from "./theme";
 
 /**
- * Applies the account's faction colours to a tool page.
- *
- * The faction is derived from the crest avatar, which already syncs across tabs through
- * localStorage plus the "rk-profile-sync" BroadcastChannel, so this hook only has to
- * mirror that into a data-faction attribute on <html> and let CSS do the rest.
- *
- * Only tool pages call it; the attribute is removed on unmount so the landing, legal and
- * community pages keep their own palette.
+ * The account's city (its crest), for a tool that shows it. The crest syncs across tabs through localStorage
+ * plus the "rk-profile-sync" BroadcastChannel. It is only the picture: the look has a city of its own (theme.ts).
  */
 
 const CHOSEN_KEY = "factionChosenV1";
@@ -30,7 +24,7 @@ function readStoredAvatar(): string | null {
  * asked once more, on the first visit after the new design.
  */
 export function hasChosenFaction(): boolean {
-  return hasPickedTheme();
+  return wasAskedForLook();
 }
 
 /** Somebody who was here before the looks came: the picker then says what is new. */
@@ -43,7 +37,7 @@ export function knowsOldLook(): boolean {
 }
 
 export function markFactionChosen(): void {
-  setTheme(currentTheme()); // "Continue" keeps what is on screen, and is an answer too
+  keepLook(); // "Continue" without a pick is an answer, too
   try {
     localStorage.setItem(CHOSEN_KEY, "1");
   } catch {
@@ -78,18 +72,5 @@ export function useFactionTheme(avatar?: string | null): Faction | null {
   }, []);
 
   // The page's own user state is the fresher source when it has one.
-  const faction = useMemo(() => factionFromAvatar(avatar ?? storedAvatar), [avatar, storedAvatar]);
-
-  // Layout effect, not a plain one: the attribute has to be on <html> before the first
-  // paint, otherwise the default backdrop flashes for a frame before the faction one.
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    if (faction) root.dataset.faction = faction.id;
-    else delete root.dataset.faction;
-    return () => {
-      delete root.dataset.faction;
-    };
-  }, [faction]);
-
-  return faction;
+  return useMemo(() => factionFromAvatar(avatar ?? storedAvatar), [avatar, storedAvatar]);
 }

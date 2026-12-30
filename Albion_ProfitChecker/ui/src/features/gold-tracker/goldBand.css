@@ -1,5 +1,5 @@
-/* The gold price as one band over the whole page: calm gold ground, the price's own shape poured in gold
-   under an ink line. */
+/* The gold price over the whole page: the number struck in gold (paper/rollNumber.css), the chart in gold under it, both on the
+   page's own ground. The gold only lights it from the corner. */
 .gt-page {
   width: 100%;
   padding: 0 0 56px;
@@ -10,24 +10,46 @@
   margin-inline: auto;
 }
 .gt-stage {
-  --band: oklch(0.915 0.052 88);
-  --pour: oklch(0.8 0.125 85);
-  padding: 22px max(24px, (100% - 1330px) / 2) 0;
+  --pour: #e2b14e;
+  padding: 26px max(24px, (100% - 1330px) / 2) 0;
+  position: relative;
   border-radius: 0;
-  background: var(--band);
 }
-:root:is([data-theme="dark"], [data-theme="city"]) .gt-stage {
-  --band: oklch(0.275 0.036 85);
-  --pour: oklch(0.66 0.115 84);
+/* also behind the header and the rail, so it has no edge */
+.gt-stage::before {
+  content: "";
+  position: absolute;
+  inset: -72px 0 0 calc(-1 * var(--rail-w, 0px));
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 78% at 14% 22%, color-mix(in oklab, var(--pour) 15%, transparent), transparent 76%),
+    radial-gradient(46% 60% at 96% 62%, color-mix(in oklab, var(--pour) 7%, transparent), transparent 76%);
+}
+:root[data-theme="light"] .gt-stage {
+  --pour: #b57d18;
+}
+#gt-pour stop {
+  stop-color: var(--pour);
+  stop-opacity: 0.42;
+}
+#gt-pour stop + stop {
+  stop-opacity: 0;
+}
+.gt-stage .gt-price {
+  font-size: clamp(72px, 10.4vw, 148px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
 }
 .gt-stage .gt-kicker {
   color: var(--t-ink);
 }
 .gt-stage .gt-area {
-  fill: var(--pour);
+  fill: url("#gt-pour");
 }
 .gt-stage .gt-line {
-  stroke: var(--t-ink);
+  stroke: var(--pour);
   stroke-width: 2.6;
 }
 .gt-stage .gt-gridline line {
@@ -42,10 +64,10 @@
 }
 .gt-stage .gt-last-tag rect,
 .gt-stage .gt-last-dot {
-  fill: var(--t-ink);
+  fill: var(--pour);
 }
 .gt-stage .gt-last-pulse {
-  fill: var(--t-ink);
+  fill: var(--pour);
 }
 .gt-stage .gt-mark-high circle {
   fill: var(--t-ink);
@@ -54,8 +76,8 @@
   background: color-mix(in srgb, var(--t-ink) 9%, transparent);
 }
 .gt-stage .gt-ticker {
-  margin: 4px calc(-1 * max(24px, (100% - 1330px) / 2)) 0;
-  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
+  margin: 4px 0 0;
+  background: none;
 }
 .gt-stage .gt-ticker dd {
   font-size: 22px;
@@ -69,9 +91,6 @@
   }
   .gt-stage {
     padding: 16px 14px 0;
-  }
-  .gt-stage .gt-ticker {
-    margin-inline: -14px;
   }
   .gt-stage .gt-ticker dd {
     font-size: 18px;

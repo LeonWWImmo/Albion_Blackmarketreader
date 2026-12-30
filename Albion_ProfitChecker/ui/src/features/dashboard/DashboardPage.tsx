@@ -14,7 +14,6 @@ import { parseRegion, type RegionId } from "@shared/region/regions";
 import { RegionService } from "@shared/region/regionService";
 import { crestPicture } from "@shared/theme/factions";
 import { hasChosenFaction, markFactionChosen, useFactionTheme } from "@shared/theme/useFactionTheme";
-import { useRailCity } from "@shared/theme/useRailCity";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { exitGuestToLogin } from "@shared/ui/GuestSignInLink";
@@ -334,7 +333,6 @@ export function DashboardPage() {
   };
 
   // in the city look the picked city colours the page and the rail
-  useRailCity(city);
 
   const pricesAt = (showsLive && live.snap?.pricesAt) || today?.at || null;
   const stamp = useMemo(() => formatUpdated(pricesAt), [pricesAt]);
@@ -467,12 +465,7 @@ export function DashboardPage() {
         {showStylePicker && !showRegionModal && !checking ? (
           <Suspense fallback={null}>
             <StylePicker
-              onPick={(faction) => {
-                markFactionChosen();
-                setShowStylePicker(false);
-                void onAvatarChange(faction.crest);
-              }}
-              onSkip={() => {
+              onDone={() => {
                 markFactionChosen();
                 setShowStylePicker(false);
               }}

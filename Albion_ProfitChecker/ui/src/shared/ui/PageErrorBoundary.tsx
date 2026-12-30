@@ -32,14 +32,14 @@ export class PageErrorBoundary extends Component<Props, State> {
     // the page is reloading onto the new build (browserGuards): no need to show an error first
     if (reload.pending) return null;
     return (
-      <main role="alert" style={{ minHeight: "100vh", display: "grid", placeContent: "center", gap: 16, padding: 24, textAlign: "center", color: "#eef2fa", background: "#05070d", fontFamily: "Inter, 'Segoe UI', sans-serif" }}>
-        <h1 style={{ margin: 0, fontSize: 24 }}>This page could not load</h1>
-        <p style={{ margin: 0, color: "#9fabc6" }}>Usually a weak connection. Reloading fixes it.</p>
+      <main role="alert" style={{ minHeight: "100vh", display: "grid", placeContent: "center", gap: 16, padding: 24, textAlign: "center", color: "var(--t-ink)", background: "var(--t-ground)", font: "17px/1.5 var(--t-font)" }}>
+        <h1 style={{ margin: 0, fontSize: 40, letterSpacing: "-0.04em", lineHeight: 1.05 }}>This page could not load</h1>
+        <p style={{ margin: 0, color: "var(--t-soft)" }}>Usually a weak connection. Reloading fixes it.</p>
         <p style={{ margin: 0, display: "flex", gap: 12, justifyContent: "center" }}>
-          <button type="button" onClick={() => window.location.reload()} style={{ padding: "10px 18px", borderRadius: 10, border: 0, background: "#e9c27a", color: "#05070d", fontWeight: 700, cursor: "pointer" }}>
+          <button type="button" onClick={() => window.location.reload()} style={{ padding: "13px 24px", borderRadius: 11, border: 0, background: "var(--t-ink)", color: "var(--t-on)", font: "650 17px/1 var(--t-font)", cursor: "pointer" }}>
             Reload
           </button>
-          <a href="/" style={{ padding: "10px 18px", color: "#e9c27a" }}>
+          <a href="/" style={{ padding: "13px 24px", color: "var(--t-ink)" }}>
             Home
           </a>
         </p>

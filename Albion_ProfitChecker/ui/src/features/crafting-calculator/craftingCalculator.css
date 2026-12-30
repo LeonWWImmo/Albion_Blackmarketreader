@@ -635,7 +635,7 @@ body.crafting-calculator-body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--t-ground);
+  background: var(--t-bar);
   border-bottom: 1px solid var(--t-edge);
   padding: 8px 10px;
   font-size: 12px;
@@ -664,7 +664,7 @@ body.crafting-calculator-body {
   z-index: 40;
   padding: 0;
   height: 34px;
-  background: var(--t-panel);
+  background: var(--t-bar);
   border-top: 1px solid var(--t-line);
   border-bottom: 1px solid var(--t-line);
 }
@@ -734,32 +734,25 @@ body.crafting-calculator-body {
   white-space: nowrap;
 }
 
-.sub-row.fog-t4 td:first-child::before {
-  background: oklch(var(--tf) 0.170 260);
+/* a tier's colour: a strip at the edge, and from there it runs out over the first columns */
+.fog-t4 { --fog: oklch(var(--tf) 0.17 260); }
+.fog-t5 { --fog: oklch(var(--tf) 0.17 25); }
+.fog-t6 { --fog: oklch(var(--tf) 0.17 48); }
+.fog-t7 { --fog: oklch(var(--tf) 0.142 95); }
+.fog-t8 { --fog: color-mix(in srgb, var(--t-ink) 80%, transparent); }
+.sub-row[class*="fog-"] {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--fog) 17%, transparent), color-mix(in oklab, var(--fog) 6%, transparent) 26%, transparent 52%);
 }
-
-.sub-row.fog-t5 td:first-child::before {
-  background: oklch(var(--tf) 0.170 25);
-}
-
-.sub-row.fog-t6 td:first-child::before {
-  background: oklch(var(--tf) 0.170 48);
-}
-
-.sub-row.fog-t7 td:first-child::before {
-  background: oklch(var(--tf) 0.142 95);
-}
-
-.sub-row.fog-t8 td:first-child::before {
-  background: var(--t-ink);
+.sub-row[class*="fog-"] td:first-child::before {
+  background: var(--fog);
 }
 
 .sub-row:hover {
-  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
+  background-color: color-mix(in srgb, var(--t-ink) 5%, transparent);
 }
 
 .sub-row.selected {
-  background: var(--t-field);
+  background-color: color-mix(in srgb, var(--t-ink) 9%, transparent);
   box-shadow: none;
   z-index: 10;
 }
@@ -794,26 +787,6 @@ body.crafting-calculator-body {
   text-align: right;
   font-size: 13px;
   letter-spacing: 0.01em;
-}
-
-.fog-t4 {
-  background: none;
-}
-
-.fog-t5 {
-  background: none;
-}
-
-.fog-t6 {
-  background: none;
-}
-
-.fog-t7 {
-  background: none;
-}
-
-.fog-t8 {
-  background: none;
 }
 
 .bento-card {

@@ -1,6 +1,6 @@
 /* The site's colours: light, dark, or one of the cities (html[data-theme], theme.ts). Everything a tool
    draws takes its colour from here, so a new theme is one block of this file.
-   --t-ground the page, --t-panel what lies on it, --t-pop what floats over it, --t-ink the writing and what
+   --t-ground the page, --t-panel what lies on it, --t-pop what floats over it, --t-back the page once more (under a sticky head, so nothing shows through), --t-bar the same for the cells of a table, --t-ink the writing and what
    is picked, --t-on the writing on --t-ink, --t-soft the quiet writing, --t-field a control's ground.
    A colour with a meaning of its own (a tier, an enchantment, a quality, a city) is
    oklch(var(--tl) chroma hue) as writing and oklch(var(--tf) chroma hue) as an area: its hue stays, only
@@ -18,6 +18,8 @@
   --t-font: "Instrument Look", Inter, system-ui, sans-serif;
   color-scheme: dark;
   --t-ground: #151311;
+  --t-back: var(--t-ground);
+  --t-bar: var(--t-ground);
   --t-panel: #1d1a17;
   --t-pop: #26221e;
   --t-ink: #f2ebde;
@@ -47,13 +49,19 @@
   --tf: 0.68;
   --t-shadow: rgba(60, 45, 25, 0.22);
 }
-/* a city: its hue (cityColors.css) deep in the ground */
+/* a city: nearly the dark look, its light falls in from two corners (cityColors.css has the hue). The light stands still
+   behind the page; a sticky head paints the same piece of it, so it does not show as a bar. */
 :root[data-theme="city"] {
-  --t-ground: oklch(0.27 calc(0.062 * var(--rail-c, 1)) var(--rail-h, 250));
-  --t-panel: oklch(0.31 calc(0.066 * var(--rail-c, 1)) var(--rail-h, 250));
-  --t-pop: oklch(0.355 calc(0.066 * var(--rail-c, 1)) var(--rail-h, 250));
-  --t-ink: #fff;
-  --t-on: oklch(0.27 calc(0.062 * var(--rail-c, 1)) var(--rail-h, 250));
+  --t-ground: oklch(0.165 calc(0.014 * var(--look-c, 1)) var(--look-h, 158));
+  --t-panel: color-mix(in oklab, oklch(0.8 calc(0.06 * var(--look-c, 1)) var(--look-h, 158)) 7%, transparent);
+  --t-pop: oklch(0.245 calc(0.022 * var(--look-c, 1)) var(--look-h, 158));
+  --t-light:
+    radial-gradient(ellipse 70% 62% at 12% 14%, oklch(0.62 calc(0.12 * var(--look-c, 1)) var(--look-h, 158) / 0.2), transparent 70%),
+    radial-gradient(ellipse 62% 56% at 94% 88%, oklch(0.62 calc(0.12 * var(--look-c, 1)) var(--look-h, 158) / 0.13), transparent 70%);
+  --t-back: var(--t-light) fixed, var(--t-ground);
+  --t-bar: color-mix(in oklab, oklch(0.62 calc(0.12 * var(--look-c, 1)) var(--look-h, 158)) 9%, var(--t-ground));
+  --t-ink: #f4f1ea;
+  --t-on: oklch(0.165 calc(0.014 * var(--look-c, 1)) var(--look-h, 158));
   --t-good: #86e6ae;
   --t-bad: #ffa596;
   --t-gold: #ffd27a;
@@ -84,6 +92,14 @@ i.city-mark.is-bm {
 }
 
 /* the page itself: here and not with the tools' CSS, so its colour is there from the first paint on */
+:root[data-theme="city"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--t-light);
+  pointer-events: none;
+}
 :root[data-theme] body {
   background: var(--t-ground);
   color: var(--t-ink);

@@ -31,6 +31,7 @@ import "../bm-crafter/ui/bmCrafter.css";
 import "./goldTracker.css";
 import "./goldBand.css";
 import { GoldChart } from "./GoldChart";
+import { RollNumber } from "@shared/paper/RollNumber";
 import { BuySignal, Converter, Fold, KeyNumbers, ProfileChart, RegionCompare, changeTone } from "./GoldPanels";
 import { formatSignedPct, formatSignedSilver, formatSilver } from "./format";
 import {
@@ -485,7 +486,6 @@ export function GoldTrackerPage() {
           <div className="gt-stage-top">
             <div className="gt-quote">
               <span className="gt-kicker">
-                <span className="gt-coin" aria-hidden="true" />
                 Gold &middot; {regionName}
               </span>
               {history.status === "error" && !price ? (
@@ -498,7 +498,7 @@ export function GoldTrackerPage() {
               ) : (
                 <>
                   <div className="gt-price-row" aria-live="polite">
-                    <strong className={`gt-price ${price === null ? "is-loading" : ""}`}>{price === null ? "\u2014" : formatSilver(price)}</strong>
+                    {price === null ? <strong className="gt-price is-loading">{"\u2014"}</strong> : <RollNumber gold className="gt-price" value={formatSilver(price)} />}
                     <span className="gt-price-unit">silver / gold</span>
                   </div>
                   <div className="gt-change-row">
@@ -670,12 +670,7 @@ export function GoldTrackerPage() {
       ) : null}
       {showStylePicker && !showRegionPicker ? (
         <StylePicker
-          onPick={(faction) => {
-            markFactionChosen();
-            setShowStylePicker(false);
-            void onAvatarChange(faction.crest);
-          }}
-          onSkip={() => {
+          onDone={() => {
             markFactionChosen();
             setShowStylePicker(false);
           }}

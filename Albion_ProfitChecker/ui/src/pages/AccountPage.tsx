@@ -1,21 +1,13 @@
 // Where the links in the account mails lead (see src/shared/account/accountMail.ts):
 // /account/password  sets a new password after a reset link, or sends such a link
 // /account/email     says how far an email change got
-// Both use the login page's card. The new-password form only opens from a reset link.
+// Both use the sign-in page's frame. The new-password form only opens from a reset link.
 import { useEffect, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { assetUrl, createAuthService } from "@shared/index";
+import { createAuthService } from "@shared/index";
 import { checkNewPassword, PASSWORD_MIN, readLink, sendPasswordLink, setNewPassword, type LinkState } from "@shared/account/accountMail";
 import { MailHint } from "@shared/account/MailHint";
-import "./login.css";
-
-function useLoginCard() {
-  useEffect(() => {
-    document.body.classList.add("login-body");
-    document.body.classList.remove("dashboard-body", "landing-body", "bm-crafter", "panel-open");
-    return () => document.body.classList.remove("login-body");
-  }, []);
-}
+import { AuthFrame } from "./AuthFrame";
 
 /** The Supabase client; it reads the session out of the link while it starts. */
 function useClient(): SupabaseClient | null | undefined {
@@ -33,33 +25,11 @@ function useLink(): LinkState {
   return link;
 }
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="login-page">
-      <div className="login-bg" />
-      <div className="auth-modal">
-        <div className="auth-card">
-          <div className="auth-header">
-            <img src={assetUrl("apple-touch-icon.png")} className="auth-logo" alt="" />
-            <h2>{title}</h2>
-            <p>Blackmarket Reader account</p>
-          </div>
-          {children}
-          <div className="auth-footer">
-            <a href="https://discord.gg/HF2Ctg73m5" target="_blank" rel="noreferrer">
-              Need help? Join Discord
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+const Card = ({ title, children }: { title: string; children: ReactNode }) => <AuthFrame title={title} text="Blackmarket Reader account">{children}</AuthFrame>;
 
 type PasswordPhase = "checking" | "form" | "done" | "ask" | "sent" | "broken";
 
 export function AccountPasswordPage() {
-  useLoginCard();
   const client = useClient();
   const link = useLink();
   const [phase, setPhase] = useState<PasswordPhase>(link.kind === "error" ? "broken" : "checking");
@@ -198,7 +168,6 @@ export function AccountPasswordPage() {
 }
 
 export function AccountEmailPage() {
-  useLoginCard();
   const client = useClient();
   const link = useLink();
   const [email, setEmail] = useState<string | null>(null);

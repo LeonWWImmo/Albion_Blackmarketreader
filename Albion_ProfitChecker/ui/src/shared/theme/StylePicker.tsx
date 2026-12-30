@@ -1,24 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { crestImage } from "@shared/paper/kit";
-import { FACTIONS, type Faction } from "./factions";
-import { setTheme } from "./theme";
 import { knowsOldLook } from "./useFactionTheme";
 import { ThemePicker } from "./ThemePicker";
 import "./stylePicker.css";
 
 /**
- * The first visit's question: which look (theme.ts), and if somebody likes, which city they ride for.
- *
- * Picking a crest here is the same action as picking it in the account panel: the page that renders this
- * turns the choice into an avatar update, so there is only one place the faction is stored. It also puts
- * the city colours on.
+ * The first visit's question: which look (theme.ts). What is on screen before a pick is what the browser is set to;
+ * "Continue" without a pick leaves it at that.
  */
-type Props = {
-  onPick: (faction: Faction) => void;
-  onSkip: () => void;
-};
-
-export function StylePicker({ onPick, onSkip }: Props) {
+export function StylePicker({ onDone }: { onDone: () => void }) {
   // before the answer is written: it marks everybody as known
   const [old] = useState(knowsOldLook);
   const go = useRef<HTMLButtonElement>(null);
@@ -32,25 +21,7 @@ export function StylePicker({ onPick, onSkip }: Props) {
           <span className="fx-picker-wide">at the foot of the side bar</span><span className="fx-picker-phone">in the menu</span>, or in your account.
         </p>
         <ThemePicker />
-        <button type="button" className="fx-picker-go" ref={go} onClick={onSkip}>Continue</button>
-        <p className="fx-picker-or">Or ride for a city: its colour, and its crest as your picture</p>
-        <div className="fx-picker-grid">
-          {FACTIONS.map((faction) => (
-            <button
-              key={faction.id}
-              type="button"
-              className="fx-picker-option"
-              title={faction.tagline}
-              onClick={() => {
-                setTheme("city");
-                onPick(faction);
-              }}
-            >
-              <img src={crestImage(faction.name)} alt="" />
-              {faction.name}
-            </button>
-          ))}
-        </div>
+        <button type="button" className="fx-picker-go" ref={go} onClick={onDone}>Continue</button>
       </div>
     </div>
   );

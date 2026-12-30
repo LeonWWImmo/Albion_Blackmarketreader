@@ -6,10 +6,21 @@
     <!-- the look before the first paint (src/shared/theme/theme.ts) -->
     <script>
       (function () {
-        if (/^\/($|islands|premium|login|account|legal)/.test(location.pathname)) return;
+        if (/^\/islands/.test(location.pathname)) return;
         var t;
         try { t = localStorage.getItem("bmr-theme"); } catch (e) {}
-        document.documentElement.dataset.theme = /^(light|dark|city)$/.test(t) ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var d = document.documentElement.dataset;
+        d.theme = /^(light|dark|city)$/.test(t) ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        // the homepage's map in the look it will have (home.css)
+        if (location.pathname === "/") {
+          var l = document.createElement("link");
+          l.rel = "preload";
+          l.as = "image";
+          l.type = "image/avif";
+          l.href = "/picture/home/albion-" + (d.theme === "light" ? "day" : "night") + (innerWidth > 768 ? "" : "-s") + ".avif";
+          document.head.append(l);
+        }
+        if (t === "city") d.lookCity = localStorage.getItem("bmr-theme-city") || "Lymhurst";
       })();
     </script>
     <meta name="theme-color" content="#020205" />

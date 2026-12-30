@@ -1,273 +1,223 @@
-body.login-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: "Manrope", system-ui, -apple-system, sans-serif;
-  color: #e9edf5;
-  overflow: hidden;
-}
-
-.login-page {
+/* The sign-in and account pages (AuthFrame.tsx). */
+.auth {
   position: relative;
-  min-height: 100vh;
+  overflow: clip;
+  background: none;
 }
-
-.login-bg {
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 60% 55% at 12% 78%, rgba(255, 122, 47, 0.28) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 45% at 88% 16%, rgba(74, 116, 201, 0.2) 0%, transparent 65%),
-    linear-gradient(to bottom, rgba(6, 8, 14, 0.22), rgba(5, 7, 12, 0.62)),
-    image-set(url("/picture/hero-forge.avif") type("image/avif"), url("/picture/hero-forge.webp") type("image/webp"));
-  background-size: cover;
-  background-position: center;
-  z-index: -2;
+body:has(> #root > .auth) {
+  background: var(--t-ground);
 }
-
-.login-page .auth-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(4, 6, 10, 0.34);
-  backdrop-filter: blur(3px);
+.auth main {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  width: min(400px, 100vw - 32px);
+  min-height: calc(100svh - 68px);
+  box-sizing: border-box;
+  margin-left: clamp(16px, 9vw, 170px);
+  padding: 20px 0 60px;
+}
+.auth h1 {
+  font-size: clamp(38px, 4.2vw, 58px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.auth .auth-lead {
+  margin: 12px 0 24px;
+  color: var(--t-soft);
+}
+/* the land runs off the window */
+.auth-map {
+  position: absolute;
+  top: 50%;
+  left: max(520px, 38vw);
+  width: max(900px, 78vw);
+  aspect-ratio: 1500 / 1080;
+  background: url("/picture/home/albion-night.avif") 50% / 100% 100% no-repeat;
+  transform: translateY(-48%);
+}
+:root[data-theme="light"] .auth-map {
+  background-image: url("/picture/home/albion-day.avif");
+}
+.auth input {
+  width: 100%;
+  height: 52px;
+  margin: 0 0 10px;
+  padding: 0 16px;
+  border: 1.5px solid var(--t-edge);
+  border-radius: 11px;
+  background: var(--t-pop);
+  color: var(--t-ink);
+  font: 500 17px/1 var(--t-font);
+}
+.auth input::placeholder {
+  color: var(--t-soft);
+  opacity: 1;
+}
+.auth input:focus {
+  border-color: var(--t-ink);
+  outline: 2px solid var(--t-ink);
+  outline-offset: 0;
+}
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--t-field);
+}
+.auth-tabs .tab {
+  height: 42px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--t-soft);
+  font: 600 16.5px/1 var(--t-font);
+  cursor: pointer;
+}
+.auth-tabs .active {
+  background: var(--t-ink);
+  color: var(--t-on);
+}
+.auth-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.auth .cta,
+.auth .ghost {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  padding: 16px;
-}
-
-.login-page .auth-card {
-  background: rgba(16, 20, 32, 0.9);
-  padding: 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
   gap: 10px;
-  min-width: 280px;
-  width: min(420px, 100%);
-}
-
-.login-page .auth-header {
-  text-align: center;
-  display: grid;
-  gap: 6px;
-}
-
-.login-page .auth-logo {
-  height: 64px;
-  margin: 0 auto;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
-}
-
-.login-page .auth-card h2 {
-  margin: 0;
-}
-
-.login-page .auth-header p {
-  margin: 0;
-  color: #9aa3b5;
-  font-size: 13px;
-}
-
-.login-page .auth-card input {
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
-  color: #e9edf5;
-  margin-bottom: 8px;
-}
-
-.login-page .auth-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.login-page .auth-tabs {
-  display: flex;
-  gap: 0;
-  margin-bottom: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  padding: 4px;
-}
-
-.login-page .auth-tabs .tab {
-  flex: 1;
-  padding: 10px;
-  border-radius: 10px;
-  border: none;
-  background: transparent;
-  color: #aaa;
-  cursor: pointer;
-}
-
-.login-page .auth-tabs .tab.active {
-  background: linear-gradient(135deg, #f5cf7a, #d9a441);
-  color: #0b1018;
-  font-weight: 700;
-}
-
-.login-page .cta {
-  background: linear-gradient(135deg, #f5cf7a, #d9a441);
-  color: #071018;
+  width: 100%;
+  height: 54px;
   border: 0;
   border-radius: 12px;
-  padding: 10px 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.login-page .ghost {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #e9edf5;
-}
-
-.login-page .btn-google {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  display: grid;
-  place-items: center;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  cursor: pointer;
-}
-
-.login-page .btn-google:hover {
-  transform: translateY(-1px);
-  border-color: rgba(245, 207, 122, 0.45);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
-}
-
-.login-page .btn-google img {
-  height: 20px;
-  width: 20px;
-  display: block;
-}
-
-.login-page .auth-error {
-  color: #f56f89;
-  min-height: 18px;
-  font-size: 13px;
-}
-
-.login-page .auth-hint {
-  font-size: 12px;
-  color: #9aa3b5;
-  margin: 6px 0 0;
-}
-
-.login-page .auth-footer {
-  margin-top: 6px;
-  text-align: center;
-  font-size: 13px;
-}
-
-.login-page .auth-footer a,
-.login-page .auth-hint a,
-.login-page .modal-card a {
-  color: #d9a441;
+  background: linear-gradient(180deg, #f5d98f, #d9a844);
+  color: #1d1303;
+  font: 700 18px/1 var(--t-font);
   text-decoration: none;
-}
-
-.login-page .auth-footer a:hover {
-  text-decoration: underline;
-}
-
-.login-page .auth-trust {
-  margin-top: 6px;
-  font-size: 11px;
-  color: #6b7280;
-  text-align: center;
-}
-
-.login-page .modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  display: grid;
-  place-items: center;
-  z-index: 1300;
-  padding: 16px;
-}
-
-.login-page .modal-card {
-  width: min(420px, 100%);
-  background: rgba(12, 16, 24, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 16px;
-}
-
-@media (max-width: 768px) {
-  .login-bg {
-    background-image:
-      radial-gradient(ellipse 60% 55% at 12% 78%, rgba(255, 122, 47, 0.28) 0%, transparent 62%),
-      radial-gradient(ellipse 55% 45% at 88% 16%, rgba(74, 116, 201, 0.2) 0%, transparent 65%),
-      linear-gradient(to bottom, rgba(6, 8, 14, 0.22), rgba(5, 7, 12, 0.62)),
-      image-set(url("/picture/hero-forge-768.avif") type("image/avif"), url("/picture/hero-forge-768.webp") type("image/webp"));
-  }
-}
-
-/* Guest entry: a plain hyperlink, not a button. */
-.login-page .auth-guest-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-}
-
-.login-page .auth-guest-link {
-  background: none;
-  border: 0;
-  padding: 0;
-  font-size: 14px;
-  color: #d9a441;
-  text-decoration: underline;
-  text-underline-offset: 2px;
   cursor: pointer;
 }
-
-.login-page .auth-guest-link:hover {
-  color: #a7e3ff;
+.auth .ghost {
+  background: var(--t-pop);
+  box-shadow: inset 0 0 0 1.5px var(--t-edge);
+  color: var(--t-ink);
+  font-weight: 600;
 }
-
-/* "Forgot password?" and the account pages (AccountPage.tsx) */
-.login-page .auth-forgot {
-  align-self: flex-end;
-  margin: -4px 0 4px;
-  font-size: 12.5px;
+.auth .cta:hover {
+  background: linear-gradient(180deg, #fbe5aa, #e2b352);
 }
-.login-page .auth-form {
-  display: flex;
-  flex-direction: column;
+.auth .ghost:hover {
+  background: var(--t-field);
 }
-.login-page .auth-form .cta:disabled {
+.auth .cta:disabled {
   opacity: 0.6;
   cursor: default;
 }
-.login-page .auth-ok {
-  margin: 0;
-  color: #b8e6c0;
-  font-size: 14px;
-  line-height: 1.5;
+.auth .ghost img {
+  width: 22px;
+  height: 22px;
 }
-.login-page .auth-link-btn {
-  display: block;
-  text-align: center;
-  text-decoration: none;
+.auth-guest-link {
+  justify-self: start;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--t-ink);
+  font: 600 16.5px/1.3 var(--t-font);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
-.login-page .auth-card > .auth-guest-link {
-  align-self: center;
+.auth-guest-row {
+  display: grid;
+  gap: 2px;
+  margin-top: 18px;
 }
-
-.login-page .auth-guest-note {
-  font-size: 11px;
-  color: #7c8698;
-  text-align: center;
+.auth-forgot {
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.auth :is(.auth-guest-note, .auth-hint, .auth-trust, .auth-help) {
+  color: var(--t-soft);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.auth .auth-hint {
+  margin-bottom: 12px;
+}
+.auth .auth-ok {
+  margin-bottom: 14px;
+  font-size: 17.5px;
+}
+.auth-error {
+  color: var(--t-bad);
+  font-weight: 600;
+}
+.auth-error:not(:empty) {
+  margin: 12px 0;
+}
+.auth-trust,
+.auth .auth-help {
+  margin-top: 14px;
+}
+.auth .auth-trust + .auth-help {
+  margin-top: 0;
+}
+.auth-help a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.auth-over {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--t-dim);
+}
+.auth-over-card {
+  display: grid;
+  gap: 12px;
+  width: min(430px, 100%);
+  padding: 26px;
+  border-radius: 18px;
+  background: var(--t-pop);
+  box-shadow: 0 30px 80px var(--t-shadow);
+}
+.auth-over-card h3 {
+  font-size: 28px;
+}
+@media (max-width: 1000px) {
+  .auth-map {
+    top: auto;
+    bottom: -8vw;
+    left: 50%;
+    width: min(150vw, 1000px);
+    opacity: 0.22;
+    transform: translateX(-40%);
+  }
+}
+@media (max-width: 768px) {
+  .auth main {
+    align-content: start;
+    width: auto;
+    min-height: calc(100svh - 60px);
+    margin: 0 16px;
+    padding-top: 26px;
+  }
+  .auth-map {
+    display: none;
+  }
+}
+.auth .auth-actions + .auth-hint,
+.auth-form + .auth-error + .auth-guest-link,
+.auth-form + .auth-guest-link {
+  margin-top: 12px;
 }
