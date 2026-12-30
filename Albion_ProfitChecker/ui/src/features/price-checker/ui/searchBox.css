@@ -17,16 +17,16 @@
   align-items: center;
   gap: 12px;
   padding: 0 18px;
-  border-radius: 18px;
-  background: rgba(8, 12, 18, 0.92);
+  border-radius: 10px;
+  background: var(--t-ground);
   border: 1px solid var(--pc-line);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  box-shadow: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .pc-search.is-hero .pc-search-field {
   height: 68px;
-  border-radius: 22px;
+  border-radius: 10px;
 }
 
 /* a slowly turning teal-gold edge around the big search */
@@ -36,7 +36,7 @@
   inset: -1px;
   padding: 1.5px;
   border-radius: inherit;
-  background: conic-gradient(from var(--pc-angle, 0deg), rgba(var(--pc-accent-rgb), 0.9), rgba(var(--pc-accent-rgb), 0.05) 28%, rgba(var(--pc-gold-rgb), 0.7) 50%, rgba(var(--pc-accent-rgb), 0.05) 72%, rgba(var(--pc-accent-rgb), 0.9));
+  background: conic-gradient(from var(--pc-angle, 0deg), var(--t-ink), color-mix(in srgb, var(--t-ink) 2.5%, transparent) 28%, var(--t-ink) 50%, color-mix(in srgb, var(--t-ink) 2.5%, transparent) 72%, var(--t-ink));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -57,8 +57,8 @@
 }
 
 .pc-search-field:focus-within {
-  border-color: rgba(var(--pc-accent-rgb), 0.55);
-  box-shadow: 0 0 0 4px rgba(var(--pc-accent-rgb), 0.12), 0 24px 70px rgba(0, 0, 0, 0.5);
+  border-color: var(--t-edge);
+  box-shadow: 0 0 0 4px var(--t-line);
 }
 
 .pc-search-field svg {
@@ -72,7 +72,7 @@
   flex: 1;
   min-width: 0;
   height: 46px;
-  font: 600 16px Inter, system-ui, sans-serif;
+  font: 600 16px var(--t-font);
   color: var(--pc-text);
   background: none;
   border: 0;
@@ -91,7 +91,7 @@
 .pc-search-field kbd {
   padding: 2px 9px;
   border-radius: 7px;
-  font: 700 13px "JetBrains Mono", ui-monospace, monospace;
+  font: 700 13px var(--t-font);
   color: var(--pc-muted);
   border: 1px solid var(--pc-line);
   border-bottom-width: 2px;
@@ -105,12 +105,11 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  border-radius: 18px;
+  border-radius: 10px;
   text-align: left;
-  background: rgba(10, 14, 20, 0.97);
-  border: 1px solid rgba(var(--pc-accent-rgb), 0.25);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(12px);
+  background: var(--t-ground);
+  border: 1px solid var(--t-line);
+  box-shadow: none;
   animation: pc-drop 0.16s ease both;
 }
 
@@ -127,13 +126,13 @@
   align-items: center;
   gap: 12px;
   padding: 6px 10px;
-  border-radius: 12px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
 .pc-search-list li.is-active {
-  background: rgba(var(--pc-accent-rgb), 0.1);
-  box-shadow: inset 0 0 0 1px rgba(var(--pc-accent-rgb), 0.3);
+  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--t-line);
 }
 
 .pc-search-list img {
@@ -154,7 +153,7 @@
 }
 
 .pc-hit-name small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--pc-muted);
 }
 
@@ -176,7 +175,7 @@
   min-width: 24px;
   padding: 1px 5px;
   border-radius: 6px;
-  font: 800 11px Inter, system-ui, sans-serif;
+  font: 800 12px var(--t-font);
   color: var(--tier);
   background: color-mix(in srgb, var(--tier) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--tier) 45%, transparent);
@@ -188,11 +187,11 @@
 
 /* in a tool's header the frame is .tool-search (toolNav.css) */
 .pc-search.is-bar {
-  --pc-accent: #2dd4bf;
+  --pc-accent: var(--t-ink);
   --pc-accent-rgb: 45, 212, 191;
-  --pc-text: #e8eef6;
-  --pc-muted: #8592a6;
-  font-family: Inter, system-ui, sans-serif;
+  --pc-text: var(--t-ink);
+  --pc-muted: var(--t-soft);
+  font-family: var(--t-font);
   position: static;
   height: 100%;
   color: var(--pc-text);

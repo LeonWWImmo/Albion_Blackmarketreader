@@ -1,0 +1,155 @@
+/* The horizon's scene keeps its own colours; in the dark themes the light goes down. */
+.hz {
+  position: relative;
+  height: 232px;
+  margin: 0 -24px;
+  font-family: var(--t-font);
+}
+.hz-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+:root:not([data-theme="light"]) .hz-scene {
+  filter: brightness(0.72) saturate(1.06);
+}
+.hz-scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hz-land {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: opacity 0.3s;
+}
+.hz-land.is-off {
+  opacity: 0.45;
+}
+.hz-scene svg:not(.is-still) .hz-land {
+  animation: hz-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: var(--w);
+}
+@keyframes hz-grow {
+  from {
+    transform: scaleY(0.02);
+  }
+}
+.hz-zones {
+  position: absolute;
+  inset: 0 24px;
+  display: grid;
+}
+.hz .hz-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0 4px 7px;
+  border: 0;
+  border-bottom: 5px solid transparent;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hz .hz-zone:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+.hz .hz-zone.is-on {
+  border-color: var(--city-card);
+}
+.hz .hz-zone:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.hz-zone.is-off > * {
+  opacity: 0.78;
+}
+.hz-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+}
+.hz-top :is(img, i) {
+  flex: none;
+  width: 19px;
+  height: 21px;
+  object-fit: contain;
+}
+.hz-top i {
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: var(--city-card);
+  color: #15110f;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 750;
+}
+.hz-top b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hz strong {
+  min-height: 1em;
+  font-size: 27px;
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.hz small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1000px) and (min-width: 641px) {
+  .hz-top :is(img, i) {
+    display: none;
+  }
+  .hz-top b {
+    font-size: 14px;
+  }
+  .hz strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 640px) {
+  .hz {
+    height: 158px;
+    margin: 0 -12px;
+  }
+  .hz-zones {
+    inset: 0 8px;
+  }
+  .hz .hz-zone {
+    padding: 0 0 4px;
+  }
+  .hz-top b,
+  .hz small {
+    display: none;
+  }
+  .hz strong {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hz-land {
+    animation: none !important;
+  }
+}

@@ -10,24 +10,20 @@
 
 body.price-checker-body {
   background:
-    radial-gradient(60% 45% at 50% -8%, rgba(45, 212, 191, 0.14), transparent 70%),
-    radial-gradient(40% 35% at 100% 30%, rgba(245, 196, 81, 0.06), transparent 70%),
-    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px) 0 0 / 100% 44px,
-    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px) 0 0 / 44px 100%,
-    #05080c;
+    var(--t-ground);
   background-attachment: fixed;
 }
 
 .pc-root {
-  --pc-accent: #2dd4bf;
+  --pc-accent: var(--t-ink);
   --pc-accent-rgb: 45, 212, 191;
-  --pc-gold: #f5c451;
+  --pc-gold: var(--t-gold);
   --pc-gold-rgb: 245, 196, 81;
-  --pc-green: #4ade80;
-  --pc-text: #e8eef6;
-  --pc-muted: #8592a6;
-  --pc-line: rgba(148, 163, 184, 0.13);
-  --pc-panel: linear-gradient(180deg, rgba(17, 24, 32, 0.9), rgba(8, 11, 16, 0.94));
+  --pc-green: var(--t-good);
+  --pc-text: var(--t-ink);
+  --pc-muted: var(--t-soft);
+  --pc-line: var(--t-line);
+  --pc-panel: var(--t-panel);
   min-height: 100vh;
   color: var(--pc-text);
   overflow-x: clip;
@@ -59,9 +55,8 @@ body.price-checker-body {
 
 .pc-eyebrow {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.34em;
   color: var(--pc-accent);
 }
 
@@ -71,14 +66,11 @@ body.price-checker-body {
   font-weight: 900;
   line-height: 1.02;
   letter-spacing: -0.035em;
-  color: #f4f8fc;
+  color: var(--t-ink);
 }
 
 .pc-title span {
-  background: linear-gradient(100deg, #b6fff1 0%, var(--pc-accent) 45%, var(--pc-gold) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--t-ink);
 }
 
 .pc-examples {
@@ -97,16 +89,16 @@ body.price-checker-body {
   align-items: center;
   gap: 6px;
   padding: 5px 11px 5px 6px;
-  border-radius: 99px;
+  border-radius: 10px;
   color: var(--pc-text);
   text-decoration: none;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
   border: 1px solid var(--pc-line);
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
 .pc-examples a:hover {
-  border-color: rgba(var(--pc-accent-rgb), 0.55);
+  border-color: var(--t-edge);
   transform: translateY(-1px);
 }
 
@@ -117,8 +109,6 @@ body.price-checker-body {
   margin: 8px 0 12px;
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--pc-muted);
 }
 
@@ -138,7 +128,7 @@ body.price-checker-body {
   gap: 10px;
   min-width: 200px;
   padding: 8px 14px 8px 8px;
-  border-radius: 14px;
+  border-radius: 8px;
   color: var(--pc-text);
   text-decoration: none;
   background: var(--pc-panel);
@@ -146,7 +136,7 @@ body.price-checker-body {
 }
 
 .pc-saved a:hover {
-  border-color: rgba(var(--pc-accent-rgb), 0.45);
+  border-color: var(--t-edge);
 }
 
 .pc-saved a span {
@@ -170,28 +160,26 @@ body.price-checker-body {
   justify-items: center;
   gap: 2px;
   padding: 12px 8px 10px;
-  border-radius: 16px;
+  border-radius: 8px;
   color: var(--pc-text);
   cursor: pointer;
-  background: var(--pc-panel);
-  border: 1px solid var(--pc-line);
+  background: var(--t-panel);
+  border: 0;
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: none;
 }
 
 .pc-cats button:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--pc-accent-rgb), 0.4);
+  background: var(--t-field);
 }
 
 .pc-cats button.is-on {
-  border-color: rgba(var(--pc-accent-rgb), 0.8);
-  box-shadow: 0 0 0 3px rgba(var(--pc-accent-rgb), 0.14), 0 18px 40px rgba(var(--pc-accent-rgb), 0.12);
+  box-shadow: 0 0 0 2px var(--t-ink);
 }
 
 .pc-cats img {
   width: 56px;
   height: 56px;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
 }
 
 .pc-cats b {
@@ -199,7 +187,7 @@ body.price-checker-body {
 }
 
 .pc-cats small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pc-muted);
 }
 
@@ -216,18 +204,18 @@ body.price-checker-body {
   justify-items: center;
   gap: 2px;
   padding: 12px 10px;
-  border-radius: 14px;
+  border-radius: 8px;
   text-align: center;
   color: var(--pc-text);
   text-decoration: none;
-  background: rgba(255, 255, 255, 0.025);
+  background: color-mix(in srgb, var(--t-ink) 2.8%, transparent);
   border: 1px solid var(--pc-line);
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
 .pc-family:hover {
   transform: translateY(-2px);
-  border-color: rgba(var(--pc-accent-rgb), 0.45);
+  border-color: var(--t-edge);
 }
 
 .pc-family b {
@@ -236,7 +224,7 @@ body.price-checker-body {
 }
 
 .pc-family small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pc-muted);
 }
 
@@ -244,11 +232,11 @@ body.price-checker-body {
   grid-column: 1 / -1;
   justify-self: center;
   padding: 9px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-weight: 700;
   color: var(--pc-text);
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
   border: 1px solid var(--pc-line);
 }
 
@@ -275,9 +263,9 @@ body.price-checker-body {
 
 .pc-card {
   padding: 20px;
-  border-radius: 22px;
+  border-radius: 10px;
   background: var(--pc-panel);
-  border: 1px solid var(--pc-line);
+  border: 0;
 }
 
 .pc-card-head {
@@ -296,7 +284,7 @@ body.price-checker-body {
 }
 
 .pc-card-head > span {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pc-muted);
 }
 
@@ -306,13 +294,6 @@ body.price-checker-body {
 }
 
 /* the quality colour washes in behind the item */
-.pc-head::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(40% 120% at 0% 0%, color-mix(in srgb, var(--quality) 18%, transparent), transparent 70%);
-  pointer-events: none;
-}
 
 .pc-head-main {
   position: relative;
@@ -327,16 +308,14 @@ body.price-checker-body {
   place-items: center;
   width: 128px;
   height: 128px;
-  border-radius: 26px;
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--quality) 22%, transparent), rgba(0, 0, 0, 0.35) 70%);
-  border: 1px solid color-mix(in srgb, var(--quality) 45%, transparent);
-  box-shadow: 0 0 40px color-mix(in srgb, var(--quality) 18%, transparent);
+  border-radius: 10px;
+  background: none;
+  border: 0;
 }
 
 .pc-icon img {
   width: 118px;
   height: 118px;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
   animation: pc-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
 
@@ -349,10 +328,8 @@ body.price-checker-body {
 
 .pc-head-cat {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--pc-accent);
 }
 
@@ -367,7 +344,7 @@ body.price-checker-body {
 .pc-head-enchant {
   margin-left: 6px;
   color: var(--enchant);
-  text-shadow: 0 0 18px var(--enchant);
+  text-shadow: none;
 }
 
 .pc-head-id {
@@ -375,7 +352,7 @@ body.price-checker-body {
 }
 
 .pc-head-id code {
-  font: 600 12px "JetBrains Mono", ui-monospace, monospace;
+  font: 600 13px var(--t-font);
   color: var(--pc-muted);
 }
 
@@ -390,14 +367,14 @@ body.price-checker-body {
 .pc-seg {
   display: flex;
   padding: 3px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
   border: 1px solid var(--pc-line);
 }
 
 .pc-seg button {
   padding: 6px 12px;
-  border-radius: 9px;
+  border-radius: 7px;
   font-weight: 800;
   font-size: 13px;
   color: var(--pc-muted);
@@ -407,8 +384,8 @@ body.price-checker-body {
 }
 
 .pc-seg button.is-on {
-  color: #031512;
-  background: linear-gradient(180deg, #a7f3e4, var(--pc-accent));
+  color: var(--t-on);
+  background: var(--t-ink);
 }
 
 .pc-icon-btn {
@@ -417,13 +394,13 @@ body.price-checker-body {
   gap: 7px;
   height: 38px;
   padding: 0 13px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-weight: 700;
   font-size: 13px;
   color: var(--pc-text);
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--pc-line);
+  background: var(--t-field);
+  border: 0;
   transition: border-color 0.15s ease;
 }
 
@@ -442,12 +419,12 @@ body.price-checker-body {
 }
 
 .pc-icon-btn:hover {
-  border-color: rgba(var(--pc-accent-rgb), 0.5);
+  border-color: var(--t-edge);
 }
 
 .pc-icon-btn.is-on {
   color: var(--pc-gold);
-  border-color: rgba(var(--pc-gold-rgb), 0.55);
+  border-color: var(--t-edge);
 }
 
 .pc-icon-btn.is-on svg {
@@ -474,10 +451,8 @@ body.price-checker-body {
 
 .pc-picker > span {
   margin-right: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--pc-muted);
 }
 
@@ -488,13 +463,13 @@ body.price-checker-body {
   gap: 6px;
   min-height: 30px;
   padding: 3px 8px;
-  border-radius: 10px;
+  border-radius: 7px;
   font-weight: 800;
   font-size: 13px;
   color: var(--pc-muted);
   text-decoration: none;
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
   border: 1px solid transparent;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -505,13 +480,14 @@ body.price-checker-body {
 
 .pc-picker a:hover,
 .pc-picker button:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--t-ink) 7.7%, transparent);
 }
 
 .pc-picker .is-on {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--pick, rgba(var(--pc-accent-rgb), 0.7));
-  box-shadow: 0 0 16px color-mix(in srgb, var(--pick, #2dd4bf) 30%, transparent);
+  background: var(--t-ink);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--t-on);
 }
 
 .pc-picker button i {
@@ -519,11 +495,11 @@ body.price-checker-body {
   height: 10px;
   border-radius: 50%;
   background: var(--pick);
-  box-shadow: 0 0 8px var(--pick);
+  box-shadow: none;
 }
 
 .pc-q-label {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ------------------------------------------------------------------ the three answers */
@@ -540,11 +516,9 @@ body.price-checker-body {
   position: relative;
   overflow: hidden;
   padding: 18px 20px 16px;
-  border-radius: 22px;
-  background:
-    radial-gradient(80% 90% at 0% 0%, rgba(var(--tone-rgb), 0.16), transparent 65%),
-    var(--pc-panel);
-  border: 1px solid rgba(var(--tone-rgb), 0.28);
+  border-radius: 10px;
+  background: var(--pc-panel);
+  border: 0;
 }
 
 .pc-stat.is-sell {
@@ -553,7 +527,7 @@ body.price-checker-body {
 }
 
 .pc-stat.is-flip {
-  --tone: #94a3b8;
+  --tone: var(--t-soft);
   --tone-rgb: 148, 163, 184;
 }
 
@@ -564,11 +538,9 @@ body.price-checker-body {
 
 .pc-stat h2 {
   margin: 0;
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--tone);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--t-ink);
 }
 
 .pc-stat-value {
@@ -578,8 +550,8 @@ body.price-checker-body {
   letter-spacing: -0.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: #f8fafc;
-  text-shadow: 0 0 30px rgba(var(--tone-rgb), 0.35);
+  color: var(--t-ink);
+  text-shadow: none;
 }
 
 .pc-stat-value small {
@@ -625,7 +597,7 @@ body.price-checker-body {
   align-items: center;
   gap: 6px;
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--pc-muted);
   cursor: pointer;
 }
@@ -648,14 +620,15 @@ body.price-checker-body {
   gap: 12px;
   min-height: 50px;
   padding: 4px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.022);
-  box-shadow: inset 3px 0 0 var(--market, transparent);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   transition: background 0.15s ease;
+  border-bottom: 1px solid var(--t-line);
 }
 
 .pc-row:not(.pc-head-row):hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--t-field);
 }
 
 .pc-row.is-empty {
@@ -668,10 +641,8 @@ body.price-checker-body {
   padding-bottom: 6px;
   background: none;
   box-shadow: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--pc-muted);
 }
 
@@ -696,7 +667,7 @@ body.price-checker-body {
   align-items: baseline;
   gap: 8px;
   padding: 4px 9px;
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid transparent;
 }
 
@@ -710,7 +681,7 @@ body.price-checker-body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--pc-muted);
 }
@@ -723,19 +694,19 @@ body.price-checker-body {
 }
 
 .pc-price.is-fresh {
-  --age: #4ade80;
+  --age: var(--t-good);
 }
 
 .pc-price.is-recent {
-  --age: #a3e635;
+  --age: oklch(var(--tl) 0.170 129);
 }
 
 .pc-price.is-old {
-  --age: #fb923c;
+  --age: oklch(var(--tl) 0.159 56);
 }
 
 .pc-price.is-stale {
-  --age: #f87171;
+  --age: var(--t-bad);
   opacity: 0.45;
 }
 
@@ -745,21 +716,21 @@ body.price-checker-body {
 }
 
 .pc-price.is-best-buy {
-  color: #b9fbef;
-  background: rgba(var(--pc-accent-rgb), 0.12);
-  border-color: rgba(var(--pc-accent-rgb), 0.55);
-  box-shadow: 0 0 22px rgba(var(--pc-accent-rgb), 0.22);
+  color: var(--t-ink);
+  background: var(--t-field);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .pc-price.is-best-sell {
-  color: #ffeab0;
-  background: rgba(var(--pc-gold-rgb), 0.12);
-  border-color: rgba(var(--pc-gold-rgb), 0.55);
-  box-shadow: 0 0 22px rgba(var(--pc-gold-rgb), 0.22);
+  color: var(--t-gold);
+  background: var(--t-field);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .pc-none {
-  color: rgba(133, 146, 166, 0.6);
+  color: var(--t-soft);
   font-size: 13px;
 }
 
@@ -777,11 +748,11 @@ body.price-checker-body {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px currentColor);
+  filter: none;
 }
 
 .pc-spark-none {
-  color: rgba(133, 146, 166, 0.6);
+  color: var(--t-soft);
 }
 
 /* ------------------------------------------------------------------ chart */
@@ -798,9 +769,9 @@ body.price-checker-body {
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  border-radius: 99px;
+  border-radius: 10px;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pc-muted);
   cursor: pointer;
   background: none;
@@ -824,7 +795,7 @@ body.price-checker-body {
 
 .pc-legend button.is-on i {
   opacity: 1;
-  box-shadow: 0 0 8px var(--market);
+  box-shadow: none;
 }
 
 .pc-chart {
@@ -841,18 +812,18 @@ body.price-checker-body {
 }
 
 .pc-chart svg:focus-visible {
-  outline: 2px solid rgba(var(--pc-accent-rgb), 0.6);
+  outline: 2px solid var(--t-edge);
   outline-offset: 4px;
   border-radius: 8px;
 }
 
 .pc-grid {
-  stroke: rgba(148, 163, 184, 0.1);
+  stroke: var(--t-soft);
   stroke-dasharray: 3 5;
 }
 
 .pc-axis {
-  font: 600 11px Inter, system-ui, sans-serif;
+  font: 600 12px var(--t-font);
   fill: var(--pc-muted);
 }
 
@@ -865,20 +836,20 @@ body.price-checker-body {
 }
 
 .pc-vol {
-  fill: rgba(var(--pc-accent-rgb), 0.18);
+  fill: color-mix(in srgb, var(--t-ink) 18%, transparent);
 }
 
 .pc-vol.is-on {
-  fill: rgba(var(--pc-accent-rgb), 0.55);
+  fill: color-mix(in srgb, var(--t-ink) 55%, transparent);
 }
 
 .pc-cross {
-  stroke: rgba(226, 232, 240, 0.35);
+  stroke: color-mix(in srgb, var(--t-ink) 35%, transparent);
   stroke-dasharray: 4 4;
 }
 
 .pc-dot {
-  stroke: #05080c;
+  stroke: var(--t-on);
   stroke-width: 2;
 }
 
@@ -889,11 +860,11 @@ body.price-checker-body {
   gap: 4px;
   min-width: 190px;
   padding: 10px 12px;
-  border-radius: 12px;
-  font-size: 12.5px;
-  background: rgba(10, 14, 20, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--t-pop);
+  border: 1px solid var(--t-line);
+  box-shadow: 0 16px 40px var(--t-shadow);
   transform: translateX(14px);
   pointer-events: none;
 }
@@ -927,7 +898,7 @@ body.price-checker-body {
 
 .pc-tip small {
   grid-column: 2 / -1;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--pc-muted);
 }
 
@@ -959,7 +930,7 @@ body.price-checker-body {
 
 .pc-ladder {
   padding: 18px 20px;
-  border-radius: 22px;
+  border-radius: 10px;
   background: var(--pc-panel);
   border: 1px solid var(--pc-line);
 }
@@ -985,7 +956,7 @@ body.price-checker-body {
   gap: 10px;
   width: 100%;
   padding: 6px 8px;
-  border-radius: 10px;
+  border-radius: 7px;
   text-align: left;
   color: var(--pc-text);
   cursor: pointer;
@@ -994,7 +965,7 @@ body.price-checker-body {
 }
 
 .pc-ladder button:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
 }
 
 .pc-ladder button.is-active {
@@ -1010,8 +981,8 @@ body.price-checker-body {
 
 .pc-rung-bar {
   height: 8px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--t-ink) 5.5%, transparent);
   overflow: hidden;
 }
 
@@ -1032,7 +1003,7 @@ body.price-checker-body {
 }
 
 .pc-rung-step {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   text-align: right;
   color: var(--pc-muted);
@@ -1046,16 +1017,16 @@ body.price-checker-body {
   align-items: center;
   gap: 14px;
   padding: 16px 20px;
-  border-radius: 20px;
+  border-radius: 10px;
   color: var(--pc-text);
   text-decoration: none;
-  background: linear-gradient(90deg, rgba(var(--pc-gold-rgb), 0.1), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(var(--pc-gold-rgb), 0.3);
+  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
+  border: 1px solid var(--t-line);
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
 .pc-craft:hover {
-  border-color: rgba(var(--pc-gold-rgb), 0.7);
+  border-color: var(--t-edge);
   transform: translateY(-2px);
 }
 
@@ -1064,10 +1035,10 @@ body.price-checker-body {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 8px;
   font-size: 22px;
-  color: #1a1206;
-  background: linear-gradient(180deg, #ffe7a3, var(--pc-gold));
+  color: var(--t-on);
+  background: var(--t-ink);
 }
 
 .pc-craft span:nth-child(2) {
@@ -1087,7 +1058,7 @@ body.price-checker-body {
 
 .pc-note {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.6;
   color: var(--pc-muted);
 }
@@ -1095,10 +1066,10 @@ body.price-checker-body {
 .pc-error {
   margin: 0;
   padding: 12px 16px;
-  border-radius: 14px;
-  color: #fecaca;
-  background: rgba(248, 113, 113, 0.08);
-  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: 8px;
+  color: oklch(var(--tl) 0.059 18);
+  background: oklch(var(--tf) 0.166 22 / 8%);
+  border: 1px solid oklch(var(--tf) 0.166 22 / 30%);
 }
 
 .pc-missing {
@@ -1129,12 +1100,12 @@ body.price-checker-body {
   bottom: 28px;
   z-index: 2200;
   padding: 11px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 700;
-  color: #031512;
-  background: linear-gradient(180deg, #a7f3e4, var(--pc-accent));
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: var(--t-on);
+  background: var(--t-ink);
+  box-shadow: 0 16px 40px var(--t-shadow);
   transform: translateX(-50%);
   animation: pc-drop 0.2s ease both;
 }
@@ -1162,7 +1133,7 @@ body.price-checker-body {
   .pc-icon {
     width: 88px;
     height: 88px;
-    border-radius: 20px;
+    border-radius: 10px;
   }
 
   .pc-icon img {
@@ -1205,10 +1176,8 @@ body.price-checker-body {
 
   .pc-row > span[data-label]::before {
     content: attr(data-label);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--pc-muted);
   }
 
@@ -1228,4 +1197,10 @@ body.price-checker-body {
   .pc-rung-bar i {
     transition: none;
   }
+}
+.pc-picker .is-on .pc-tier {
+  color: inherit;
+}
+.pc-picker .is-on i {
+  background: currentColor;
 }

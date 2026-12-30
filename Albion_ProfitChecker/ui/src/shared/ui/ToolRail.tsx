@@ -3,6 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import { useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { currentTool, leavesDashboard, toolTabs } from "./toolTabs";
 import { TOOL_ICONS } from "./toolIcons";
+import { ThemeIcon, useNextTheme } from "@shared/theme/ThemePicker";
+import { hasOwnLook } from "@shared/theme/theme";
 import "./toolRail.css";
 
 const PIN_KEY = "bmr-rail-open";
@@ -24,6 +26,7 @@ function readPinned(): boolean {
  * Narrower touch screens have no pointer to open it: there the button at the foot opens it over the page.
  */
 export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
+  const look = useNextTheme();
   const aim = useRef(0);
   const { pathname } = useLocation();
   const active = currentTool(pathname);
@@ -148,6 +151,12 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
           );
         })}
       </nav>
+      {hasOwnLook(pathname) ? null : (
+        <button type="button" className="tool-rail-pin is-look" aria-label={`Look: ${look.name}. Switch to ${look.next}`} title={`Switch to ${look.next}`} onClick={look.go}>
+          <span className="tool-rail-icon"><ThemeIcon /></span>
+          <span className="tool-rail-label">{look.name}</span>
+        </button>
+      )}
       <button type="button" className="tool-rail-pin" aria-expanded={open} onClick={toggle}>
         <span className="tool-rail-icon">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

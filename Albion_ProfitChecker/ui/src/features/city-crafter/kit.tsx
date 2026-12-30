@@ -3,6 +3,7 @@
 import { dataUrl, fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { useEffect, useState, type ReactNode } from "react";
 import { resolveJournalProfit, type JournalData, type OwnedJournals } from "@shared/journals/useJournals";
+import { PHONE_QUERY, useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { InfoTip } from "@shared/ui/InfoTip";
 import { normalizeRecipesPayload, type BmRecipe } from "../bm-crafter";
 import { dailyFromFiles, type DailyPrices } from "./core/books";
@@ -54,7 +55,7 @@ export const CITY_BONUS: Record<string, string> = {
 
 export const TIERS = [4, 5, 6, 7, 8];
 export const ENCHANTS = [0, 1, 2, 3, 4];
-export const ENCHANT_COLOR = ["#94a3b8", "#4ade80", "#60a5fa", "#c084fc", "#fbbf24"];
+export const ENCHANT_COLOR = ["oklch(var(--tl) 0.02 80)", "oklch(var(--tl) 0.15 150)", "oklch(var(--tl) 0.14 255)", "oklch(var(--tl) 0.17 305)", "oklch(var(--tl) 0.13 82)"];
 
 /** Where the prices come from: live, live filled with daily, or daily. */
 export type DataMode = "live" | "fill" | "daily";
@@ -185,7 +186,7 @@ export function Chips({ label, all, on, set, text }: { label: string; all: numbe
   return (
     <div className="cc-field">
       <span>{label}</span>
-      <div className="cc-seg" role="group" aria-label={label}>
+      <div className={`cc-seg${on.length === all.length ? " is-all" : ""}`} role="group" aria-label={label}>
         {all.map((n) => (
           <button key={n} type="button" className={on.includes(n) ? "is-on" : ""} aria-pressed={on.includes(n)} onClick={() => toggle(n)}>
             {text(n)}
@@ -202,5 +203,21 @@ export function NumberField({ label, value, onChange, hint, info }: { label: str
       <Label text={label} info={info} />
       <input inputMode="numeric" value={String(value)} onChange={(e) => onChange(Math.max(0, Number(e.target.value.replace(/\D/g, "")) || 0))} title={hint} />
     </label>
+  );
+}
+
+/** The settings in one flat line: the ones used most, the others behind a button that shows when one is changed. On phones all of them wait behind it. */
+export function FilterLine({ children, more, changed }: { children: ReactNode; more: ReactNode; changed: boolean }) {
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="cc-filters" aria-label="Settings">
+      {phone && !open ? null : children}
+      <button type="button" className="cc-more-filters" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {phone ? (open ? "Hide the filters" : "Filters") : open ? "Fewer filters" : "More filters"}
+        {changed && !open ? <i aria-label="changed" /> : null}
+      </button>
+      {open ? more : null}
+    </section>
   );
 }

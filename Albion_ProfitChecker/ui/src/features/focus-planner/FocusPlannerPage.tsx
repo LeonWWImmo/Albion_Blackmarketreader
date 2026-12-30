@@ -19,8 +19,10 @@ import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "
 import { CRAFT_CITIES, type CityCraftRow, type MatFrom, type SellMode } from "../city-crafter/core/cityCraft";
 import { onlyQuality, QUALITY_NAMES, qualityShares, withQuality } from "../city-crafter/core/quality";
 import { CraftDetail } from "../city-crafter/CraftDetail";
+import { Horizon } from "@shared/paper/Horizon";
+import { CityMark } from "@shared/paper/kit";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { Chips, CREST, DATA_MODES, ENCHANT_COLOR, ENCHANTS, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
+import { Chips, CITY_BONUS, DATA_MODES, ENCHANT_COLOR, ENCHANTS, FilterLine, INFO, journalFiller, Label, loadDaily, loadRecipes, NO_SALES, signedIn, nowMinute, useDailyVersion, NumberField, Seg, short, silver, TIERS, type DataMode } from "../city-crafter/kit";
 import { computeFocusEfficiency, computeQualityBonus, resolveSpecKey } from "../crafting-calculator/specs/data";
 import { SpecsModal } from "../crafting-calculator/specs/SpecsModal";
 import { useCraftingSpecs } from "../crafting-calculator/specs/useCraftingSpecs";
@@ -162,7 +164,7 @@ export function FocusPlannerPage() {
   const rows = useMemo(() => {
     if (!book || !recipes.length) return [];
     return focusRows(book, recipes, {
-      cities: where === ALL ? CRAFT_CITIES : [where],
+      cities: CRAFT_CITIES,
       matFrom,
       buy: "instant",
       sell,
@@ -175,7 +177,7 @@ export function FocusPlannerPage() {
       minRoi: 0,
       minSold
     });
-  }, [book, recipes, where, matFrom, sell, premiumTax, usageFee, tiers, enchants, festivities.craftBonuses, fillJournals, journals.owned, journals.data, minSold]);
+  }, [book, recipes, matFrom, sell, premiumTax, usageFee, tiers, enchants, festivities.craftBonuses, fillJournals, journals.owned, journals.data, minSold]);
 
   // the quality a craft sells at: the odds of the player's specs (with focus), or the one picked
   const taxRate = premiumTax ? 0.04 : 0.08;
@@ -193,18 +195,29 @@ export function FocusPlannerPage() {
     () => rankFocus(rows, (baseId, categoryKey) => computeFocusEfficiency(specs.progress, resolveSpecKey({ id: baseId }), { id: baseId, categoryKey }, specItems), reprice),
     [rows, specs.progress, specItems, reprice]
   );
-  const candidates: Line[] = ranked;
+  const candidates: Line[] = useMemo(() => (where === ALL ? ranked : ranked.filter((c) => c.city === where)), [ranked, where]);
+  // what the same focus would earn in one city alone
+  const perCity = useMemo(() => CRAFT_CITIES.map((city) => ({ city, total: planFocus(ranked.filter((c) => c.city === city), budget).total })), [ranked, budget]);
   const plan = useMemo(() => planFocus(candidates, budget), [candidates, budget]);
   const rest = useMemo(() => candidates.filter((c) => !plan.lines.some((l) => l.row.id === c.row.id && l.city === c.city)), [candidates, plan]);
 
   if (!visible) return <Navigate to="/" replace />;
 
+  const hasMore = !fillJournals || !premiumTax || usageFee !== 1000 || minSold !== 1;
+  const more = (
+    <>
+      <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
+      <Seg label="Tax" info={INFO.tax} value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
+      <NumberField label="Station fee" info={INFO.stationFee} value={usageFee} onChange={setUsageFee} hint="silver per 100 nutrition" />
+      <NumberField label="Sold / day ≥" info={INFO.plannerMinSold} value={minSold} onChange={setMinSold} />
+    </>
+  );
   const crafts = plan.lines.reduce((n, l) => n + l.crafts, 0);
 
   return (
     <div className="cc-root">
       <header className="bm-header">
-        <MobileNavBurger accent="#e0b252" />
+        <MobileNavBurger accent="var(--t-ink)" />
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
@@ -225,15 +238,19 @@ export function FocusPlannerPage() {
           <Teaser region={region} guest={live.kind === "guest"} onTime={setPreviewAt} />
         ) : live.kind === "error" ? (
           <section className="cc-gate">
-            <span className="cc-kicker">✦ Focus Planner</span>
             <p>{live.message}</p>
           </section>
         ) : !book || !recipes.length ? (
           <p className="cc-note">Loading the market…</p>
         ) : (
           <>
+            <Horizon
+              label="The city you craft in"
+              picked={where === ALL ? null : where}
+              onPick={(city) => setWhere(city === where ? ALL : city)}
+              cities={perCity.map(({ city, total }) => ({ city, value: total, text: total > 0 ? short(total) : "–", note: city === where ? "crafting only here" : "crafting only there", title: city === where ? "Back to all cities" : CITY_BONUS[city] }))}
+            />
             <section className="fp-hero" aria-label="Your day">
-              <span className="cc-kicker">✦ Focus Planner</span>
               <p className="fp-hero-line">
                 <span className="fp-focus">
                   <input
@@ -249,6 +266,7 @@ export function FocusPlannerPage() {
                 <span className="fp-unit">silver today</span>
               </p>
               <div className="fp-hero-chips">
+                {where === ALL ? null : <button type="button" className="fp-all" onClick={() => setWhere(ALL)}>All cities</button>}
                 <div className="cc-seg" role="group" aria-label="Focus presets">
                   {BUDGETS.map((b) => (
                     <button key={b} type="button" className={budget === b ? "is-on" : ""} aria-pressed={budget === b} onClick={() => setBudget(b)}>
@@ -268,16 +286,7 @@ export function FocusPlannerPage() {
               </div>
             </section>
 
-            <section className="cc-filters fp-filters" aria-label="Settings">
-              <div className="cc-field">
-                <span>Craft in</span>
-                <select className="fp-select" value={where} onChange={(e) => setWhere(e.target.value)}>
-                  <option>{ALL}</option>
-                  {CRAFT_CITIES.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
+            <FilterLine changed={hasMore} more={more}>
               <Seg label="Prices" info={INFO.prices} value={dataMode} onChange={setDataMode} options={DATA_MODES} />
               <Seg label="Materials" info={INFO.matFromPlanner} value={matFrom} onChange={setMatFrom} options={[["cheapest", "Cheapest city"], ["city", "Crafting city"]]} />
               <Seg label="Sell" info={INFO.sell} value={sell} onChange={setSell} options={[["order", "Sell order"], ["instant", "Instant"]]} />
@@ -298,13 +307,9 @@ export function FocusPlannerPage() {
                   ))}
                 </select>
               </div>
-              <Seg label="Journals" info={INFO.journals} value={fillJournals ? "on" : "off"} onChange={(v) => setFillJournals(v === "on")} options={[["off", "Off"], ["on", "Fill journals"]]} />
               <Chips label="Tier" all={TIERS} on={tiers} set={setTiers} text={(t) => `T${t}`} />
               <Chips label="Enchant" all={ENCHANTS} on={enchants} set={setEnchants} text={(e) => `.${e}`} />
-              <Seg label="Tax" info={INFO.tax} value={premiumTax ? "4" : "8"} onChange={(v) => setPremiumTax(v === "4")} options={[["4", "4 %"], ["8", "8 %"]]} />
-              <NumberField label="Station fee" info={INFO.stationFee} value={usageFee} onChange={setUsageFee} hint="silver per 100 nutrition" />
-              <NumberField label="Sold / day ≥" info={INFO.plannerMinSold} value={minSold} onChange={setMinSold} />
-            </section>
+            </FilterLine>
 
             <section className="cc-results" aria-label="Today's plan">
               <PlanTable lines={plan.lines} plan open={open} setOpen={setOpen} sell={sell} now={now} usageFee={usageFee} />
@@ -398,7 +403,7 @@ function PlanTable({ lines, plan = false, href, open, setOpen, sell, now, usageF
               </span>
             </span>
             <span role="cell" data-label="City" className="fp-city">
-              {CREST[l.city] ? <img src={assetUrl(CREST[l.city])} alt="" width={18} height={18} /> : null}
+              <CityMark city={l.city} size={20} />
               {l.city}
             </span>
             {plan ? (
@@ -479,7 +484,6 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
   if (data === "failed")
     return (
       <section className="cc-gate">
-        <span className="cc-kicker">✦ Focus Planner</span>
         <p>{guest ? "Sign in with Premium to plan your focus." : "The Focus Planner is part of Premium."}</p>
         {cta}
       </section>
@@ -491,7 +495,6 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
   return (
     <>
       <section className="fp-hero" aria-label="Your day">
-        <span className="cc-kicker">✦ Premium · Focus Planner</span>
         <p className="fp-hero-line">
           <span className="fp-focus">
             <input aria-label="Focus to spend" value={silver(plan.budget)} readOnly />

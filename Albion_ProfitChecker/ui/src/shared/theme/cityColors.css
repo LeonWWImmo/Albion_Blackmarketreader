@@ -23,3 +23,6 @@ body[data-city] {
   --rail-h: var(--city-h);
   --rail-c: var(--city-c);
 }
+
+/* a city's colour as an area under dark writing: the same in every theme */
+[data-city] { --city-card: oklch(0.73 calc(0.12 * var(--city-c)) var(--city-h)); }

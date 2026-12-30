@@ -16,7 +16,6 @@ import { hasChosenFaction, markFactionChosen, useFactionTheme } from "@shared/th
 import { useRailCity } from "@shared/theme/useRailCity";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
-import { BottomSheet } from "@shared/ui/BottomSheet";
 import { CommunityTile } from "@shared/ui/CommunityTile";
 import { exitGuestToLogin } from "@shared/ui/GuestSignInLink";
 import { MobileNavBurger } from "@shared/ui/MobileNavBurger";
@@ -27,7 +26,7 @@ import { needsRegionChoice } from "@shared/region/regionChoice";
 import { useSeo } from "../../shared/seo/useSeo";
 import "./dashboard.css";
 import "./flipper.css";
-import { CityBoard, Crest, DealDetail, DealIcon } from "./CityBoard";
+import { DealBoard } from "./DealBoard";
 import { AverageProfit, FlipperBar, type FilterText } from "./FlipperBar";
 import { filterDeals, loadItems, loadToday, parseAmount, sortDeals, type City, type Deal, type Sort, type Today } from "./deals";
 import { LEAST_PERCENT, liveDeals } from "./liveDeals";
@@ -93,18 +92,14 @@ export function DashboardPage() {
   const [checking, setChecking] = useState(mayBeSignedIn);
 
   const [region, setRegion] = useState<Region>(() => readStoredRegion() ?? "us");
-  // Every visit starts with all cities closed.
+  // null: every city
   const [city, setCity] = useState<City | null>(null);
-  const [byCity, setByCity] = useState(true);
   const [sort, setSort] = useSessionState<Sort>("flip:sort", "silver");
   const [filters, setFilters] = useSessionState<FilterText>("flip:filter", NO_FILTER);
   const [searchTerm, setSearchTerm] = useSessionState("dash:searchTerm", "");
   const [today, setToday] = useState<(Today & { region: Region }) | null>(null);
   const [failed, setFailed] = useState(false);
-  // A click opens a deal in its row; on a phone in a sheet, which keeps it while it slides away.
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const [openKey, setOpenKey] = useState<string | null>(null);
-  const [sheetDeal, setSheetDeal] = useState<Deal | null>(null);
   const [showRegionModal, setShowRegionModal] = useState(false);
   const [showRegionSwitch, setShowRegionSwitch] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
@@ -347,19 +342,20 @@ export function DashboardPage() {
     setSearchTerm("");
   };
 
-  const openCity = byCity ? city : null;
-  // the open city colours the ground of the whole page (flipper.css) and the rail
-  useRailCity(openCity);
-
-  // its prices as they are now
-  const sheet = useMemo(() => sheetDeal && (deals.find((deal) => deal.key === sheetDeal.key) ?? sheetDeal), [deals, sheetDeal]);
-  function onDeal(deal: Deal | null) {
-    setOpenKey(deal?.key ?? null);
-    if (deal) setSheetDeal(deal);
-  }
+  // in the city look the picked city colours the page and the rail
+  useRailCity(city);
 
   const pricesAt = (showsLive && live.snap?.pricesAt) || today?.at || null;
   const stamp = useMemo(() => formatUpdated(pricesAt), [pricesAt]);
+
+  const empty = loading ? null : filtered ? (
+      <>
+        <p>{shown.length ? "No deal here, but in other cities." : "No deal matches your filters."}</p>
+        <button type="button" onClick={resetFilters}>Reset filters</button>
+      </>
+    ) : (
+      <p>{failed && !showsLive ? "The deals did not load. Please reload the page." : showsLive ? "No live deals right now." : "No deals today."}</p>
+    );
 
   async function onRegionConfirm(next: Region) {
     setShowRegionModal(false);
@@ -398,8 +394,6 @@ export function DashboardPage() {
 
   return (
     <div className="dashboard dash-page">
-      <div className="static-bg" />
-      <div className="fl-glow" />
       {toastText ? <div id="toast" className={`toast ${toastVisible ? "visible" : ""}`}>{toastText}</div> : null}
       <Suspense fallback={null}>
         {showRegionModal ? <RegionPicker onPick={(next) => void onRegionConfirm(next)} /> : null}
@@ -453,8 +447,6 @@ export function DashboardPage() {
       <main className="fl">
         <h1 className="fl-hidden">Blackmarket Flipper: today&rsquo;s Black Market deals in Albion Online</h1>
         <FlipperBar
-          byCity={byCity}
-          onView={setByCity}
           sort={sort}
           onSort={setSort}
           filters={filters}
@@ -464,32 +456,21 @@ export function DashboardPage() {
           phone={isPhone}
           live={premiumVisible() ? <LiveModeSwitch mode={live.mode} setMode={live.setMode} status={live.status} /> : null}
         >
-          <AverageProfit region={region} city={openCity} month={today?.days ?? null} deals={shown} phone={isPhone} />
+          <AverageProfit region={region} city={city} month={today?.days ?? null} deals={shown} phone={isPhone} />
         </FlipperBar>
-        <CityBoard
+        <DealBoard
           deals={shown}
-          byCity={byCity}
-          city={openCity}
+          every={deals}
+          city={city}
           onCity={setCity}
           sort={sort}
+          onSort={setSort}
           region={region}
           span={today?.span ?? "14d"}
-          phone={isPhone}
           loading={loading}
           choice={JSON.stringify([region, sort, filters, searchTerm, live.active])}
-          openKey={openKey}
-          onOpen={onDeal}
           onToast={showToast}
-          empty={
-            loading ? null : filtered ? (
-              <>
-                <p>{shown.length ? "No deal here, but in other cities." : "No deal matches your filters."}</p>
-                <button type="button" onClick={resetFilters}>Reset filters</button>
-              </>
-            ) : (
-              <p>{failed && !showsLive ? "The deals did not load. Please reload the page." : showsLive ? "No live deals right now." : "No deals today."}</p>
-            )
-          }
+          empty={empty}
         />
         <CommunityTile />
 
@@ -512,18 +493,6 @@ export function DashboardPage() {
 
       <ToolGuideLink slug="dashboard" authService={authService} />
 
-      {isPhone && sheet ? (
-        <BottomSheet open={openKey !== null} onClose={() => setOpenKey(null)} label={sheet.name} accent="#d7dde5">
-          <div className="fl-sheet">
-            <DealIcon deal={sheet} size={72} eager />
-            <span>
-              <strong>{sheet.name} <em data-enchant={sheet.enchant}>{sheet.level}</em></strong>
-              <small><Crest city={sheet.city} />{sheet.city}</small>
-            </span>
-          </div>
-          <DealDetail deal={sheet} region={region} span={today?.span ?? "14d"} onToast={showToast} />
-        </BottomSheet>
-      ) : null}
     </div>
   );
 }

@@ -37,7 +37,7 @@ type Player = { name: string; share: number; repair: number; added?: boolean };
 const QUALITY = ["", "Normal", "Good", "Outstanding", "Excellent", "Masterpiece"];
 const ROUTES: Route[] = ["bm", "buy", "sell"];
 const SHOWN_TILES = 24;
-const PLAYER_COLORS = ["#f5c451", "#7dd3fc", "#a78bfa", "#4ade80", "#fb7185", "#fdba74", "#5eead4", "#f0abfc"];
+const PLAYER_COLORS = [82, 230, 292, 150, 12, 55, 190, 325].map((hue) => `oklch(var(--tf) 0.14 ${hue})`);
 
 const fmt = (n: number) => Math.round(n).toLocaleString("de-DE");
 const timedTrips = (entries: LogEntry[]) => groupTrips(entries).filter((t) => Number.isFinite(t.start));
@@ -385,7 +385,7 @@ export function LootSplitPage() {
       </SeoHeading>
 
       <header className="bm-header">
-        <MobileNavBurger accent="#f5c451" />
+        <MobileNavBurger accent="var(--t-ink)" />
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
@@ -640,7 +640,7 @@ export function LootSplitPage() {
                       <span className="ls-bar-fill" style={{ width: `${total ? (p.silver / total) * 100 : 0}%` }} aria-hidden="true" />
                     </li>
                   ))}
-                  <li className="ls-guild" style={{ "--c": "#cbd5e1" } as CSSProperties}>
+                  <li className="ls-guild" style={{ "--c": "var(--t-soft)" } as CSSProperties}>
                     <span className="ls-avatar material-symbols-outlined" aria-hidden="true">shield</span>
                     <span className="ls-name">Guild</span>
                     <span className="ls-input ls-share" title="Guild tax, taken after repairs">

@@ -200,6 +200,8 @@ export const spareIcons = (id: string, large: boolean) => [
 ];
 
 export const silver = (value: number) => Math.round(value).toLocaleString("de-DE");
+/** Pieces sold a day. */
+export const pieces = (value: number) => (value < 10 ? value.toFixed(1) : silver(value));
 export const signed = (value: number) => `${value >= 0 ? "+" : ""}${silver(value)}`;
 export const percent = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`;
 /** "950m", "1.10b": big sums at a glance. */

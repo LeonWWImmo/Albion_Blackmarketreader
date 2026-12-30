@@ -1,7 +1,7 @@
 /* Account panel: price coverage per city (PriceCoverage.tsx). Works inside every tool's panel. */
 .pcov .pcov-note {
   margin: -4px 0 10px;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0.6;
   line-height: 1.4;
 }
@@ -19,11 +19,11 @@
   grid-template-columns: 92px 1fr 40px;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
-.pcov-row.is-good { --pcov: #22c55e; }
-.pcov-row.is-thin { --pcov: #f59e0b; }
-.pcov-row.is-poor { --pcov: #ef4444; }
+.pcov-row.is-good { --pcov: var(--t-good); }
+.pcov-row.is-thin { --pcov: var(--t-gold); }
+.pcov-row.is-poor { --pcov: var(--t-bad); }
 
 .pcov-city {
   white-space: nowrap;
@@ -34,14 +34,14 @@
 
 .pcov-bar {
   height: 6px;
-  border-radius: 99px;
-  background: rgba(127, 127, 127, 0.22);
+  border-radius: 10px;
+  background: var(--t-field);
   overflow: hidden;
 }
 .pcov-bar i {
   display: block;
   height: 100%;
-  border-radius: 99px;
+  border-radius: 10px;
   background: var(--pcov);
 }
 
@@ -57,16 +57,16 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(var(--fx-accent-rgb, 245, 185, 66), 0.22);
-  background: rgba(var(--fx-accent-rgb, 245, 185, 66), 0.08);
-  color: var(--fx-accent, #f5b942);
+  border-radius: 7px;
+  border: 1px solid var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
+  color: var(--fx-accent, var(--t-gold));
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 .pcov-link:hover {
-  background: rgba(var(--fx-accent-rgb, 245, 185, 66), 0.14);
-  border-color: rgba(var(--fx-accent-rgb, 245, 185, 66), 0.4);
+  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
+  border-color: var(--t-edge);
 }

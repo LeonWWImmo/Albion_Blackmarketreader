@@ -1,0 +1,289 @@
+/* The table of deals (DealTable.tsx): flat, one thin line between two deals. */
+.dt {
+  container-type: inline-size;
+  --cols: minmax(0, 1fr) 80px 92px 86px 90px 78px;
+  --row: 46px;
+  --e0: var(--t-soft);
+  --e1: oklch(var(--tl) 0.12 148);
+  --e2: oklch(var(--tl) 0.13 252);
+  --e3: oklch(var(--tl) 0.15 305);
+  --e4: oklch(var(--tl) 0.11 78);
+  color: var(--t-ink);
+  font-variant-numeric: tabular-nums;
+}
+.dt.has-city {
+  --cols: minmax(0, 1fr) 106px 76px 90px 86px 88px 78px;
+}
+.dt-head,
+.fl .dt-row {
+  display: grid;
+  grid-template-columns: 44px var(--cols);
+  align-items: center;
+  gap: 0 8px;
+  width: 100%;
+  padding: 0 10px 0 8px;
+  text-align: right;
+}
+.dt-head {
+  position: sticky;
+  top: var(--dt-top, 124px);
+  z-index: 3;
+  height: 34px;
+  background: var(--t-ground);
+  color: var(--t-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dt-head > :first-child {
+  grid-column: 1 / 3;
+  padding-left: 6px;
+  text-align: left;
+}
+.has-city .dt-head > :nth-child(2) {
+  text-align: left;
+}
+.fl .dt-head > span > button {
+  height: 34px;
+  font-weight: inherit;
+}
+.fl .dt-head > span > button:hover {
+  color: var(--t-ink);
+}
+.fl .dt-head .is-on > button {
+  color: var(--t-ink);
+  font-weight: 750;
+  box-shadow: inset 0 -2px 0 currentColor;
+}
+.dt-head .itip > .itip-btn {
+  border-color: var(--t-line);
+  background: none;
+  color: var(--t-soft);
+}
+.dt-head .itip-text {
+  text-align: left;
+  white-space: normal;
+}
+.fl .dt-row {
+  height: var(--row);
+  border-top: 1px solid var(--t-line);
+  border-radius: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.fl .dt-row:hover,
+.fl .dt-row.is-current {
+  background: var(--t-field);
+}
+/* the one the details beside the list belong to; held by a click */
+.fl .dt-row.is-current {
+  box-shadow: inset 4px 0 0 var(--city-card, var(--t-ink));
+}
+.fl .dt-row.is-held {
+  background: color-mix(in srgb, var(--city-card, var(--t-ink)) 26%, transparent);
+}
+.dt-row .cut {
+  width: 44px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+.dt-row .cut.is-framed {
+  border-radius: 7px;
+}
+.dt-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+.dt-name b {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+.dt-name em {
+  font-size: 14.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+.dt .dt-name [data-enchant="0"] { color: var(--e0); }
+.dt .dt-name [data-enchant="1"] { color: var(--e1); }
+.dt .dt-name [data-enchant="2"] { color: var(--e2); }
+.dt .dt-name [data-enchant="3"] { color: var(--e3); }
+.dt .dt-name [data-enchant="4"] { color: var(--e4); }
+.dt-name i {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--t-ink);
+  color: var(--t-ground);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 650;
+}
+.dt-city {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.dt-city img {
+  width: 20px;
+  height: 22px;
+  object-fit: contain;
+}
+.dt-gain {
+  color: var(--t-good);
+  font-size: 17px;
+  font-weight: 750;
+}
+.dt-pct {
+  position: relative;
+}
+.dt-pct i {
+  display: none;
+  position: absolute;
+  right: 64px;
+  top: 50%;
+  width: 50px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--city-card, var(--t-ink)) var(--p), var(--t-line) 0);
+}
+.dt-row.is-suspect :is(.dt-gain, .dt-pct, .dt-sell),
+.dt-row.is-bought > :not(.dt-name) {
+  opacity: 0.45;
+}
+
+/* too narrow for both on one line: the level goes under the name */
+@container (min-width: 500px) and (max-width: 860px) {
+  .dt-name {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    line-height: 1.15;
+  }
+  .dt-name b {
+    flex: 0 0 100%;
+    font-size: 15.5px;
+  }
+  .dt-name em {
+    font-size: 13.5px;
+  }
+}
+/* beside the details on a small screen the crest alone says the city: the name of the item needs the room */
+@container (min-width: 500px) and (max-width: 760px) {
+  .has-city .dt-head,
+  .fl .has-city .dt-row {
+    grid-template-columns: 44px minmax(0, 1fr) 30px 78px 92px 88px 92px 78px;
+  }
+  .dt-city span,
+  .has-city .dt-head > :nth-child(2) {
+    font-size: 0;
+  }
+  .dt-name b {
+    font-size: 14px;
+    letter-spacing: -0.015em;
+  }
+}
+@media (max-width: 1000px) and (min-width: 641px) {
+  .dt,
+  .dt.has-city {
+    --cols: minmax(0, 1fr) 82px 92px 88px 88px 78px;
+  }
+  .dt.has-city {
+    --cols: minmax(0, 1fr) 30px 82px 92px 88px 88px 78px;
+  }
+  .dt-head,
+  .fl .dt-row {
+    gap: 0 8px;
+  }
+  .dt-city span,
+  .has-city .dt-head > :nth-child(2),
+  .dt-pct i {
+    font-size: 0;
+  }
+  .dt-pct i {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .dt-head {
+    display: none;
+  }
+  .fl .dt .dt-row {
+    display: grid;
+    grid-template-columns: 46px auto auto auto minmax(0, 1fr) auto;
+    grid-template-rows: 21px 19px;
+    align-content: center;
+    gap: 0;
+    height: 58px;
+    padding: 0 4px 0 0;
+    font-size: 14px;
+  }
+  .dt-row .cut {
+    grid-row: 1 / 3;
+    width: 40px;
+  }
+  .dt-name {
+    grid-area: 1 / 2 / 2 / 6;
+  }
+  .dt-gain {
+    grid-area: 1 / 6;
+  }
+  .dt-city {
+    grid-area: 2 / 2;
+    padding-right: 6px;
+  }
+  .dt-city span,
+  .dt-pct i {
+    display: none;
+  }
+  .dt-city img {
+    height: 16px;
+    width: 15px;
+  }
+  .dt-buy {
+    grid-area: 2 / 3;
+  }
+  .dt-sell {
+    grid-area: 2 / 4;
+  }
+  .dt-sell::before {
+    content: "→";
+    padding: 0 5px;
+    opacity: 0.6;
+  }
+  .dt-sold {
+    grid-area: 2 / 5;
+    padding-left: 10px;
+    overflow: hidden;
+    color: var(--t-soft);
+    text-align: left;
+  }
+  .dt-sold::after {
+    content: " a day";
+  }
+  .dt-pct {
+    grid-area: 2 / 6;
+    padding-left: 8px;
+    font-weight: 600;
+  }
+}
+@container (min-width: 1000px) {
+  .dt-head,
+  .fl .dt-row {
+    gap: 0 18px;
+  }
+  .dt :is(.dt-head, .dt-row) {
+    --cols: minmax(0, 1fr) 90px 110px 110px 110px 140px;
+  }
+  .dt.has-city :is(.dt-head, .dt-row) {
+    --cols: minmax(0, 1fr) 130px 90px 110px 110px 110px 140px;
+  }
+  .dt-pct i {
+    display: block;
+  }
+}

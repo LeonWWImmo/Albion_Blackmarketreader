@@ -24,7 +24,7 @@ export function PriceCheckerShell({ children }: { children: (region: Region, set
   return (
     <div className="pc-root">
       <header className="bm-header">
-        <MobileNavBurger accent="#2dd4bf" />
+        <MobileNavBurger accent="var(--t-ink)" />
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">

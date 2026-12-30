@@ -8,7 +8,7 @@ import {
   CommunityTile,
   GuestSignInLink,
   RegionPicker,
-  StylePicker,
+  StylePicker, ThemePicker,
   exitGuestToLogin,
   hasChosenFaction,
   markFactionChosen,
@@ -256,6 +256,11 @@ export function useToolAccount(
             )}
           </div>
           <button className="close-btn" aria-label="Close" onClick={() => setShowAccount(false)}>X</button>
+        </div>
+
+        <div className="panel-section">
+          <h4>Look</h4>
+          <ThemePicker />
         </div>
 
         <div className="panel-section">

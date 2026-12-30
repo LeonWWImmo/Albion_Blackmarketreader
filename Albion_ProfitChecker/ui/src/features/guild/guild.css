@@ -11,24 +11,20 @@
 
 body.guild-body {
   background:
-    radial-gradient(60% 45% at 50% -8%, rgba(var(--fx-accent-rgb), 0.12), transparent 70%),
-    radial-gradient(40% 35% at 100% 30%, rgba(45, 212, 191, 0.05), transparent 70%),
-    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px) 0 0 / 100% 44px,
-    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px) 0 0 / 44px 100%,
-    #05080c;
+    var(--t-ground);
   background-attachment: fixed;
 }
 
 .gd-root {
   --gd-accent: var(--fx-accent);
   --gd-accent-rgb: var(--fx-accent-rgb);
-  --gd-green: #4ade80;
-  --gd-gold: #f5c451;
-  --gd-red: #f87171;
-  --gd-text: #e8eef6;
-  --gd-muted: #8592a6;
-  --gd-line: rgba(148, 163, 184, 0.13);
-  --gd-panel: linear-gradient(180deg, rgba(17, 24, 32, 0.9), rgba(8, 11, 16, 0.94));
+  --gd-green: var(--t-good);
+  --gd-gold: var(--t-gold);
+  --gd-red: var(--t-bad);
+  --gd-text: var(--t-ink);
+  --gd-muted: var(--t-soft);
+  --gd-line: var(--t-line);
+  --gd-panel: var(--t-panel);
   min-height: 100vh;
   color: var(--gd-text);
   overflow-x: clip;
@@ -56,9 +52,9 @@ body.guild-body {
 }
 
 .gd-card {
-  background: var(--gd-panel);
-  border: 1px solid var(--gd-line);
-  border-radius: 18px;
+  background: var(--t-panel);
+  border: 0;
+  border-radius: 10px;
 }
 
 .gd-muted {
@@ -66,9 +62,8 @@ body.guild-body {
 }
 
 .gd-kicker {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.26em;
   color: var(--gd-accent);
 }
 
@@ -78,10 +73,10 @@ body.guild-body {
   justify-content: center;
   gap: 6px;
   padding: 9px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--gd-line);
-  background: rgba(255, 255, 255, 0.03);
-  color: #d6deea;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--t-field);
+  color: var(--t-ink);
   font-weight: 650;
   font-size: 14px;
   white-space: nowrap;
@@ -89,7 +84,7 @@ body.guild-body {
 }
 
 .gd-btn:hover {
-  border-color: rgba(var(--gd-accent-rgb), 0.5);
+  border-color: var(--t-edge);
 }
 
 .gd-btn:disabled {
@@ -100,7 +95,7 @@ body.guild-body {
 .gd-btn.is-primary {
   background: var(--gd-accent);
   border-color: var(--gd-accent);
-  color: #1a1033;
+  color: var(--t-on);
 }
 
 .gd-chips {
@@ -111,19 +106,19 @@ body.guild-body {
 
 .gd-chip {
   padding: 6px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--gd-line);
-  background: transparent;
-  color: #c8d2e0;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--t-field);
+  color: var(--t-ink);
   font-weight: 650;
   font-size: 13px;
   white-space: nowrap;
 }
 
 .gd-chip.is-on {
-  border-color: var(--gd-accent);
-  background: rgba(var(--gd-accent-rgb), 0.15);
-  color: #fff;
+  border-color: transparent;
+  background: var(--t-ink);
+  color: var(--t-on);
 }
 
 .gd-note {
@@ -131,11 +126,11 @@ body.guild-body {
   gap: 10px;
   align-items: flex-start;
   padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(var(--gd-accent-rgb), 0.07);
-  border: 1px solid rgba(var(--gd-accent-rgb), 0.22);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 3.5%, transparent);
+  border: 1px solid var(--t-line);
   font-size: 13px;
-  color: #c8d2e0;
+  color: var(--t-ink);
 }
 
 .gd-note::before {
@@ -145,19 +140,19 @@ body.guild-body {
   height: 18px;
   border-radius: 50%;
   background: var(--gd-accent);
-  color: #1a1033;
+  color: var(--t-on);
   font-weight: 800;
-  font-size: 12px;
+  font-size: 13px;
   display: grid;
   place-items: center;
 }
 
 .gd-error {
   padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(248, 113, 113, 0.4);
-  background: rgba(248, 113, 113, 0.08);
-  color: #fecaca;
+  border-radius: 8px;
+  border: 1px solid oklch(var(--tf) 0.166 22 / 40%);
+  background: oklch(var(--tf) 0.166 22 / 8%);
+  color: oklch(var(--tl) 0.059 18);
 }
 
 div.gd-error p {
@@ -214,9 +209,9 @@ div.gd-error p {
   flex: 1;
   min-width: 200px;
   padding: 11px 14px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--gd-line);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--t-field);
   color: var(--gd-text);
   font: inherit;
   font-size: 15px;
@@ -237,14 +232,14 @@ div.gd-error p {
   align-items: center;
   gap: 12px;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: 8px;
   color: inherit;
   text-decoration: none;
 }
 
 .gd-hit:hover,
 .gd-hit:focus-visible {
-  background: rgba(var(--gd-accent-rgb), 0.1);
+  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
   outline: none;
 }
 
@@ -279,14 +274,14 @@ div.gd-error p {
   align-items: center;
   gap: 12px;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: 8px;
   color: inherit;
   text-decoration: none;
 }
 
 .gd-top-row:hover,
 .gd-top-row:focus-visible {
-  background: rgba(var(--gd-accent-rgb), 0.1);
+  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
   outline: none;
 }
 
@@ -304,8 +299,9 @@ div.gd-error p {
 }
 
 .gd-top li:first-child .gd-top-rank {
-  border-color: var(--gd-accent);
-  color: var(--gd-accent);
+  border-color: transparent;
+  color: var(--t-ground);
+  background: var(--gd-gold);
 }
 
 .gd-top-name {
@@ -324,7 +320,7 @@ div.gd-error p {
 .gd-top-fame small {
   display: block;
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-top-fame {
@@ -345,7 +341,7 @@ div.gd-error p {
 .gd-top-note {
   margin: 6px 2px 0;
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-section-title {
@@ -379,7 +375,7 @@ a.gd-mine {
 }
 
 a.gd-mine:hover {
-  border-color: rgba(var(--gd-accent-rgb), 0.45);
+  border-color: var(--t-edge);
 }
 
 .gd-mine > div {
@@ -474,15 +470,15 @@ a.gd-mine:hover {
   display: flex;
   gap: 4px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: 8px;
   border: 1px solid var(--gd-line);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--t-field);
   overflow-x: auto;
 }
 
 .gd-tab {
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: 7px;
   font-weight: 650;
   font-size: 14px;
   color: var(--gd-muted);
@@ -491,12 +487,12 @@ a.gd-mine:hover {
 }
 
 .gd-tab:hover {
-  color: #fff;
+  color: var(--t-ink);
 }
 
 .gd-tab.is-on {
-  background: rgba(var(--gd-accent-rgb), 0.18);
-  color: #fff;
+  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
+  color: var(--t-ink);
 }
 
 .gd-tab .gd-soon {
@@ -507,10 +503,9 @@ a.gd-mine:hover {
   display: inline-block;
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--t-ink) 6.6%, transparent);
   color: var(--gd-muted);
 }
 
@@ -528,9 +523,8 @@ a.gd-mine:hover {
 
 .gd-stat small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.16em;
   color: var(--gd-muted);
 }
 
@@ -602,7 +596,7 @@ a.gd-mine:hover {
 .gd-row small {
   display: block;
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-members .gd-row {
@@ -611,9 +605,8 @@ a.gd-mine:hover {
 
 .gd-row.is-head {
   color: var(--gd-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.1em;
   padding-top: 10px;
   padding-bottom: 8px;
 }
@@ -646,30 +639,30 @@ a.gd-mine:hover {
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
-  background: rgba(255, 255, 255, 0.05);
-  color: #c8d2e0;
+  background: color-mix(in srgb, var(--t-ink) 5.5%, transparent);
+  color: var(--t-ink);
 }
 
 .gd-pill.is-active {
-  background: rgba(74, 222, 128, 0.12);
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
   color: var(--gd-green);
 }
 
 .gd-pill.is-quiet {
-  background: rgba(245, 196, 81, 0.14);
+  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
   color: var(--gd-gold);
 }
 
 .gd-pill.is-inactive {
-  background: rgba(248, 113, 113, 0.13);
+  background: oklch(var(--tf) 0.166 22 / 13%);
   color: var(--gd-red);
 }
 
 .gd-pill.is-violet {
-  background: rgba(var(--gd-accent-rgb), 0.15);
+  background: color-mix(in srgb, var(--t-ink) 7.5%, transparent);
   color: var(--gd-accent);
 }
 
@@ -683,17 +676,17 @@ a.gd-mine:hover {
 .gd-spark i {
   width: 6px;
   border-radius: 2px;
-  background: rgba(var(--gd-accent-rgb), 0.75);
+  background: var(--t-ink);
 }
 
 .gd-spark i.is-zero {
   height: 3px !important;
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--t-ink) 13.2%, transparent);
 }
 
 .gd-spark i.is-none {
   height: 3px !important;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
 }
 
 .gd-foot {
@@ -716,8 +709,8 @@ a.gd-mine:hover {
 
 .gd-skeleton {
   height: 160px;
-  border-radius: 18px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--t-ink) 7.7%, transparent);
   background-size: 200% 100%;
   animation: gd-shimmer 1.4s linear infinite;
 }
@@ -736,7 +729,7 @@ a.gd-row-link {
 }
 
 a.gd-row-link:hover {
-  background: rgba(var(--gd-accent-rgb), 0.06);
+  background: color-mix(in srgb, var(--t-ink) 3%, transparent);
 }
 
 .gd-loading {
@@ -757,8 +750,8 @@ a.gd-row-link:hover {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 3px solid rgba(var(--gd-accent-rgb), 0.2);
-  border-top-color: rgb(var(--gd-accent-rgb));
+  border: 3px solid var(--t-line);
+  border-top-color: var(--t-ink);
   animation: gd-spin 0.8s linear infinite;
 }
 
@@ -862,7 +855,7 @@ a.gd-row-link:hover {
   margin-top: 6px;
   padding: 8px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 7px;
   background: none;
   color: var(--gd-muted);
   font: inherit;
@@ -874,17 +867,17 @@ a.gd-row-link:hover {
 .gd-hits-more:hover,
 .gd-hits-more:focus-visible {
   color: var(--gd-accent);
-  background: rgba(var(--gd-accent-rgb), 0.08);
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
   outline: none;
 }
 
 .gd-hit.is-active {
-  background: rgba(var(--gd-accent-rgb), 0.1);
+  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
 }
 
 .gd-btn.is-marked {
-  background: rgba(245, 196, 81, 0.14);
-  border-color: rgba(245, 196, 81, 0.55);
+  background: color-mix(in srgb, var(--t-ink) 7%, transparent);
+  border-color: var(--t-edge);
   color: var(--gd-gold);
 }
 
@@ -892,9 +885,9 @@ a.gd-row-link:hover {
   flex: 1 1 200px;
   min-width: 160px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid var(--gd-line);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--t-field);
   color: var(--gd-text);
   font: inherit;
   font-size: 14px;
@@ -925,11 +918,11 @@ a.gd-row-link:hover {
 }
 
 .gd-kill.is-kill {
-  border-left-color: rgba(74, 222, 128, 0.7);
+  border-left-color: var(--t-edge);
 }
 
 .gd-kill.is-death {
-  border-left-color: rgba(248, 113, 113, 0.7);
+  border-left-color: oklch(var(--tf) 0.166 22 / 70%);
 }
 
 .gd-kill-row {
@@ -946,7 +939,7 @@ a.gd-row-link:hover {
 }
 
 .gd-kill-row:hover {
-  background: rgba(var(--gd-accent-rgb), 0.05);
+  background: color-mix(in srgb, var(--t-ink) 2.5%, transparent);
 }
 
 .gd-kill-mid {
@@ -969,7 +962,7 @@ a.gd-row-link:hover {
 .gd-fighter small {
   display: block;
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-fighter {
@@ -1002,8 +995,8 @@ a.gd-row-link:hover {
 .gd-fighter img,
 .gd-gear img {
   flex: none;
-  border-radius: 10px;
-  background: #0d131b;
+  border-radius: 7px;
+  background: var(--t-panel);
 }
 
 .gd-noitem {
@@ -1011,7 +1004,7 @@ a.gd-row-link:hover {
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px dashed var(--gd-line);
 }
 
@@ -1031,13 +1024,13 @@ a.gd-row-link:hover {
   display: grid;
   gap: 6px;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  background: var(--t-field);
 }
 
 .gd-gear small {
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-gear b {
@@ -1099,10 +1092,7 @@ a.gd-row-link:hover {
 
 h2.gd-guild-name {
   font-size: 34px;
-  background: linear-gradient(180deg, #ffffff 15%, #d9cdfb 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--t-ink);
 }
 
 .gd-head {
@@ -1140,7 +1130,7 @@ h2.gd-guild-name {
 
 .gd-row-button:hover,
 .gd-member.is-open .gd-row-button {
-  background: rgba(var(--gd-accent-rgb), 0.05);
+  background: color-mix(in srgb, var(--t-ink) 2.5%, transparent);
 }
 
 .gd-who {
@@ -1157,20 +1147,20 @@ h2.gd-guild-name {
 .gd-kind {
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.06);
-  color: #c8d2e0;
+  background: color-mix(in srgb, var(--t-ink) 6.6%, transparent);
+  color: var(--t-ink);
 }
 
-.gd-kind.is-pve { background: rgba(96, 165, 250, 0.14); color: #93c5fd; }
-.gd-kind.is-pvp { background: rgba(248, 113, 113, 0.14); color: #fca5a5; }
-.gd-kind.is-gathering { background: rgba(74, 222, 128, 0.13); color: #86efac; }
-.gd-kind.is-crafting { background: rgba(245, 196, 81, 0.14); color: #fcd34d; }
-.gd-kind.is-fishing { background: rgba(45, 212, 191, 0.14); color: #5eead4; }
-.gd-kind.is-farming { background: rgba(163, 230, 53, 0.14); color: #bef264; }
-.gd-kind.is-crystal { background: rgba(var(--gd-accent-rgb), 0.16); color: var(--gd-accent); }
-.gd-kind.is-new { background: rgba(var(--gd-accent-rgb), 0.18); color: #fff; }
+.gd-kind.is-pve { background: oklch(var(--tf) 0.143 255 / 14%); color: oklch(var(--tl) 0.096 252); }
+.gd-kind.is-pvp { background: oklch(var(--tf) 0.166 22 / 14%); color: var(--t-bad); }
+.gd-kind.is-gathering { background: color-mix(in srgb, var(--t-ink) 6.5%, transparent); color: var(--t-good); }
+.gd-kind.is-crafting { background: color-mix(in srgb, var(--t-ink) 7%, transparent); color: var(--t-gold); }
+.gd-kind.is-fishing { background: color-mix(in srgb, var(--t-ink) 7%, transparent); color: var(--t-ink); }
+.gd-kind.is-farming { background: oklch(var(--tf) 0.170 129 / 14%); color: oklch(var(--tl) 0.170 127); }
+.gd-kind.is-crystal { background: color-mix(in srgb, var(--t-ink) 8%, transparent); color: var(--gd-accent); }
+.gd-kind.is-new { background: color-mix(in srgb, var(--t-ink) 9%, transparent); color: var(--t-ink); }
 
 .gd-strong {
   font-weight: 700;
@@ -1182,23 +1172,21 @@ h2.gd-guild-name {
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
   padding: 4px 18px 16px;
-  background: rgba(var(--gd-accent-rgb), 0.03);
+  background: color-mix(in srgb, var(--t-ink) 1.5%, transparent);
 }
 
 .gd-detail-card {
   padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  background: var(--t-field);
   border: 1px solid var(--gd-line);
 }
 
 .gd-detail-card h3 {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.12em;
   color: var(--gd-muted);
-  text-transform: uppercase;
 }
 
 .gd-fame-table {
@@ -1211,7 +1199,7 @@ h2.gd-guild-name {
 .gd-fame-table small {
   text-align: right;
   color: var(--gd-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .gd-bars {
@@ -1233,7 +1221,7 @@ h2.gd-guild-name {
 .gd-bars i {
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--t-ink) 6.6%, transparent);
   overflow: hidden;
 }
 
@@ -1268,17 +1256,17 @@ h2.gd-guild-name {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(var(--gd-accent-rgb), 0.45);
-  background: rgba(var(--gd-accent-rgb), 0.1);
-  color: #fff;
+  border-radius: 7px;
+  border: 1px solid var(--t-edge);
+  background: color-mix(in srgb, var(--t-ink) 5%, transparent);
+  color: var(--t-ink);
   font-weight: 650;
   font-size: 14px;
   white-space: nowrap;
 }
 
 .gd-copy:hover {
-  background: rgba(var(--gd-accent-rgb), 0.18);
+  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
 }
 
 .gd-copy svg {
@@ -1295,15 +1283,15 @@ h2.gd-guild-name {
   min-width: 22px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(248, 113, 113, 0.2);
+  background: oklch(var(--tf) 0.166 22 / 20%);
   color: var(--gd-red);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 
 .gd-copy.is-copied {
-  border-color: rgba(74, 222, 128, 0.6);
-  background: rgba(74, 222, 128, 0.12);
+  border-color: var(--t-edge);
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
   color: var(--gd-green);
 }
 
@@ -1315,9 +1303,9 @@ h2.gd-guild-name {
 
 .gd-select {
   padding: 7px 10px;
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid var(--gd-line);
-  background: #0b1016;
+  background: var(--t-panel);
   color: var(--gd-text);
   font: inherit;
   font-size: 13px;
@@ -1364,8 +1352,8 @@ h2.gd-guild-name {
 }
 
 .gd-item img {
-  border-radius: 10px;
-  background: #0d131b;
+  border-radius: 7px;
+  background: var(--t-panel);
 }
 
 .gd-item i {
@@ -1374,20 +1362,20 @@ h2.gd-guild-name {
   right: 2px;
   padding: 0 4px;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--t-ground);
   font-style: normal;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .gd-item small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--gd-gold);
 }
 
 .gd-item.is-empty {
   height: 44px;
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px dashed var(--gd-line);
 }
 
@@ -1410,7 +1398,7 @@ h2.gd-guild-name {
 .gd-helpers li small {
   display: block;
   color: var(--gd-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .gd-helper-bars {
@@ -1439,8 +1427,8 @@ h2.gd-guild-name {
 
 .gd-kill-facts {
   padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  background: var(--t-field);
   grid-template-columns: auto 1fr auto 1fr;
 }
 
@@ -1491,7 +1479,7 @@ h2.gd-guild-name {
 .gd-who-icon img {
   flex: none;
   border-radius: 8px;
-  background: #0d131b;
+  background: var(--t-panel);
 }
 
 .gd-who-icon > span:last-child {
@@ -1505,11 +1493,11 @@ h2.gd-guild-name {
 }
 
 .gd-row.is-focus {
-  background: rgba(var(--gd-accent-rgb), 0.08);
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
 }
 
 .gd-best-card.is-focus {
-  border-color: rgba(var(--gd-accent-rgb), 0.5);
+  border-color: var(--t-edge);
 }
 
 /* a short line next to a list's title: what the list shows */
@@ -1526,8 +1514,8 @@ h2.gd-guild-name {
 .gd-fought .gd-fought-result {
   margin: 0 18px 12px;
   padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
   font-weight: 700;
 }
 
@@ -1548,8 +1536,8 @@ h2.gd-guild-name {
 }
 
 .gd-fought-list li.is-focus {
-  border-radius: 12px;
-  background: rgba(var(--gd-accent-rgb), 0.08);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
 }
 
 .gd-fought-name {
@@ -1567,7 +1555,7 @@ h2.gd-guild-name {
 .gd-fought-name small,
 .gd-fought-list .gd-num small {
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-fought-list .gd-num {
@@ -1577,7 +1565,7 @@ h2.gd-guild-name {
 .gd-fought-bar {
   height: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--t-ink) 7.7%, transparent);
   overflow: hidden;
 }
 
@@ -1611,7 +1599,7 @@ h2.gd-guild-name {
 }
 
 .gd-kill.is-neutral {
-  border-left-color: rgba(var(--gd-accent-rgb), 0.35);
+  border-left-color: var(--t-edge);
 }
 
 .gd-kill.is-neutral .gd-kill-mid b {
@@ -1657,12 +1645,12 @@ h2.gd-guild-name {
 
 .gd-regear-gear img {
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--t-field);
 }
 
 .gd-regear-gear small {
   color: var(--gd-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
 }
 
@@ -1707,7 +1695,7 @@ h2.gd-guild-name {
   height: 6px;
   margin-right: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--t-ink) 7.7%, transparent);
   overflow: hidden;
   vertical-align: middle;
 }
@@ -1733,9 +1721,8 @@ h2.gd-guild-name {
 
 .gd-best-card > small {
   color: var(--gd-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.1em;
 }
 
 .gd-best-who {
@@ -1748,7 +1735,7 @@ h2.gd-guild-name {
 .gd-best-who img {
   flex: none;
   border-radius: 8px;
-  background: #0d131b;
+  background: var(--t-panel);
 }
 
 .gd-best-who > span {
@@ -1765,7 +1752,7 @@ h2.gd-guild-name {
 .gd-best-who small {
   display: block;
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1787,9 +1774,9 @@ h2.gd-guild-name {
   display: grid;
   gap: 2px;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--gd-line);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--t-field);
   color: var(--gd-text);
   font: inherit;
   text-align: left;
@@ -1798,12 +1785,12 @@ h2.gd-guild-name {
 
 .gd-fight-chip small {
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-fight-chip:hover,
 .gd-fight-chip:focus-visible {
-  border-color: rgba(var(--gd-accent-rgb), 0.5);
+  border-color: var(--t-edge);
   outline: none;
 }
 
@@ -1822,7 +1809,7 @@ h2.gd-guild-name {
 
 .gd-fight-chip.is-on {
   border-color: var(--gd-accent);
-  background: rgba(var(--gd-accent-rgb), 0.12);
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
 }
 
 .gd-check {
@@ -1846,9 +1833,9 @@ h2.gd-guild-name {
   margin: 0 18px 12px;
   min-height: 92px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid var(--gd-line);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--t-field);
   color: var(--gd-text);
   font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   resize: vertical;
@@ -1867,7 +1854,7 @@ h2.gd-guild-name {
 .gd-bank .gd-num small {
   display: block;
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-bank-items {
@@ -1876,7 +1863,7 @@ h2.gd-guild-name {
   margin: 0;
   padding: 4px 18px 14px;
   list-style: none;
-  background: rgba(var(--gd-accent-rgb), 0.03);
+  background: color-mix(in srgb, var(--t-ink) 1.5%, transparent);
 }
 
 .gd-bank-items li {
@@ -1918,15 +1905,15 @@ h2.gd-guild-name {
   gap: 10px;
   margin-top: 4px;
   padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(245, 196, 81, 0.22);
-  background: linear-gradient(135deg, rgba(245, 196, 81, 0.08), rgba(245, 196, 81, 0.02) 60%);
+  border-radius: 8px;
+  border: 1px solid var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .gd-zvz.is-on {
-  border-color: rgba(245, 196, 81, 0.5);
-  box-shadow: 0 0 24px -12px rgba(245, 196, 81, 0.6);
+  border-color: var(--t-edge);
+  box-shadow: none;
 }
 
 .gd-zvz-head {
@@ -1941,8 +1928,8 @@ h2.gd-guild-name {
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 11px;
-  background: rgba(245, 196, 81, 0.12);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
   font-size: 18px;
 }
 
@@ -1969,12 +1956,10 @@ h2.gd-guild-name {
 .gd-zvz-badge {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(245, 196, 81, 0.16);
+  background: color-mix(in srgb, var(--t-ink) 8%, transparent);
   color: var(--gd-gold);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .gd-zvz-switch {
@@ -1985,7 +1970,7 @@ h2.gd-guild-name {
   padding: 0;
   border-radius: 999px;
   border: 1px solid var(--gd-line);
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--t-ink) 8.8%, transparent);
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
@@ -1997,7 +1982,7 @@ h2.gd-guild-name {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #cbd5e1;
+  background: var(--t-ink);
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
@@ -2008,7 +1993,7 @@ h2.gd-guild-name {
 
 .gd-zvz-switch[aria-checked="true"] span {
   transform: translateX(20px);
-  background: #17120a;
+  background: var(--t-panel);
 }
 
 .gd-zvz-switch:disabled {
@@ -2024,7 +2009,7 @@ h2.gd-guild-name {
 .gd-discord-body .gd-zvz-get {
   flex: none;
   justify-self: auto;
-  border-color: rgba(245, 196, 81, 0.4);
+  border-color: var(--t-edge);
   color: var(--gd-gold);
   white-space: nowrap;
 }
@@ -2132,13 +2117,13 @@ h2.gd-guild-name {
 }
 
 .gd-regear-open:focus-visible {
-  outline: 2px solid rgba(var(--gd-accent-rgb), 0.6);
+  outline: 2px solid var(--t-edge);
   outline-offset: 4px;
   border-radius: 8px;
 }
 
 .gd-regear-death.is-open > .gd-row {
-  background: rgba(var(--gd-accent-rgb), 0.05);
+  background: color-mix(in srgb, var(--t-ink) 2.5%, transparent);
 }
 
 /* the bag's items, under the gear when the bag counts */
@@ -2190,12 +2175,12 @@ h2.gd-guild-name {
 .gd-regear-items small {
   display: block;
   color: var(--gd-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .gd-regear-items img {
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--t-field);
 }
 
 .gd-regear-killer {
@@ -2206,7 +2191,7 @@ h2.gd-guild-name {
 .gd-regear-killer small {
   display: block;
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ------------------------------------------------------------------ bank log: loot splits */
@@ -2229,7 +2214,7 @@ h2.gd-guild-name {
 
 .gd-split-step h3 small {
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2239,9 +2224,9 @@ h2.gd-guild-name {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background: rgba(var(--gd-accent-rgb), 0.18);
+  background: color-mix(in srgb, var(--t-ink) 9%, transparent);
   color: var(--gd-accent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -2256,9 +2241,9 @@ h2.gd-guild-name {
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--gd-line);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--t-field);
   color: var(--gd-text);
   font: inherit;
   text-align: left;
@@ -2273,18 +2258,18 @@ h2.gd-guild-name {
 
 .gd-split-run small {
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-split-run:hover,
 .gd-split-run:focus-visible {
-  border-color: rgba(var(--gd-accent-rgb), 0.5);
+  border-color: var(--t-edge);
   outline: none;
 }
 
 .gd-split-run.is-on {
   border-color: var(--gd-accent);
-  background: rgba(var(--gd-accent-rgb), 0.12);
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
 }
 
 /* the tick box of a run */
@@ -2295,8 +2280,8 @@ h2.gd-guild-name {
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  border: 1.5px solid rgba(148, 163, 184, 0.45);
-  color: #05080c;
+  border: 1.5px solid var(--t-edge);
+  color: var(--t-on);
   font-size: 13px;
   font-weight: 900;
 }
@@ -2324,7 +2309,7 @@ h2.gd-guild-name {
   display: grid;
   gap: 4px;
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-split-range .gd-filter {
@@ -2356,9 +2341,9 @@ h2.gd-guild-name {
   height: 100%;
   box-sizing: border-box;
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--gd-line);
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--t-field);
   cursor: pointer;
 }
 
@@ -2386,7 +2371,7 @@ h2.gd-guild-name {
 
 .gd-split-person small {
   color: var(--gd-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-split-person em {
@@ -2396,8 +2381,8 @@ h2.gd-guild-name {
 }
 
 .gd-split-person.is-on {
-  border-color: rgba(var(--gd-accent-rgb), 0.55);
-  background: rgba(var(--gd-accent-rgb), 0.09);
+  border-color: var(--t-edge);
+  background: color-mix(in srgb, var(--t-ink) 4.5%, transparent);
 }
 
 .gd-split-person:not(.is-on):not(.is-paid) b {
@@ -2405,8 +2390,8 @@ h2.gd-guild-name {
 }
 
 .gd-split-pay .gd-split-person.is-paid {
-  border-color: rgba(74, 222, 128, 0.45);
-  background: rgba(74, 222, 128, 0.08);
+  border-color: var(--t-edge);
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
 }
 
 .gd-split-pay .gd-split-person.is-paid small {
@@ -2433,9 +2418,9 @@ h2.gd-guild-name {
   gap: 10px;
   min-width: 0;
   padding: 6px 10px 6px 6px;
-  border-radius: 10px;
+  border-radius: 7px;
   border: 1px solid var(--gd-line);
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--t-field);
   font-size: 13px;
 }
 
@@ -2459,10 +2444,10 @@ h2.gd-guild-name {
   min-width: 18px;
   padding: 1px 4px;
   border-radius: 999px;
-  background: #0b1118;
+  background: var(--t-panel);
   border: 1px solid var(--gd-line);
   color: var(--gd-text);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
   text-align: center;
@@ -2482,7 +2467,7 @@ h2.gd-guild-name {
 
 .gd-split-items b {
   color: var(--gd-gold);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-split-more {
@@ -2491,7 +2476,7 @@ h2.gd-guild-name {
 
 .gd-split-note {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .gd-split-new > .gd-split-note {
@@ -2506,9 +2491,9 @@ h2.gd-guild-name {
   gap: 14px 24px;
   margin: 0 18px 14px;
   padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(var(--gd-accent-rgb), 0.3);
-  background: rgba(var(--gd-accent-rgb), 0.06);
+  border-radius: 8px;
+  border: 1px solid var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 3%, transparent);
 }
 
 .gd-split-sum > div {
@@ -2519,9 +2504,8 @@ h2.gd-guild-name {
 
 .gd-split-sum small {
   color: var(--gd-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
 }
 
 .gd-split-sum b {
@@ -2571,7 +2555,7 @@ h2.gd-guild-name {
   display: grid;
   gap: 12px;
   padding: 10px 18px 16px;
-  background: rgba(var(--gd-accent-rgb), 0.03);
+  background: color-mix(in srgb, var(--t-ink) 1.5%, transparent);
 }
 
 .gd-split-open p,
@@ -2582,7 +2566,7 @@ h2.gd-guild-name {
 .gd-split-progress {
   height: 6px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.15);
+  background: color-mix(in srgb, var(--t-ink) 16.5%, transparent);
   overflow: hidden;
 }
 
@@ -2656,7 +2640,7 @@ h2.gd-guild-name {
 }
 
 .gd-row-click:hover {
-  background: rgba(var(--gd-accent-rgb), 0.04);
+  background: color-mix(in srgb, var(--t-ink) 2%, transparent);
 }
 
 .gd-regear-paid input {
@@ -2685,8 +2669,8 @@ h2.gd-guild-name {
 }
 
 .gd-regear-fight.is-marked {
-  border-color: rgba(245, 196, 81, 0.45);
-  background: linear-gradient(90deg, rgba(245, 196, 81, 0.1), transparent 60%), var(--gd-panel);
+  border-color: var(--t-edge);
+  background: var(--gd-panel);
 }
 
 .gd-regear-fight.is-marked b {
@@ -2721,11 +2705,10 @@ h2.gd-guild-name {
   overflow-y: auto;
   box-sizing: border-box;
   padding: 18px 20px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(var(--gd-accent-rgb), 0.45);
-  background: var(--gd-panel);
-  background-color: #0b0f15;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  border-radius: 8px;
+  border: 0;
+  background: var(--t-pop);
+  box-shadow: 0 0 0 1px var(--t-line), 0 24px 60px -20px var(--t-shadow);
   color: var(--gd-text);
   font-size: 14px;
   line-height: 1.5;
@@ -2772,7 +2755,7 @@ h2.gd-guild-name {
 
 .gd-welcome-x:hover {
   color: var(--gd-text);
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--t-ink) 6.6%, transparent);
 }
 
 @media (max-width: 640px) {
@@ -2788,19 +2771,17 @@ h2.gd-guild-name {
   margin-left: 6px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(245, 196, 81, 0.16);
+  background: color-mix(in srgb, var(--t-ink) 8%, transparent);
   color: var(--gd-gold);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   vertical-align: 1px;
 }
 
 .gd-chip.is-pro.is-on {
-  border-color: var(--gd-gold);
-  background: rgba(245, 196, 81, 0.12);
+  border-color: transparent;
+  background: var(--t-ink);
 }
 
 .gd-pro-note {
@@ -2810,9 +2791,9 @@ h2.gd-guild-name {
   gap: 8px;
   margin-top: 12px;
   padding: 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(245, 196, 81, 0.28);
-  background: radial-gradient(circle at 0% 0%, rgba(245, 196, 81, 0.1), transparent 55%), rgba(255, 255, 255, 0.02);
+  border-radius: 8px;
+  border: 1px solid var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 2.2%, transparent);
 }
 
 .gd-pro-note p {
