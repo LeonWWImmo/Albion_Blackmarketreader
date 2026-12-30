@@ -63,6 +63,11 @@ a.fp-specs {
   font-weight: 700;
   color: var(--t-ink);
 }
+@media (min-width: 901px) and (max-width: 1240px) {
+  .cc-row.fp-row.is-plan {
+    grid-template-columns: minmax(0, 1fr) 118px 48px 60px 84px 98px 74px 78px;
+  }
+}
 @media (max-width: 900px) {
   .cc-item > .fp-row,
   .cc-item > .fp-row.is-plan {

@@ -42,10 +42,12 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
     if (!el || !tip || window.matchMedia(PHONE).matches) return;
     el.style.removeProperty("--itip-shift");
     el.classList.remove("is-below");
+    tip.style.display = "block"; // it may not be open yet
     const box = tip.getBoundingClientRect();
     const shift = box.right > window.innerWidth - EDGE ? window.innerWidth - EDGE - box.right : box.left < EDGE ? EDGE - box.left : 0;
     if (shift) el.style.setProperty("--itip-shift", `${Math.round(shift)}px`);
     if (box.top < EDGE || coveredByBar(el, box)) el.classList.add("is-below");
+    tip.style.removeProperty("display");
   };
 
   return (

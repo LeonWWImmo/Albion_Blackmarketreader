@@ -46,16 +46,18 @@
   text-transform: none;
   white-space: normal;
   transform: translateX(calc(-50% + var(--itip-shift, 0px)));
-  opacity: 0;
-  visibility: hidden;
+  /* not only invisible: a hidden bubble at the right edge would make the page wider than the screen */
+  display: none;
   pointer-events: none;
-  transition: opacity 120ms ease, visibility 120ms;
 }
 .itip:hover .itip-text,
 .itip-btn:focus-visible + .itip-text,
 .itip.is-pinned .itip-text {
-  opacity: 1;
-  visibility: visible;
+  display: block;
+  animation: itip-in 120ms ease;
+}
+@keyframes itip-in {
+  from { opacity: 0; }
 }
 /* near the top of the screen: under the "i" (InfoTip.tsx place) */
 .itip.is-below > .itip-text {
