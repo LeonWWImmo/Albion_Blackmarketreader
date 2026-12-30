@@ -2,11 +2,11 @@
 // is worth, the regears waiting in it. The search, the walking order for crafting and the chest log
 // work on this list; it is the same for a player's own island and for the guild's.
 import { inChest } from "../../../../api/_lib/regears.js";
-import { MAPS, marketId } from "./data.js";
+import { marketId } from "./data.js";
 import { esc } from "./format.js";
 import { cityRows, idByName, itemOf, itemWorth } from "./market.js";
 import { labOf } from "./calc.js";
-import { P, ST, inGuild, openSpots } from "./state.js";
+import { P, ST, inGuild, mapOf, openSpots } from "./state.js";
 
 /** A chest nobody opened for this long may hold something else by now. */
 export const OLD_MS = 5 * 86_400_000;
@@ -122,10 +122,10 @@ export function findIn(list, text) {
 // ---- collecting materials
 
 const at = (city, name) => {
-  const p = MAPS[city].poi.find((x) => x.n === name);
+  const p = mapOf(city).poi.find((x) => x.n === name);
   return p ? [p.x, p.z] : [0, 0];
 };
-const spotAt = (city, h) => (h.key === "bank" ? at(city, "BANK_ISLAND") : MAPS[city].plots.farm[h.i]);
+const spotAt = (city, h) => (h.key === "bank" ? at(city, "BANK_ISLAND") : mapOf(city).plots.farm[h.i]);
 
 /**
  * Which chests to open for these materials ({ id: amount }): full chests first, then the nearest

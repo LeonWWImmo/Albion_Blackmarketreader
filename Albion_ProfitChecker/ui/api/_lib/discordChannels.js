@@ -44,9 +44,12 @@ export const CHANNEL_COMMANDS = [
   { name: "invite", description: "Let somebody into your channel", type: 1, options: PLAYER },
   { name: "uninvite", description: "Take somebody out of your channel", type: 1, options: PLAYER },
   { name: "close", description: "Delete your channel and stop its pings", type: 1 },
-  { name: "regear", description: "Ask your guild for a regear", type: 1 }
+  { name: "regear", description: "Ask your guild for a regear", type: 1 },
+  { name: "guild", description: "How your guild stands: regears, craft and buy, loot, what is yours", type: 1 },
+  { name: "needs", description: "What your guild is missing, and take care of something", type: 1 },
+  { name: "loot", description: "What you get from your guild's loot splits", type: 1 }
 ];
-const ASK_REGEAR = row(button("regear:ask", "Ask for a regear", 1));
+const ASK_REGEAR = row(button("regear:ask", "Ask for a regear", 1), button("guild:overview", "How we stand", 2), button("guild:needs", "What is missing", 2));
 
 /** The message with the buttons in the public channel. */
 export const lobbyMessage = () => ({
@@ -56,7 +59,7 @@ export const lobbyMessage = () => ({
     `**1.** Open [Islands](<${SITE}/islands?reminders>), go to Messages, click Discord and copy your code.`,
     "**2.** Click **Create my channel** and paste it. That's all.",
     "## 🛡️  A channel for your guild",
-    "A private channel for your whole guild, with its regears.",
+    "A private channel for your whole guild: its regears, what to craft and buy, and its loot splits.",
     "**Got a code from your guild?** Click **Enter a guild code** and paste it: you are in.",
     `**Leading a guild?** Open your guild island on [Islands](<${SITE}/islands?guild>), click Discord channel, and paste the code from there the same way.`
   ].join("\n"),
@@ -196,6 +199,10 @@ async function createGuildChannel(found, user, deps) {
       `## Your guild's channel is ready, <@${user.id}>`,
       `**Let your guild in:** copy the ready-made invitation from your guild island on the site and send it to them: <${SITE}/islands?guild>`,
       "**Regears:** a member asks with the button below, you decide right here, and they are called when it lies in the chest.",
+      "**Loot splits:** everybody who gets something is called, and sees their own part with one click.",
+      "- **/guild** shows how you stand and what is yours",
+      "- **/needs** shows what is missing, take something right there",
+      "- **/loot** shows what you still get from loot splits",
       "- **/regear** asks for a regear, any time",
       "- **/invite** lets one person in without the code",
       "- **/uninvite** takes somebody out, the code does not work for them any more",

@@ -147,9 +147,9 @@ function devApi(): Plugin {
         const chunks: Buffer[] = [];
         for await (const chunk of req) chunks.push(chunk as Buffer);
         const interaction = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-        const [{ handleChannelInteraction }, { handleRegearInteraction, isRegearInteraction }, { devDiscord, testBot }] = await Promise.all([import("./api/_lib/discordChannels.js"), import("./api/_lib/regearButtons.js"), devBot]);
+        const [{ handleChannelInteraction }, { handleRegearInteraction, isRegearInteraction }, { handleGuildInteraction, isGuildInteraction }, { devDiscord, testBot }] = await Promise.all([import("./api/_lib/discordChannels.js"), import("./api/_lib/regearButtons.js"), import("./api/_lib/guildButtons.js"), devBot]);
         const deps = { store: await remindStore, islands: await islandsStore, regear: await regearHere(), discord: devDiscord, place: testBot ?? undefined, now: () => new Date() };
-        const answer = await (isRegearInteraction(interaction.data) ? handleRegearInteraction : handleChannelInteraction)(interaction, deps);
+        const answer = await (isRegearInteraction(interaction.data) ? handleRegearInteraction : isGuildInteraction(interaction.data) ? handleGuildInteraction : handleChannelInteraction)(interaction, deps);
         res.setHeader("Content-Type", "application/json");
         res.end(JSON.stringify(answer));
       });

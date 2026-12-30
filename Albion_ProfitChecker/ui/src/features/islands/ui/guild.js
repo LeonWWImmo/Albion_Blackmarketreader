@@ -1,19 +1,21 @@
 // The guild's island: joining one, who may do what, its houses. Chests and regears on it are in
 // chests.js, chestView.js and regears.js.
 import { chestGone } from "../../../../api/_lib/regears.js";
-import { CITY_NAMES } from "../core/data.js";
+import { GUILD_CITIES, GUILD_PLOTS } from "../core/data.js";
 import { signedIn } from "../core/api.js";
 import { esc, fmt } from "../core/format.js";
 import { canEdit, editGuild, guild, guildDo, loadGuild, lookGuild, setGuild } from "../core/guild.js";
 import { exampleGuild } from "../core/guildExample.js";
-import { P, S, inGuild, openSpots, save, ui } from "../core/state.js";
+import { LV, P, S, inGuild, openSpots, save, ui } from "../core/state.js";
 import { q, register } from "./actions.js";
 import { clearSel, redraw, selectSpot, update } from "./app.js";
 import { chests8, fillChestPrices } from "./chests.js";
 import { places } from "./chestView.js";
+import { desk, readyIn } from "./guildDesk.js";
 import { needs } from "./guildCraft.js";
+import { splitsTab } from "./guildSplits.js";
 import { channelHTML, drawerOpen, look } from "./guildChannel.js";
-import { $, closeDr, copyTxt, link8, more, openDr, secI, spotHead, toast } from "./kit.js";
+import { $, closeDr, closePop, copyTxt, link8, more, openDr, pop8, secI, spotHead, toast } from "./kit.js";
 import { myOpen, myReady, sayWhere } from "./regearMine.js";
 import { travel } from "./sea.js";
 import { enterVisit, exitVisit, showVisit } from "./visit.js";
@@ -23,8 +25,14 @@ const HOUSE = { type: "house", t: 8, lab: null };
 
 // ---- on the island
 
+const LEVEL_MAX = GUILD_PLOTS.farm.length;
+/** The level of the guild's island: as an officer set it, never below what its houses need. */
+const levelOf = (doc) => {
+  const last = doc.farm.findLastIndex(Boolean);
+  return Math.max(doc.lv ?? LEVEL_MAX, 1 + GUILD_PLOTS.farm.findIndex((n) => n > last));
+};
 /** The guild's plan as an island one can stand on; its chests are the shared ones. */
-const asIsland = () => ({ c: guild.info.city, lv: 6, farm: guild.doc.farm, small: [], st: guild.doc.st });
+const asIsland = () => ({ c: guild.info.city, lv: levelOf(guild.doc), farm: guild.doc.farm, small: [], st: guild.doc.st });
 
 export function enterGuild() {
   enterVisit({ guild: true, n: guild.info.name, islands: [asIsland()], hall: [] });
@@ -50,12 +58,15 @@ function visitExample() {
     enterGuild();
   }, () => ui.view.ready());
 }
-const visit = (then) => travel(esc(guild.info.name), enterGuild, () => ui.view.ready()).then((went) => went && then?.());
+/** Over to the guild's island, the map with its signs, then `then`. */
+export const visit = (then) => travel(esc(guild.info.name), enterGuild, () => ui.view.ready()).then((went) => went && then?.());
 
 /** The name on the sign of a guild house, null anywhere else. */
 export function houseName(kind, i) {
   const p = inGuild() && kind === "farm" ? P[S.city].farm[i] : null;
-  return p ? `<b>${esc(p.n || "House")}</b>` : null;
+  if (!p) return null;
+  const ready = readyIn(`farm${i}`);
+  return `<b>${esc(p.n || "House")}</b>${ready ? `<small>${ready} ready</small>` : ""}`;
 }
 
 /** What the island is for: regears and crafting, each with what is to do right now. */
@@ -73,7 +84,10 @@ function tilesHTML() {
     : tile(own, own === 1 ? "Regear of yours" : "Regears of yours", ready.length ? `${ready.length} to pick up` : own ? "On the way" : "Nothing open", "openGuildHall('regears')", ready.length);
   const craft = tile(pieces(rows), "To craft and buy", mine.length ? `${pieces(mine)} of them yours` : rows.length ? "Take something" : "Nothing is missing", "openGuildHall('needs')", mine.length);
   const pick = ready.map((r) => `<div class="rd12"><span class="tx"><b>Your regear is ready</b><small>${esc(sayWhere(r))}</small></span><button class="btn primary" data-click="hallDo('take',${r.id},true)">I have it</button><button class="btn" data-click="rgGo(${r.id})">Show me the way</button></div>`).join("");
-  return `<div class="ti12">${regears}${craft}</div>${pick}<button class="btn wide" data-click="askRegear()">Ask for a regear</button>`;
+  const { n, sub } = splitsTab();
+  const loot = tile(n, lead ? "Loot splits to pay" : "Loot splits for you", sub, "openGuildHall('splits')", desk().splits);
+  const people = tile(guild.info.members.length, "Members", "Active, fights, regears", "openGuildHall('members')");
+  return `<div class="ti12">${regears}${craft}${loot}${people}</div>${pick}<button class="btn wide" data-click="askRegear()">Ask for a regear</button>`;
 }
 export function guildHTML() {
   if (S.sel) return spotHTML(...S.sel);
@@ -85,9 +99,9 @@ export function guildHTML() {
       `<button class="ln" data-click="${h.key === "bank" ? "openBank()" : `selectSpot('farm',${h.i})`}"><span class="pl"><span class="ms">${h.key === "bank" ? "storefront" : "inventory_2"}</span></span><span class="tx"><b>${h.n}</b><small>${plural(h.chests.length, "chest")}</small></span><b class="num">${h.v ? fmt(h.v) : ""}</b></button>`
   );
   if (canEdit() && free > 0) houses.push('<button class="ln fr" data-click="addHouse()"><span class="pl"><span class="ms">add</span></span><span class="tx"><b>Add a house</b></span></button>');
-  return `<div class="top8"><span class="city8">${esc(guild.info.name)}</span><span class="lv8">Guild island</span></div><div class="big8"><b>${fmt(list.reduce((a, h) => a + h.v, 0))}</b><span>in ${plural(chests, "chest")}</span></div>
+  return `<div class="top8"><span class="city8">${esc(guild.info.name)}</span>${canEdit() ? `<button class="lv8" data-click="guildLevel(this)" data-pop>Level ${LV[S.city]}<span class="ms">expand_more</span></button>` : `<span class="lv8">Level ${LV[S.city]}</span>`}</div>
     ${tilesHTML()}
-    <div class="pls">${link8("Bank and every item", "", "openBank()")}${link8("All chests at a glance", "", "openCv()")}${link8("Members and invites", guild.info.members.length, "openGuild()")}</div><div class="lst">${houses.join("")}</div>`;
+    <div class="pls">${link8("Bank and every item", fmt(list.reduce((a, h) => a + h.v, 0)), "openBank()")}${link8("All chests at a glance", chests, "openCv()")}${link8("Invites, roles and Discord", "", "openGuild()")}</div>${secI("Houses")}<div class="lst">${houses.join("")}</div>`;
 }
 
 function spotHTML(kind, i) {
@@ -147,7 +161,7 @@ export async function openGuild(code = "") {
 function joinHTML(code) {
   const name = `<div>${secI("Your name in game", "The others see it, and regears are prepared for it.")}<input class="inp" id="gMe" maxlength="24" autocomplete="off" value="${esc(S.shareName || "")}"></div>`;
   const join = `<div>${secI("Join with an invite")}<div class="alr"><input class="inp" id="gCode" maxlength="80" autocomplete="off" placeholder="Invite link or code" value="${esc(code)}"><button class="btn primary" data-click="joinGuild()">Join</button></div></div>`;
-  const make = `<div class="stk8"><input class="inp" id="gName" maxlength="32" autocomplete="off" placeholder="Name of the guild"><select class="inp" id="gCity" aria-label="City of the island">${CITY_NAMES.map((c) => `<option>${c}</option>`).join("")}</select><button class="btn ${code ? "" : "primary"} wide" data-click="makeGuild()">Set up the guild island</button></div>`;
+  const make = `<div class="stk8"><input class="inp" id="gName" maxlength="32" autocomplete="off" placeholder="Name of the guild"><select class="inp" id="gCity" aria-label="City of the island">${GUILD_CITIES.map((c) => `<option>${c}</option>`).join("")}</select><button class="btn ${code ? "" : "primary"} wide" data-click="makeGuild()">Set up the guild island</button></div>`;
   return `${head("Guild island", ABOUT)}${name}${join}<div>${secI("Or start one", "You are its leader and invite the others with a link.")}${make}</div>${EXAMPLE}<div class="sub8 wrn" id="gMsg" role="status"></div>`;
 }
 
@@ -205,6 +219,17 @@ const codeOf = (text) => /[?&]join=([\w-]+)/.exec(text)?.[1] ?? text;
 
 register({
   openGuild: () => void openGuild(),
+  guildLevel(btn) {
+    const last = guild.doc.farm.findLastIndex(Boolean);
+    pop8(btn, GUILD_PLOTS.farm.map((n, i) => `<button class="mi ${LV[S.city] === i + 1 ? "on" : ""}" ${n > last ? "" : 'disabled title="Your houses need more spots"'} data-click="guildLevelTo(${i + 1})"><span>Level ${i + 1}</span><em>${plural(n, "spot")}</em></button>`).join(""), 180);
+  },
+  guildLevelTo(lv) {
+    closePop();
+    clearSel();
+    editHouses((doc) => {
+      doc.lv = lv;
+    });
+  },
   visitExample,
   buildHouse,
   cutHouse,

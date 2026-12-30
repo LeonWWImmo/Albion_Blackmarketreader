@@ -2,16 +2,24 @@
 import { focusGain, plotValue, storedIn } from "../core/calc.js";
 import { fmt } from "../core/format.js";
 import { priceVersion } from "../core/market.js";
-import { LV, P, S, openSpots, save, ui } from "../core/state.js";
+import { LV, P, S, inGuild, openSpots, save, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { clearSel, renderIns, setTab } from "./app.js";
 import { closeCv, openCv } from "./chestView.js";
 import { fillChestPrices } from "./chests.js";
 import { $, $$, layer, secI, swRow } from "./kit.js";
+import { tabsOf } from "./shell.js";
 
 // ---- tabs
 
+let shownFor = null;
 export function renderNav() {
+  const nav = $("#tabs9");
+  const kind = inGuild();
+  if (nav && (nav !== shownFor?.nav || kind !== shownFor.kind)) {
+    if (shownFor?.nav === nav || kind) nav.innerHTML = tabsOf(kind);
+    shownFor = { nav, kind };
+  }
   for (const b of $$("#tabs9 button")) {
     const on = b.dataset.v === S.tab;
     b.classList.toggle("on", on);
@@ -139,7 +147,7 @@ function renderView() {
   const seg = (list, cur, action) => `<div class="seg fill">${list.map(([v, label]) => `<button class="${cur === v ? "on" : ""}" data-click="${action}(${typeof v === "string" ? `'${v}'` : v})">${label}</button>`).join("")}</div>`;
   p.innerHTML = `<div>${secI("Light")}${seg([[0, "Now"], [1, "Day"], [2, "Sunset"], [3, "Night"]], ui.view?.timeMode ?? 0, "setLight")}</div>
     <div>${secI("Weather")}${seg([["", "Auto"], ["clear", "Clear"], ["rain", "Rain"], ["snow", "Snow"]], S.wx || "", "setWeather")}</div>
-    ${S.cv ? "" : `<div>${secI("Colour the spots by")}${seg([["", "None"], ["day", "Profit"], ["focus", "Focus"]], S.heat === "stored" ? "" : S.heat || "", "pickHeat")}</div>${swRow(S.signs !== false, "Show what you can click", "Names, outlines and free spots", "setSigns()")}`}
+    ${S.cv ? "" : `${inGuild() ? "" : `<div>${secI("Colour the spots by")}${seg([["", "None"], ["day", "Profit"], ["focus", "Focus"]], S.heat === "stored" ? "" : S.heat || "", "pickHeat")}</div>`}${swRow(S.signs !== false, "Show what you can click", "Names, outlines and free spots", "setSigns()")}`}
     <div class="vw9"><button class="btn" data-click="fitIsland()">Whole island</button><button class="ib" data-click="zoom(1.35)" title="Zoom out"><span class="ms">remove</span></button><button class="ib" data-click="zoom(0.74)" title="Zoom in"><span class="ms">add</span></button></div>${ui.visit || S.cv ? "" : '<button class="tl8 rm" id="bClear" data-click="askClear(this)" data-pop>Clear this island</button>'}`;
 }
 

@@ -19,6 +19,12 @@ export const TABS = [
 ];
 const tabs = TABS.map((t) => (t ? `<button data-v="${t[0]}" data-click="openTab('${t[0]}')"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg><span>${t[1]}</span></button>` : "<hr>")).join("");
 
+/** On the guild's island: its work instead of what grows. */
+const GUILD_TABS = [["regears", "Regears", "shield"], ["needs", "Craft and buy", "storefront"], ["splits", "Loot splits", "receipt_long"], ["members", "Members", "swords"]]
+  .map(([tab, name, ic]) => `<button data-click="openGuildHall('${tab}')"><span class="material-symbols-outlined" aria-hidden="true">${ic}</span><span>${name}</span></button>`);
+const GUILD_BAR = `${tabs.slice(0, tabs.indexOf("<hr>") + 4)}${GUILD_TABS.join("")}<hr><button data-click="openBank()"><span class="material-symbols-outlined" aria-hidden="true">account_balance</span><span>Bank</span></button>`;
+export const tabsOf = (guild) => (guild ? GUILD_BAR : tabs);
+
 /** What the tool puts into the site's header: its tabs, the game connection, reminders, settings. */
 export const BAR = `<nav class="isl-tabs" id="tabs9" aria-label="Islands">${tabs}</nav>
 <div class="isl-acts">

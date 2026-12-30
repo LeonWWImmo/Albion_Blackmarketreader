@@ -23,7 +23,7 @@ const NAME = /^[A-Za-z0-9]{2,20}$/;
 export const isLead = (role) => role === "leader" || role === "officer";
 /** What somebody typed: one line, or a few with `lines`, nothing invisible. */
 // eslint-disable-next-line no-control-regex
-const typed = (value, max) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
+export const typed = (value, max) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** Changes the guild's plan with change(doc) and answers what it answered, with the guild as it is then. Another save in between: once more on the newer plan. */
 export async function changeGuild(store, guildId, change) {
@@ -138,7 +138,8 @@ export async function deathsOf(member, { region, data }, deps, { fresh = false, 
 // ---- telling people
 
 const ownerOf = (r, members) => r.u ?? members.find((m) => m.name.toLowerCase() === r.w.toLowerCase())?.user_id ?? null;
-const channelFor = (channels, guildId) => (channels ? channels.findGuildChannel({ guild_id: guildId }).catch(() => null) : null);
+/** The guild's Discord channel, null without one. */
+export const channelFor = (channels, guildId) => (channels ? channels.findGuildChannel({ guild_id: guildId }).catch(() => null) : null);
 
 /** Puts the message of a regear in the guild's channel, or changes the one there. `ping`: Discord accounts to call; a new message then, a changed one calls nobody. */
 async function showCard({ guild, members }, r, channel, { store, regear: { messages, channels } }, { ping = [], anew = false } = {}) {
@@ -160,7 +161,7 @@ async function showCard({ guild, members }, r, channel, { store, regear: { messa
   return true;
 }
 /** Messages to somebody's browsers; how many arrived. */
-async function pushTo(userIds, message, { channels, push }) {
+export async function pushTo(userIds, message, { channels, push }) {
   if (!push || !channels || !userIds.length) return 0;
   const devices = (await Promise.all(userIds.slice(0, 20).map((id) => channels.listDevices(id).catch(() => [])))).flat();
   const sent = await Promise.all(devices.map((d) => push(d, message).catch(() => "failed")));

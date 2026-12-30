@@ -15,6 +15,7 @@ import { boardBack, boardHTML, boardKey, boardKeys, dayText, resetBoard, showPla
 import { craftBack, craftHTML, craftKeys, needs, resetCraft } from "./guildCraft.js";
 import { act, hall, plural, price } from "./hallKit.js";
 import { $, copyTxt, inf, later, toast } from "./kit.js";
+import { resetSplits, splitsBack, splitsHTML, splitsTab } from "./guildSplits.js";
 import { mineHTML, myOpen, myReady } from "./regearMine.js";
 import { cvNew, rgGo } from "./regears.js";
 import { closeStage, furnish, openStage } from "./stage.js";
@@ -122,12 +123,13 @@ function draw() {
   const list = needs();
   const ready = guild.doc.rg.filter(inChest).length;
   const people = roster().length;
+  const loot = splitsTab();
   const tab = (key, title, n, sub) => `<button class="${view.tab === key ? "on" : ""}" role="tab" aria-selected="${view.tab === key}" data-click="guildTab('${key}')"><span>${title}</span><b class="num">${fmtInt(n)}</b><small>${sub}</small></button>`;
   const asked = waiting();
   el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeGuildHall()" aria-label="Close"><span class="ms">close</span></button>
     <div class="bk9 gh9"><header class="night"><div><h2>${esc(name)}</h2><small>Guild island in ${city}${worth ? `, ${fmt(worth)} in the chests` : ""}</small></div>${example ? sidesHTML() : ""}</header>
-    <div class="nv11" role="tablist">${lead ? tab("regears", "Regears", asked, `to decide, ${fmtInt(ready)} ready`) : tab("regears", "Your regears", myOpen().length, myReady().length ? `${fmtInt(myReady().length)} to pick up` : "on the way")}${tab("needs", "Craft and buy", list.rows.reduce((n, x) => n + x.n, 0), list.mine.length ? `${fmtInt(list.mine.reduce((n, x) => n + x.n, 0))} of them yours` : "missing in the guild")}${tab("members", "Members", people, `${fmtInt(members.length)} on the island`)}</div>
-    ${startHTML()}${{ regears: lead ? boardHTML : mineHTML, needs: craftHTML, members: membersHTML }[view.tab]()}</div>`;
+    <div class="nv11" role="tablist">${lead ? tab("regears", "Regears", asked, `to decide, ${fmtInt(ready)} ready`) : tab("regears", "Your regears", myOpen().length, myReady().length ? `${fmtInt(myReady().length)} to pick up` : "on the way")}${tab("needs", "Craft and buy", list.rows.reduce((n, x) => n + x.n, 0), list.mine.length ? `${fmtInt(list.mine.reduce((n, x) => n + x.n, 0))} of them yours` : "missing in the guild")}${tab("splits", "Loot splits", loot.n, loot.sub)}${tab("members", "Members", people, `${fmtInt(members.length)} on the island`)}</div>
+    ${startHTML()}${{ regears: lead ? boardHTML : mineHTML, needs: craftHTML, splits: splitsHTML, members: membersHTML }[view.tab]()}</div>`;
   el.scrollTop = scrollTop;
   if ($("#rgD")) $("#rgD").scrollTop = side;
   keepFocus(el, field);
@@ -166,6 +168,7 @@ export function openGuildHall(tab = "regears", keep = false) {
     Object.assign(view, structuredClone(FRESH), { tab });
     resetBoard();
     resetCraft();
+    resetSplits();
   }
   if (!$("#guild9")) {
     const el = openStage("guild9", "Guild hall", { full: true });
@@ -191,7 +194,7 @@ function loadPrices() {
 }
 export const closeGuildHall = () => closeStage("guild9");
 /** Escape in the hall: one step back, else out of it. */
-export const leaveGuildHall = () => (view.tab === "regears" && canEdit() && boardBack()) || (view.tab === "needs" && craftBack()) || closeGuildHall();
+export const leaveGuildHall = () => (view.tab === "regears" && canEdit() && boardBack()) || (view.tab === "needs" && craftBack()) || (view.tab === "splits" && splitsBack()) || closeGuildHall();
 /** A key pressed while the hall is open and nobody types; true when it did something. */
 export const hallKey = (e) => !!$("#guild9") && view.tab === "regears" && canEdit() && boardKey(e);
 

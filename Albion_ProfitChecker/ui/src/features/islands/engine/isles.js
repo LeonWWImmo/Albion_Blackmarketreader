@@ -1,8 +1,7 @@
 // The isles around the player's own: the guild's island and those of other players, far out and in small, each
 // with the ground of its city and what really stands on it.
 import * as T from "three";
-import { MAPS } from "../core/data.js";
-import { S, ui } from "../core/state.js";
+import { mapOf, ui } from "../core/state.js";
 import { isles } from "../ui/isles.js";
 import { E, POIPICK, bake, freeTree, hitBox } from "./base.js";
 import { AZIMUTH, homeView, islandFocus } from "./camera.js";
@@ -26,7 +25,7 @@ function berths(n) {
 }
 function berthsOf(n, size) {
   const c = islandFocus(),
-    [x0, z0, x1, z1] = MAPS[S.city].box,
+    [x0, z0, x1, z1] = mapOf().box,
     ext = Math.max(x1 - x0, z1 - z0),
     W = E.canvas.clientWidth,
     right = W > 700 ? 1 - 1000 / W : 0.8, // the panel lies there
@@ -60,7 +59,7 @@ function berthsOf(n, size) {
 let shown = "";
 let water = { city: null, at: [] };
 /** The model of an isle, `r` wide. */
-const modelOf = async (d, r) => (d.isl ? (d.poi === "GUILD" ? guildModel : isleModel)(await landOf(d.isl.c), d.isl, r) : null);
+const modelOf = async (d, r) => (d.isl ? (d.poi === "GUILD" ? guildModel : isleModel)(await landOf(d.isl.c, d.poi === "GUILD"), d.isl, r) : null);
 /** Puts the isles around the island on screen; does nothing while they are the same. */
 export function islesSync() {
   if (!E.world) return;

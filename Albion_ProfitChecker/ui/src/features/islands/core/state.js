@@ -3,7 +3,7 @@
 //
 // P, LV, TIMERS and ST hold the islands of the character shown now, by city; the other
 // characters wait packed in S.chars[].d (packCh / withCh).
-import { CITY_NAMES, MAPS, PLOTS } from "./data.js";
+import { CITY_NAMES, GUILD_PLOTS, MAPS, PLOTS, guildMapOf } from "./data.js";
 
 /** Settings and what is open right now. Only SAVED is stored. */
 export const S = {};
@@ -149,12 +149,18 @@ export function flushSave() {
 // ---- reading an island
 
 export const fx = (p) => (p && p.focus != null ? p.focus : S.water);
-export const pos = (city, kind, i) => MAPS[city].plots[kind][i];
-export const unlocked = (kind, i) => i < PLOTS[kind][LV[S.city] - 1];
-/** The farm spots an island has open at its level. */
-export const openSpots = (city) => PLOTS.farm[LV[city] - 1];
-export const is3dOn = () => !!(ui.view && ui.view.on);
 export const inGuild = () => !!(ui.visit && ui.visit.d.guild);
+/** The map of the island on screen: a guild's has a shape of its own. */
+export const mapOf = (city = S.city) => (inGuild() ? guildMapOf(city) : MAPS[city]);
+/** Which island the 3D view shows, as a key. */
+export const mapKey = () => (inGuild() ? `guild ${S.city}` : S.city);
+/** Spots per level of the kind of island on screen. */
+export const plotsBy = () => (inGuild() ? GUILD_PLOTS : PLOTS);
+export const pos = (city, kind, i) => mapOf(city).plots[kind][i];
+export const unlocked = (kind, i) => i < plotsBy()[kind][LV[S.city] - 1];
+/** The farm spots an island has open at its level. */
+export const openSpots = (city) => plotsBy().farm[LV[city] - 1];
+export const is3dOn = () => !!(ui.view && ui.view.on);
 
 export function clearTimer(kind, i) {
   if (TIMERS[S.city]) delete TIMERS[S.city][kind + i];

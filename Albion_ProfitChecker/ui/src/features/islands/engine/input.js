@@ -1,9 +1,10 @@
 // Pointer, wheel and the small card under the pointer.
 import * as T from "three";
 import { plotValue, spotName, timerOf } from "../core/calc.js";
-import { PLOTS, stationOf, unlockLevel } from "../core/data.js";
+import { stationOf, unlockLevel } from "../core/data.js";
 import { dur, fmt } from "../core/format.js";
-import { P, S, inGuild, ui, unlocked } from "../core/state.js";
+import { canEdit } from "../core/guild.js";
+import { P, S, inGuild, plotsBy, ui, unlocked } from "../core/state.js";
 import { deselect, openMerchant, selectSpot } from "../ui/app.js";
 import { openBank } from "../ui/bank.js";
 import { roomChest } from "../ui/chests.js";
@@ -28,7 +29,11 @@ export const POI_CLICK = {
   MATE: (id) => void visitIsland(id),
   FARMING_MERCHANT: openMerchant,
   BANK_ISLAND: () => openBank(),
-  BOARD: () => (inGuild() ? openGuildHall() : openBoard())
+  BOARD: () => openBoard(),
+  GUILD_HALL: () => openGuildHall("regears"),
+  GUILD_MARKET: () => openGuildHall("needs"),
+  GUILD_HARBOUR: () => openGuildHall("splits"),
+  GUILD_ARENA: () => openGuildHall("members")
 };
 
 export const pickAt = (x, y, list = PICK) => {
@@ -48,8 +53,8 @@ function cardHTML(u) {
   if (u.poi) return card(u.name ?? signOf(u.poi)[1], u.tip ?? signOf(u.poi)[2]);
   const { kind, i } = u,
     p = P[S.city][kind][i];
-  if (!unlocked(kind, i)) return card("Locked", `Opens at level ${unlockLevel(kind, i, PLOTS)}`);
-  if (!p) return card("Free spot", ui.visit ? "" : kind === "small" ? "For a crafting station" : "Click to build");
+  if (!unlocked(kind, i)) return card("Locked", `Opens at level ${unlockLevel(kind, i, plotsBy())}`);
+  if (!p) return card("Free spot", inGuild() ? (canEdit() && kind === "farm" ? "Click to put a house here" : "") : ui.visit ? "" : kind === "small" ? "For a crafting station" : "Click to build");
   if (p.type === "station") return card(stationOf(p.k).n);
   const name = houseName(kind, i);
   if (name) return card(name.replace(/<[^>]+>/g, ""), "Click to look inside");

@@ -1,7 +1,7 @@
 // What the pages of the guild hall share: item pictures with their quality, and doing something about a regear.
 import { QUALITY_NAMES, countOf, keyName, slotOf } from "../../../../api/_lib/regears.js";
 import { esc, fmtInt, icon } from "../core/format.js";
-import { doRegear, guild, lookGuild, me } from "../core/guild.js";
+import { doRegear, doSplit, guild, lookGuild, me } from "../core/guild.js";
 import { loadNames } from "../core/items.js";
 import { itemOf, itemPrice, matchNames } from "../core/market.js";
 import { ui } from "../core/state.js";
@@ -72,6 +72,22 @@ function reached(what, data, did, r) {
   if (did.push) return `<b>${who} got a message on their device.</b>`;
   if (r && isMine(r)) return "";
   return `<b>${did.post ? `Posted, but ${who} was not pinged` : `Tell ${who} yourself`}.</b> ${who} has not connected Discord. <button class="tl8" data-click="copyRegear(${r.id},this)">Copy a message for them</button>`;
+}
+
+/** Does something about loot splits; answers what came of it, or null when it was refused. */
+export async function actSplit(what, data) {
+  if (busy) return null;
+  busy = true;
+  try {
+    return await doSplit(what, data);
+  } catch (error) {
+    if (ui.root) toast(esc(error.message), 6000);
+    if (!guild.info?.example) await lookGuild().catch(() => {});
+    return null;
+  } finally {
+    busy = false;
+    if (ui.root) hall.draw();
+  }
 }
 
 let busy = false;

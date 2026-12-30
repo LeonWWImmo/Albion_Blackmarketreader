@@ -1,6 +1,7 @@
 // What the server makes of the plans players send to /api/islands: the part others may see and
 // the guild's shared plan cut down to what the tool writes. Pure functions.
 import { ANIMALS, CITY_NAMES, LAB, PLOTS, SEEDS, STATIONS } from "./islandData.js";
+import { PARTS_MAX, SHARE_MAX, SILVER_MAX, SPLITS_MAX, SPLIT_NAME_MAX } from "./lootSplits.js";
 import { COUNT_MAX, DONE_MAX, EVENTS_MAX, LABEL_MAX, ORDERS_MAX, REGEARS_MAX, SLOT_NAMES, fillRegears, isLive } from "./regears.js";
 
 const FARM_SPOTS = PLOTS.farm.at(-1);
@@ -125,6 +126,14 @@ function cleanSet(s) {
   return { n: text(s.n, 20), items, ...(Object.keys(c).length && { c }) };
 }
 
+/** A loot split, see lootSplits.js. */
+function cleanSplit(s) {
+  if (!isObject(s) || !text(s.n, SPLIT_NAME_MAX)) return null;
+  const p = list(s.p).slice(0, PARTS_MAX).filter((x) => text(x?.w, 24)).map((x) => ({ w: text(x.w, 24), ...account("u", x.u), s: whole(x.s, 0, SHARE_MAX), ...some("r", x.r, SILVER_MAX), v: whole(x.v, 0, SILVER_MAX), ...time("pd", x.pd), ...words("pb", x.pb, 24) }));
+  if (!p.length) return null;
+  return { id: whole(s.id, 1, 1e9), n: text(s.n, SPLIT_NAME_MAX), at: whole(s.at, 0, 1e13), by: text(s.by, 24), ...account("bu", s.bu), t: whole(s.t, 0, SILVER_MAX), g: whole(s.g, 0, 100), gv: whole(s.gv, 0, SILVER_MAX), ...words("no", s.no, 200), ...(/^\d{15,25}$/.test(s.m ?? "") && { m: s.m }), p };
+}
+
 /** One line of who put in or took out what, from a chest log. */
 const cleanMove = (m) => (text(m?.w, 24) && ITEM_KEY.test(m.k) && PLACE.test(m.h) && whole(m.n, -1e7, 1e7) ? { at: whole(m.at, 0, 1e13), w: text(m.w, 24), k: m.k, n: whole(m.n, -1e7, 1e7), h: m.h, b: text(m.b, 24) || "Chest" } : null);
 
@@ -141,6 +150,7 @@ export function cleanGuildDoc(doc) {
   const rg = all.filter((r) => !spare.has(r)).slice(-REGEARS_MAX);
   const mv = list(doc.mv).slice(0, GUILD_MOVES_MAX).map(cleanMove).filter(Boolean);
   const od = list(doc.od).slice(0, ORDERS_MAX).map(cleanOrder).filter(Boolean);
+  const ls = list(doc.ls).slice(0, SPLITS_MAX).map(cleanSplit).filter(Boolean);
   const ev = list(doc.ev).filter((e) => Number.isSafeInteger(e) && e > 0).slice(-EVENTS_MAX);
   const rc = at(doc.rc);
   const ru = { ...some("ip", doc.ru?.ip, 3000), ...some("wk", doc.ru?.wk, 99), ...some("po", doc.ru?.po, 99), ...some("fo", doc.ru?.fo, 99), ...(ITEM_KEY.test(doc.ru?.pk) && { pk: doc.ru.pk }), ...(ITEM_KEY.test(doc.ru?.fk) && { fk: doc.ru.fk }), ...(doc.ru?.cr && { cr: 1 }), ...(doc.ru?.oa && { oa: 1 }) };
@@ -154,6 +164,8 @@ export function cleanGuildDoc(doc) {
     sets: list(doc.sets).slice(0, SETS_MAX).filter((s) => text(s?.n, 20)).map(cleanSet),
     ...(mv.length && { mv }),
     ...(od.length && { od }),
+    ...(ls.length && { ls }),
+    ...(whole(doc.lv, 0, 6) && { lv: whole(doc.lv, 1, 6) }),
     ...(Object.keys(wy).length && { wy }),
     ...(dn.length && { dn }),
     ...(ev.length && { ev }),
@@ -162,7 +174,7 @@ export function cleanGuildDoc(doc) {
     ...(g && { g }),
     ...(Array.isArray(doc.sl) && { sl: [...new Set(doc.sl.filter(isSlot))] }),
     craft,
-    id: Math.max(whole(doc.id, 1, 1e9), ...[...rg, ...od].map((r) => r.id + 1))
+    id: Math.max(whole(doc.id, 1, 1e9), ...[...rg, ...od, ...ls].map((r) => r.id + 1))
   };
   fillRegears(clean); // the chests may have changed
   return clean;

@@ -11,7 +11,7 @@ const HAND = "hand";
 /** What has no name yet on Discord goes here to get one. */
 const WHO_BUTTON = button("regear:me", "I have my code", 1);
 
-const answers = (interaction) => ({
+export const answers = (interaction) => ({
   /** Discord wants an answer within 3 seconds, the killboard may take longer. type 5: a new answer only they see, 6: the message stays as it is. */
   async wait(discord, type) {
     await discord("POST", `/interactions/${interaction.id}/${interaction.token}/callback`, { type, ...(type === 5 && { data: { flags: EPHEMERAL } }) });
@@ -34,7 +34,7 @@ const whoAreYou = (region) => [
 ];
 
 /** The guild of this channel and who presses: { guild, member }, or what to say instead. */
-async function meet(interaction, { store, islands }) {
+export async function meet(interaction, { store, islands }) {
   const channel = await store.findGuildChannel({ channel_id: interaction.channel_id });
   if (!channel) return { sorry: ["Use this in your guild's channel."] };
   const [found, me] = await Promise.all([islands.guildById(channel.guild_id, { plan: true }), store.findLink({ discord_id: interaction.member.user.id })]);
@@ -42,11 +42,11 @@ async function meet(interaction, { store, islands }) {
   found.guild.data = { ...freshDoc(), ...found.guild.data };
   const member = me && found.members.find((m) => m.user_id === me.user_id);
   if (me && !member) return { sorry: [`Your account is not on the guild island of ${plain(found.guild.name, 32)}. Join it with the invite link of your guild.`] };
-  return member ? { guild: found.guild, member } : { sorry: whoAreYou(found.guild.region) };
+  return member ? { guild: found.guild, member, members: found.members } : { sorry: whoAreYou(found.guild.region) };
 }
 
 /** Discord cuts a line of a list at 100 characters. */
-const cut = (text) => (text.length > 100 ? `${text.slice(0, 97)}...` : text);
+export const cut = (text) => (text.length > 100 ? `${text.slice(0, 97)}...` : text);
 function deathList({ name, deaths }) {
   const open = deaths.filter((x) => !x.st);
   const options = open.slice(0, 20).map(({ d, p }) => ({
@@ -69,7 +69,7 @@ const whereForm = (event) =>
 export const isRegearInteraction = (data) => data?.name === "regear" || /^regear:/.test(data?.custom_id ?? "");
 
 /** What was not possible, in words; anything unexpected is logged. */
-const wordsFor = (error) => {
+export const wordsFor = (error) => {
   if (error instanceof Refused) return error.message;
   console.error("regear button failed", error);
   return "Something went wrong, please try again in a minute.";

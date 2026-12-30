@@ -1,7 +1,6 @@
 // The hall of battle trophies.
 import * as T from "three";
-import { MAPS } from "../core/data.js";
-import { S } from "../core/state.js";
+import { mapOf } from "../core/state.js";
 import { hallList } from "../ui/hall.js";
 import { E, FIRES, FLAGS, POIPICK, bake, box, freeTree, glowMat, hitBox, mat } from "./base.js";
 import { AZIMUTH, flyTo } from "./camera.js";
@@ -105,7 +104,7 @@ function easel(ex, k, n) {
 }
 
 function hallSpot() {
-  const m = MAPS[S.city],
+  const m = mapOf(),
     b = m.box,
     tries = [
       [0.8, 0.72],

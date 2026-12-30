@@ -156,7 +156,7 @@ export function listMessage(guild, rows) {
     avatar_url: `${SITE}/apple-touch-icon.png`,
     allowed_mentions: { parse: [] },
     embeds: [{ title: "The guild needs", color: COLOR.ok, description: parts.map((x) => `**${x.name}**\n${x.value}`).join("\n\n").slice(0, 4000), footer: { text: `${plain(guild.name, 32)} guild island` } }],
-    components: [row(link("Take something", `${SITE}/islands?guild=hall&server=${guild.region}`))]
+    components: [row(button("guild:needs", "I get something", 1), button("guild:mine", "I have something", 2), link("Open on the site", `${SITE}/islands?guild=needs&server=${guild.region}`))]
   };
 }
 

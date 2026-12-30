@@ -2,6 +2,7 @@
 // joined with the invite link. Leaders and officers change it, members look and mark their regear as
 // picked up. Every change is a function on the plan: when somebody else saved in between, the newest
 // plan is loaded and the change is made on that one again.
+import { SPLIT_ACTIONS } from "../../../../api/_lib/lootSplits.js";
 import { REGEAR_ACTIONS, fillRegears, freshDoc, inChest, isMine } from "../../../../api/_lib/regears.js";
 import { api } from "./api.js";
 import { ui } from "./state.js";
@@ -156,29 +157,33 @@ export const me = () => {
   const found = info.members.find((m) => m.id === info.me) ?? info.members[0];
   return { id: found.id, name: found.name, lead: canEdit() };
 };
-/**
- * Everything the server does about regears (api/_lib/regearDo.js): "ask", "yes", "no", "ready", "take", "craft"… Answers who was
- * reached. `data` may be a function, asked once everything before is saved. On the example island the same rules run right here.
- */
-export async function doRegear(what, data = {}) {
+/** Something the server does with the guild's plan by a rule of its own; on the example island the same rule runs right here. */
+async function doRule(action, rules, what, data) {
   if (guild.info.example) {
-    if (what === "ping" || what === "list") return { example: true };
     const doc = structuredClone(guild.doc);
-    const done = REGEAR_ACTIONS[what](doc, me(), { ...structuredClone(typeof data === "function" ? data() : data), now: Date.now() });
+    const { members } = guild.info;
+    const done = [rules[what](doc, me(), { members, ...structuredClone(typeof data === "function" ? data() : data), now: Date.now() })].flat();
     guild.doc = doc;
     onReplace();
-    return { example: true, id: [done].flat()[0]?.id, n: [done].flat().length };
+    return { example: true, id: done[0]?.id, n: done.length };
   }
   await sendAll();
   let did = {};
   await ask(async (region) => {
-    const answer = await api.guildDo({ region, action: "regear", do: what, ...(typeof data === "function" ? data() : data) });
+    const answer = await api.guildDo({ region, action, do: what, ...(typeof data === "function" ? data() : data) });
     did = answer.did ?? {};
     return answer;
   });
   onReplace();
   return did;
 }
+/** Loot splits: "save", "pay", "settle", "drop", "post" (api/_lib/splitDo.js). */
+export const doSplit = (what, data = {}) => (guild.info.example && what === "post" ? Promise.resolve({ example: true }) : doRule("split", SPLIT_ACTIONS, what, data));
+/**
+ * Everything the server does about regears (api/_lib/regearDo.js): "ask", "yes", "no", "ready", "take", "craft"… Answers who was
+ * reached. `data` may be a function, asked once everything before is saved. On the example island the same rules run right here.
+ */
+export const doRegear = (what, data = {}) => (guild.info.example && (what === "ping" || what === "list") ? Promise.resolve({ example: true }) : doRule("regear", REGEAR_ACTIONS, what, data));
 /** Asks for a newer plan while the page is open; false when this one still is the newest. */
 export async function lookGuild() {
   if (!guild.info || guild.info.example || waiting.length || running) return false;

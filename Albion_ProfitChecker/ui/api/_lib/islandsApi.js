@@ -9,9 +9,11 @@
 import { randomBytes } from "node:crypto";
 import { CITY_NAMES } from "./islandData.js";
 import { cleanGuildDoc, publicPlan } from "./islandPlan.js";
+import { splitsFor } from "./lootSplits.js";
 import { isRegionId } from "./regions.js";
 import { changeGuild, deathsOf, doRegear, fightOf, isLead, killOf, tellSaved } from "./regearDo.js";
 import { Refused, forgetMember, freshDoc, inChest, isMine, need, readKill } from "./regears.js";
+import { doSplit } from "./splitDo.js";
 
 const LOOKS = new Set(["private", "guild", "public"]);
 const RANKING_MAX = 100;
@@ -37,13 +39,13 @@ const looksOf = (deps, userIds, region) => Promise.resolve(deps.looksOf?.(userId
 /** An answer's part with somebody's avatar, when it is known. */
 const lookPart = (looks, userId) => (looks.has(userId) ? { look: looks.get(userId) } : {});
 
-/** A member gets their own regears whole; of the others' only what the chests and the list to craft and buy need. */
+/** A member gets their own regears whole; of the others' only what the chests and the list to craft and buy need. Of a loot split only their own part. */
 function forMember(data, { user_id, name: called }) {
   if (!data?.rg) return data;
   const mine = (r) => isMine(r, { id: user_id, name: called });
   const others = ({ id, w, u, r, p, h, j, at, ot, rt, st, by }) => ({ id, w, ...(u && { u }), r, p, ...(h && { h, j }), at, ...(ot && { ot }), ...(rt && { rt }), st, ...(by && { by }) });
   const { ev: _, ...rest } = data;
-  return { ...rest, rg: data.rg.flatMap((r) => (mine(r) ? [r] : r.st === "ok" || inChest(r) ? [others(r)] : [])) };
+  return { ...rest, ...(data.ls && { ls: splitsFor(data.ls, { id: user_id, name: called }) }), rg: data.rg.flatMap((r) => (mine(r) ? [r] : r.st === "ok" || inChest(r) ? [others(r)] : [])) };
 }
 /** The guild island as one member sees it. */
 async function guildAnswer(found, userId, deps) {
@@ -255,7 +257,8 @@ const GUILD = {
     const title = name(body.name, 32);
     need(me, 400, "Enter your name in game first.");
     need(title, 400, "Give the guild island a name.");
-    need(CITY_NAMES.includes(body.city), 400, "Pick a city.");
+    // the game has no guild islands in Brecilien
+    need(CITY_NAMES.includes(body.city) && body.city !== "Brecilien", 400, "Pick a city.");
     need(await store.createGuild({ region, name: title, city: body.city, code: newCode() }, { user_id: user.id, name: me }), 409, "You are on a guild island already. Leave it first.");
   },
   async join({ store, user, region, body }) {
@@ -299,6 +302,11 @@ const GUILD = {
   async regear({ guild, me, body, deps }) {
     need(deps.regear, 503, "Regears are not available right now.");
     return doRegear(String(body.do ?? ""), body, { guild, member: me }, deps);
+  },
+  /** Everything about loot splits, see splitDo.js. */
+  async split({ guild, me, body, deps }) {
+    need(deps.regear, 503, "Loot splits are not available right now.");
+    return doSplit(String(body.do ?? ""), body, { guild, member: me }, deps);
   }
 };
 

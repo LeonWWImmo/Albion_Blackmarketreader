@@ -482,10 +482,14 @@ export function sideNeed(doc, me, { k, on }) {
   setSide(doc, k, on);
   return [];
 }
-/** Somebody left the guild island: their open requests go, and what they crafted is free again. */
+/** Somebody left the guild island: their open requests go, what they crafted is free again, and the loot splits keep only their name. */
 export function forgetMember(doc, userId) {
   doc.rg = doc.rg.filter((r) => !(r.u === userId && r.st === "asked"));
   for (const x of [...doc.rg.flatMap((r) => r.p), ...(doc.od ?? [])]) if (x.cu === userId) free(x);
+  for (const s of doc.ls ?? []) {
+    if (s.bu === userId) delete s.bu;
+    for (const x of s.p) if (x.u === userId) delete x.u;
+  }
 }
 
 /** The same answer to many at once: `what` of MANY. The ones it does not fit any more are left out. */

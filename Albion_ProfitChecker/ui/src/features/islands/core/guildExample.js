@@ -1,5 +1,6 @@
 // A made-up guild island to look at before starting one, and to try everything on: a big guild the evening after a
 // lost fight. It lives only while one is on it. Everything is worked out from numbers, so it always looks the same.
+import { shareOut } from "../../../../api/_lib/lootSplits.js";
 import { fillRegears, freshDoc, setPieces } from "../../../../api/_lib/regears.js";
 
 const HOUR = 3600e3;
@@ -177,6 +178,15 @@ export function exampleGuild(city) {
   ];
   doc.wy = { "Elder's Bag|1": 1, "Major Healing Potion|1": 1 };
   doc.dn = [["Katla", "Expert's Bag|0", 25, "bm"], ["Osric", "Elder's Cleric Robe|1", 4], ["Jorund", "Elder's Great Holy Staff|0", 2], ["Katla", "Major Energy Potion|0", 60], ["Thora", "Elder's Cape|0", 9, "", true]].map(([w, k, n, f, b], i) => ({ k, n, w, u: w, ...(b && { b }), ...(f && { f }), at: now - (i + 1) * 30 * HOUR }));
+  // loot of the last fights: the newest is not paid yet, some of the one before is
+  const crew = ["You", "Brann", ...NAMES.filter((n) => n !== "Brann")];
+  const split = (n, days, t, g, count, paid, more = {}) => {
+    const at = now - days * DAY;
+    const { p, gv } = shareOut({ t, g, p: crew.slice(0, count).map((w, i) => ({ w, u: w, s: i % 7 === 5 ? 50 : 100, ...(i % 6 === 3 && { r: 180_000 + i * 21_000 }) })) });
+    return { id: id++, n, at, by: "Hilda", bu: "Hilda", t, g, gv, p: p.map((x, i) => (i > 0 && i <= paid ? { ...x, pd: at + (i % 5) * 9 * HOUR, pb: i % 3 ? "Hilda" : x.w } : x)), ...more };
+  };
+  doc.ls = [split("Outpost on Tuesday", 0.4, 46_800_000, 10, 14, 0, { no: "Pick it up at the Lymhurst bank" }), split("Roads with the whole group", 2.2, 31_250_000, 10, 9, 6), split("Castle chest", 6, 88_400_000, 15, 20, 20)];
+  doc.ls[2].p = doc.ls[2].p.map((x) => ({ ...x, pd: x.pd ?? doc.ls[2].at + DAY, pb: x.pb ?? "Hilda" }));
   doc.id = id;
   doc.rc = { h: "farm0", j: 0 };
   doc.ru = { ip: 1300, wk: 3, pk: "Major Healing Potion|0", fk: "Beef Stew|0" };

@@ -1,7 +1,7 @@
 // An island in small, from its own terrain and with what stands on it: for the sea map and for the isles of
 // others around the player's own.
 import * as T from "three";
-import { PLOTS, PSIZE, SEEDS, loadMap } from "../core/data.js";
+import { GUILD_PLOTS, PLOTS, PSIZE, SEEDS, loadGuildMap, loadMap } from "../core/data.js";
 import { ANI, aniKey } from "./models.js";
 import { CHIMNEYS, ROOF, WALL } from "./houses.js";
 import { box, clamp, gBox, gCone, gIco, mat, mesh, parse, prism, winMat } from "./base.js";
@@ -10,16 +10,17 @@ import { rasterField } from "./world.js";
 
 const lands = new Map();
 /** The terrain of a city's island: { m, h (heights), at(x, z), paint, cx, cz (middle of the land), half (its half width) }. Read once. */
-export function landOf(city) {
-  if (!lands.has(city)) {
-    const land = readLand(city);
-    land.catch(() => lands.delete(city));
-    lands.set(city, land);
+export function landOf(city, guild = false) {
+  const key = guild ? `guild ${city}` : city;
+  if (!lands.has(key)) {
+    const land = readLand(city, guild);
+    land.catch(() => lands.delete(key));
+    lands.set(key, land);
   }
-  return lands.get(city);
+  return lands.get(key);
 }
-async function readLand(city) {
-  const m = await loadMap(city);
+async function readLand(city, guild) {
+  const m = await (guild ? loadGuildMap : loadMap)(city);
   const [h, types] = await Promise.all([rasterField(m), groundTypes(m)]);
   const at = (x, z) => h.h[clamp(Math.round(((h.z1 - z) / (h.z1 - h.z0)) * (h.Hh - 1)), 0, h.Hh - 1) * h.W + clamp(Math.round(((x - h.x0) / (h.x1 - h.x0)) * (h.W - 1)), 0, h.W - 1)];
   // the middle of the land, so that the island sits on its spot
@@ -202,14 +203,12 @@ function chestsModel(g, n) {
     g.add(box(0.16, 0.1, 0.11, "#7a4a22", x, 0.12, 0.5), box(0.17, 0.05, 0.12, "#a8702f", x, 0.19, 0.5), box(0.03, 0.05, 0.01, GOLD, x, 0.15, 0.56));
   }
 }
-/** The guild's island: its hall on the free spot nearest to the middle, its houses with their chests, a flag at each. */
+/** The guild's island: its hall in the middle, its houses with their chests, a flag at each. */
 export function guildModel(land, isl, r) {
   const k = r / land.half;
   const { g } = landModel(land, k, k * 1.5, 4);
-  const spots = land.m.plots.farm.slice(0, PLOTS.farm[5]);
-  const far = ([x, z]) => Math.hypot(x - land.cx, z - land.cz);
-  const free = spots.filter((_, i) => !isl.farm[i]).sort((a, b) => far(a) - far(b));
-  if (free[0]) onSpot(g, land, k, free[0], hallModel(), 1.3);
+  const spots = land.m.plots.farm.slice(0, GUILD_PLOTS.farm[5]);
+  onSpot(g, land, k, [land.m.hall.x, land.m.hall.z], hallModel(), 1.9);
   spots.forEach((at, i) => {
     const one = spotInSmall(isl.farm[i]);
     if (!one) return;

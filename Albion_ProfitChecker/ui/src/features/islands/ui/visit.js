@@ -6,12 +6,12 @@ import { big, esc, signed } from "../core/format.js";
 import { guild, resetGuild } from "../core/guild.js";
 import { LV, P, S, ST, TIMERS, flushSave, inGuild, spots, ui } from "../core/state.js";
 import { register } from "./actions.js";
-import { clearSel, redraw, renderAll } from "./app.js";
+import { clearSel, redraw, renderAll, setTab } from "./app.js";
 import { leaveCv } from "./chestView.js";
 import { guildHTML } from "./guild.js";
 import { $, closeDr, layer, line8, link8, spotHead, toast } from "./kit.js";
 import { travel } from "./sea.js";
-import { renderHeat } from "./view.js";
+import { renderHeat, renderNav } from "./view.js";
 
 const BY_CITY = [P, LV, TIMERS, ST];
 
@@ -46,6 +46,8 @@ export function enterVisit(d) {
   renderHeat();
   ui.root.classList.add("visiting");
   ui.root.classList.toggle("nochest", !d.guild);
+  if (S.tab !== "island" && d.guild) setTab("island");
+  renderNav();
   layer("visitBar", "float vis8", $("#view-island")).innerHTML = `<span>You are on <b>${esc(d.n)}${d.guild ? "" : "'s island"}</b></span><button class="btn primary" data-click="goHome()">Back to my island</button>`;
   redraw();
 }
@@ -64,6 +66,7 @@ export function exitVisit() {
   if (guild.info?.example) resetGuild();
   ui.root.classList.remove("visiting", "nochest");
   $("#visitBar")?.remove();
+  renderNav();
   if (location.search) history.replaceState(history.state, "", location.pathname);
   redraw();
 }

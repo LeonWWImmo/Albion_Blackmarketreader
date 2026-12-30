@@ -1,7 +1,6 @@
 // Where the camera looks.
 import * as T from "three";
-import { MAPS } from "../core/data.js";
-import { S } from "../core/state.js";
+import { mapOf } from "../core/state.js";
 import { E, clamp, parse } from "./base.js";
 import { wake } from "./index.js";
 import { wx, wz } from "./world.js";
@@ -36,10 +35,10 @@ export function viewOffset() {
 /** Where the camera looks at the whole island from. */
 export function homeView() {
   const t = islandFocus(),
-    [x0, z0, x1, z1] = MAPS[S.city].box,
+    [x0, z0, x1, z1] = mapOf().box,
     W = E.canvas.clientWidth - panelWidth(),
     Hh = E.canvas.clientHeight * (phone() ? 0.55 : 1);
-  const dist = (E.fitDist = ((Math.max(x1 - x0, z1 - z0) * 0.5) / Math.tan((E.camera.fov * Math.PI) / 360) / clamp(W / Math.max(1, Hh), 0.5, 1.25)) * 0.8);
+  const dist = (E.fitDist = ((Math.max(x1 - x0, z1 - z0) * 0.5) / Math.tan((E.camera.fov * Math.PI) / 360) / clamp(W / Math.max(1, Hh), 0.5, 1.25)) * 0.8 * (mapOf().far ?? 1));
   return { t, p: orbitAt(t, AZIMUTH, 1.12, dist) };
 }
 
@@ -67,7 +66,8 @@ export function flyRaw(t, p, d = 0.9) {
 
 export function islandFocus() {
   if (E.focus) return E.focus.clone();
-  const m = MAPS[S.city];
+  const m = mapOf();
+  if (m.focus) return (E.focus = new T.Vector3(wx(m.focus[0]), 0, wz(m.focus[1]))).clone();
   let sx = 0,
     sz = 0,
     n = 0;
