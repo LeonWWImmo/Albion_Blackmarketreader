@@ -11,20 +11,19 @@
   gap: 10px;
   max-width: 230px;
   padding: 10px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(7, 10, 14, 0.82);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.45);
-  color: #e9edf5;
+  border-radius: 8px;
+  border: 1px solid var(--t-line);
+  background: var(--t-ground);
+  box-shadow: none;
+  color: var(--t-ink);
   text-decoration: none;
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .rk-community-tile:hover {
   transform: translateY(-2px);
-  border-color: rgba(88, 101, 242, 0.55);
-  box-shadow: 0 20px 36px rgba(0, 0, 0, 0.55);
+  border-color: oklch(var(--tf) 0.170 274 / 55%);
+  box-shadow: none;
 }
 
 .rk-community-icon {
@@ -34,14 +33,14 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: #5865f2;
+  border-radius: 7px;
+  background: oklch(var(--tf) 0.170 274);
 }
 
 .rk-community-icon svg {
   width: 18px;
   height: 18px;
-  fill: #fff;
+  fill: var(--t-ink);
 }
 
 .rk-community-copy {
@@ -58,9 +57,9 @@
 }
 
 .rk-community-copy span {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.3;
-  color: #9aa3b5;
+  color: var(--t-soft);
 }
 
 /* Absolutely positioned so it overlaps the corner instead of widening the tile. */
@@ -74,9 +73,9 @@
   height: 20px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: #12161f;
-  color: #9aa3b5;
+  border: 1px solid var(--t-line);
+  background: var(--t-panel);
+  color: var(--t-soft);
   cursor: pointer;
   opacity: 0;
   transition: opacity 160ms ease, color 160ms ease, background 160ms ease;
@@ -95,12 +94,12 @@
 }
 
 .rk-community-close:hover {
-  background: #1d2431;
-  color: #f56f89;
+  background: var(--t-panel);
+  color: var(--t-bad);
 }
 
 .rk-community-close:focus-visible {
-  outline: 2px solid #5cf0c8;
+  outline: 2px solid var(--t-ink);
   outline-offset: 1px;
 }
 
@@ -123,7 +122,7 @@
   .rk-community-icon {
     width: 32px;
     height: 32px;
-    border-radius: 9px;
+    border-radius: 7px;
   }
 
   .rk-community-icon svg {
@@ -136,6 +135,6 @@
   }
 
   .rk-community-copy span {
-    font-size: 11px;
+    font-size: 12px;
   }
 }

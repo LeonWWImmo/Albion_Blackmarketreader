@@ -1,13 +1,13 @@
 /* The frame of the Blackmarket Flipper: the page's ground and the toast. The tool
    itself is in flipper.css, the account panel in accountPanel.css. */
 :root {
-  --bg: #0c0f17;
-  --card: #121826;
+  --bg: var(--t-panel);
+  --card: var(--t-panel);
   --accent: var(--fx-accent);
   --accent2: var(--fx-accent2);
-  --text: #e9edf5;
-  --muted: #9aa3b5;
-  --danger: #f56f89;
+  --text: var(--t-ink);
+  --muted: var(--t-soft);
+  --danger: var(--t-bad);
 }
 * { box-sizing: border-box; }
 body.dashboard-body {
@@ -15,9 +15,7 @@ body.dashboard-body {
   min-height: 100vh;
   font-family: "Manrope", system-ui, -apple-system, sans-serif;
   color: var(--text);
-  background: radial-gradient(circle at 20% 20%, rgba(var(--fx-accent-rgb), 0.08), transparent 30%),
-              radial-gradient(circle at 80% 0%, rgba(var(--fx-accent2-rgb), 0.1), transparent 25%),
-              var(--bg);
+  background: var(--bg);
   padding: 32px 18px 48px;
   display: flex;
   justify-content: center;
@@ -49,12 +47,12 @@ body.dashboard-body > #root {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(var(--fx-accent-rgb),0.25);
-  background: rgba(var(--fx-accent-rgb),0.12);
+  border: 1px solid var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
   cursor: pointer;
   padding: 0;
   overflow: hidden;
-  box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+  box-shadow: none;
 }
 .account-btn img {
   width: 100%;
@@ -70,12 +68,12 @@ body.dashboard-body > #root {
   top: 18px;
   left: 50%;
   transform: translateX(-50%) translateY(-20px);
-  background: rgba(12,16,26,0.95);
+  background: var(--t-pop);
   color: var(--text);
   padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(var(--fx-accent-rgb),0.35);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+  border-radius: 8px;
+  border: 1px solid var(--t-edge);
+  box-shadow: 0 18px 40px var(--t-shadow);
   opacity: 0;
   transition: opacity 0.2s ease, transform 0.2s ease;
   z-index: 1200;

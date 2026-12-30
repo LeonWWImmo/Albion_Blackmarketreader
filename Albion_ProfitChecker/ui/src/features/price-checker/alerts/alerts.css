@@ -2,9 +2,8 @@
    look as the rest of the Price Checker; gold marks premium. */
 .pa-panel {
   position: relative;
-  border-color: rgba(var(--pc-gold-rgb), 0.28);
+  border-color: var(--t-line);
   background:
-    radial-gradient(circle at 0% 0%, rgba(var(--pc-gold-rgb), 0.1), transparent 40%),
     var(--pc-panel);
   animation: pa-in 180ms ease;
 }
@@ -18,19 +17,16 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--pc-muted);
 }
 .pa-kicker b {
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: #1a1306;
-  background: linear-gradient(135deg, #ffe3a0, var(--pc-gold) 55%, #d9a441);
+  font-size: 12px;
+  color: var(--t-on);
+  background: var(--t-ink);
 }
 .pa-form,
 .pa-hook { display: flex; flex-direction: column; gap: 12px; }
@@ -45,9 +41,9 @@
   flex-direction: column;
   gap: 2px;
   padding: 11px 14px;
-  border-radius: 13px;
+  border-radius: 8px;
   border: 1px solid var(--pc-line);
-  background: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
   color: var(--pc-text);
   font: inherit;
   font-weight: 800;
@@ -55,19 +51,17 @@
   text-align: left;
   cursor: pointer;
 }
-.pa-seg small { font-weight: 600; font-size: 12px; color: var(--pc-muted); }
-.pa-seg-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pc-muted); }
-.pa-seg button.is-on .pa-seg-tag { color: rgb(var(--pc-accent-rgb)); }
-.pa-seg button.is-on:last-child .pa-seg-tag { color: rgb(var(--pc-gold-rgb)); }
-.pa-seg button.is-on { border-color: rgba(var(--pc-accent-rgb), 0.7); background: rgba(var(--pc-accent-rgb), 0.12); }
-.pa-seg button.is-on:last-child { border-color: rgba(var(--pc-gold-rgb), 0.7); background: rgba(var(--pc-gold-rgb), 0.1); }
+.pa-seg small { font-weight: 600; font-size: 13px; color: var(--pc-muted); }
+.pa-seg-tag { font-size: 12px; font-weight: 800; color: var(--pc-muted); }
+.pa-seg button.is-on .pa-seg-tag { color: var(--t-ink); }
+.pa-seg button.is-on:last-child .pa-seg-tag { color: var(--t-ink); }
+.pa-seg button.is-on { border-color: var(--t-edge); background: color-mix(in srgb, var(--t-ink) 6%, transparent); }
+.pa-seg button.is-on:last-child { border-color: var(--t-edge); background: color-mix(in srgb, var(--t-ink) 5%, transparent); }
 
 .pa-field { display: flex; flex-direction: column; gap: 5px; flex: 1 1 160px; }
 .pa-field span {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--pc-muted);
 }
 .pa-field select,
@@ -75,16 +69,16 @@
 .pa-row input[type="url"] {
   height: 40px;
   padding: 0 12px;
-  border-radius: 11px;
+  border-radius: 7px;
   border: 1px solid var(--pc-line);
-  background: rgba(3, 6, 10, 0.7);
+  background: var(--t-ground);
   color: var(--pc-text);
   font: inherit;
   font-size: 14px;
 }
 .pa-field select:focus,
 .pa-field input:focus,
-.pa-row input[type="url"]:focus { outline: none; border-color: rgba(var(--pc-accent-rgb), 0.7); }
+.pa-row input[type="url"]:focus { outline: none; border-color: var(--t-edge); }
 
 .pa-cta {
   display: inline-flex;
@@ -93,15 +87,15 @@
   height: 40px;
   padding: 0 20px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 7px;
   font: inherit;
   font-weight: 800;
   font-size: 14px;
-  color: #1a1306;
+  color: var(--t-on);
   text-decoration: none;
   cursor: pointer;
-  background: linear-gradient(135deg, #ffe3a0, var(--pc-gold) 55%, #d9a441);
-  box-shadow: 0 8px 22px rgba(var(--pc-gold-rgb), 0.2);
+  background: var(--t-ink);
+  box-shadow: none;
 }
 .pa-cta:disabled { opacity: 0.6; cursor: default; }
 
@@ -110,7 +104,7 @@
 
 .pa-note { margin: 0; font-size: 13px; color: var(--pc-muted); }
 .pa-note b { color: var(--pc-text); }
-.pa-error { margin: 10px 0 0; font-size: 13px; color: #f87171; }
+.pa-error { margin: 10px 0 0; font-size: 13px; color: var(--t-bad); }
 .pa-done { margin: 10px 0 0; font-size: 13px; color: var(--pc-green); }
 .pa-link { border: 0; padding: 0; background: none; color: var(--pc-accent); font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
 
@@ -121,12 +115,12 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--pc-line);
-  background: rgba(255, 255, 255, 0.025);
+  background: color-mix(in srgb, var(--t-ink) 2.8%, transparent);
   font-size: 14px;
 }
-.pa-item.is-fired { border-color: rgba(var(--pc-gold-rgb), 0.35); }
+.pa-item.is-fired { border-color: var(--t-edge); }
 .pa-icon { width: 44px; height: 44px; object-fit: contain; }
 .pa-item-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .pa-item-name { color: var(--pc-text); font-weight: 800; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -139,33 +133,33 @@ a.pa-item-name:hover { text-decoration: underline; }
   border: 1px solid color-mix(in srgb, var(--chip) 45%, transparent);
   background: color-mix(in srgb, var(--chip) 12%, transparent);
   color: var(--chip);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
-.pa-chip.is-tier { font-family: "JetBrains Mono", ui-monospace, monospace; }
-.pa-chip.is-plain { --chip: #94a3b8; }
-.pa-chip.is-buy { --chip: rgb(var(--pc-accent-rgb)); }
-.pa-chip.is-sell { --chip: rgb(var(--pc-gold-rgb)); }
+.pa-chip.is-tier { font-family: var(--t-font); }
+.pa-chip.is-plain { --chip: var(--t-soft); }
+.pa-chip.is-buy { --chip: var(--t-ink); }
+.pa-chip.is-sell { --chip: var(--t-ink); }
 .pa-rule { color: var(--pc-muted); font-size: 13px; }
 .pa-rule b { color: var(--pc-text); }
-.pa-status { display: flex; flex-direction: column; align-items: flex-end; padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.pa-status { display: flex; flex-direction: column; align-items: flex-end; padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .pa-status small { font-weight: 600; opacity: 0.75; }
-.pa-status.is-armed { color: var(--pc-accent); background: rgba(var(--pc-accent-rgb), 0.12); }
-.pa-status.is-fired { color: var(--pc-gold); background: rgba(var(--pc-gold-rgb), 0.12); }
+.pa-status.is-armed { color: var(--pc-accent); background: color-mix(in srgb, var(--t-ink) 6%, transparent); }
+.pa-status.is-fired { color: var(--pc-gold); background: color-mix(in srgb, var(--t-ink) 6%, transparent); }
 .pa-del {
   height: 30px;
   padding: 0 10px;
-  border-radius: 9px;
+  border-radius: 7px;
   border: 1px solid var(--pc-line);
   background: none;
   color: var(--pc-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
-.pa-del:hover { color: #f87171; border-color: rgba(248, 113, 113, 0.5); }
+.pa-del:hover { color: var(--t-bad); border-color: oklch(var(--tf) 0.166 22 / 50%); }
 
 @media (max-width: 640px) {
   .pa-seg { grid-template-columns: 1fr; }

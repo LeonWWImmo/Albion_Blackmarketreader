@@ -20,7 +20,7 @@ html body.bsheet-scroll-lock {
 .bsheet-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.58);
+  background: var(--t-field);
   animation: bsheet-fade-in 220ms ease-out;
   transition: opacity 220ms ease;
 }
@@ -32,12 +32,12 @@ html body.bsheet-scroll-lock {
   width: 100%;
   max-height: 86vh;
   max-height: 86dvh;
-  background: #14161b;
-  color: #e8e6e0;
-  border-top: 1px solid color-mix(in srgb, var(--tool-accent, #d4af37) 45%, transparent);
+  background: var(--t-pop);
+  color: var(--t-ink);
+  border-top: 1px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 45%, transparent);
   border-top-left-radius: 20px;
   border-top-right-radius: 20px;
-  box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 -16px 44px var(--t-shadow);
   outline: none;
   animation: bsheet-slide-up 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
   transition: transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -68,7 +68,7 @@ html body.bsheet-scroll-lock {
   width: 40px;
   height: 5px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--tool-accent, #d4af37) 35%, rgba(255, 255, 255, 0.18));
+  background: color-mix(in srgb, var(--tool-accent, var(--t-ink)) 35%, color-mix(in srgb, var(--t-ink) 19.8%, transparent));
 }
 
 .bsheet-close {
@@ -80,19 +80,19 @@ html body.bsheet-scroll-lock {
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--t-line);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(232, 230, 224, 0.75);
+  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
+  color: var(--t-soft);
   cursor: pointer;
 }
 
 .bsheet-close:active {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--t-ink) 11%, transparent);
 }
 
 .bsheet-close:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--tool-accent, #d4af37) 70%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 70%, transparent);
   outline-offset: 2px;
 }
 
@@ -107,8 +107,8 @@ html body.bsheet-scroll-lock {
 .bsheet-footer {
   flex: 0 0 auto;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  background: #14161b;
+  border-top: 1px solid var(--t-line);
+  background: var(--t-pop);
 }
 
 /* Without a footer the safe area has to come off the scrolling body instead. */
@@ -145,9 +145,9 @@ html body.bsheet-scroll-lock {
   gap: 14px;
   margin: 0 0 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 16px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tool-accent, #d4af37) 11%, transparent), transparent);
+  border: 1px solid var(--t-line);
+  border-radius: 8px;
+  background: var(--t-ink);
 }
 
 .bsheet-hero-icon {
@@ -157,9 +157,9 @@ html body.bsheet-scroll-lock {
   width: 52px;
   height: 52px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--tool-accent, #d4af37) 30%, transparent);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 30%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
 }
 
 .bsheet-hero-icon img {
@@ -184,21 +184,20 @@ html body.bsheet-scroll-lock {
 
 .bsheet-chip {
   padding: 2px 9px;
-  border: 1px solid color-mix(in srgb, var(--tool-accent, #d4af37) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tool-accent, var(--t-ink)) 45%, transparent);
   border-radius: 999px;
-  color: color-mix(in srgb, var(--tool-accent, #d4af37) 85%, #ffffff);
-  font-size: 10.5px;
+  color: color-mix(in srgb, var(--tool-accent, var(--t-gold)) 85%, var(--t-ink));
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
 }
 
 .bsheet-warning {
   margin: 0 0 12px;
   padding: 10px 12px;
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  border-radius: 12px;
-  background: rgba(251, 191, 36, 0.08);
-  color: #fbbf24;
+  border: 1px solid var(--t-edge);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
+  color: var(--t-gold);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.45;
@@ -216,29 +215,27 @@ html body.bsheet-scroll-lock {
   gap: 4px;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--t-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 2.8%, transparent);
 }
 
 .bsheet-tile span {
-  color: rgba(232, 230, 224, 0.55);
-  font-size: 10px;
+  color: var(--t-soft);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .bsheet-tile strong {
-  color: #e8e6e0;
+  color: var(--t-ink);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .bsheet-tile.is-key {
-  border-color: color-mix(in srgb, var(--tool-accent, #d4af37) 28%, transparent);
-  background: color-mix(in srgb, var(--tool-accent, #d4af37) 8%, transparent);
+  border-color: color-mix(in srgb, var(--tool-accent, var(--t-ink)) 28%, transparent);
+  background: color-mix(in srgb, var(--tool-accent, var(--t-ink)) 8%, transparent);
 }
 
 .bsheet-tile.is-key strong {
@@ -247,18 +244,16 @@ html body.bsheet-scroll-lock {
 }
 
 .bsheet-tile strong.is-gain {
-  color: var(--bsheet-gain, #4ade80);
+  color: var(--bsheet-gain, var(--t-good));
 }
 
 .bsheet-tile strong.is-loss {
-  color: #f87171;
+  color: var(--t-bad);
 }
 
 .bsheet-section-title {
   margin: 18px 2px 8px;
-  color: rgba(232, 230, 224, 0.55);
-  font-size: 11px;
+  color: var(--t-soft);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }

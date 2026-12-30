@@ -1,27 +1,25 @@
-// The drawing of the landscape look: the six cities as one horizon, each with its own country (trees, crags,
-// snowy peaks, mushrooms, mesas, towers), as high as the silver in its pot. Everything here is SVG as text,
-// made of numbers and our own colours only.
-import { CITIES, type City } from "../deals";
+// The drawing behind Horizon.tsx: cities beside each other, each with its own country (trees, crags, snowy
+// peaks, mushrooms, mesas, towers, misty giants), as high as its number. SVG as text, made of numbers and our
+// own colours only.
 
 type Palette = { sky: [string, string, string]; sun: string; far: string; mid: string; light: string; dark: string; cap: string; ground: string; ink: string };
 const colours = (...[a, b, c, sun, far, mid, light, dark, cap, ground, ink]: string[]): Palette => ({ sky: [a, b, c], sun, far, mid, light, dark, cap, ground, ink });
-const PALETTES: Record<City, Palette> = {
+const PALETTES: Record<string, Palette> = {
   Lymhurst: colours("#8fcfb8", "#cfe8c0", "#f6f1c6", "#fffbe0", "#a3cda6", "#74b189", "#3f9159", "#28704a", "#5fae62", "#12382a", "#0f3526"),
   Martlock: colours("#2b67ab", "#6eabd9", "#dcecea", "#fff6d8", "#93bbd9", "#6a9cc8", "#4279b0", "#2d5a8b", "#86b87a", "#13304f", "#ffffff"),
   "Fort Sterling": colours("#86a9cc", "#c3d6e6", "#eef3f5", "#ffffff", "#bccddd", "#97aec6", "#708ca9", "#4f6b89", "#ffffff", "#20354b", "#182c42"),
   Thetford: colours("#341d58", "#92529f", "#f3a792", "#ffe0b8", "#93609f", "#6c4189", "#b659c4", "#8a389c", "#ecd9c6", "#23123a", "#ffffff"),
   Bridgewatch: colours("#e9804a", "#f8b262", "#fde0a0", "#fff1c4", "#eba663", "#d57c40", "#c05c30", "#933f23", "#e79352", "#451b13", "#3a140c"),
-  Caerleon: colours("#100916", "#3b1528", "#a13c3f", "#ffcf9a", "#571f33", "#3a1424", "#6b2a38", "#451924", "#cf3f38", "#16090f", "#ffffff")
+  Caerleon: colours("#100916", "#3b1528", "#a13c3f", "#ffcf9a", "#571f33", "#3a1424", "#6b2a38", "#451924", "#cf3f38", "#16090f", "#ffffff"),
+  Brecilien: colours("#1d5f6b", "#58a8a0", "#cfe9cf", "#f4ffe6", "#7dbdae", "#4c9a92", "#2f8f86", "#1b6266", "#6fd0b4", "#0e3236", "#ffffff")
 };
-/** All cities at once stand under Martlock's sky. */
-export const paletteOf = (city: City | null) => PALETTES[city ?? "Martlock"];
 
 const random = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 type Point = [number, number];
 const poly = (points: Point[], fill: string, more = "") => `<path d="M${points.map((point) => point.map((value) => value.toFixed(1)).join(" ")).join("L")}Z" fill="${fill}"${more}/>`;
 
 /** One piece of a city's country: x its middle, b the ground, w and h its size. */
-function piece(city: City, x: number, b: number, w: number, h: number, seed: number): string {
+function piece(city: string, x: number, b: number, w: number, h: number, seed: number): string {
   const { light, dark, cap } = PALETTES[city];
   const next = random(seed * 97 + 13);
   const t = b - h;
@@ -51,6 +49,15 @@ function piece(city: City, x: number, b: number, w: number, h: number, seed: num
       (seed % 3 === 1
         ? `<path d="M${x - k * 0.72} ${b - h * 0.335}q${-k * 0.04} ${h * 0.1} ${-k * 0.06} ${h * 0.34}h${k * 0.2}q${-k * 0.02} ${-h * 0.2} ${-k * 0.05} ${-h * 0.34}Z" fill="#e4f3f9" opacity=".9"/>`
         : poly([[x - k * 0.42, t + h * 0.2], [x - k * 0.12, t + h * 0.27], [x - k * 0.2, t + h * 0.42], [x - k * 0.5, t + h * 0.36]], "#5b8fc2"))
+    );
+  }
+  if (city === "Brecilien") {
+    const k = w * 0.52;
+    const crown = (px: number, py: number, rx: number, ry: number, fill: string) => `<ellipse cx="${x + k * px}" cy="${t + h * py}" rx="${k * rx}" ry="${h * ry}" fill="${fill}"/>`;
+    return (
+      `<path d="M${x - k * 0.16} ${t + h * 0.3}Q${x - k * 0.08} ${b - h * 0.25} ${x - k * 0.42} ${b}H${x + k * 0.42}Q${x + k * 0.1} ${b - h * 0.25} ${x + k * 0.18} ${t + h * 0.3}Z" fill="#31454a"/>` +
+      crown(-0.5, 0.44, 0.5, 0.15, light) + crown(0.52, 0.38, 0.5, 0.16, dark) + crown(0.02, 0.2, 0.66, 0.2, light) + crown(0.2, 0.23, 0.46, 0.16, dark) + crown(-0.18, 0.12, 0.36, 0.1, cap) +
+      [[-0.55, 0.42], [0.1, 0.16], [0.5, 0.36], [-0.1, 0.3]].map(([px, py]) => `<circle cx="${x + k * px}" cy="${t + h * py}" r="2.4" fill="#eaffd6"/>`).join("")
     );
   }
   if (city === "Fort Sterling") {
@@ -92,34 +99,36 @@ function piece(city: City, x: number, b: number, w: number, h: number, seed: num
 }
 
 /** A range of hills behind the deals. */
-function hills(city: City, width: number, b: number, h: number, fill: string, seed: number, n: number): string {
+function hills(city: string, width: number, b: number, h: number, fill: string, seed: number, n: number): string {
   const next = random(seed);
   const points: Point[] = Array.from({ length: n + 1 }, (_, i) => [-60 + ((width + 120) * i) / n, b - h * (0.35 + next() * 0.65) * (i % 2 ? 1 : 0.45)]);
   const ends = (inner: Point[]): Point[] => [[-90, b + 20], ...inner, [width + 90, b + 20]];
   if (city === "Bridgewatch" || city === "Martlock") return poly(ends(points.flatMap(([x, y]): Point[] => [[x - (width / n) * 0.26, y], [x + (width / n) * 0.26, y]])), fill);
-  if (city === "Lymhurst" || city === "Thetford") return `<path d="M-90 ${b + 20}${points.map(([x, y]) => `Q${x - width / n / 2} ${y - 10} ${x} ${y + h * 0.14}`).join("")}V${b + 20}Z" fill="${fill}"/>`;
+  if (city === "Lymhurst" || city === "Thetford" || city === "Brecilien") return `<path d="M-90 ${b + 20}${points.map(([x, y]) => `Q${x - width / n / 2} ${y - 10} ${x} ${y + h * 0.14}`).join("")}V${b + 20}Z" fill="${fill}"/>`;
   return poly(ends(points), fill);
 }
 
-/** Six countries beside each other between left and right, their feet at `base`; `here` is the open city. */
-export function makeHorizon(pots: Map<City, number>, here: City | null, width: number, height: number, left: number, right: number, base: number, phone: boolean): string {
-  const look = paletteOf(here);
-  const country = here ?? "Martlock";
-  const seedOf = CITIES.indexOf(country);
+/** The countries beside each other between left and right, their feet at `base`; `here` is the picked city. */
+export function makeHorizon(pots: Map<string, number>, here: string | null, width: number, height: number, left: number, right: number, base: number, phone: boolean): string {
+  const country = here && PALETTES[here] ? here : "Martlock";
+  const look = PALETTES[country];
+  const cities = [...pots.keys()];
+  const kinds = Object.keys(PALETTES);
+  const seedOf = kinds.indexOf(country);
   const next = random(seedOf * 31 + 5);
   const [skyTop, skyMid, skyLow] = look.sky;
   let svg = `<defs><linearGradient id="hz-sky-${seedOf}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${skyTop}"/><stop offset=".55" stop-color="${skyMid}"/><stop offset="1" stop-color="${skyLow}"/></linearGradient><radialGradient id="hz-sun-${seedOf}"><stop stop-color="${look.sun}" stop-opacity=".7"/><stop offset="1" stop-color="${look.sun}" stop-opacity="0"/></radialGradient></defs><rect width="${width}" height="${height}" fill="url(#hz-sky-${seedOf})"/>`;
   if (here === "Caerleon") for (let i = 0; i < 60; i += 1) svg += `<circle cx="${next() * width}" cy="${next() * height * 0.6}" r="${0.6 + next()}" fill="#fff" opacity="${0.3 + next() * 0.6}"/>`;
-  const wide = (right - left) / CITIES.length;
+  const wide = (right - left) / cities.length;
   // the sun stands over the open city
-  const sx = here ? left + wide * (CITIES.indexOf(here) + 0.5) : left + wide * 4;
+  const sx = here ? left + wide * (cities.indexOf(here) + 0.5) : left + wide * 4;
   const r = phone ? 20 : 34;
   svg += `<circle cx="${sx}" cy="${base * 0.52}" r="${r * 5}" fill="url(#hz-sun-${seedOf})"/><circle cx="${sx}" cy="${base * 0.52}" r="${r}" fill="${look.sun}"/>`;
   svg += hills(country, width, base, base * 0.34, look.far, seedOf * 7 + 3, phone ? 7 : 15) + hills(country, width, base, base * 0.2, look.mid, seedOf * 11 + 8, phone ? 9 : 21);
   const most = Math.max(1, ...pots.values());
   // under the filter line, or on a phone under the choice of the order
   const room = phone ? 62 : 112;
-  CITIES.forEach((city, i) => {
+  cities.forEach((city, i) => {
     const x = left + wide * (i + 0.5);
     const h = Math.max(phone ? 16 : 30, room * Math.sqrt((pots.get(city) ?? 0) / most));
     const w = Math.min(wide * 0.5, phone ? 34 : 104);

@@ -1,36 +1,36 @@
-/* The shared table of deals. A look sets --dt-* on something around it. */
+/* The table of deals (DealTable.tsx): flat, one thin line between two deals. */
 .dt {
   container-type: inline-size;
-  --cols: minmax(220px, 1.7fr) 1fr 1fr 0.9fr 1fr 1.1fr;
+  --cols: minmax(0, 1fr) 80px 92px 86px 90px 78px;
   --row: 46px;
-  --e0: color-mix(in srgb, var(--lk-ink) 66%, transparent);
-  --e1: #2c7a37;
-  --e2: #1c61ad;
-  --e3: #7a3cbb;
-  --e4: #9a6400;
-  color: var(--lk-ink);
+  --e0: var(--t-soft);
+  --e1: oklch(var(--tl) 0.12 148);
+  --e2: oklch(var(--tl) 0.13 252);
+  --e3: oklch(var(--tl) 0.15 305);
+  --e4: oklch(var(--tl) 0.11 78);
+  color: var(--t-ink);
   font-variant-numeric: tabular-nums;
 }
 .dt.has-city {
-  --cols: minmax(220px, 1.7fr) 1fr 1fr 1fr 0.9fr 1fr 1.1fr;
+  --cols: minmax(0, 1fr) 106px 76px 90px 86px 88px 78px;
 }
 .dt-head,
 .fl .dt-row {
   display: grid;
   grid-template-columns: 44px var(--cols);
   align-items: center;
-  gap: 0 12px;
+  gap: 0 8px;
   width: 100%;
-  padding: 0 14px 0 8px;
+  padding: 0 10px 0 8px;
   text-align: right;
 }
 .dt-head {
   position: sticky;
-  top: var(--dt-top, 130px);
+  top: var(--dt-top, 124px);
   z-index: 3;
   height: 34px;
-  background: var(--dt-ground, var(--lk-ground));
-  color: var(--lk-soft);
+  background: var(--t-ground);
+  color: var(--t-soft);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -48,17 +48,17 @@
   font-weight: inherit;
 }
 .fl .dt-head > span > button:hover {
-  color: var(--lk-ink);
+  color: var(--t-ink);
 }
 .fl .dt-head .is-on > button {
-  color: var(--lk-ink);
+  color: var(--t-ink);
   font-weight: 750;
   box-shadow: inset 0 -2px 0 currentColor;
 }
 .dt-head .itip > .itip-btn {
-  border-color: var(--lk-line);
+  border-color: var(--t-line);
   background: none;
-  color: var(--lk-soft);
+  color: var(--t-soft);
 }
 .dt-head .itip-text {
   text-align: left;
@@ -66,14 +66,21 @@
 }
 .fl .dt-row {
   height: var(--row);
-  border-top: 1px solid var(--dt-line, var(--lk-line));
+  border-top: 1px solid var(--t-line);
   border-radius: 0;
   font-size: 15px;
   white-space: nowrap;
 }
 .fl .dt-row:hover,
 .fl .dt-row.is-current {
-  background: var(--dt-hit, var(--lk-field));
+  background: var(--t-field);
+}
+/* the one the details beside the list belong to; held by a click */
+.fl .dt-row.is-current {
+  box-shadow: inset 4px 0 0 var(--city-card, var(--t-ink));
+}
+.fl .dt-row.is-held {
+  background: color-mix(in srgb, var(--city-card, var(--t-ink)) 26%, transparent);
 }
 .dt-row .cut {
   width: 44px;
@@ -102,16 +109,16 @@
   font-style: normal;
   font-weight: 700;
 }
-.dt :is(.dt-name, .br-top) [data-enchant="0"] { color: var(--e0); }
-.dt :is(.dt-name, .br-top) [data-enchant="1"] { color: var(--e1); }
-.dt :is(.dt-name, .br-top) [data-enchant="2"] { color: var(--e2); }
-.dt :is(.dt-name, .br-top) [data-enchant="3"] { color: var(--e3); }
-.dt :is(.dt-name, .br-top) [data-enchant="4"] { color: var(--e4); }
+.dt .dt-name [data-enchant="0"] { color: var(--e0); }
+.dt .dt-name [data-enchant="1"] { color: var(--e1); }
+.dt .dt-name [data-enchant="2"] { color: var(--e2); }
+.dt .dt-name [data-enchant="3"] { color: var(--e3); }
+.dt .dt-name [data-enchant="4"] { color: var(--e4); }
 .dt-name i {
   padding: 1px 7px;
   border-radius: 5px;
-  background: var(--lk-ink);
-  color: var(--dt-ground, var(--lk-ground));
+  background: var(--t-ink);
+  color: var(--t-ground);
   font-size: 12px;
   font-style: normal;
   font-weight: 650;
@@ -128,6 +135,7 @@
   object-fit: contain;
 }
 .dt-gain {
+  color: var(--t-good);
   font-size: 17px;
   font-weight: 750;
 }
@@ -135,14 +143,15 @@
   position: relative;
 }
 .dt-pct i {
+  display: none;
   position: absolute;
-  right: 62px;
+  right: 64px;
   top: 50%;
   width: 50px;
   height: 7px;
   margin-top: -3.5px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--dt-bar, var(--lk-city)) var(--p), var(--lk-line) 0);
+  background: linear-gradient(90deg, var(--city-card, var(--t-ink)) var(--p), var(--t-line) 0);
 }
 .dt-row.is-suspect :is(.dt-gain, .dt-pct, .dt-sell),
 .dt-row.is-bought > :not(.dt-name) {
@@ -242,7 +251,7 @@
     grid-area: 2 / 5;
     padding-left: 10px;
     overflow: hidden;
-    color: var(--lk-soft);
+    color: var(--t-soft);
     text-align: left;
   }
   .dt-sold::after {
@@ -252,5 +261,20 @@
     grid-area: 2 / 6;
     padding-left: 8px;
     font-weight: 600;
+  }
+}
+@container (min-width: 1000px) {
+  .dt-head,
+  .fl .dt-row {
+    gap: 0 18px;
+  }
+  .dt :is(.dt-head, .dt-row) {
+    --cols: minmax(0, 1fr) 90px 110px 110px 110px 140px;
+  }
+  .dt.has-city :is(.dt-head, .dt-row) {
+    --cols: minmax(0, 1fr) 130px 90px 110px 110px 110px 140px;
+  }
+  .dt-pct i {
+    display: block;
   }
 }

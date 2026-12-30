@@ -1,12 +1,11 @@
-// The deals as a table every look shares: one line a deal with everything a player decides on (item, level,
+// The deals as a table: one line a deal with everything a player decides on (item, level,
 // city, buy, Black Market, sold a day, profit, percent), each number in its own column so the eye can run down.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { InfoTip } from "@shared/ui/InfoTip";
-import { crestImage, CutOut, type Bought } from "@shared/looks/kit";
-import { percent, signed, silver, type Deal, type Sort } from "../deals";
-import "./table.css";
+import { crestImage, CutOut, type Bought } from "@shared/paper/kit";
+import { dealIcon, percent, pieces, signed, silver, type Deal, type Sort } from "./deals";
+import "./dealTable.css";
 
-export const pieces = (value: number) => (value < 10 ? value.toFixed(1) : silver(value));
 const BATCH = 60;
 /** how long the pointer rests on a line before it counts: passing over lines on the way elsewhere does not */
 const REST = 70;
@@ -24,9 +23,11 @@ type TableProps = {
   /** the pointer rests on a line, or the keyboard reached it */
   onLook?: (deal: Deal) => void;
   current?: string;
+  /** a click holds the current line */
+  held?: boolean;
 };
 
-export function DealTable({ deals, sort, onSort, withCity, choice, empty, bought, onOpen, onLook, current }: TableProps) {
+export function DealTable({ deals, sort, onSort, withCity, choice, empty, bought, onOpen, onLook, current, held }: TableProps) {
   const [count, setCount] = useState(BATCH);
   const end = useRef<HTMLDivElement>(null);
   const rest = useRef(0);
@@ -61,7 +62,7 @@ export function DealTable({ deals, sort, onSort, withCity, choice, empty, bought
         <button
           key={deal.key}
           type="button"
-          className={`dt-row${deal.key === current ? " is-current" : ""}${deal.suspect ? " is-suspect" : ""}${deal.key in bought ? " is-bought" : ""}`}
+          className={`dt-row${deal.key === current ? (held ? " is-current is-held" : " is-current") : ""}${deal.suspect ? " is-suspect" : ""}${deal.key in bought ? " is-bought" : ""}`}
           data-city={deal.city}
           onClick={() => onOpen(deal)}
           onFocus={() => onLook?.(deal)}
@@ -72,7 +73,7 @@ export function DealTable({ deals, sort, onSort, withCity, choice, empty, bought
           }}
           onPointerLeave={() => window.clearTimeout(rest.current)}
         >
-          <CutOut id={deal.id} eager={place < 14} />
+          <CutOut id={deal.id} spare={dealIcon(deal.id, false)} eager={place < 14} />
           <span className="dt-name"><b title={deal.name}>{deal.name}</b><em data-enchant={deal.enchant}>{deal.level}</em>{deal.suspect ? <i>Check price</i> : null}{deal.key in bought ? <i>Bought</i> : null}</span>
           {withCity ? <span className="dt-city"><img src={crestImage(deal.city)} alt="" /><span>{deal.city}</span></span> : null}
           <span className="dt-buy" data-src={deal.from?.buy}>{silver(deal.buy)}</span>

@@ -1,0 +1,54 @@
+/* A list beside the details of one of its lines: the page's two halves, and the details on the colour of
+   the city they belong to (data-city). On that ground the writing is dark in every theme. */
+.pp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 33vw, 560px);
+  align-items: start;
+  gap: 20px;
+}
+.pp-list {
+  min-width: 0;
+  container-type: inline-size;
+}
+.pp-side {
+  --t-ink: #15110f;
+  --t-on: #f7f3ea;
+  --t-ground: var(--city-card, #cfc6b4);
+  --t-panel: rgba(255, 255, 255, 0.3);
+  --t-field: rgba(21, 17, 15, 0.09);
+  --t-line: rgba(21, 17, 15, 0.2);
+  --t-edge: rgba(21, 17, 15, 0.45);
+  --t-soft: rgba(21, 17, 15, 0.78);
+  --t-good: #093d22;
+  --t-bad: #7d120b;
+  --t-gold: #4e3300;
+  --tl: 0.36;
+  --tf: 0.45;
+  color-scheme: light;
+  position: sticky;
+  top: var(--pp-top, 130px);
+  box-sizing: border-box;
+  height: calc(100svh - var(--pp-top, 130px));
+  margin: 0 -24px 0 0;
+  padding: 16px 24px 22px;
+  overflow: hidden auto;
+  background: var(--t-ground);
+  color: var(--t-ink);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(21, 17, 15, 0.35) transparent;
+  transition: background-color 0.15s;
+}
+.pp-side.is-sheet {
+  position: static;
+  height: auto;
+  margin: 0;
+  padding: 14px 16px 24px;
+}
+@media (max-width: 1180px) {
+  .pp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp > .pp-side {
+    display: none;
+  }
+}

@@ -18,29 +18,27 @@
   align-items: center;
   gap: 14px;
   padding: 13px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--t-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 2.2%, transparent);
   text-decoration: none;
   transition: border-color 0.18s ease, background 0.18s ease;
 }
 
 .tool-guide-link:hover {
-  border-color: rgba(92, 240, 200, 0.3);
-  background: rgba(92, 240, 200, 0.04);
+  border-color: var(--t-line);
+  background: color-mix(in srgb, var(--t-ink) 2%, transparent);
 }
 
 .tool-guide-link-tag {
   flex: 0 0 auto;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(92, 240, 200, 0.12);
-  border: 1px solid rgba(92, 240, 200, 0.22);
-  font-size: 11px;
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
+  border: 1px solid var(--t-line);
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #5cf0c8;
+  color: var(--t-ink);
 }
 
 .tool-guide-link-text {
@@ -55,7 +53,7 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.4;
-  color: #d7dde8;
+  color: var(--t-ink);
 }
 
 /* Clamped rather than hidden: the text stays in the DOM and readable, but the bar can
@@ -66,16 +64,16 @@
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
-  color: #79828f;
+  color: var(--t-soft);
 }
 
 .tool-guide-link-arrow {
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
-  color: #5cf0c8;
+  color: var(--t-ink);
   transition: transform 0.18s ease;
 }
 
@@ -88,8 +86,8 @@
   align-items: center;
   gap: 7px;
   margin: 8px 0 0 4px;
-  font-size: 12px;
-  color: #6b7280;
+  font-size: 13px;
+  color: var(--t-soft);
   cursor: pointer;
   user-select: none;
 }
@@ -98,12 +96,12 @@
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: #5cf0c8;
+  accent-color: var(--t-ink);
   cursor: pointer;
 }
 
 .tool-guide-dismiss:hover {
-  color: #9aa3b5;
+  color: var(--t-soft);
 }
 
 @media (max-width: 640px) {
@@ -129,7 +127,7 @@
   .tool-guide-link-sub {
     -webkit-line-clamp: 1;
     line-clamp: 1;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .tool-guide-link-arrow {

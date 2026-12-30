@@ -1,14 +1,14 @@
 /* Food & Potion Crafter — layers on top of bmCrafter.css (dark teal theme). */
 
 .fp-page {
-  --fp-food: #f59e0b;        /* warm amber */
-  --fp-food-soft: rgba(245, 158, 11, 0.16);
-  --fp-potion: #a855f7;      /* violet */
-  --fp-potion-soft: rgba(168, 85, 247, 0.16);
+  --fp-food: var(--t-gold);        /* warm amber */
+  --fp-food-soft: color-mix(in srgb, var(--t-gold) 16%, transparent);
+  --fp-potion: oklch(var(--tl) 0.170 304);      /* violet */
+  --fp-potion-soft: oklch(var(--tl) 0.170 304 / 16%);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg, #05080a);
+  background: var(--bg, var(--t-ground));
 }
 
 /* Flexible main height so the scanner table scrolls within the viewport. */
@@ -50,7 +50,7 @@
 }
 
 body.food-potion-crafter-body {
-  background: var(--bg, #05080a);
+  background: var(--bg, var(--t-ground));
 }
 
 /* --- Category segmented control --- */
@@ -59,8 +59,8 @@ body.food-potion-crafter-body {
   grid-template-columns: repeat(4, minmax(150px, 1fr));
   gap: 4px;
   padding: 4px;
-  border-radius: 16px;
-  background: rgba(13, 20, 24, 0.85);
+  border-radius: 8px;
+  background: var(--t-panel);
   border: 1px solid var(--border);
   flex: 0 0 auto;
 }
@@ -73,12 +73,10 @@ body.food-potion-crafter-body {
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   padding: 8px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
   /* Only colour transitions — never layout — so active state never shifts tabs. */
@@ -90,21 +88,21 @@ body.food-potion-crafter-body {
 }
 
 .fp-category-tab:hover {
-  color: #e8fff6;
+  color: var(--t-ink);
 }
 
 .fp-category-tab.active[data-category="food"] {
   background: var(--fp-food-soft);
   border-color: var(--fp-food);
   color: var(--fp-food);
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+  box-shadow: none;
 }
 
 .fp-category-tab.active[data-category="potion"] {
   background: var(--fp-potion-soft);
   border-color: var(--fp-potion);
   color: var(--fp-potion);
-  box-shadow: 0 0 14px rgba(168, 85, 247, 0.25);
+  box-shadow: none;
 }
 
 .fp-category-bar {
@@ -159,17 +157,17 @@ body.food-potion-crafter-body {
 
 .fp-tier-wrap {
   border: 1px solid var(--border);
-  border-radius: 14px;
-  background: rgba(13, 20, 24, 0.6);
+  border-radius: 8px;
+  background: var(--t-field);
 }
 
 /* Inline workbench below the tier table — full width bento layout. */
 .fp-workbench-inline {
   border: 1px solid var(--border);
-  border-radius: 16px;
-  background: rgba(10, 15, 18, 0.92);
+  border-radius: 8px;
+  background: var(--t-ground);
   padding: 16px 18px;
-  box-shadow: 0 0 16px rgba(var(--fx-accent-rgb), 0.06);
+  box-shadow: none;
 }
 
 .fp-workbench-inline .detail-grid-12 {
@@ -197,10 +195,10 @@ body.food-potion-crafter-body {
 }
 
 .material-total {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--primary, var(--fx-accent));
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--t-font);
 }
 
 /* --- Redesigned profit summary card --- */
@@ -208,8 +206,8 @@ body.food-potion-crafter-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: linear-gradient(180deg, rgba(13, 24, 26, 0.96), rgba(8, 16, 18, 0.98));
-  border: 1px solid rgba(var(--fx-accent-rgb), 0.22);
+  background: var(--t-panel);
+  border: 1px solid var(--t-line);
 }
 
 .fp-summary-card-head {
@@ -219,38 +217,36 @@ body.food-potion-crafter-body {
 }
 
 .fp-summary-pill {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   padding: 3px 10px;
   border-radius: 999px;
 }
-.fp-summary-pill.profit { background: rgba(74, 222, 128, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
-.fp-summary-pill.loss { background: rgba(248, 113, 113, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+.fp-summary-pill.profit { background: color-mix(in srgb, var(--t-ink) 8%, transparent); color: var(--t-good); border: 1px solid var(--t-edge); }
+.fp-summary-pill.loss { background: oklch(var(--tf) 0.166 22 / 16%); color: var(--t-bad); border: 1px solid oklch(var(--tf) 0.166 22 / 40%); }
 
 .fp-summary-hero {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 14px 16px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
+  border: 1px solid var(--t-line);
 }
-.fp-summary-hero-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--text-muted, #8ea3b9); font-weight: 700; }
-.fp-summary-hero strong { font-size: 28px; line-height: 1.05; font-weight: 800; font-family: "JetBrains Mono", monospace; }
-.fp-summary-hero strong.profit-cell { color: #4ade80; }
-.fp-summary-hero strong.loss-cell { color: #f87171; }
-.fp-summary-hero-sub { font-size: 11px; color: var(--text-secondary, #9db2c8); letter-spacing: 0.04em; }
+.fp-summary-hero-label { font-size: 12px; color: var(--text-muted, var(--t-soft)); font-weight: 700; }
+.fp-summary-hero strong { font-size: 28px; line-height: 1.05; font-weight: 800; font-family: var(--t-font); }
+.fp-summary-hero strong.profit-cell { color: var(--t-good); }
+.fp-summary-hero strong.loss-cell { color: var(--t-bad); }
+.fp-summary-hero-sub { font-size: 12px; color: var(--text-secondary, var(--t-soft)); }
 
 .fp-summary-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
+  background: color-mix(in srgb, var(--t-ink) 6.6%, transparent);
+  border: 1px solid var(--t-line);
+  border-radius: 8px;
   overflow: hidden;
 }
 .fp-summary-grid > div {
@@ -259,12 +255,12 @@ body.food-potion-crafter-body {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
-  background: rgba(10, 16, 20, 0.85);
+  background: var(--t-panel);
 }
-.fp-summary-grid span { font-size: 11px; color: var(--text-secondary, #9db2c8); }
-.fp-summary-grid strong { font-size: 12px; font-family: "JetBrains Mono", monospace; color: #e2e8f0; }
-.fp-summary-grid strong.profit-cell { color: #4ade80; }
-.fp-summary-grid strong.loss-cell { color: #f87171; }
+.fp-summary-grid span { font-size: 12px; color: var(--text-secondary, var(--t-soft)); }
+.fp-summary-grid strong { font-size: 13px; font-family: var(--t-font); color: var(--t-ink); }
+.fp-summary-grid strong.profit-cell { color: var(--t-good); }
+.fp-summary-grid strong.loss-cell { color: var(--t-bad); }
 
 @media (max-width: 720px) {
   .fp-summary-grid { grid-template-columns: 1fr; }
@@ -296,7 +292,7 @@ body.food-potion-crafter-body {
     gap: 6px;
   }
   .fp-category-tab {
-    font-size: 11px;
+    font-size: 12px;
     padding: 8px 6px;
     min-width: 0;
   }
@@ -343,34 +339,32 @@ body.food-potion-crafter-body {
 }
 
 .fp-category-hint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
-  letter-spacing: 0.04em;
 }
 
 .fp-batch-badge {
-  font-size: 11px;
-  color: var(--text-secondary, #9db2c8);
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  color: var(--text-secondary, var(--t-soft));
   padding: 6px 12px;
-  border: 1px solid rgba(var(--fx-accent-rgb), 0.3);
+  border: 1px solid var(--t-line);
   border-radius: 999px;
-  background: rgba(var(--fx-accent-rgb), 0.08);
+  background: color-mix(in srgb, var(--t-ink) 4%, transparent);
   white-space: nowrap;
 }
 
 .fp-batch-badge strong {
   color: var(--primary, var(--fx-accent));
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--t-font);
 }
 
 /* --- Controls panel --- */
 .fp-controls {
   margin: 12px 24px 0;
   border: 1px solid var(--border);
-  border-radius: 16px;
-  background: rgba(10, 15, 18, 0.92);
-  box-shadow: 0 0 16px rgba(var(--fx-accent-rgb), 0.06);
+  border-radius: 8px;
+  background: var(--t-ground);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -394,10 +388,8 @@ body.food-potion-crafter-body {
 }
 
 .fp-field > label {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -409,24 +401,24 @@ body.food-potion-crafter-body {
   width: 100%;
   height: 34px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--bg);
-  color: #e2e8f0;
+  color: var(--t-ink);
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 13px;
   outline: none;
   transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .fp-control:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(var(--fx-accent-rgb), 0.2);
+  box-shadow: 0 0 0 2px var(--t-line);
 }
 
 select.fp-control {
   appearance: none;
   cursor: pointer;
-  background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%), linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-image: linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
   background-position: calc(100% - 16px) 14px, calc(100% - 11px) 14px;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
@@ -434,8 +426,8 @@ select.fp-control {
 }
 
 select.fp-control option {
-  background: #0c0f17;
-  color: #e2e8f0;
+  background: var(--t-panel);
+  color: var(--t-ink);
 }
 
 .fp-field .chip-row {
@@ -455,10 +447,10 @@ select.fp-control option {
   height: 34px;
   padding: 0 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 7px;
   background: var(--bg);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -473,10 +465,8 @@ select.fp-control option {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   padding: 2px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -485,19 +475,19 @@ select.fp-control option {
 .fp-avalonian-chip {
   background: var(--fp-food-soft);
   color: var(--fp-food);
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  border: 1px solid var(--t-edge);
 }
 
 .fp-rare-chip {
   background: var(--fp-potion-soft);
   color: var(--fp-potion);
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  border: 1px solid oklch(var(--tf) 0.170 304 / 40%);
 }
 
 .fp-missing-chip {
-  background: rgba(148, 163, 184, 0.16);
-  color: #94a3b8;
-  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: color-mix(in srgb, var(--t-ink) 17.6%, transparent);
+  color: var(--t-soft);
+  border: 1px solid var(--t-edge);
 }
 
 /* Suspect price (sell >= 10x craft cost): grey the whole row out but keep it visible,
@@ -508,27 +498,27 @@ select.fp-control option {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: #fbbf24;
+  color: var(--t-gold);
   margin-top: 3px;
   text-align: center;
 }
 
 /* Enchant badges — Albion enchant colors: .1 green, .2 blue, .3 purple. */
-.fp-enchant-chip { font-size: 10px; }
+.fp-enchant-chip { font-size: 12px; }
 .fp-enchant-1 {
-  background: rgba(74, 222, 128, 0.16);
-  color: #4ade80;
-  border: 1px solid rgba(74, 222, 128, 0.45);
+  background: color-mix(in srgb, var(--t-ink) 8%, transparent);
+  color: var(--t-good);
+  border: 1px solid var(--t-edge);
 }
 .fp-enchant-2 {
-  background: rgba(56, 189, 248, 0.16);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: oklch(var(--tf) 0.139 233 / 16%);
+  color: oklch(var(--tl) 0.139 233);
+  border: 1px solid oklch(var(--tf) 0.139 233 / 45%);
 }
 .fp-enchant-3 {
-  background: rgba(168, 85, 247, 0.18);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.5);
+  background: oklch(var(--tf) 0.170 304 / 18%);
+  color: oklch(var(--tl) 0.170 306);
+  border: 1px solid oklch(var(--tf) 0.170 304 / 50%);
 }
 
 /* Return rate — emphasized (bold + teal) so it stands out in scanner & crafter. */
@@ -542,20 +532,20 @@ strong.fp-return-rate {
 }
 
 /* Active enchant filter chips carry the enchant color (3 classes beat .chip.active). */
-.chip.fp-enchant-chip-active.fp-enchant-1 { background: rgba(74, 222, 128, 0.2); color: #4ade80; border-color: rgba(74, 222, 128, 0.6); }
-.chip.fp-enchant-chip-active.fp-enchant-2 { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border-color: rgba(56, 189, 248, 0.6); }
-.chip.fp-enchant-chip-active.fp-enchant-3 { background: rgba(168, 85, 247, 0.22); color: #c084fc; border-color: rgba(168, 85, 247, 0.6); }
+.chip.fp-enchant-chip-active.fp-enchant-1 { background: color-mix(in srgb, var(--t-ink) 9%, transparent); color: var(--t-good); border-color: var(--t-edge); }
+.chip.fp-enchant-chip-active.fp-enchant-2 { background: oklch(var(--tf) 0.139 233 / 20%); color: oklch(var(--tl) 0.139 233); border-color: oklch(var(--tf) 0.139 233 / 60%); }
+.chip.fp-enchant-chip-active.fp-enchant-3 { background: oklch(var(--tf) 0.170 304 / 22%); color: oklch(var(--tl) 0.170 306); border-color: oklch(var(--tf) 0.170 304 / 60%); }
 
 .fp-unpriced-row td { opacity: 0.55; }
 .fp-unpriced-row:hover td { opacity: 0.8; }
 
 .fp-clickable-row { cursor: pointer; }
-.fp-clickable-row:hover td { background: rgba(var(--fx-accent-rgb), 0.06); }
+.fp-clickable-row:hover td { background: color-mix(in srgb, var(--t-ink) 3%, transparent); }
 
 /* Selected row: full teal frame so it's clear which item's data is shown below. */
 .fp-tier-wrap tr.selected-row td,
 .fp-clickable-row.selected-row td {
-  background: rgba(var(--fx-accent-rgb), 0.12);
+  background: color-mix(in srgb, var(--t-ink) 6%, transparent);
   border-top: 2px solid var(--primary);
   border-bottom: 2px solid var(--primary);
 }
@@ -571,8 +561,8 @@ strong.fp-return-rate {
   gap: 18px;
   padding: 10px 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background: rgba(13, 20, 24, 0.6);
+  border-radius: 8px;
+  background: var(--t-field);
   margin-bottom: 12px;
   flex-wrap: wrap;
 }
@@ -584,20 +574,18 @@ strong.fp-return-rate {
 }
 
 .fp-summary-stat span {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+  font-size: 12px;
   color: var(--text-muted);
   font-weight: 700;
 }
 
 .fp-summary-stat strong {
   font-size: 15px;
-  color: #e2e8f0;
+  color: var(--t-ink);
 }
 
 .fp-summary-stat strong.profit {
-  color: var(--primary-bright, #4ade80);
+  color: var(--primary-bright, var(--t-good));
 }
 
 .fp-summary-divider {
@@ -628,14 +616,12 @@ strong.fp-return-rate {
 .fp-workbench-title h3 {
   margin: 0;
   font-size: 13px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #e2e8f0;
+  color: var(--t-ink);
 }
 
 .fp-workbench-title p {
   margin: 1px 0 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -643,8 +629,8 @@ strong.fp-return-rate {
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  color: #e2e8f0;
+  border-radius: 7px;
+  color: var(--t-ink);
   font-size: 13px;
   padding: 8px 12px;
   outline: none;
@@ -652,7 +638,7 @@ strong.fp-return-rate {
 
 .fp-output-price input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(var(--fx-accent-rgb), 0.2);
+  box-shadow: 0 0 0 2px var(--t-line);
 }
 
 /* --- Ingredient breakdown (side card) --- */
@@ -661,7 +647,7 @@ strong.fp-return-rate {
   height: 24px;
   flex-shrink: 0;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--t-ink) 5.5%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -686,18 +672,18 @@ strong.fp-return-rate {
   gap: 8px;
   padding: 6px 8px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--t-ink) 3.3%, transparent);
+  border: 1px solid var(--t-line);
 }
 
 .fp-ingredient-row.rare {
   background: var(--fp-potion-soft);
-  border-color: rgba(168, 85, 247, 0.3);
+  border-color: oklch(var(--tf) 0.170 304 / 30%);
 }
 
 .fp-ingredient-row.token {
   background: var(--fp-food-soft);
-  border-color: rgba(245, 158, 11, 0.3);
+  border-color: var(--t-line);
 }
 
 .fp-ingredient-main {
@@ -708,16 +694,16 @@ strong.fp-return-rate {
 }
 
 .fp-ingredient-qty {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
+  font-family: var(--t-font);
+  font-size: 12px;
   font-weight: 700;
   color: var(--primary, var(--fx-accent));
   min-width: 36px;
 }
 
 .fp-ingredient-name {
-  font-size: 11px;
-  color: #e2e8f0;
+  font-size: 12px;
+  color: var(--t-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -735,8 +721,8 @@ strong.fp-return-rate {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 6px;
-  color: #e2e8f0;
-  font-size: 11px;
+  color: var(--t-ink);
+  font-size: 12px;
   padding: 4px 8px;
   text-align: right;
   outline: none;
@@ -747,10 +733,10 @@ strong.fp-return-rate {
 }
 
 .fp-ingredient-total {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  color: #e2e8f0;
-  font-family: "JetBrains Mono", monospace;
+  color: var(--t-ink);
+  font-family: var(--t-font);
   min-width: 60px;
   text-align: right;
 }
@@ -768,8 +754,8 @@ strong.fp-return-rate {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 999px;
-  color: #e2e8f0;
-  font-size: 12px;
+  color: var(--t-ink);
+  font-size: 13px;
   padding: 6px 12px;
   outline: none;
 }
@@ -788,7 +774,7 @@ tr.fp-avalonian-row td {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--t-ink) 4.4%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -894,7 +880,7 @@ tr.fp-avalonian-row td {
     min-height: 62px;
     padding: 10px 14px;
     border-left: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--t-line);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -914,7 +900,7 @@ tr.fp-avalonian-row td {
   }
 
   body.food-potion-crafter-body .fp-main tr.high-density-row:active {
-    background: rgba(var(--fx-accent-rgb), 0.08);
+    background: color-mix(in srgb, var(--t-ink) 4%, transparent);
   }
 
   body.food-potion-crafter-body .fp-main .fp-clickable-row:hover td {
@@ -937,7 +923,7 @@ tr.fp-avalonian-row td {
   }
 
   body.food-potion-crafter-body .fp-tier-wrap tr.high-density-row.selected-row {
-    background: rgba(var(--fx-accent-rgb), 0.1);
+    background: color-mix(in srgb, var(--t-ink) 5%, transparent);
     box-shadow: inset 2px 0 0 var(--primary);
   }
 
@@ -974,7 +960,7 @@ tr.fp-avalonian-row td {
     flex: 0 0 auto;
     width: 38px;
     height: 38px;
-    border-radius: 9px;
+    border-radius: 7px;
   }
 
   body.food-potion-crafter-body .fp-cell-recipe .item-name {
@@ -984,15 +970,15 @@ tr.fp-avalonian-row td {
 
   body.food-potion-crafter-body .fp-cell-recipe .item-meta {
     margin-top: 3px;
-    font-size: 10.5px;
+    font-size: 12px;
   }
 
   body.food-potion-crafter-body .fp-main .fp-suspect-chip {
     display: inline-block;
     margin-left: 6px;
-    border: 1px solid rgba(251, 191, 36, 0.4);
-    background: rgba(251, 191, 36, 0.1);
-    color: #fbbf24;
+    border: 1px solid var(--t-edge);
+    background: color-mix(in srgb, var(--t-ink) 5%, transparent);
+    color: var(--t-gold);
     white-space: nowrap;
   }
 
@@ -1009,7 +995,7 @@ tr.fp-avalonian-row td {
   body.food-potion-crafter-body .fp-cell-pct,
   body.food-potion-crafter-body .fp-cell-sold,
   body.food-potion-crafter-body .fp-cell-spf {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -1079,7 +1065,7 @@ tr.fp-avalonian-row td {
     display: block;
     margin: 0;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: 13px;
     text-align: center;
   }
 
@@ -1093,8 +1079,8 @@ tr.fp-avalonian-row td {
 /* ---- calculator sheet (phone only; portalled to <body>, outside .fp-page) ---- */
 
 .fp-sheet {
-  --fp-food-soft: rgba(245, 158, 11, 0.16);
-  --fp-potion-soft: rgba(168, 85, 247, 0.16);
+  --fp-food-soft: color-mix(in srgb, var(--t-gold) 16%, transparent);
+  --fp-potion-soft: oklch(var(--tl) 0.170 304 / 16%);
 }
 
 /* the sheet is the frame; the workbench's own panel would be a second one inside it */
@@ -1134,7 +1120,7 @@ tr.fp-avalonian-row td {
 }
 
 .fp-sheet .fp-ingredient-qty {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .fp-sheet .fp-ingredient-price {
@@ -1149,7 +1135,7 @@ tr.fp-avalonian-row td {
 }
 
 .fp-sheet .fp-summary-grid span {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .fp-sheet .fp-summary-grid strong {

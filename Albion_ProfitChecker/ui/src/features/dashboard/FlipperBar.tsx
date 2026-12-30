@@ -1,4 +1,4 @@
-// The line between the header and the cities: view, order, tiers, filters, live prices and the average
+// The line between the header and the cities: order, tiers, filters, live prices and the average
 // profit. One line on every desktop width: what does not fit gets shorter (flipper.css), the number
 // filters stand explained behind the Filters button. Phones: all filters in a sheet (ResponsiveFilters).
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent as KeyPress, type ReactNode, type RefObject } from "react";
@@ -47,8 +47,6 @@ function useCloses(root: RefObject<HTMLElement>, open: boolean, close: () => voi
 export type FilterText = { tiers: string[]; minPercent: string; maxCost: string; minSold: string };
 
 type BarProps = {
-  byCity: boolean;
-  onView: (byCity: boolean) => void;
   sort: Sort;
   onSort: (sort: Sort) => void;
   filters: FilterText;
@@ -145,12 +143,10 @@ function FilterButton({ filters, onFilters, onReset, count }: Pick<BarProps, "fi
   );
 }
 
-export function FlipperBar({ byCity, onView, sort, onSort, filters, onFilters, onReset, count, phone, live, children }: BarProps) {
-  const view = <Choice label="View" value={byCity ? "city" : "all"} options={[["city", "By city"], ["all", "All cities"]]} onPick={(next) => onView(next === "city")} />;
+export function FlipperBar({ sort, onSort, filters, onFilters, onReset, count, phone, live, children }: BarProps) {
   if (!phone)
     return (
       <div className="fl-bar">
-        {view}
         <label className="fl-sort" title="What stands on top: the most silver per item, the most profit for the silver you spend, or what the Black Market buys the most of.">
           <span>Sort by</span>
           <select value={sort} onChange={(event) => onSort(event.target.value as Sort)}>
@@ -165,14 +161,13 @@ export function FlipperBar({ byCity, onView, sort, onSort, filters, onFilters, o
     );
   return (
     <div className="fl-bar">
-      {view}
       <Choice label="Sort by" value={sort} options={SORTS} onPick={onSort}>
         <InfoTip label="About the order">
           What stands on top: the most silver per item, the most profit for the silver you spend, or what the Black Market buys the most of. Deals whose price is probably not real come last.
         </InfoTip>
       </Choice>
       {live}
-      <ResponsiveFilters accent="#d7dde5">
+      <ResponsiveFilters accent="var(--t-ink)">
         <div className="fl-filters">
           <Tiers value={filters.tiers} onChange={(tiers) => onFilters({ tiers })} />
           {NUMBERS.map(({ key, label, empty, unit, about }) => (
@@ -225,7 +220,7 @@ export function AverageProfit({ region, city, month, deals, phone }: AverageProp
         ) : null}
       </button>
       {phone ? (
-        <BottomSheet open={open} onClose={() => setOpen(false)} label="Average profit" accent="#d7dde5">{body}</BottomSheet>
+        <BottomSheet open={open} onClose={() => setOpen(false)} label="Average profit" accent="var(--t-ink)">{body}</BottomSheet>
       ) : open ? (
         <div className="fl-pop" role="dialog" aria-label="Average profit">{body}</div>
       ) : null}

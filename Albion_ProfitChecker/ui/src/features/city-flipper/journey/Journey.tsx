@@ -5,9 +5,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSPropert
 import { InfoTip } from "@shared/ui/InfoTip";
 import { useSessionState } from "@shared/hooks/useSessionState";
 import { PHONE_QUERY, useMediaQuery } from "@shared/hooks/useMediaQuery";
-import { Count, CutOut, useBought, useBox } from "@shared/looks/kit";
-import "@shared/looks/fonts.css";
-import "@shared/looks/frame.css";
+import { Count, CutOut, useBought, useBox } from "@shared/paper/kit";
+import { CityPick } from "@shared/paper/CityPick";
 import { short, silver } from "../../city-crafter/kit";
 import { ageLabel, BLACK_MARKET, type Flip, type FlipOptions } from "../core/flips";
 import { FlipTable, levelOf, Mark } from "./FlipTable";
@@ -43,10 +42,12 @@ type JourneyProps = {
   now: number;
   /** where it is sold: a market, or "ALL" */
   to: string;
-  onTo: (to: string) => void;
+  onTo?: (to: string) => void;
   /** the one city to buy in, or "ALL" */
   from: string;
-  onFrom: (from: string) => void;
+  onFrom?: (from: string) => void;
+  /** buy where it was sold and the other way round */
+  onSwap?: () => void;
   /** what each city's flips could make a day */
   perDay: Map<string, number>;
   /** every flip once, from where it earns the most, in the player's order */
@@ -59,6 +60,8 @@ type JourneyProps = {
   /** the time to the next prices */
   next?: ReactNode;
   detail?: (flip: Flip) => ReactNode;
+  /** the small print under the list */
+  fine?: ReactNode;
   /** the free preview: its flips and the way to the rest */
   locked?: { href: string; title: string; cta: string };
 };
@@ -92,7 +95,7 @@ function Row({ load, name, now, done, showTo, onTick }: { load: Load; name: stri
   );
 }
 
-export default function Journey({ flips, region, nameOf, now, to, onTo, from, onFrom, perDay, rows, sort, onSort, settings, status, next, detail, locked }: JourneyProps) {
+export default function Journey({ flips, region, nameOf, now, to, onTo, from, onFrom, onSwap, perDay, rows, sort, onSort, settings, status, next, detail, fine, locked }: JourneyProps) {
   const phone = useMediaQuery(PHONE_QUERY);
   const stacked = useMediaQuery(STACKED);
   const [purse, setPurse] = useSessionState("jy-silver", 2_200_000);
@@ -196,7 +199,7 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
     // one city was picked: this one joins it
     if (from !== "ALL") {
       setOut(PLACES.filter((other) => other !== from && other !== city));
-      onFrom("ALL");
+      onFrom?.("ALL");
     } else setOut(out.includes(city) ? out.filter((other) => other !== city) : [...out, city]);
   };
   const note = (city: string) => {
@@ -206,7 +209,7 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
     return gain ? `+${short(gain)}` : "0";
   };
   // a click on a city: buy only there; while packing: leave it out or take it back in
-  const onCity = (city: string) => (isTrip ? toggle(city) : onFrom(city === from ? "ALL" : city));
+  const onCity = (city: string) => (isTrip ? toggle(city) : onFrom?.(city === from ? "ALL" : city));
   const isOff = (city: string) => (isTrip ? !stops.includes(city) : from !== "ALL" && city !== from);
   const hint = (city: string) => (isTrip ? (stops.includes(city) ? `Leave ${city} out` : `Buy in ${city} too`) : city === from ? "Buy in every city" : `Buy only in ${city}`);
   const lock = locked ? (
@@ -216,6 +219,8 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
       <a href={locked.href}>{locked.cta}</a>
     </div>
   ) : null;
+  const markets = ["ALL", BLACK_MARKET, ...PLACES];
+  const canSwap = from !== "ALL" && to !== "ALL" && to !== BLACK_MARKET;
   const potential = [...perDay.values()].reduce((sum, value) => sum + value, 0);
 
   return (
@@ -250,13 +255,22 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
                 potential silver a day {from === "ALL" ? "from every city" : <>out of <strong>{from}</strong></>}
                 <InfoTip label="About the potential">Profit per item times pieces a day, of the 10 best items of each city. Pieces: what the target market sells a day, but never more than the city you buy in trades. With other flippers it is less.</InfoTip>
               </p>
-              {next}
+              {next ? <p>{next}</p> : null}
             </>
           )}
         </div>
       </div>
 
       <div className="jy-panel jy-paper">
+        {locked || !onFrom || !onTo ? null : (
+          <div className="jy-route">
+            <CityPick label="Buy in" value={from} onPick={onFrom} options={["ALL", ...PLACES].map((city) => ({ value: city, any: city === "ALL", text: city === "ALL" ? "Every city" : city, note: `${short(city === "ALL" ? potential : (perDay.get(city) ?? 0))} a day` }))} />
+            <button type="button" className="jy-swap" aria-label="Swap the two cities" title={canSwap ? "The same way back" : "Pick a city on both sides to swap them"} disabled={!canSwap} onClick={onSwap}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={canSwap ? "M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4" : "M4 12h15M14 7l5 5-5 5"} /></svg>
+            </button>
+            <CityPick label="Sell in" value={to} onPick={onTo} options={markets.map((market) => ({ value: market, any: market === "ALL", text: market === "ALL" ? "Wherever it pays most" : market, off: market === from && market !== "ALL" ? "You buy here" : undefined }))} />
+          </div>
+        )}
         <header className="jy-tabs">
           <button type="button" className={isTrip ? "" : "is-on"} aria-pressed={!isTrip} onClick={() => setTab("flips")}>Flips <span>{silver(rows.length)}</span></button>
           <button type="button" className={isTrip ? "is-on" : ""} aria-pressed={isTrip} onClick={() => setTab("trip")}>My trip <span>+{short(trip.gain)}</span></button>
@@ -304,6 +318,7 @@ export default function Journey({ flips, region, nameOf, now, to, onTo, from, on
           <FlipTable flips={rows} nameOf={nameOf} now={now} sort={sort} onSort={onSort} taken={taken} onLook={lookAt} detail={detail}>
             {!rows.length ? <p className="jy-none">No flip matches these settings right now. Try a lower profit % or another city.</p> : null}
             {lock}
+            {fine ? <p className="jy-fine">{fine}</p> : null}
           </FlipTable>
         )}
         {isTrip ? <><div className="jy-scroll">

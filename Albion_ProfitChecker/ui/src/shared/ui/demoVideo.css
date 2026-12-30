@@ -3,11 +3,11 @@
 .demo-frame {
   position: relative;
   margin: 0;
-  border-radius: 18px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #07090d;
-  border: 1px solid rgba(217, 164, 65, 0.4);
-  box-shadow: 0 0 22px rgba(217, 164, 65, 0.28), 0 40px 100px rgba(0, 0, 0, 0.6);
+  background: var(--t-ground);
+  border: 1px solid var(--t-edge);
+  box-shadow: none;
 }
 
 .demo-bar {
@@ -15,27 +15,27 @@
   align-items: center;
   gap: 7px;
   padding: 10px 14px;
-  background: linear-gradient(180deg, #171c24, #10141a);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--t-panel);
+  border-bottom: 1px solid var(--t-line);
 }
 
 .demo-bar i {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--t-ink) 17.6%, transparent);
 }
 
 .demo-bar i:first-child {
-  background: #f87171;
+  background: oklch(var(--tf) 0.166 22);
 }
 
 .demo-bar i:nth-child(2) {
-  background: #fbbf24;
+  background: var(--t-ink);
 }
 
 .demo-bar i:nth-child(3) {
-  background: #4ade80;
+  background: var(--t-ink);
 }
 
 .demo-bar span {
@@ -43,9 +43,9 @@
   margin-left: 10px;
   padding: 4px 12px;
   border-radius: 8px;
-  font: 500 12px "JetBrains Mono", monospace;
-  color: rgba(240, 227, 200, 0.6);
-  background: rgba(0, 0, 0, 0.35);
+  font: 500 13px var(--t-font);
+  color: var(--t-soft);
+  background: var(--t-field);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -59,15 +59,15 @@
   height: 28px;
   padding: 0;
   border-radius: 8px;
-  color: rgba(240, 227, 200, 0.75);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--t-soft);
+  background: color-mix(in srgb, var(--t-ink) 6.6%, transparent);
+  border: 1px solid var(--t-line);
   cursor: pointer;
 }
 
 .demo-toggle:hover {
-  color: #fff;
-  border-color: rgba(217, 164, 65, 0.6);
+  color: var(--t-ink);
+  border-color: var(--t-edge);
 }
 
 .demo-frame video {
@@ -75,5 +75,5 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  background: #07090d;
+  background: var(--t-ground);
 }

@@ -7,18 +7,27 @@ export const cutOut = (id: string, large?: boolean) => `/itemicons/cut/${kindOf(
 const gamePicture = (id: string) => `https://render.albiononline.com/v1/item/${id}.png?size=217`;
 
 /** An item without its frame; one we have not cut out shows the game's picture, framed. */
-export function CutOut({ id, large, eager, className = "" }: { id: string; large?: boolean; eager?: boolean; className?: string }) {
+export function CutOut({ id, large, eager, spare, className = "" }: { id: string; large?: boolean; eager?: boolean; spare?: string; className?: string }) {
   const onError = (event: SyntheticEvent<HTMLImageElement>) => {
     const img = event.currentTarget;
-    if (img.dataset.spare) return;
-    img.dataset.spare = "1";
+    const tried = Number(img.dataset.spare ?? 0);
+    const next = [spare, gamePicture(id)].filter(Boolean)[tried];
+    if (!next) return;
+    img.dataset.spare = String(tried + 1);
     img.classList.add("is-framed");
-    img.src = gamePicture(id);
+    img.src = next;
   };
   return <img key={kindOf(id)} className={`cut ${className}`} src={cutOut(id, large)} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} onError={onError} />;
 }
 
 export const crestImage = (city: string) => `/picture/looks/${city.toLowerCase().replace(/ /g, "-")}.webp`;
+
+/** A city's crest (Brecilien and the Black Market have none: a mark). */
+export function CityMark({ city, size = 22 }: { city: string; size?: number }) {
+  if (city === "Brecilien" || city === "Black Market")
+    return <i className={`city-mark${city === "Brecilien" ? "" : " is-bm"}`} data-city={city} style={{ width: size, height: size, fontSize: size * (city === "Brecilien" ? 0.62 : 0.48) }} aria-hidden="true">{city === "Brecilien" ? "B" : "BM"}</i>;
+  return <img className="city-mark" src={crestImage(city)} alt="" style={{ width: size, height: size * 1.12 }} loading="lazy" />;
+}
 
 export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

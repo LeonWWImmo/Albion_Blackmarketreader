@@ -57,12 +57,12 @@ export function island(canvas,{onFrame}={}){
   const all=[...seq,end],edges=all.slice(1).flatMap((c,i)=>way(all[i],c));drawTrip(edges,edges);return seq};
  /* many trades at once: every road they use, the cart on the first */
  const links=pairs=>drawTrip(pairs.flatMap(([a,b])=>way(a,b)),pairs.length?way(...pairs[0]):[]);
- let cx=0,cy=0,tx=0,ty=0,off=[0,0],zoom=1,W=1,H=1,dist=150;const size=()=>{const b=canvas.getBoundingClientRect();W=b.width;H=b.height;r.setSize(W,H,false);cam.aspect=W/H;dist=W/H>1.15?262*Math.max(1,1.6/(W/H)):cl(200,420,238/(W/H)*.95);dist/=zoom;cam.setViewOffset(W,H,-off[0],-off[1],W,H);cam.updateProjectionMatrix()};
- const aim=e=>{tx=(e.clientX/innerWidth-.5);ty=(e.clientY/innerHeight-.5)};addEventListener("pointermove",aim,{passive:true});const ro=new ResizeObserver(()=>size());ro.observe(canvas);
+ let off=[0,0],zoom=1,W=1,H=1,dist=150;const size=()=>{const b=canvas.getBoundingClientRect();W=b.width;H=b.height;r.setSize(W,H,false);cam.aspect=W/H;dist=W/H>1.15?262*Math.max(1,1.6/(W/H)):cl(200,420,238/(W/H)*.95);dist/=zoom;cam.setViewOffset(W,H,-off[0],-off[1],W,H);cam.updateProjectionMatrix()};
+ const ro=new ResizeObserver(()=>size());ro.observe(canvas);
  const v=new Vector3();let t0=performance.now(),raf=0,seen=true;const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
- const frame=t=>{cx+=(tx-cx)*.04;cy+=(ty-cy)*.04;const a=still?0:cx*.34;cam.position.set(Math.sin(a)*dist*.74,dist*(.7+cy*.07),Math.cos(a)*dist*.74);cam.lookAt(0,0,1);
+ const frame=t=>{cam.position.set(0,dist*.7,dist*.74);cam.lookAt(0,0,1);
   if(path.length){let d=still?total*.45:((t-t0)/1000*5.2)%(total+6);d=clamp0(d,total-.01);for(const p of path){if(p.l&&d<=p.l){const u=d/p.l,k=p.rev?1-u:u,q=p.c.getPointAt(k),g=p.c.getTangentAt(k);ox.position.set(q.x,Math.max(height(q.x,q.z),.35)+.42,q.z);ox.rotation.y=Math.atan2(-g.z,g.x)+(p.rev?Math.PI:0);break}d-=p.l}}
   r.render(s,cam);onFrame?.(spots.map(p=>{v.copy(p).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]}));raf=0;if(seen&&!document.hidden&&(!still||t-t0<1500))raf=requestAnimationFrame(frame)};
  const wake=()=>{if(!raf&&seen&&!document.hidden)raf=requestAnimationFrame(frame)};const io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;wake()});io.observe(canvas);document.addEventListener("visibilitychange",wake);
- return {route:(c,end)=>{const q=route(c,end);wake();return q},links:p=>{links(p);wake()},shift(o,z=1){off=o;zoom=z;size();wake()},stop(){cancelAnimationFrame(raf);raf=-1;io.disconnect();ro.disconnect();removeEventListener("pointermove",aim);document.removeEventListener("visibilitychange",wake);s.traverse(m=>{m.geometry?.dispose();m.material?.dispose?.()});r.dispose();r.forceContextLoss()}}}
+ return {route:(c,end)=>{const q=route(c,end);wake();return q},links:p=>{links(p);wake()},shift(o,z=1){off=o;zoom=z;size();wake()},stop(){cancelAnimationFrame(raf);raf=-1;io.disconnect();ro.disconnect();document.removeEventListener("visibilitychange",wake);s.traverse(m=>{m.geometry?.dispose();m.material?.dispose?.()});r.dispose();r.forceContextLoss()}}}
 const clamp0=(d,m)=>Math.max(0,Math.min(d,m));

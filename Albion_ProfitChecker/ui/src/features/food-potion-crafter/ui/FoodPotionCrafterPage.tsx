@@ -690,7 +690,7 @@ export function FoodPotionCrafterPage() {
         </button>
       </div>
 
-      <ResponsiveFilters title="Filters" accent="#4ade80">
+      <ResponsiveFilters title="Filters" accent="var(--t-ink)">
       <section className="fp-controls fp-controls-static">
         <div className="fp-filter-grid">
           <div className="fp-field">

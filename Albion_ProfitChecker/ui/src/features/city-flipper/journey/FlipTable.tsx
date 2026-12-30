@@ -1,7 +1,7 @@
 // Every flip beside the map: one line with item, way, both prices and their ages, profit, percent, sales and
 // how many the planned trip takes. A line under the pointer shows its way on the map; opened, it shows the math.
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { crestImage, CutOut } from "@shared/looks/kit";
+import { crestImage, CutOut } from "@shared/paper/kit";
 import { silver } from "../../city-crafter/kit";
 import { ageLabel, BLACK_MARKET, tierOf, type Flip, type FlipOptions } from "../core/flips";
 import { isDailyAt } from "../../../../api/_lib/dailyFill.js";
@@ -12,7 +12,7 @@ const REST = 80;
 
 export const levelOf = (id: string) => `${tierOf(id).slice(1)}.${id.match(/@(\d)/)?.[1] ?? 0}`;
 export const Mark = ({ market }: { market: string }) =>
-  market === "Brecilien" ? <i className="jy-mark">B</i> : market === BLACK_MARKET ? <i className="jy-mark is-bm">BM</i> : <img src={crestImage(market)} alt="" />;
+  market === "Brecilien" ? <i className="jy-mark" data-city="Brecilien">B</i> : market === BLACK_MARKET ? <i className="jy-mark is-bm">BM</i> : <img src={crestImage(market)} alt="" />;
 
 function Seen({ at, now }: { at: number; now: number }) {
   const minutes = now - at;

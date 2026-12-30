@@ -17,7 +17,7 @@
 .dash-event-meta,
 .dash-event-main span {
   color: var(--soft);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 .dash-event-chips {
@@ -30,8 +30,8 @@
   align-items: baseline;
   gap: 6px;
   padding: 6px 11px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--t-ink) 8.8%, transparent);
   color: var(--ink);
   font-size: 13px;
   font-weight: 500;
@@ -39,13 +39,13 @@
 }
 .dash-event-chip:hover,
 .dash-event-chip:focus-visible {
-  background: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--t-ink) 16.5%, transparent);
 }
 .dash-event-chip strong {
   font-weight: 600;
 }
 .dash-event-chip.is-rare strong {
-  color: #e6cb85;
+  color: var(--t-gold);
 }
 .dash-event-chip span {
   color: var(--soft);
