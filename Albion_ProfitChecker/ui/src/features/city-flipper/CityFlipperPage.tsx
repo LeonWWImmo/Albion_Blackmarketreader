@@ -13,7 +13,7 @@ import { useRegion } from "@shared/region/useRegion";
 import { useSeo } from "@shared/seo/useSeo";
 import { useRailCity } from "@shared/theme/useRailCity";
 import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
-import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
+import { baseName as withoutTier } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
 import { CREST, DATA_MODES, ENCHANT_COLOR, INFO, Label, NumberField, Seg, short, silver, useDaily, type DataMode } from "../city-crafter/kit";
 import { ageLabel, BLACK_MARKET, bestPerItem, autoAgeH, cityPotential, computeRoutes, SALES_TAX, SETUP_FEE, type Flip, type FlipOptions, type LiveSnapshot } from "./core/flips";
@@ -249,9 +249,6 @@ export function CityFlipperPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true">
-                <img src={assetUrl("picture/testo ohne background.png")} alt="" />
-              </div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />
@@ -458,7 +455,7 @@ function Teaser({ region, guest, nameOf, onTime }: { region: string; guest: bool
         perDay={new Map(data.cities.map((c) => [c.city, c.perDay]))}
         rows={data.top}
         sort="silver"
-        status={<span className="cf-status">Free preview: the best {data.top.length} of {here?.count ?? 0} flips out of {data.city}</span>}
+        status={<span className="cf-status">{here?.count ? `Free preview: the best ${data.top.length} of ${here.count} flips out of ${data.city}` : `Free preview: ${data.city}`}</span>}
         next={<NextPrices pricesAt={Date.parse(data.pricesAt)} />}
         fine={<>The preview uses the standard settings: bought at the cheapest listing, sold into the Black Market&rsquo;s buy orders, 4 % tax. Live prices, and the daily data (marked daily) where there is none.</>}
         locked={{ href, title: more > 0 ? `${more} more flips out of ${data.city}, and every other city` : "Every flip between all 8 markets", cta: guest ? TRIAL_CTA_GUEST : TRIAL_CTA }}

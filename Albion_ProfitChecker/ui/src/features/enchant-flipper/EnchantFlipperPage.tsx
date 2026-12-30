@@ -4,7 +4,6 @@
 // at .0 to .3 as a ladder, what each step takes, and the whole math.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
 import { baseName } from "@shared/albion/itemNames";
 import { loadLive, refreshDue, type LiveSnapshot, type LiveStatus } from "@shared/live/liveData";
@@ -19,7 +18,7 @@ import { BottomSheet } from "@shared/ui/BottomSheet";
 import { InfoTip } from "@shared/ui/InfoTip";
 import "@shared/paper/side.css";
 import { MobileNavBurger, ToolSearch, ToolTitle, useSessionState } from "../../shared";
-import { baseName as withoutTier, iconUrl } from "../price-checker/core/items";
+import { baseName as withoutTier, iconPicture } from "../price-checker/core/items";
 import { useItemIndex } from "../price-checker/hooks/usePriceData";
 import { DATA_MODES, ENCHANT_COLOR, FilterLine, INFO, Label, NumberField, Seg, short, silver, useDaily, type DataMode } from "../city-crafter/kit";
 import { ageLabel } from "../city-flipper/core/flips";
@@ -151,7 +150,7 @@ function Ladder({ base, from, to, quality, city, steps, nameOf, now }: LadderPro
             style={{ "--e": ENCHANT_COLOR[level], "--h": `${STEP_HEIGHT[level]}%`, "--d": `${level * 120}ms` } as CSSProperties}
           >
             {level === from ? <span className="ef-tag">Buy</span> : level === to ? <span className="ef-tag">Sell</span> : null}
-            <img src={iconUrl(idAt(base, level), quality || 1, 128)} alt="" width={56} height={56} />
+            <img {...iconPicture(idAt(base, level), 56, quality || 1)} />
             <span className="ef-lv">.{level}</span>
             <span className="ef-pr">{step ? (step.price ? silver(step.price) : "–") : "✦"}</span>
             {step && level > from ? (
@@ -180,7 +179,7 @@ function Ladder({ base, from, to, quality, city, steps, nameOf, now }: LadderPro
             tabIndex={steps ? 0 : undefined}
             aria-label={`${MATERIAL_NAME[level]}s: .${level - 1} → .${level}`}
           >
-            <img src={iconUrl(`T${tier}_${MATERIALS[level]}`)} alt="" width={30} height={30} />
+            <img {...iconPicture(`T${tier}_${MATERIALS[level]}`, 30)} />
             <span>×{count}</span>
             {m ? <small>{short(m.count * m.price)}</small> : null}
             {m ? <MaterialTip m={m} name={nameOf(m.id)} city={city} now={now} /> : null}
@@ -313,9 +312,6 @@ export function EnchantFlipperPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true">
-                <img src={assetUrl("picture/testo ohne background.png")} alt="" />
-              </div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />
@@ -528,7 +524,7 @@ function EnchantRow({ flip, name, nameOf, now, picked, held, onLook, onOpen, hre
   const cells = (
     <>
       <span className="cc-name" role="cell">
-        <img src={iconUrl(idAt(flip.base, flip.to), flip.quality || 1)} alt="" width={40} height={40} loading="lazy" />
+        <img {...iconPicture(idAt(flip.base, flip.to), 40, flip.quality || 1)} loading="lazy" />
         <span>
           <b>
             {name}
@@ -558,7 +554,7 @@ function EnchantRow({ flip, name, nameOf, now, picked, held, onLook, onOpen, hre
         <span>
           {flip.materials.map((m) => (
             <span key={m.level} className="ef-mat">
-              <img src={iconUrl(m.id)} alt={MATERIAL_NAME[m.level]} width={20} height={20} loading="lazy" />
+              <img {...iconPicture(m.id, 20)} alt={MATERIAL_NAME[m.level]} loading="lazy" />
               {m.city !== flip.buyCity ? <i aria-label={`from ${m.city}`}>*</i> : null}
               <MaterialTip m={m} name={nameOf(m.id)} city={flip.buyCity} now={now} />
             </span>
@@ -750,7 +746,7 @@ function TeaserList({ data, guest, nameOf }: { data: EnchantTeaser; guest: boole
     <section className="cc-results" aria-label={`Best enchants in ${data.city}`}>
       <div className="cc-results-head">
         <h3>
-          Free preview: the best 3 of {data.count.toLocaleString("de-DE")} enchants in <b>{data.city}</b>
+          {data.count ? `Free preview: the best ${Math.min(3, data.count)} of ${data.count.toLocaleString("de-DE")} enchants in ` : "Free preview: "}<b>{data.city}</b>
         </h3>
       </div>
       <div className="cc-table" role="table">

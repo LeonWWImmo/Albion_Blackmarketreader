@@ -4,7 +4,7 @@ import type { Plugin } from "vite";
 
 const PUBLIC = new URL("public/", import.meta.url);
 /** the files the data jobs replace, and what the build makes from them (vite.flipper.ts) */
-const DAILY = /^(results-.*\.js|.*-(eu|us|asia)\.json|flipper-items\.json)$/;
+const DAILY = /^(results-.*\.js|.*-(eu|us|asia)\.json|(flipper-)?items\.json)$/;
 let versions: Record<string, string> = {};
 
 /** public/data/versions.json: every daily file and its content's hash (src/shared/data/dataVersion.ts). */

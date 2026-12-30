@@ -1,11 +1,11 @@
 // Guide clip scenes (record-guide-demos.mjs): the guild tools, one clip per guide (the overview and
-// each tab). Real guilds through the dev server (Albion's killboard): the week's top guild for the
+// each tab), in the three steps of its guide; still(n, what, width) takes the picture of step n. Real guilds through the dev server (Albion's killboard): the week's top guild for the
 // fight tabs, and for activity and the Discord report a guild that is marked on the live site, so the
 // fame gained per member is real (its guild data comes from blackmarketreader.com, read only).
 // What needs a signed-in player (mark, regear ticks, bank log, splits, webhook) runs on the made-up
 // session of demoContext, with the guild API's answers for it given here: nothing is saved anywhere.
 import { dailyReport, helloMessage } from "../../../api/_lib/guildDiscord.js";
-import { BASE, biggestFight, button, caption, glide, hideEmbed, reportReady, ring, scrollBy, scrollTo, showEmbed, tidy, typeInto } from "../demoKit.mjs";
+import { BASE, biggestFight, button, caption, glide, hideEmbed, reportReady, say, scrollTo, showEmbed, tidy, typeInto } from "../demoKit.mjs";
 
 const REGION = process.env.GUILD_REGION || "eu";
 const LIVE = "https://blackmarketreader.com";
@@ -116,69 +116,61 @@ function chestLog() {
 
 const chip = (p, text) => p.locator(".gd-chip", { hasText: text }).first();
 
+const wait = (p, ms) => p.waitForTimeout(ms);
+const guildUrl = (g, tab) => `${BASE}/guild/${g.region}/${g.slug}/${tab}`;
+/** Opens a tab of a guild's page and waits for what the clip starts with. */
+async function openTab(p, g, tab, ready, nth = 0) {
+  await p.goto(guildUrl(g, tab), { waitUntil: "domcontentloaded" });
+  await p.locator(ready).nth(nth).waitFor({ timeout: 120000 });
+  await tidy(p);
+  await wait(p, 1500);
+}
+
 export const GUILD_SCENES = {
-  // the overview: find a guild, what its page shows, mark it, the tabs
   guild: {
     premium: true,
     async open(p) {
       await setup(p, { signedIn: true, tracked: true });
       await p.goto(`${BASE}/guild`, { waitUntil: "domcontentloaded" });
       await p.locator(".gd-search input").first().waitFor({ timeout: 60000 });
-      await p.locator(".gd-top-row").first().waitFor({ timeout: 60000 });
+      await p.locator(".bn-row li").first().waitFor({ timeout: 60000 });
       await tidy(p);
-      await p.waitForTimeout(1200);
-      return async () => {
-        await caption(p, "Find your guild", "Type its name and pick the server · no account needed");
-        await ring(p, p.locator(".gd-search").first(), 2000);
-        await p.waitForTimeout(600);
-        await typeInto(p, p.locator(".gd-search input").first(), TRACKED.search, 170);
+      await wait(p, 1200);
+      return async (still) => {
+        await caption(p, "Type in the name of your guild", "And pick your server", 1);
+        await wait(p, 700);
+        await typeInto(p, p.locator(".gd-search input").first(), TRACKED.search, 160);
         const hit = p.locator(".gd-hit", { hasText: TRACKED.name }).first();
         await hit.waitFor({ timeout: 30000 });
-        await p.waitForTimeout(900);
-        await caption(p, "Open it", "Every guild of Europe, America and Asia, with its kill fame");
-        await glide(p, hit, { click: false });
-        await p.waitForTimeout(900);
+        await wait(p, 1000);
+        await still(1, p.locator(".gd-search").first());
+        await caption(p, "Click it", "", 1);
         await glide(p, hit);
         await guildReady(p);
         await tidy(p);
-        await p.waitForTimeout(1200);
-        await caption(p, "The guild at a glance", "Alliance, members, kill fame and its last daily snapshot");
-        await ring(p, p.locator(".gd-head").first(), 2600);
-        await p.waitForTimeout(2600);
-        await caption(p, "Who plays, who went quiet", "Active, quiet and inactive members, joins and leaves of the week");
-        await ring(p, p.locator(".gd-stats").first(), 2600);
-        await p.waitForTimeout(2600);
-        await scrollTo(p, p.locator(".gd-grid2").first(), 200, 900);
-        await caption(p, "What needs you, and the latest fights", "Each fight opens its full report");
-        await ring(p, p.locator(".gd-grid2").first(), 2600);
-        await p.waitForTimeout(2600);
-        await scrollBy(p, -2000, 900);
-        await caption(p, "Sign in and mark it", "A daily snapshot: fame gained per member, who joined and who left");
-        await glide(p, p.getByRole("button", { name: "☆ Mark", exact: true }));
+        await wait(p, 1300);
+        const star = p.getByRole("button", { name: "☆ Mark", exact: true });
+        await caption(p, "Mark it", "Now the site watches it every day (you need to be signed in)", 2);
+        await still(2, star);
+        await glide(p, star);
         await p.getByRole("button", { name: "★ Marked", exact: true }).waitFor({ timeout: 15000 });
-        await ring(p, p.locator(".gd-head-actions").first(), 1800);
-        await p.waitForTimeout(1900);
+        await wait(p, 1800);
+        await say(p, 3, "The first page: how your guild is doing", "Who plays, who went quiet, the last fights", p.locator(".gd-stats").first(), 3000);
         const tabs = [
-          ["Activity", "Activity", "Every member, the fame they gained, who went quiet"],
-          ["Killboard", "Killboard", "Kills and deaths with the silver of every build"],
-          ["Battles", "Battles", "Every fight of 7 days as a full report"],
-          ["Attendance", "Attendance", "Who was in how many fights"],
-          ["Regear", "Regear", "Every death of a fight, what it costs, who is paid"],
-          ["Bank log", "Bank log", "The chest log per player, and loot splits"],
-          ["Discord", "Discord report", "Every morning the guild's report in your channel"]
+          ["Activity", "Who plays?"],
+          ["Killboard", "Who killed whom?"],
+          ["Battles", "How did the fight go?"],
+          ["Attendance", "Who comes along?"],
+          ["Regear", "Who gets new gear?"],
+          ["Bank log", "Who took what out?"],
+          ["Discord", "The news every morning"]
         ];
-        for (const [label, title, sub] of tabs) {
-          await caption(p, title, sub);
+        await still(3, p.locator(".gd-tab").first().locator("xpath=.."), 1000);
+        for (const [label, title] of tabs) {
+          await caption(p, title, label, 3);
           await glide(p, p.locator(".gd-tab", { hasText: label }).first(), { click: false });
-          await p.waitForTimeout(1500);
+          await wait(p, 1100);
         }
-        await caption(p, "Every tab has its own guide", "Start with Activity");
-        await glide(p, p.locator(".gd-tab", { hasText: "Activity" }).first());
-        await p.locator(".gd-members").first().waitFor({ timeout: 30000 });
-        await tidy(p);
-        await p.waitForTimeout(800);
-        await scrollTo(p, p.locator(".gd-members").first(), 120, 1200);
-        await p.waitForTimeout(2200);
       };
     }
   },
@@ -186,37 +178,29 @@ export const GUILD_SCENES = {
   "guild-activity": {
     async open(p) {
       await setup(p, { tracked: true });
-      await p.goto(`${BASE}/guild/${TRACKED.region}/${TRACKED.slug}/activity`, { waitUntil: "domcontentloaded" });
-      await p.locator(".gd-members .gd-member").first().waitFor({ timeout: 90000 });
-      await tidy(p);
-      await p.waitForTimeout(1200);
-      return async () => {
-        await caption(p, "Every member's status", "Active: played in 3 days · quiet: 3 to 13 days · inactive: 14 or more");
-        await ring(p, p.locator(".gd-stats").first(), 2800);
-        await p.waitForTimeout(2800);
-        await scrollTo(p, p.locator(".gd-members").first(), 90, 1100);
-        await caption(p, "Fame gained, not only totals", "7 days, 30 days and all time, from the guild's daily snapshot");
-        await ring(p, p.locator(".gd-members .gd-row.is-head").first(), 2600);
-        await p.waitForTimeout(2600);
-        await caption(p, "Filter the inactive ones", "Only the members who did not play for 14 days or more");
+      await openTab(p, TRACKED, "activity", ".gd-members .gd-member");
+      return async (still) => {
+        const stats = p.locator(".gd-stats").first();
+        await say(p, 1, "How many still play?", "Quiet: gone 3 to 13 days. Inactive: 14 days or more", stats, 3200);
+        await still(1, stats, 1000);
+        await scrollTo(p, p.locator(".gd-members").first(), 90, 1000);
+        await caption(p, "Show only who stopped", "Click Inactive", 2);
         await glide(p, chip(p, "Inactive"));
-        await p.waitForTimeout(1600);
-        await caption(p, "Copy the kick list", "Names and days away, ready for your officer channel");
-        await glide(p, p.getByRole("button", { name: /Copy inactive list/ }).first());
-        await p.waitForTimeout(1800);
-        await caption(p, "Open a member", "Fame by kind, PvE by zone, gathering by resource, last fight");
+        await wait(p, 1600);
+        const copy = p.getByRole("button", { name: /Copy inactive list/ }).first();
+        await still(2, copy, 1000);
+        await caption(p, "Copy the names", "Ready to paste into Discord", 2);
+        await glide(p, copy);
+        await wait(p, 1800);
+        await caption(p, "Click a member", "What they do and when they last fought", 3);
         await glide(p, chip(p, "All"));
-        await p.waitForTimeout(700);
+        await wait(p, 600);
         await glide(p, p.locator(".gd-members .gd-row-button").first());
-        await p.waitForTimeout(700);
-        await scrollTo(p, p.locator(".gd-member.is-open").first(), 140, 1000);
-        await ring(p, p.locator(".gd-member.is-open .gd-details").first(), 3000);
-        await p.waitForTimeout(3200);
-        await caption(p, "Find anyone by name");
-        await scrollTo(p, p.locator(".gd-members").first(), 90, 900);
-        const name = (await p.locator(".gd-members .gd-member .gd-who").nth(3).innerText()).split("\n")[0].trim();
-        await typeInto(p, p.locator(".gd-members .gd-filter").first(), name.slice(0, 5), 170);
-        await p.waitForTimeout(2200);
+        await wait(p, 800);
+        const open = p.locator(".gd-member.is-open").first();
+        await scrollTo(p, open, 130, 900);
+        await say(p, 3, "Fighting, gathering, crafting", "Where the fame comes from", open.locator(".gd-details").first(), 3400);
+        await still(3, open, 1000);
       };
     }
   },
@@ -225,39 +209,24 @@ export const GUILD_SCENES = {
     async open(p) {
       const g = await topGuild();
       await setup(p);
-      await p.goto(`${BASE}/guild/${g.region}/${g.slug}/killboard`, { waitUntil: "domcontentloaded" });
-      await p.locator(".gd-kill").first().waitFor({ timeout: 120000 });
-      await tidy(p);
-      await p.waitForTimeout(1500);
-      return async () => {
-        await caption(p, "Kills and deaths at a glance", "With the silver taken and the silver lost, from Albion's killboard");
-        await ring(p, p.locator(".gd-stats").first(), 2800);
-        await p.waitForTimeout(2800);
+      await openTab(p, g, "killboard", ".gd-kill");
+      return async (still) => {
+        const stats = p.locator(".gd-stats").first();
+        await say(p, 1, "Won or lost?", "Kills and deaths, and the silver behind them", stats, 3000);
+        await still(1, stats, 1000);
         await scrollTo(p, p.locator(".gd-kills").first(), 230, 1000);
-        await caption(p, "Every kill, newest first", "Green: a kill of the guild · red: a death · the value in the middle");
-        await ring(p, p.locator(".gd-kill").first(), 2600);
-        await p.waitForTimeout(2600);
-        await caption(p, "Only the big ones", "By value, by area, or sorted by the most valuable");
-        await glide(p, chip(p, "1m+"));
-        await p.waitForTimeout(1200);
+        await caption(p, "Show the big ones first", "Click Most valuable", 2);
         await glide(p, chip(p, "Most valuable"));
-        await p.waitForTimeout(1500);
-        await caption(p, "Open a kill", "Both builds with the value of every item, the bag, every helper");
+        await wait(p, 1500);
+        const kill = p.locator(".gd-kill").first();
+        await say(p, 2, "Green: yours won. Red: yours died", "In the middle: what it was worth", kill, 2800);
+        await still(2, kill, 1000);
+        await caption(p, "Click a line", "", 3);
         await glide(p, p.locator(".gd-kill-row").first());
-        await p.waitForTimeout(800);
-        await scrollTo(p, p.locator(".gd-kill").first(), 120, 1000);
-        await ring(p, p.locator(".gd-kill-detail").first(), 3200);
-        await p.waitForTimeout(3200);
-        await scrollBy(p, 450, 1300);
-        await p.waitForTimeout(1600);
-        await caption(p, "Your deaths too", "What the guild lost, and to whom");
-        await scrollTo(p, p.locator(".gd-chips[aria-label='Show']").first(), 160, 900);
-        await glide(p, chip(p, "Deaths"));
-        await p.waitForTimeout(800);
-        await glide(p, chip(p, "Any value"));
-        await p.waitForTimeout(1800);
-        await ring(p, p.locator(".gd-kill").first(), 2000);
-        await p.waitForTimeout(2200);
+        await wait(p, 900);
+        await scrollTo(p, kill, 120, 900);
+        await say(p, 3, "What both were wearing", "Every piece with its value, and who helped", p.locator(".gd-kill-detail").first(), 3800);
+        await still(3, p.locator(".gd-kill-detail").first(), 1000);
       };
     }
   },
@@ -266,8 +235,7 @@ export const GUILD_SCENES = {
     async open(p) {
       const g = await topGuild();
       await setup(p);
-      await p.goto(`${BASE}/guild/${g.region}/${g.slug}/battles`, { waitUntil: "domcontentloaded" });
-      await p.locator(".gd-battles .gd-row-link").first().waitFor({ timeout: 120000 });
+      await openTab(p, g, "battles", ".gd-battles .gd-row-link");
       // the report loads once before the clip (Albion's killboard takes a while): the clip opens it at once
       await (await biggestFight(p)).click();
       await reportReady(p);
@@ -275,48 +243,31 @@ export const GUILD_SCENES = {
       await p.locator(".gd-battles .gd-row-link").first().waitFor({ timeout: 60000 });
       await p.evaluate(() => scrollTo(0, 0));
       await tidy(p);
-      await p.waitForTimeout(1500);
-      return async () => {
-        await scrollTo(p, p.locator(".gd-battles").first(), 90, 900);
-        await caption(p, "Every fight of 7 days", "The enemy, how many of you, kills and deaths, the result");
-        await ring(p, p.locator(".gd-battles").first(), 2800);
-        await p.waitForTimeout(2800);
-        await caption(p, "Find the big ones", "The size chips keep the ZvZs");
+      await wait(p, 1500);
+      return async (still) => {
+        await scrollTo(p, p.locator(".gd-battles").first(), 170, 900);
+        await caption(p, "Only the big fights?", "Click 20+ players", 1);
         await glide(p, chip(p, "20+ players"));
-        await p.waitForTimeout(1600);
-        await caption(p, "Open a fight", "Its full report, right here");
-        await glide(p, await biggestFight(p));
+        await wait(p, 1500);
+        const fight = await biggestFight(p);
+        await say(p, 1, "Click the one you want", "", fight, 2000);
+        await still(1, fight, 1000);
+        await glide(p, fight);
         await reportReady(p);
         await tidy(p);
-        await p.waitForTimeout(800);
-        await scrollTo(p, p.locator(".gd-fought").first(), 90, 1000);
-        await caption(p, "Who fought", "An alliance with all its guilds is one side · yours is marked");
-        await ring(p, p.locator(".gd-fought").first(), 3000);
-        await p.waitForTimeout(3000);
+        await wait(p, 900);
+        const sides = p.locator(".gd-fought").first();
+        await scrollTo(p, sides, 90, 1000);
+        await say(p, 2, "Who fought whom", "Guilds of one alliance stand together, yours is marked", sides, 3400);
+        await still(2, sides, 1000);
         const best = p.locator(".gd-best").first();
         if (await best.count()) {
           await scrollTo(p, best, 160, 1000);
-          await caption(p, "Best players", "Most kills, damage, assists and heal, of both sides");
-          await ring(p, best, 2800);
-          await p.waitForTimeout(2800);
+          await say(p, 3, "The best players", "Kills, damage and healing, both sides", best, 3200);
+          await still(3, best, 1000);
         }
         await scrollTo(p, p.locator(".gd-players").first(), 90, 1100);
-        await caption(p, "Every player", "Kills, deaths, fame, damage, heal · your guild first");
-        await ring(p, p.locator(".gd-players").first(), 2400);
-        await p.waitForTimeout(2400);
-        await caption(p, "Every guild, sorted your way", "By damage, by heal, by kills");
-        const pick = p.locator(".gd-players select[aria-label='Guild']").first();
-        await glide(p, pick, { click: false });
-        await pick.selectOption("all");
-        await p.waitForTimeout(900);
-        await glide(p, chip(p, "Damage"));
-        await p.waitForTimeout(1600);
-        await glide(p, chip(p, "Heal assists"));
-        await p.waitForTimeout(1600);
-        await scrollBy(p, -5000, 1200);
-        await caption(p, "Share the report", "It has its own page: post the link in your Discord");
-        await ring(p, p.locator(".gd-fight-head .gd-actions-row").first(), 2600);
-        await p.waitForTimeout(2800);
+        await say(p, 3, "And everybody else", "Click a heading to sort", p.locator(".gd-players").first(), 2600);
       };
     }
   },
@@ -325,42 +276,29 @@ export const GUILD_SCENES = {
     async open(p) {
       const g = await topGuild();
       await setup(p);
-      await p.goto(`${BASE}/guild/${g.region}/${g.slug}/attendance`, { waitUntil: "domcontentloaded" });
-      await p.locator(".gd-attendance .gd-row").nth(2).waitFor({ timeout: 120000 });
-      await tidy(p);
-      await p.waitForTimeout(1500);
-      return async () => {
-        await caption(p, "Who shows up", "Fights counted, members in them, members in none, us per fight");
-        await ring(p, p.locator(".gd-stats").first(), 2800);
-        await p.waitForTimeout(2800);
-        await caption(p, "Pick the time", "The last 24 hours, 3 days or 7 days");
+      await openTab(p, g, "attendance", ".gd-attendance .gd-row", 2);
+      return async (still) => {
+        const stats = p.locator(".gd-stats").first();
+        await say(p, 1, "How many come along?", "Fights, members who were in some, members in none", stats, 3000);
+        await still(1, stats, 1000);
+        await caption(p, "Which fights count?", "Pick the days, then how big the fight must be", 2);
         await glide(p, chip(p, "24 hours"));
-        await p.waitForTimeout(1300);
+        await wait(p, 1200);
         await glide(p, chip(p, "7 days"));
-        await p.waitForTimeout(1300);
-        await caption(p, "Count only the ZvZs", "Fights with at least 10, 20 or 50 players");
+        await wait(p, 900);
         const size = p.locator("select[aria-label='Count fights with']").first();
         await glide(p, size, { click: false });
-        await size.selectOption("50");
-        await p.waitForTimeout(1200);
-        await ring(p, p.locator(".gd-stats").first(), 2000);
-        await p.waitForTimeout(2000);
-        await caption(p, "Copy who was in none", "A list for your officers");
-        await glide(p, p.getByRole("button", { name: /Copy who was in none/ }).first());
-        await p.waitForTimeout(1800);
-        await scrollTo(p, p.locator(".gd-attendance").last(), 90, 1100);
-        await caption(p, "Every member's fights", "How many, the share of all, K/D, fame and the last one");
-        await ring(p, p.locator(".gd-attendance .gd-row.is-head").last(), 2600);
-        await p.waitForTimeout(2600);
-        await scrollBy(p, 420, 1400);
-        await p.waitForTimeout(1200);
-        await caption(p, "The fights behind it", "Each with its players, kills and deaths, and its report");
-        const show = p.locator(".gd-card", { has: p.locator("h2", { hasText: "The fights" }) }).locator("button").first();
-        await scrollTo(p, show, 200, 1200);
-        await glide(p, show);
-        await p.waitForTimeout(900);
-        await scrollBy(p, 300, 1000);
-        await p.waitForTimeout(2000);
+        await size.selectOption("20");
+        await wait(p, 1500);
+        await still(2, size, 900);
+        const copy = p.getByRole("button", { name: /Copy who was in none/ }).first();
+        await caption(p, "Copy who never came", "One click, then paste it to your officers", 3);
+        await glide(p, copy);
+        await wait(p, 1700);
+        await still(3, copy, 900);
+        const list = p.locator(".gd-attendance").last();
+        await scrollTo(p, list, 90, 1100);
+        await say(p, 3, "Everybody in one list", "In how many fights, and how many percent that is", list, 3400);
       };
     }
   },
@@ -370,11 +308,9 @@ export const GUILD_SCENES = {
     async open(p) {
       const g = await topGuild();
       await setup(p, { signedIn: true });
-      await p.goto(`${BASE}/guild/${g.region}/${g.slug}/regear`, { waitUntil: "domcontentloaded" });
-      await p.locator(".gd-fight-chip").first().waitFor({ timeout: 120000 });
+      await openTab(p, g, "regear", ".gd-fight-chip");
       await p.locator(".gd-regear .gd-row-click").first().waitFor({ timeout: 120000 });
-      // the fight with the most deaths (the longest regear list) loads once before the clip, so the
-      // clip opens it at once; then back to the newest
+      // the fight with the most deaths (the longest list) loads once before the clip
       const most = async () => {
         const deaths = (await p.locator(".gd-fight-chip").allInnerTexts()).map((t) => Number(/(\d+) deaths?/.exec(t)?.[1] ?? 0));
         return p.locator(".gd-fight-chip").nth(deaths.indexOf(Math.max(...deaths)));
@@ -387,48 +323,34 @@ export const GUILD_SCENES = {
       await chip(p, "All fights").click();
       await p.evaluate(() => scrollTo(0, 0));
       await tidy(p);
-      await p.waitForTimeout(1500);
-      return async () => {
-        await scrollTo(p, p.locator(".gd-fight-pick").first(), 200, 900);
-        await caption(p, "Pick the fight", "The size chips find the ZvZs of the last 7 days");
+      await wait(p, 1500);
+      return async (still) => {
+        const picker = p.locator(".gd-fight-pick").first();
+        await scrollTo(p, picker, 200, 900);
+        await caption(p, "Which fight was it?", "20+ players shows the big ones", 1);
         await glide(p, chip(p, "20+ players"));
-        await p.waitForTimeout(1000);
-        await ring(p, p.locator(".gd-fight-pick").first(), 2200);
-        await p.waitForTimeout(1000);
+        await wait(p, 1000);
         await glide(p, await most());
         await p.locator(".gd-regear .gd-row-click").first().waitFor({ timeout: 120000 });
-        await p.waitForTimeout(1400);
-        await caption(p, "Mark it", "It stays under ★ Marked, also after the 7 days");
-        await glide(p, p.getByRole("button", { name: "☆ Mark this fight" }).first());
-        await p.waitForTimeout(700);
-        await ring(p, chip(p, "★ Marked"), 1800);
-        await p.waitForTimeout(1800);
-        await scrollTo(p, p.locator(".gd-regear").first(), 90, 1100);
-        await caption(p, "The regear list", "Every death of the guild: gear, item power, killer, value");
-        await ring(p, p.locator(".gd-regear").first(), 2600);
-        await p.waitForTimeout(2600);
-        await caption(p, "Count the bag too", "Adds what was in the bag to the value");
-        await glide(p, p.locator(".gd-regear .gd-check", { hasText: "Count the bag too" }).first());
-        await p.waitForTimeout(1500);
-        await caption(p, "Open a death", "Every item with its value, the bag, the fight and the killer");
+        await wait(p, 1500);
+        await still(1, picker, 1000);
+        await scrollTo(p, p.locator(".gd-regear").first(), 90, 1000);
+        await say(p, 2, "Everybody who died", "And what their gear was worth", p.locator(".gd-regear").first(), 3000);
+        await caption(p, "Click a line", "Every piece of the gear", 2);
         await glide(p, p.locator(".gd-regear .gd-row-click").first(), { fx: 0.5 });
-        await p.waitForTimeout(800);
-        await ring(p, p.locator(".gd-regear-details").first(), 3000);
-        await p.waitForTimeout(3000);
+        await wait(p, 2600);
         await glide(p, p.locator(".gd-regear .gd-row-click").first(), { fx: 0.5 });
-        await p.waitForTimeout(600);
-        await caption(p, "Tick who is paid", "Kept in your account: the open list shrinks");
+        await wait(p, 500);
+        await caption(p, "Paid? Tick the box", "So nobody is paid twice", 2);
         for (const i of [0, 1, 2]) {
           await glide(p, p.locator(".gd-regear-paid input").nth(i), { fx: 0.5 });
-          await p.waitForTimeout(500);
+          await wait(p, 450);
         }
-        await p.waitForTimeout(900);
-        await caption(p, "Copy and buy", "The open list for your officers, the shopping list of every item");
-        await glide(p, p.getByRole("button", { name: /Copy open list/ }).first());
-        await p.waitForTimeout(1000);
-        await scrollTo(p, p.locator(".gd-shopping").first(), 90, 1400);
-        await ring(p, p.locator(".gd-shopping").first(), 2800);
-        await p.waitForTimeout(3000);
+        await still(2, p.locator(".gd-regear").first(), 1000);
+        const shop = p.locator(".gd-shopping").first();
+        await scrollTo(p, shop, 90, 1300);
+        await say(p, 3, "Your shopping list", "Everything that is still missing, added up", shop, 3400);
+        await still(3, shop, 1000);
       };
     }
   },
@@ -438,64 +360,46 @@ export const GUILD_SCENES = {
     async open(p) {
       const g = await topGuild();
       await setup(p, { signedIn: true });
-      await p.goto(`${BASE}/guild/${g.region}/${g.slug}/bank`, { waitUntil: "domcontentloaded" });
-      await p.locator(".gd-bank-paste textarea").first().waitFor({ timeout: 90000 });
-      await tidy(p);
-      await p.waitForTimeout(1200);
-      return async () => {
-        await scrollTo(p, p.locator(".gd-bank-paste").first(), 200, 900);
-        await caption(p, "Copy the chest log in the game", "Open the guild chest → Log → Copy");
-        await ring(p, p.locator(".gd-bank-paste").first(), 2600);
-        await p.waitForTimeout(2600);
-        await caption(p, "Paste it here", "Pasting a newer log later adds only the new rows");
+      await openTab(p, g, "bank", ".gd-bank-paste textarea");
+      return async (still) => {
+        const paste = p.locator(".gd-bank-paste").first();
+        await scrollTo(p, paste, 200, 900);
+        await say(p, 1, "Copy the log in the game", "Guild chest, Log, Copy. Then paste it here", paste, 3000);
         const box = p.locator(".gd-bank-paste textarea").first();
         await glide(p, box);
         await box.fill(chestLog());
-        await p.waitForTimeout(900);
+        await wait(p, 900);
+        await still(1, paste, 900);
         await glide(p, button(p, "Add log"));
         await p.locator(".gd-bank .gd-row-button").first().waitFor({ timeout: 30000 });
-        await p.waitForTimeout(1500);
-        await scrollTo(p, p.locator(".gd-stats").first(), 90, 1000);
-        await caption(p, "Who put in, who took out", "Per player, in silver at today's prices");
-        await ring(p, p.locator(".gd-stats").first(), 2200);
-        await p.waitForTimeout(2200);
-        await glide(p, p.locator(".gd-bank .gd-row-button").first());
-        await p.waitForTimeout(700);
-        await ring(p, p.locator(".gd-bank .gd-member.is-open").first(), 2400);
-        await p.waitForTimeout(2400);
-        await scrollTo(p, p.locator(".gd-split-new").first(), 90, 1300);
-        await caption(p, "Split a loot run", "Tick the runs: every group of deposits is one");
-        await ring(p, p.locator(".gd-split-runs").first(), 2000);
-        await p.waitForTimeout(1200);
+        await wait(p, 1300);
+        await scrollTo(p, p.locator(".gd-stats").first(), 90, 900);
+        await say(p, 1, "Who put in, who took out", "For every player, in silver", p.locator(".gd-stats").first(), 2600);
+        await scrollTo(p, p.locator(".gd-split-new").first(), 90, 1200);
+        await say(p, 2, "Share the loot of a run", "The site found the runs. Tick yours", p.locator(".gd-split-runs").first(), 2600);
         const runs = p.locator(".gd-split-run");
         if ((await runs.count()) > 1) await glide(p, runs.nth(1));
-        await p.waitForTimeout(1300);
-        await caption(p, "Who is in", "Everyone who put loot in · add a player who put nothing in");
-        await scrollTo(p, p.locator(".gd-split-people").first(), 200, 1000);
-        await ring(p, p.locator(".gd-split-people").first(), 2400);
-        await p.waitForTimeout(2400);
-        await caption(p, "The loot and the guild's cut", "Every item with its value · each player's share");
-        await scrollTo(p, p.locator(".gd-split-sum").first(), 380, 1100);
-        // a number field: select what is there and type over it (clearing it puts the 0 back)
+        await wait(p, 1000);
+        await still(2, p.locator(".gd-split-runs").first(), 1000);
+        await caption(p, "What does the guild keep?", "Here 10%", 2);
+        await scrollTo(p, p.locator(".gd-split-sum").first(), 380, 1000);
         await glide(p, p.locator(".gd-split-cut input").first());
         await p.keyboard.press("Control+A");
         await p.keyboard.type("10", { delay: 220 });
-        await p.waitForTimeout(900);
-        await ring(p, p.locator(".gd-split-sum").first(), 2400);
-        await p.waitForTimeout(2400);
-        await caption(p, "Save it", "Kept in your account: only you see it");
+        await wait(p, 1500);
+        await caption(p, "Save it", "", 2);
         await glide(p, p.locator(".gd-split-save button").first());
         await p.locator(".gd-splits .gd-row-button").first().waitFor({ timeout: 20000 });
-        await p.waitForTimeout(800);
-        await caption(p, "Tick who got paid", "One box per player, Everyone paid, or copy who is not paid yet");
+        await wait(p, 700);
         if (!(await p.locator(".gd-split-pay").count())) await glide(p, p.locator(".gd-splits .gd-row-button").first());
-        await scrollTo(p, p.locator(".gd-splits").first(), 90, 1100);
+        await scrollTo(p, p.locator(".gd-splits").first(), 90, 1000);
+        await caption(p, "Handed over? Tick it", "You always see who still gets silver", 3);
         for (const i of [0, 1, 2]) {
           await glide(p, p.locator(".gd-split-pay input[type=checkbox]").nth(i), { fx: 0.5 });
-          await p.waitForTimeout(450);
+          await wait(p, 450);
         }
-        await ring(p, p.locator(".gd-split-open").first(), 2600);
-        await p.waitForTimeout(2800);
+        await still(3, p.locator(".gd-splits").first(), 1000);
+        await wait(p, 2200);
       };
     }
   },
@@ -505,41 +409,42 @@ export const GUILD_SCENES = {
     async open(p) {
       await setup(p, { signedIn: true, tracked: true });
       const data = await (await fetch(`${LIVE}/api/guild/guild?region=${TRACKED.region}&slug=${TRACKED.slug}`)).json();
-      await p.goto(`${BASE}/guild/${TRACKED.region}/${TRACKED.slug}/discord`, { waitUntil: "domcontentloaded" });
+      await p.goto(guildUrl(TRACKED, "discord"), { waitUntil: "domcontentloaded" });
       await guildReady(p);
-      await p.getByRole("button", { name: "☆ Mark", exact: true }).waitFor({ timeout: 30000 });
+      const star = p.getByRole("button", { name: "☆ Mark", exact: true });
+      await star.waitFor({ timeout: 30000 });
       await tidy(p);
-      await p.waitForTimeout(1200);
-      return async () => {
-        await caption(p, "Mark your guild", "Signed in: the report is about the guild you marked");
-        await ring(p, p.locator(".gd-discord").first(), 2000);
-        await p.waitForTimeout(1600);
-        await glide(p, p.getByRole("button", { name: "☆ Mark", exact: true }));
-        await p.locator(".gd-discord-input").first().waitFor({ timeout: 15000 });
-        await p.waitForTimeout(1200);
-        await caption(p, "Make a webhook in Discord", "Server settings → Integrations → Webhooks → New Webhook → Copy URL");
-        await ring(p, p.locator(".gd-discord").nth(1), 3400);
-        await p.waitForTimeout(3400);
-        await caption(p, "Paste it and press Connect", "The link stays private: the page only shows its name");
+      await wait(p, 1200);
+      return async (still) => {
+        await caption(p, "Mark your guild first", "The news will be about this guild", 1);
+        await wait(p, 900);
+        await still(1, star);
+        await glide(p, star);
+        const input = p.locator(".gd-discord-input").first();
+        await input.waitFor({ timeout: 15000 });
+        await wait(p, 1200);
+        const how = p.locator(".gd-discord").nth(1);
+        await say(p, 2, "Now make an address in Discord", "Server settings, Integrations, Webhooks, New, Copy URL", how, 4200);
+        await still(2, how, 1000);
+        await caption(p, "Paste it and press Connect", "", 3);
         // pasted, as it comes from Discord (made up: the answer to Connect is given here)
-        await glide(p, p.locator(".gd-discord-input").first());
-        await p.locator(".gd-discord-input").first().fill("https://discord.com/api/webhooks/1452209931874028554/Qe7kB2xrT9vLm4NcPz8sWdF1yHgU6aJo3iKtRb5");
-        await p.waitForTimeout(900);
+        await glide(p, input);
+        await input.fill("https://discord.com/api/webhooks/1234567890123456789/this-is-only-an-example");
+        await wait(p, 900);
+        await still(3, input, 900);
         await glide(p, button(p, "Connect"));
-        await p.waitForTimeout(1200);
-        await ring(p, p.locator(".gd-discord-body").first(), 2000);
-        await p.waitForTimeout(2000);
-        await caption(p, "A first message, right away", "So you see it arrived in the right channel");
+        await wait(p, 1500);
+        await caption(p, "This comes right away", "So you know it works", 3);
         await showEmbed(p, helloMessage(data.guild).embeds[0], { width: 520 });
-        await p.waitForTimeout(4200);
+        await wait(p, 3000);
         await hideEmbed(p);
-        await caption(p, "Then every morning: the report", "03:30 to 04:30 UTC · fights, members, joins and leaves, top fame · no pings");
+        await caption(p, "And this every morning", "Joined, left, fights, top fame", 3);
         const now = new Date();
         const since = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
         const report = dailyReport(data, since, now).embeds[0];
         // showEmbed draws "#" and "###" headings; Discord's "##" sits between them
         await showEmbed(p, { ...report, description: report.description.replace(/^## /gm, "### ") });
-        await p.waitForTimeout(6500);
+        await wait(p, 4600);
       };
     }
   }

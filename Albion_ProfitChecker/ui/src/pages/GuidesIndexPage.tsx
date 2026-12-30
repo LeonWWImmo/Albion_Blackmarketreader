@@ -1,10 +1,13 @@
-import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { childGuides, GUIDES, TOOL_CONTENT } from "@shared/content/toolContentData";
 import { assetUrl } from "@shared/assets/assets";
-import { premiumVisible } from "../shared/premium/premium";
+import { SiteShell } from "@shared/ui/SiteShell";
+import { Link } from "react-router-dom";
+import { premiumVisible } from "../shared/premium/visible";
 import { useSeo } from "../shared/seo/useSeo";
+import { GROUPS, GuideRow } from "./GuideRow";
 import "./guides.css";
+
+const START = "dashboard";
 
 export function GuidesIndexPage() {
   useSeo({
@@ -15,55 +18,60 @@ export function GuidesIndexPage() {
     canonical: "https://blackmarketreader.com/guides"
   });
 
-  useEffect(() => {
-    document.body.classList.add("guide-body");
-    document.body.classList.remove("landing-body", "dashboard-body", "bm-crafter", "panel-open", "crafting-calculator-body");
-    return () => {
-      document.body.classList.remove("guide-body");
-    };
-  }, []);
+  const shown = GUIDES.filter((guide) => !guide.parent && (!guide.premium || premiumVisible()));
+  // a guide that is in no group shows under the last one
+  const placed = new Set(GROUPS.flatMap((group) => group.tools));
+  const start = TOOL_CONTENT[START];
 
   return (
-    <div className="guide-page">
-      <div className="guide-shell">
-        <nav className="guide-crumbs" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
-        </nav>
-
-        <header className="guide-header">
-          <h1>Albion Online guides</h1>
-          <p className="guide-lede">
-            Every tool in a short clip and three steps. The full maths, formulas and examples are one click away in
-            each guide.
-          </p>
+    <SiteShell>
+      <main className="gu is-index">
+        <header className="gu-head">
+          <h1><small>Albion Online guides</small>What do you want to do?</h1>
+          <p>Every guide: a short clip, three steps with pictures, and the words explained.</p>
         </header>
 
-        <ul className="guide-index-list">
-          {/* the guides of a tool's parts (the guild tabs) are listed under that tool's card */}
-          {GUIDES.filter((guide) => !guide.parent && (!guide.premium || premiumVisible())).map((guide) => (
-            <li key={guide.slug}>
-              <Link to={`/guides/${guide.slug}`} className="guide-index-card">
-                <span className="guide-index-thumb">
-                  <img src={assetUrl(TOOL_CONTENT[guide.toolSlug].quick.poster)} alt="" loading="lazy" width={640} height={360} />
-                  <span className="guide-index-play" aria-hidden="true">&#9654;</span>
-                </span>
-                <span className="guide-index-tool">{guide.toolLabel}</span>
-                <h2>{guide.h1}</h2>
-                <p>{TOOL_CONTENT[guide.toolSlug].quick.tagline}</p>
-              </Link>
-              {childGuides(guide.toolSlug).length ? (
-                <ul className="guide-index-sub">
-                  {childGuides(guide.toolSlug).map((g) => (
-                    <li key={g.slug}>
-                      <Link to={`/guides/${g.slug}`}>{g.toolLabel}</Link>
+        <Link className="gu-start" to={`/guides/${start.guide.slug}`}>
+          <span>
+            <small>New here? Start with this one</small>
+            <b>{start.quick.want}</b>
+            <span>{start.quick.tagline}</span>
+            <strong>Show me how <i aria-hidden="true">&rarr;</i></strong>
+          </span>
+          <img src={assetUrl(start.quick.poster)} alt="" decoding="async" width={1280} height={720} />
+        </Link>
+
+        {GROUPS.map((group, i) => {
+          const guides = [
+            ...group.tools.flatMap((tool) => shown.filter((g) => g.toolSlug === tool)),
+            ...(i === GROUPS.length - 1 ? shown.filter((g) => !placed.has(g.toolSlug)) : [])
+          ];
+          return (
+            <section key={group.title} className="gu-group" aria-label={group.title}>
+              <div>
+                <h2>{group.title}</h2>
+                <p>{group.text}</p>
+              </div>
+              <ul className="gu-list">
+                {guides.map((guide) => {
+                  const tabs = childGuides(guide.toolSlug);
+                  return (
+                    <li key={guide.slug}>
+                      <GuideRow guide={guide} />
+                      {/* a guide for each tab of the guild tools */}
+                      {tabs.length ? (
+                        <ul className="gu-tabs">
+                          {tabs.map((g) => <li key={g.slug}><Link to={`/guides/${g.slug}`}>{g.toolLabel.replace(/^Guild /, "")}</Link></li>)}
+                        </ul>
+                      ) : null}
                     </li>
-                  ))}
-                </ul>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
+      </main>
+    </SiteShell>
   );
 }

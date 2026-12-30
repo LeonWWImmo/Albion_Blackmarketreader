@@ -1,7 +1,10 @@
 import { fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { assetUrl } from "@shared/assets/assets";
-import { createAuthService, type AuthService } from "@shared/auth/authService";
+import { assetUrl, onItemIconError } from "@shared/assets/assets";
+import type { AuthService } from "@shared/auth/authService";
+import { openAuth } from "@shared/auth/openAuth";
+import { CrestGrid } from "@shared/account/CrestGrid";
+import { crestPicture } from "@shared/theme/factions";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
 import { parseRegion } from "@shared/region/regions";
@@ -64,16 +67,6 @@ declare global {
     env?: { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string };
   }
 }
-
-const allowedAvatars = [
-  "/picture/accountsymbol.png",
-  "/picture/Bridgewatch.png",
-  "/picture/Carleon.png",
-  "/picture/Martlockwappen.png",
-  "/picture/Lymhurstwappen.png",
-  "/picture/Thefortwappen.png",
-  "/picture/Fortsterlingwappen.png"
-];
 
 function materialDisplayName(materialKey: MaterialKey): string {
   if (materialKey === "metal") return "Ore";
@@ -265,10 +258,6 @@ function formatVariantName(variant: { materialKey: MaterialKey; tier: Tier; ench
   return `${variant.label} ${material.refinedLabel}`;
 }
 
-function onRefiningIconError(event: React.SyntheticEvent<HTMLImageElement>): void {
-  event.currentTarget.src = assetUrl("picture/accountsymbol.png");
-}
-
 function readStoredRegion(): MarketRegion | null {
   return parseRegion(localStorage.getItem("region"));
 }
@@ -423,12 +412,7 @@ export function RefiningCalculatorPage() {
     showFocusSpecsRef.current = showFocusSpecs;
   }, [showFocusSpecs]);
 
-  useEffect(() => {
-    const cfg = window.env;
-    if (cfg?.SUPABASE_URL && cfg?.SUPABASE_ANON_KEY) {
-      setAuthService(createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY }));
-    }
-  }, []);
+  useEffect(() => openAuth(setAuthService), []);
 
   useEffect(() => {
     if (!authService) return;
@@ -1030,7 +1014,6 @@ export function RefiningCalculatorPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true"><img src={assetUrl("picture/testo ohne background.png")} alt="" /></div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />
@@ -1041,7 +1024,7 @@ export function RefiningCalculatorPage() {
             <LastUpdatedBadge stamp={refiningUpdated} />
             <div className="account-wrap">
               <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">
-                <img src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="avatar" />
+                <img src={crestPicture(user?.avatar || "/picture/accountsymbol.png")} alt="avatar" />
               </button>
             </div>
           </div>
@@ -1050,7 +1033,7 @@ export function RefiningCalculatorPage() {
 
       <div ref={accountPanelRef} className={`account-panel ${showAccount ? "open" : ""}`} onClick={(event) => event.stopPropagation()}>
         <div className="account-header">
-          <div className="avatar-ring"><img className="avatar-big" src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="Avatar" /><span className="status-dot" aria-hidden="true"></span></div>
+          <div className="avatar-ring"><img className="avatar-big" src={crestPicture(user?.avatar || "/picture/accountsymbol.png")} alt="Avatar" /><span className="status-dot" aria-hidden="true"></span></div>
           <div className="user-info">{isGuest() ? <GuestSignInLink /> : <><span className="email">{user?.email || "Guest"}</span><span className="status">{user ? "Logged in" : "No session"}</span></>}</div>
           <button className="close-btn" aria-label="Close" onClick={() => setShowAccount(false)}>X</button>
         </div>
@@ -1061,7 +1044,7 @@ export function RefiningCalculatorPage() {
 
         <div className="panel-section">
           <h4>Select profile avatar</h4>
-          <div className="avatar-grid">{allowedAvatars.filter((src) => !src.includes("accountsymbol")).map((src) => (<img key={src} src={assetUrl(src.replace(/^\//, ""))} alt="" onClick={() => void onAvatarChange(src)} />))}</div>
+          <CrestGrid open={showAccount} onPick={(avatar) => void onAvatarChange(avatar)} />
         </div>
         <div className="panel-section">
           <h4>Data region</h4>
@@ -1177,7 +1160,7 @@ export function RefiningCalculatorPage() {
                   const suspect = row.grossMaterialCost > 0 && row.netRevenue >= 10 * row.grossMaterialCost;
                   return (
                   <tr key={row.rowKey} className={`high-density-row ${index % 2 === 1 ? "alt" : ""} ${selectedRow?.rowKey === row.rowKey ? "selected-row" : ""} ${suspect ? "rc-suspect-row" : ""} ${row.logic === "stacking" ? "rc-stack-row" : ""}`} onClick={() => { setSelectedRowKey(row.rowKey); if (isPhone) { setDetailOpen(true); return; } if (row.logic === "stacking") setStackModalKey(row.rowKey); }}>
-                    <td className="rc-cell-variant"><div className="item"><div className="item-info"><div className="item-icon"><img loading="lazy" src={row.variant.icon} alt={formatVariantName(row.variant)} onError={onRefiningIconError} /></div><div><div className="item-name">{formatVariantName(row.variant)}{row.missingInputCost ? " *" : ""}<span className={`rc-logic-chip rc-logic-${row.logic}`}>{row.logic === "stacking" ? "Stacking" : "Standard"}</span>{returnRatePreset !== "custom" ? <DailyBonusTag percent={dailyBonusByMaterial[row.variant.materialKey]} /> : null}{suspect ? <span className="rc-suspect-chip">Check price</span> : null}</div>{suspect ? <div className="rc-suspect-note">This profit looks unrealistic — market price probably not real</div> : null}{row.logic === "stacking" && row.stack && row.stack.selfRefinedTiers.length > 0 ? (<div className="rc-stack-flow">{stackFlowNodes(row.variant, row.stack.selfRefinedTiers).map((n, i) => (<span key={i} className={`rc-flow-node rc-flow-${n.kind}`}>{n.kind === "buy" ? "Buy " : ""}{tierEnchLabel(n.tier, n.enchant)}</span>))}</div>) : null}<div className="item-meta">{row.variant.ingredients.map((ingredient) => `${ingredient.quantity}x ${formatIngredientName({ ...ingredient, variant: row.variant })}`).join(" + ")}</div></div></div></div></td>
+                    <td className="rc-cell-variant"><div className="item"><div className="item-info"><div className="item-icon"><img loading="lazy" src={row.variant.icon} alt={formatVariantName(row.variant)} onError={onItemIconError} /></div><div><div className="item-name">{formatVariantName(row.variant)}{row.missingInputCost ? " *" : ""}<span className={`rc-logic-chip rc-logic-${row.logic}`}>{row.logic === "stacking" ? "Stacking" : "Standard"}</span>{returnRatePreset !== "custom" ? <DailyBonusTag percent={dailyBonusByMaterial[row.variant.materialKey]} /> : null}{suspect ? <span className="rc-suspect-chip">Check price</span> : null}</div>{suspect ? <div className="rc-suspect-note">This profit looks unrealistic — market price probably not real</div> : null}{row.logic === "stacking" && row.stack && row.stack.selfRefinedTiers.length > 0 ? (<div className="rc-stack-flow">{stackFlowNodes(row.variant, row.stack.selfRefinedTiers).map((n, i) => (<span key={i} className={`rc-flow-node rc-flow-${n.kind}`}>{n.kind === "buy" ? "Buy " : ""}{tierEnchLabel(n.tier, n.enchant)}</span>))}</div>) : null}<div className="item-meta">{row.variant.ingredients.map((ingredient) => `${ingredient.quantity}x ${formatIngredientName({ ...ingredient, variant: row.variant })}`).join(" + ")}</div></div></div></div></td>
                     <td className="num">{formatPct(row.returnRate * 100)}</td>
                     <td className="num">{formatNumber(row.grossMaterialCost)}</td>
                     <td className="num profit">-{formatNumber(row.returnedMaterialCost)}</td>
@@ -1210,7 +1193,7 @@ export function RefiningCalculatorPage() {
           <div className="side-card teal-glow custom-scrollbar">
             <div className="side-header"><h3>Refining Insight</h3><span className="material-symbols-outlined">tune</span></div>
             <div className="side-hero teal-gradient-bg">
-              <div className="side-icon"><div className="side-icon-inner"><img src={selectedRow?.variant.icon || ""} alt="" onError={onRefiningIconError} /></div></div>
+              <div className="side-icon"><div className="side-icon-inner"><img src={selectedRow?.variant.icon || ""} alt="" onError={onItemIconError} /></div></div>
               <h2>{selectedRow ? formatVariantName(selectedRow.variant) : "Select a variant"}</h2>
             </div>
             <div className="side-metrics">
@@ -1265,7 +1248,7 @@ export function RefiningCalculatorPage() {
           <RefiningRowDetail
             name={formatVariantName(selectedRow.variant)}
             iconSrc={selectedRow.variant.icon}
-            onIconError={onRefiningIconError}
+            onIconError={onItemIconError}
             logic={selectedRow.logic}
             suspect={selectedRow.grossMaterialCost > 0 && selectedRow.netRevenue >= 10 * selectedRow.grossMaterialCost}
             missingInput={Boolean(selectedRow.missingInputCost)}
@@ -1299,7 +1282,7 @@ export function RefiningCalculatorPage() {
           <div className="rc-modal" onClick={(event) => event.stopPropagation()}>
             <button className="rc-modal-close" onClick={() => setStackModalKey(null)} aria-label="Close">×</button>
             <div className="rc-modal-head">
-              <div className="rc-modal-icon"><img src={selectedRow.variant.icon} alt="" onError={onRefiningIconError} /></div>
+              <div className="rc-modal-icon"><img src={selectedRow.variant.icon} alt="" onError={onItemIconError} /></div>
               <div>
                 <h3>{formatVariantName(selectedRow.variant)}</h3>
                 <p>Stacking — refine it yourself, step by step</p>

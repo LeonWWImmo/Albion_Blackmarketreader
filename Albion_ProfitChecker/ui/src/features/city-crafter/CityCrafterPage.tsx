@@ -3,9 +3,9 @@
 // (core/books.ts) for every recipe in the picked city (core/cityCraft.ts), ranked by profit a day.
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { assetUrl } from "@shared/assets/assets";
 import { useToolAccount } from "@shared/account/useToolAccount";
-import { createAuthService, type AuthService } from "@shared/auth/authService";
+import type { AuthService } from "@shared/auth/authService";
+import { openAuth } from "@shared/auth/openAuth";
 import { isGuest } from "@shared/auth/guestMode";
 import { PREMIUM_OPEN, premiumVisible } from "@shared/premium/premium";
 import { useRegion } from "@shared/region/useRegion";
@@ -14,7 +14,7 @@ import { useRailCity } from "@shared/theme/useRailCity";
 import { hasSales, isNewer, loadLive, refreshDue, type LiveStatus } from "@shared/live/liveData";
 import { MobileNavBurger, ToolSearch, ToolTitle, useFestivities, useJournals, useSessionState } from "../../shared";
 import type { BmRecipe } from "../bm-crafter";
-import { iconUrl } from "../price-checker/core/items";
+import { iconPicture } from "../price-checker/core/items";
 import { dailyBook, liveBook, mixBook, type DailyPrices, type PriceBook } from "./core/books";
 import { CraftDetail, QuoteAge } from "./CraftDetail";
 import { Horizon } from "@shared/paper/Horizon";
@@ -77,10 +77,7 @@ export function CityCrafterPage() {
 
   // the specs of the Crafting Calculator: same browser storage and the same account sync
   const [authService, setAuthService] = useState<AuthService | null>(null);
-  useEffect(() => {
-    const cfg = window.env;
-    if (cfg?.SUPABASE_URL && cfg?.SUPABASE_ANON_KEY) setAuthService(createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY }));
-  }, []);
+  useEffect(() => openAuth(setAuthService), []);
   const specs = useCraftingSpecs({ authService, enabled: Boolean(authService) && !isGuest() });
   const specItems = useMemo(() => recipes.map((r) => ({ id: r.itemId, name: r.name, categoryKey: r.categoryKey })), [recipes]);
   const specsSet = Object.values(specs.progress.specs).filter((n) => n > 0).length + Object.values(specs.progress.masteries).filter((n) => n > 0).length;
@@ -226,9 +223,6 @@ export function CityCrafterPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true">
-                <img src={assetUrl("picture/testo ohne background.png")} alt="" />
-              </div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />
@@ -413,7 +407,7 @@ function Row({ row, city, sell, now, usageFee, efficiency, open, onToggle }: Row
     <div className={`cc-item${open ? " is-open" : ""}`} role="rowgroup">
       <button type="button" className="cc-row" role="row" aria-expanded={open} onClick={onToggle}>
         <span className="cc-name" role="cell">
-          <img src={iconUrl(row.id)} alt="" width={40} height={40} loading="lazy" />
+          <img {...iconPicture(row.id, 40)} loading="lazy" />
           <span>
             <b>{row.name}</b>
             <span className="cc-chips">
@@ -504,7 +498,7 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
       <section className="cc-results" aria-label={`Best crafts in ${city}`}>
         <div className="cc-results-head">
           <h3>
-            Free preview: the best 3 of {here?.count ?? 0} crafts in <b>{city}</b>
+            {here?.count ? `Free preview: the best ${Math.min(3, here.count)} of ${here.count} crafts in ` : "Free preview: "}<b>{city}</b>
           </h3>
         </div>
         <div className="cc-table" role="table">
@@ -523,7 +517,7 @@ function Teaser({ region, guest, onTime }: { region: string; guest: boolean; onT
               <div key={row.id} className="cc-item" role="rowgroup">
                 <div className="cc-row" role="row">
                   <span className="cc-name" role="cell">
-                    <img src={iconUrl(row.id)} alt="" width={40} height={40} loading="lazy" />
+                    <img {...iconPicture(row.id, 40)} loading="lazy" />
                     <span>
                       <b>{row.name}</b>
                       <span className="cc-chips">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { itemIcon, assetUrl, onItemIconError } from "@shared/assets/assets";
+import { smallIcon, onItemIconError } from "@shared/assets/assets";
 import { formatUpdated } from "@shared/time/lastUpdated";
 import { LastUpdatedBadge } from "@shared/time/LastUpdatedBadge";
 import { premiumVisible } from "@shared/premium/premium";
@@ -8,7 +8,10 @@ import { useLiveMode } from "@shared/live/liveData";
 import { useRailCity } from "@shared/theme/useRailCity";
 import { LiveModeSwitch } from "@shared/live/LiveModeSwitch";
 import { withLivePrices } from "../data/liveBundle";
-import { createAuthService, type AuthService } from "@shared/auth/authService";
+import type { AuthService } from "@shared/auth/authService";
+import { openAuth } from "@shared/auth/openAuth";
+import { CrestGrid } from "@shared/account/CrestGrid";
+import { crestPicture } from "@shared/theme/factions";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
 import { parseRegion } from "@shared/region/regions";
@@ -60,16 +63,6 @@ type UserState = {
   avatar: string;
   region: MarketRegion | null;
 };
-
-const allowedAvatars = [
-  "/picture/accountsymbol.png",
-  "/picture/Bridgewatch.png",
-  "/picture/Carleon.png",
-  "/picture/Martlockwappen.png",
-  "/picture/Lymhurstwappen.png",
-  "/picture/Thefortwappen.png",
-  "/picture/Fortsterlingwappen.png"
-];
 
 declare global {
   interface Window {
@@ -218,11 +211,7 @@ export function BmCrafterPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const cfg = window.env;
-    if (!cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) return;
-    setAuthService(createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY }));
-  }, []);
+  useEffect(() => openAuth(setAuthService), []);
 
   useEffect(() => {
     if (!authService) return;
@@ -475,9 +464,6 @@ export function BmCrafterPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true">
-                <img src={assetUrl("picture/testo ohne background.png")} alt="" />
-              </div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />
@@ -488,7 +474,7 @@ export function BmCrafterPage() {
             <LastUpdatedBadge stamp={lastUpdated} />
             <div className="account-wrap">
               <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">
-                <img src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="avatar" />
+                <img src={crestPicture(user?.avatar || "/picture/accountsymbol.png")} alt="avatar" />
               </button>
             </div>
           </div>
@@ -503,7 +489,7 @@ export function BmCrafterPage() {
       >
         <div className="account-header">
           <div className="avatar-ring">
-            <img id="profileAvatar" className="avatar-big" src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="Avatar" />
+            <img id="profileAvatar" className="avatar-big" src={crestPicture(user?.avatar || "/picture/accountsymbol.png")} alt="Avatar" />
             <span className="status-dot" aria-hidden="true"></span>
           </div>
           <div className="user-info">
@@ -530,17 +516,7 @@ export function BmCrafterPage() {
 
         <div className="panel-section">
           <h4>Select profile avatar</h4>
-          <div className="avatar-grid">
-            {allowedAvatars.filter((src) => !src.includes("accountsymbol")).map((src) => (
-              <img
-                key={src}
-                src={assetUrl(src.replace(/^\//, ""))}
-                data-avatar={src}
-                alt=""
-                onClick={() => onAvatarChange(src)}
-              />
-            ))}
-          </div>
+          <CrestGrid open={showAccount} onPick={(avatar) => void onAvatarChange(avatar)} />
         </div>
 
         <div className="panel-section">
@@ -818,7 +794,7 @@ export function BmCrafterPage() {
                           <div className="item-info">
                             <div className="item-icon">
                               <img
-                                src={itemIcon(`T4_${baseId}`)}
+                                src={smallIcon(`T4_${baseId}`)}
                                 alt=""
                                 loading="lazy"
                                 decoding="async"

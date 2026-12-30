@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { assetUrl } from "@shared/assets/assets";
-import { createAuthService, type AuthService } from "@shared/auth/authService";
+import type { AuthService } from "@shared/auth/authService";
+import { openAuth } from "@shared/auth/openAuth";
+import { CrestGrid } from "@shared/account/CrestGrid";
+import { crestPicture } from "@shared/theme/factions";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { ToolGuideLink } from "@shared/content/ToolGuideLink";
 import type { ToolSlug } from "@shared/content/toolContentData";
@@ -31,15 +33,6 @@ type Region = RegionId;
 type UserState = { id: string; email: string | null; avatar: string; region: Region | null };
 
 
-const allowedAvatars = [
-  "/picture/Bridgewatch.png",
-  "/picture/Carleon.png",
-  "/picture/Martlockwappen.png",
-  "/picture/Lymhurstwappen.png",
-  "/picture/Thefortwappen.png",
-  "/picture/Fortsterlingwappen.png"
-];
-
 function readStoredRegion(): Region | null {
   return parseRegion(localStorage.getItem("region"));
 }
@@ -68,8 +61,6 @@ export function useToolAccount(
   const [showStylePicker, setShowStylePicker] = useState(false);
   const [showRegionPicker, setShowRegionPicker] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
-  // the crests to pick from load with the first look into the panel, not with every page
-  const [showCrests, setShowCrests] = useState(false);
   const [showRegionConfirm, setShowRegionConfirm] = useState(false);
   const accountPanelRef = useRef<HTMLDivElement | null>(null);
   const accountBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -80,11 +71,7 @@ export function useToolAccount(
     if (user && !hasChosenFaction() && !hasOwnLook(window.location.pathname)) setShowStylePicker(true);
   }, [user]);
 
-  useEffect(() => {
-    const cfg = window.env;
-    if (!cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) return;
-    setAuthService(createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY }));
-  }, []);
+  useEffect(() => openAuth(setAuthService), []);
 
   useEffect(() => {
     if (!authService) return;
@@ -137,7 +124,6 @@ export function useToolAccount(
 
   useEffect(() => {
     document.body.classList.toggle("panel-open", showAccount);
-    if (showAccount) setShowCrests(true);
     return () => document.body.classList.remove("panel-open");
   }, [showAccount]);
 
@@ -210,7 +196,7 @@ export function useToolAccount(
     await authService.updateUserMetadata({ region: next }).catch(() => undefined);
   }
 
-  const avatar = user?.avatar || assetUrl("picture/accountsymbol.png");
+  const avatar = crestPicture(user?.avatar || "/picture/accountsymbol.png");
 
   const meta = (
     <div className="bm-meta">
@@ -268,11 +254,7 @@ export function useToolAccount(
 
         <div className="panel-section">
           <h4>Select profile avatar</h4>
-          <div className="avatar-grid">
-            {showCrests && allowedAvatars.map((src) => (
-              <img key={src} src={assetUrl(src.replace(/^\//, ""))} data-avatar={src} alt="" onClick={() => onAvatarChange(src)} />
-            ))}
-          </div>
+          <CrestGrid open={showAccount} onPick={(avatar) => void onAvatarChange(avatar)} />
         </div>
 
         <div className="panel-section">

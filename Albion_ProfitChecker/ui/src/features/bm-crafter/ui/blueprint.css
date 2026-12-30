@@ -188,6 +188,37 @@
 .bp-facts .is-gain {
   color: var(--t-good);
 }
+/* small laptops: the plan fits above the button */
+@media (max-height: 860px) {
+  .bp-plan {
+    margin-top: 12px;
+  }
+  .bp-parts li {
+    padding: 5px 4px 6px;
+  }
+  .bp-parts .cut {
+    width: 44px;
+    height: 38px;
+  }
+  .bp-lines {
+    height: 20px;
+  }
+  .bp-item {
+    width: 128px;
+    height: 100px;
+    margin-bottom: 12px;
+  }
+  .bp-item .cut {
+    width: 96px;
+    height: 84px;
+  }
+  .bp-gain {
+    margin-top: 10px !important;
+  }
+  .bp-more {
+    padding-bottom: 14px;
+  }
+}
 /* always in reach, also where the panel is higher than the window */
 .bp-more {
   position: sticky;
@@ -240,4 +271,27 @@ body.bm-crafter .bm-side {
 .bm-sheet .bp {
   margin: 0 -16px -16px;
   padding: 16px;
+}
+/* beside a narrow list the numbers of a line come first */
+@media (min-width: 1101px) and (max-width: 1480px) {
+  body.bm-crafter .bm-side {
+    width: 330px;
+  }
+  body.bm-crafter .bm-table .item-meta {
+    display: none;
+  }
+  body.bm-crafter .bm-table :is(th, td) {
+    padding-inline: 8px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1340px) {
+  body.bm-crafter .bm-side {
+    width: 286px;
+  }
+  body.bm-crafter .bm-table th {
+    font-size: 12px;
+  }
+  body.bm-crafter .bm-table :is(th, td) {
+    padding-inline: 5px;
+  }
 }

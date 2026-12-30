@@ -1,187 +1,148 @@
 // Guide clip scenes of the premium tools (record-guide-demos.mjs): signed in with the made-up premium
-// session and the cached live snapshot. Each also takes its guide's three step pictures (still(n)).
-import { BASE, bringUp, button, caption, glide, ring, scrollBy, scrollTo, tidy, typeInto } from "../demoKit.mjs";
+// session and the cached live snapshot, in the three steps of each guide. still(n, what, width) takes
+// the picture of step n.
+import { BASE, caption, glide, say, scrollBy, scrollTo, tidy, typeInto } from "../demoKit.mjs";
 
 /** A button of one of the settings' segmented groups (Seg in city-crafter/kit.tsx). */
 const seg = (p, group, name) => p.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true });
+const wait = (p, ms) => p.waitForTimeout(ms);
 
 /** Opens a premium tool and waits for its list. */
-async function openTool(p, path, ready = ".cc-item") {
+async function openTool(p, path, ready) {
   await p.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
   await p.locator(ready).first().waitFor({ timeout: 60000 });
   await tidy(p);
-  await p.waitForTimeout(1800);
+  await wait(p, 3000);
 }
 
 export const PREMIUM_SCENES = {
   "city-flipper": {
     premium: true,
-    stills: true,
     async open(p) {
-      await openTool(p, "/city-flipper");
+      await openTool(p, "/city-flipper", ".jt-row");
       return async (still) => {
-        await caption(p, "The City Flipper", "Every item in all 8 markets, from the prices of the last 30 minutes");
-        await p.waitForTimeout(1600);
-        await ring(p, p.locator(".cf-hero-main").first(), 2600);
-        await caption(p, "What the flips pay today", "All flips added up, after tax and fees");
-        await p.waitForTimeout(2600);
-
-        await caption(p, "1 · Pick the city you buy in", "Each city shows what its flips make a day");
-        for (const i of [1, 2, 3]) {
-          await glide(p, p.locator(".cf-city").nth(i), { click: false });
-          await p.waitForTimeout(400);
+        const pick = (n) => p.locator(".jy-route .cp").nth(n);
+        await say(p, 1, "Where do you buy, where do you sell?", "Two fields, that is all", p.locator(".jy-route").first(), 2400);
+        await glide(p, pick(0).locator(".cp-now"));
+        await wait(p, 1000);
+        await still(1, pick(0).locator(".cp-list"));
+        await glide(p, pick(0).locator(".cp-list button", { hasText: "Martlock" }).first());
+        await wait(p, 1900);
+        await caption(p, "Or click the map", "The number: what a city is worth a day", 1);
+        await glide(p, p.locator("button.jy-tag").first());
+        await wait(p, 2000);
+        await glide(p, pick(0).locator(".cp-now"));
+        await wait(p, 500);
+        await glide(p, pick(0).locator(".cp-list button").first());
+        await wait(p, 1500);
+        const row = p.locator(".jt-row").first();
+        await say(p, 2, "The best profit is on top", "Under each price: how old it is", row, 3000);
+        await still(2, row, 900);
+        await caption(p, "Click it for the details", "What you pay, what you get, every market", 2);
+        await glide(p, row);
+        await wait(p, 3000);
+        await glide(p, row);
+        await wait(p, 500);
+        await caption(p, "Let it pack your trip", "Open My trip", 3);
+        await glide(p, p.locator(".jy-tabs button", { hasText: "My trip" }).first());
+        await wait(p, 1500);
+        await say(p, 3, "How much silver, how many slots?", "It packs what brings the most for that", p.locator(".jy-set").first(), 2800);
+        await glide(p, p.locator(".jy-set button", { hasText: /^96$/ }).first());
+        await wait(p, 1500);
+        await caption(p, "Tick off what you bought", "City by city", 3);
+        for (const n of [0, 1]) {
+          await glide(p, p.locator(".jy-tick").nth(n), { fx: 0.5 });
+          await wait(p, 600);
         }
-        await glide(p, p.locator(".cf-city").nth(4));
-        // the counter rolls to the city's total first
-        await p.waitForTimeout(2600);
-        await still(1);
-
-        await scrollTo(p, p.locator(".cc-filters").first(), 80);
-        await caption(p, "2 · Choose how you sell", "Instantly into the best buy order, or a sell order at the cheapest listing");
-        await ring(p, p.getByRole("group", { name: "Sell in cities", exact: true }), 2200);
-        await glide(p, seg(p, "Sell in cities", "Instantly"));
-        await p.waitForTimeout(1600);
-        await glide(p, seg(p, "Sell in cities", "Sell order"));
-        await p.waitForTimeout(1200);
-        await caption(p, "Your tax", "4 % with Albion premium, 8 % without");
-        await glide(p, seg(p, "Tax", "4 %"));
-        await p.waitForTimeout(1400);
-        await caption(p, "Only black market deals?", "Sell to anywhere, the Black Market or one city");
-        await glide(p, seg(p, "Sell to", "Black Market"));
-        await p.waitForTimeout(1800);
-        await glide(p, seg(p, "Sell to", "Anywhere"));
-        await p.waitForTimeout(1000);
-        await caption(p, "Hide what does not sell", "A minimum of sold per day, a tier, a price age");
-        await glide(p, seg(p, "Tier", "T5"));
-        await p.waitForTimeout(1400);
-        await glide(p, seg(p, "Tier", "All"));
-        await p.waitForTimeout(900);
-        await still(2);
-
-        await scrollTo(p, p.locator(".cc-results").first(), 80);
-        await caption(p, "Read a flip", "Route, both prices with their age, profit after tax, sold per day");
-        await ring(p, p.locator(".cc-item").first(), 2600);
-        await p.waitForTimeout(2600);
-        await caption(p, "Sort by what really sells", "Silver a day weighs the profit by the sales");
-        await glide(p, button(p, "Sold / day"));
-        await p.waitForTimeout(1500);
-        await glide(p, button(p, "Profit"));
-        await p.waitForTimeout(1300);
-
-        await caption(p, "3 · Open a flip", "The trip step by step, and what every market pays");
-        await glide(p, p.locator(".cc-item button.cc-row").first());
-        await p.waitForTimeout(1200);
-        await scrollTo(p, p.locator(".cc-item").first(), 80);
-        await p.waitForTimeout(1200);
-        await still(3);
-        await p.waitForTimeout(1600);
-        await caption(p, "Buy it, carry it, sell it", "Check the price age before you go");
-        await p.waitForTimeout(2400);
+        await still(3, p.locator(".jy-set").first(), 900);
+        await wait(p, 1600);
       };
     }
   },
+
   "enchant-flipper": {
     premium: true,
-    stills: true,
     async open(p) {
-      await openTool(p, "/enchant-flipper");
+      await openTool(p, "/enchant-flipper", ".ef-ladder");
       return async (still) => {
-        await caption(p, "The Enchant Flipper", "Buy gear, enchant it, sell it higher · in the same city");
-        await p.waitForTimeout(1600);
-        await caption(p, "1 · Find an enchant that pays", "Every gear item in every city, by silver a day");
-        await ring(p, p.locator(".cc-item").first(), 2400);
-        await p.waitForTimeout(2400);
-        await still(1);
-
-        await caption(p, "2 · Read the ladder", "The item's price at .0, .1, .2 and .3, and each step's cost");
-        await ring(p, p.locator(".ef-ladder").first(), 2800);
-        await p.waitForTimeout(2800);
-        await caption(p, "Runes, souls, relics", "Rune: .0 → .1 · Soul: .1 → .2 · Relic: .2 → .3");
-        await glide(p, p.locator(".ef-join.is-in").first(), { click: false });
-        await p.waitForTimeout(2400);
-        await still(2);
-        await caption(p, "Pick another, the ladder follows");
-        await glide(p, p.locator(".cc-item button.cc-row").nth(1));
-        await p.waitForTimeout(1800);
-        await glide(p, p.locator(".cc-item button.cc-row").nth(2));
-        await p.waitForTimeout(1800);
-
-        await scrollTo(p, p.locator(".cc-filters").first(), 80);
-        await caption(p, "Where you start", "Buy at .0, .1 or .2, or let it find the best");
-        await glide(p, seg(p, "Buy at", ".0"));
-        await p.waitForTimeout(1500);
-        await glide(p, seg(p, "Buy at", "Any"));
-        await p.waitForTimeout(1000);
-        await caption(p, "How you sell", "A sell order in the same quality, or instantly into a buy order");
-        await glide(p, seg(p, "Sell", "Instantly"));
-        await p.waitForTimeout(1500);
-        await glide(p, seg(p, "Sell", "Sell order"));
-        await p.waitForTimeout(1200);
-
-        await scrollTo(p, p.locator(".cc-results").first(), 80);
-        await caption(p, "3 · Buy, enchant, sell", "The item, how many materials and where, the profit");
-        await glide(p, p.locator(".cc-item button.cc-row").first());
-        await p.waitForTimeout(1200);
-        await still(3);
-        await ring(p, p.locator(".cc-item").first(), 2600);
-        await p.waitForTimeout(2600);
-        await caption(p, "Profit before you pay a thing", "Per item and per day, after tax and fees");
-        await ring(p, p.locator(".ef-result").first(), 2400);
-        await p.waitForTimeout(2600);
+        const row = (n) => p.locator(".cc-item button.cc-row").nth(n);
+        const route = p.locator(".ef-route").first();
+        await say(p, 1, "Where do you buy and sell?", "The same city: nothing to carry", route, 2600);
+        await still(1, route, 760);
+        await caption(p, "Click an item", "The stairs on the right follow", 2);
+        await glide(p, row(1));
+        await wait(p, 1600);
+        await glide(p, row(0));
+        await wait(p, 1400);
+        const stairs = p.locator(".ef-ladder").first();
+        await say(p, 2, "Each stair is one enchantment", "Between them: how many runes, souls or relics", stairs, 3600);
+        await still(2, stairs, 700);
+        const list = p.locator(".ef-side .cc-detail > *").first();
+        await list.scrollIntoViewIfNeeded();
+        await wait(p, 500);
+        await say(p, 3, "This is what you buy", "And this is what is left", list, 3400);
+        await still(3, list, 760);
+        await say(p, 3, "Buy it, enchant it, sell it", "Enchanting never fails", null, 2400);
       };
     }
   },
+
+  "city-crafter": {
+    premium: true,
+    async open(p) {
+      await openTool(p, "/city-crafter", ".cc-item .cc-row");
+      return async (still) => {
+        const city = (name) => p.locator("button.hz-zone", { hasText: name }).first();
+        await say(p, 1, "Pick your city", "Below it: what crafting there earns a day", p.locator(".hz").first(), 2600);
+        await glide(p, city("Martlock"));
+        await wait(p, 1800);
+        await still(1, p.locator(".hz").first(), 1280);
+        await glide(p, city("Lymhurst"));
+        await wait(p, 1500);
+        await scrollTo(p, p.locator(".cc-results-head").first(), 100, 1000);
+        const row = p.locator(".cc-item button.cc-row").first();
+        await say(p, 2, "Take one from the top", "Cost, selling price, profit, how many sell a day", row, 3200);
+        await still(2, row, 1280);
+        await caption(p, "Click it for the shopping list", "", 3);
+        await glide(p, row, { fx: 0.2 });
+        await wait(p, 1300);
+        await scrollTo(p, p.locator(".cc-item.is-open").first(), 100, 800);
+        const list = p.locator(".cc-item.is-open .cc-detail").first();
+        await say(p, 3, "Left: what you buy", "Each material, how many, and where", p.locator(".cc-item.is-open .cc-shop").first(), 3000);
+        await still(3, list, 1000);
+        await scrollBy(p, 180, 700);
+        await say(p, 3, "Right: what you keep", "After the fee and the tax", p.locator(".cc-item.is-open .cc-sum").last(), 3000);
+      };
+    }
+  },
+
   "focus-planner": {
     premium: true,
-    stills: true,
     async open(p) {
-      await openTool(p, "/focus-planner", ".fh");
-      await p.locator(".cc-item").first().waitFor({ timeout: 60000 });
+      await openTool(p, "/focus-planner", ".fs-card");
       return async (still) => {
-        await caption(p, "The Focus Planner", "Where today's focus earns the most silver");
-        await p.waitForTimeout(1600);
-        await caption(p, "1 · Type your focus", "10,000 a day with Albion premium, up to 30,000 saved");
-        await typeInto(p, p.locator(".fp-focus input").first(), "20000");
-        await p.waitForTimeout(1200);
-        await ring(p, p.locator(".fh").first(), 2400);
-        await p.waitForTimeout(1200);
-        await still(1);
-        await caption(p, "Or pick a preset", "The plan changes at once");
-        await glide(p, seg(p, "Focus presets", "30k"));
-        await p.waitForTimeout(1800);
-        await caption(p, "Your specs make it better", "From the Crafting Calculator: less focus per craft, better quality");
-        await ring(p, p.locator(".fp-specs").first(), 2200);
-        await glide(p, p.locator(".fp-specs").first(), { click: false });
-        await p.waitForTimeout(2200);
-
-        await bringUp(p, p.locator(".cc-results").first(), 80);
-        await p.waitForTimeout(400);
-        await caption(p, "2 · Today's plan", "Best silver per focus point first · never more than the city sells a day");
-        await ring(p, p.locator(".cc-results").first(), 2800);
-        await p.waitForTimeout(2800);
-        await still(2);
-        await caption(p, "Each line", "City, how many crafts, the focus they use, the silver they make");
-        await glide(p, p.locator(".cc-item").first(), { click: false, fx: 0.3 });
-        await p.waitForTimeout(1200);
-        await glide(p, p.locator(".cc-item").nth(1), { click: false, fx: 0.6 });
-        await p.waitForTimeout(1400);
-
-        await caption(p, "3 · Open a craft", "Materials and where they are cheapest, focus cost, profit");
-        await glide(p, p.locator(".cc-item button.cc-row").first());
-        await p.waitForTimeout(1200);
-        await scrollTo(p, p.locator(".cc-item").first(), 80);
-        await p.waitForTimeout(1000);
-        await still(3);
-        await p.waitForTimeout(1400);
-
-        await scrollTo(p, p.locator(".fp-filters").first(), 80);
-        await caption(p, "Your way", "One city or all, tiers and enchants, sell order or instant");
-        await glide(p, seg(p, "Sell", "Instant"));
-        await p.waitForTimeout(1500);
-        await glide(p, seg(p, "Sell", "Sell order"));
-        await p.waitForTimeout(1200);
-        await caption(p, "Craft with focus on, sell where you craft", "Plan again tomorrow: prices move");
-        await p.waitForTimeout(2600);
+        const top = p.locator(".fh").first();
+        await caption(p, "How much focus do you have?", "Type it in", 1);
+        await typeInto(p, top.locator("input").first(), "20000", 160);
+        await wait(p, 1500);
+        await say(p, 1, "So much silver it can bring", "", p.locator(".fh-box.is-gain").first(), 2400);
+        await still(1, top, 1000);
+        await scrollTo(p, p.locator(".fp-sub").first(), 90, 1000);
+        const card = p.locator(".fs-card").first();
+        await say(p, 2, "Start with step 1", "The city, the item, and how often", card, 3200);
+        await still(2, p.locator("ol.fs").first(), 1280);
+        await caption(p, "Then 2, then 3", "The best use of your focus comes first", 2);
+        await glide(p, p.locator(".fs-card").nth(1), { click: false, fx: 0.4 });
+        await wait(p, 700);
+        await glide(p, p.locator(".fs-card").nth(2), { click: false, fx: 0.4 });
+        await wait(p, 1280);
+        await caption(p, "Click a step", "Its materials open below", 3);
+        await glide(p, card, { fx: 0.4 });
+        await wait(p, 1200);
+        const list = p.locator(".fs-detail").first();
+        await scrollTo(p, list, 110, 900);
+        await say(p, 3, "Buy this, switch on focus, craft", "Sell it in the same city", list, 3600);
+        await still(3, list, 1280);
       };
     }
   }

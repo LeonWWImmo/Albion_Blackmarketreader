@@ -3,11 +3,13 @@
 // (glide, scroll), the clip's titles and gold rings, a Discord message drawn over the page, and the
 // ffmpeg steps. Locally only, against `npx vite --port 5199`.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { LIVE_LOCATIONS } from "../../api/_lib/marketLive.js";
 
 export const BASE = (process.env.E2E_BASE || "http://localhost:5199").replace(/\/$/, "");
-export const VP = { width: 1600, height: 900 };
+/** the size of the clips: shown nearly one to one, so what is on them can be read */
+export const VP = { width: 1280, height: 720 };
 export const TMP = ".demo-rec";
 
 const USER = {
@@ -54,7 +56,7 @@ const CURSOR = () => {
   const style = document.createElement("style");
   style.textContent = `
     .demo-ring{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;z-index:2147483646;pointer-events:none;
-      border:2px solid rgba(245,196,81,.9);animation:demo-ring .5s ease-out forwards}
+      border:3px solid #fffaf0;animation:demo-ring .5s ease-out forwards}
     @keyframes demo-ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}`;
   const ensure = () => {
     let c = document.getElementById("demo-cursor");
@@ -98,6 +100,8 @@ export async function demoContext(browser, { video = false, premium = false } = 
     ([session, premium]) => {
       localStorage.setItem("region", "eu");
       localStorage.setItem("factionChosenV1", "1");
+      localStorage.setItem("bmr-region-picked", "1");
+      localStorage.setItem("bmr-theme", "dark");
       localStorage.setItem("gd-welcome-v1", "1");
       if (premium) localStorage.setItem("bmr-premium-preview", "1");
       if (session) localStorage.setItem("sb-wmfnwvedrhvqeodzzhkm-auth-token", session);
@@ -116,8 +120,8 @@ export async function demoContext(browser, { video = false, premium = false } = 
   return ctx;
 }
 
-let mx = 800;
-let my = 450;
+let mx = 640;
+let my = 400;
 /** Moves the cursor to `locator` (scrolled into view) and clicks it, unless `click: false`. */
 export async function glide(p, locator, { click = true, fx } = {}) {
   await locator.scrollIntoViewIfNeeded();
@@ -164,81 +168,131 @@ export async function scrollTo(p, locator, offset = 90, ms = 1200) {
 export const bringUp = (p, locator, offset = 90) =>
   locator.evaluate((el, offset) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - offset, behavior: "instant" }), offset);
 
+/** What a take notes down: when it began and when each title came, for the list beside the clip on the page. */
+export const take = { start: 0, marks: [] };
+
 /**
  * The clip's titles: a line at the bottom that says what the viewer sees (drawn into the page while
- * recording, never part of the site).
+ * recording, never part of the site). `step`: the number of the guide's step this belongs to.
  */
-export async function caption(p, title, sub = "") {
+export async function caption(p, title, sub = "", step = 0) {
+  take.marks.push({ at: Math.round((Date.now() - take.start) / 100) / 10, title, ...(step ? { step } : {}) });
   await p.evaluate(
-    ([title, sub]) => {
-      let el = document.getElementById("demo-cap");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "demo-cap";
-        Object.assign(el.style, {
-          position: "fixed",
-          left: "50%",
-          bottom: "34px",
-          zIndex: "2147483646",
-          display: "grid",
-          gap: "4px",
-          justifyItems: "center",
-          padding: "14px 26px 15px",
-          borderRadius: "16px",
-          border: "1px solid rgba(224,178,82,.6)",
-          background: "rgba(8,8,10,.9)",
-          boxShadow: "0 18px 50px rgba(0,0,0,.6), 0 0 40px rgba(224,178,82,.18)",
-          backdropFilter: "blur(6px)",
-          fontFamily: "'Space Grotesk', system-ui, sans-serif",
-          textAlign: "center",
-          pointerEvents: "none",
-          opacity: "0",
-          transform: "translate(-50%, 12px)",
-          transition: "opacity 260ms ease, transform 260ms ease",
-          maxWidth: "980px"
-        });
-        document.documentElement.appendChild(el);
-      }
-      el.style.opacity = "0";
-      el.style.transform = "translate(-50%, 12px)";
-      setTimeout(() => {
-        el.innerHTML =
-          `<b style="font-size:27px;font-weight:800;letter-spacing:-.01em;background:linear-gradient(100deg,#d9a441,#fff3cf 45%,#e9bd5c);-webkit-background-clip:text;background-clip:text;color:transparent">${title}</b>` +
-          (sub ? `<span style="font-size:16px;color:rgba(246,241,228,.78)">${sub}</span>` : "");
+    ([title, sub, step]) => {
+      document.getElementById("demo-cap")?.remove();
+      const el = document.createElement("div");
+      el.id = "demo-cap";
+      el.style.cssText =
+        "position:fixed;left:50%;bottom:26px;z-index:2147483646;display:flex;align-items:center;gap:16px;padding:14px 24px;border-radius:12px;background:#fffaf0;color:#15110f;box-shadow:0 18px 50px rgba(0,0,0,.55);font-family:'Instrument Look',system-ui,sans-serif;pointer-events:none;opacity:0;transform:translate(-50%,10px);transition:opacity .24s ease,transform .24s ease;max-width:1040px;white-space:nowrap";
+      el.innerHTML =
+        (step ? `<i style="display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#15110f;color:#fffaf0;font:700 24px 'Instrument Look';font-style:normal">${step}</i>` : "") +
+        `<span style="display:grid;gap:1px"><b style="font-size:27px;font-weight:700;letter-spacing:-.025em;line-height:1.15">${title}</b>` +
+        (sub ? `<span style="font-size:18px;color:#5a5046;line-height:1.3">${sub}</span>` : "") +
+        "</span>";
+      document.documentElement.appendChild(el);
+      requestAnimationFrame(() => {
         el.style.opacity = "1";
         el.style.transform = "translate(-50%, 0)";
-      }, 280);
+      });
     },
-    [title, sub]
+    [title, sub, step]
   );
-  await p.waitForTimeout(350);
+  await p.waitForTimeout(300);
 }
 
-/** A gold ring around what the clip is talking about, for `ms`. */
+/** One beat of a clip: the title, a frame around `mark` (when given), and time to read both. */
+export async function say(p, step, title, sub = "", mark = null, ms = 2600) {
+  await caption(p, title, sub, step);
+  if (mark) await ring(p, mark, ms);
+  await p.waitForTimeout(ms);
+}
+
+/** A frame around what the clip is talking about, for `ms`; the rest of the page steps back. It stays inside the view. */
 export async function ring(p, locator, ms = 2200) {
   await locator.evaluate((el, ms) => {
     const r = el.getBoundingClientRect();
+    const [left, top] = [Math.max(r.left - 6, 6), Math.max(r.top - 6, 6)];
     const box = document.createElement("div");
     box.className = "demo-mark";
-    Object.assign(box.style, {
-      position: "fixed",
-      left: `${r.left - 8}px`,
-      top: `${r.top - 8}px`,
-      width: `${r.width + 16}px`,
-      height: `${r.height + 16}px`,
-      border: "2px solid #f2cd78",
-      borderRadius: "16px",
-      boxShadow: "0 0 0 9999px rgba(0,0,0,.38), 0 0 34px rgba(242,205,120,.55)",
-      zIndex: "2147483645",
-      pointerEvents: "none",
-      opacity: "0",
-      transition: "opacity 300ms ease"
-    });
+    box.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${Math.min(r.right + 6, innerWidth - 6) - left}px;height:${Math.min(r.bottom + 6, innerHeight - 6) - top}px;box-sizing:border-box;border:3px solid #fffaf0;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);z-index:2147483645;pointer-events:none;opacity:0;transition:opacity .25s ease`;
     document.documentElement.appendChild(box);
     requestAnimationFrame(() => (box.style.opacity = "1"));
-    setTimeout(() => (box.style.opacity = "0"), ms - 300);
+    setTimeout(() => (box.style.opacity = "0"), ms - 250);
     setTimeout(() => box.remove(), ms);
   }, ms);
+}
+
+/**
+ * A step's picture: a part of the page around `mark` (at most `width` px wide, so it can be read), `mark`
+ * framed. Without the clip's title and cursor.
+ */
+export async function stepPicture(p, file, mark, width = 860) {
+  const clip = await mark.evaluate(
+    (el, width) => {
+      for (const drawn of document.querySelectorAll("#demo-cap,#demo-cursor,.demo-mark,.demo-ring")) drawn.style.visibility = "hidden";
+      const r = el.getBoundingClientRect();
+      const [left, right] = [Math.max(r.left, 0), Math.min(r.right, innerWidth)];
+      const [top, bottom] = [Math.max(r.top, 0), Math.min(r.bottom, innerHeight)];
+      const box = document.createElement("div");
+      box.className = "demo-still";
+      box.style.cssText = `position:fixed;left:${Math.max(left - 6, 2)}px;top:${Math.max(top - 6, 2)}px;width:${Math.min(right + 6, innerWidth - 2) - Math.max(left - 6, 2)}px;height:${Math.min(bottom + 6, innerHeight - 2) - Math.max(top - 6, 2)}px;box-sizing:border-box;border:3px solid #ff8a4c;border-radius:10px;z-index:2147483645;pointer-events:none`;
+      document.documentElement.appendChild(box);
+      const w = Math.min(Math.max(width, right - left + 60), innerWidth);
+      const h = (w * 9) / 16;
+      return {
+        x: Math.min(Math.max((left + right) / 2 - w / 2, 0), innerWidth - w) + scrollX,
+        y: Math.min(Math.max((top + bottom) / 2 - h / 2, 0), innerHeight - h) + scrollY,
+        width: w,
+        height: h
+      };
+    },
+    width
+  );
+  const cdp = await p.context().newCDPSession(p);
+  await p.waitForTimeout(80);
+  const { data } = await cdp.send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1200 / clip.width } });
+  await cdp.detach();
+  const png = file.replace(/\.webp$/, ".png").replace(/^.*[\\/]/, `${TMP}/`);
+  writeFileSync(png, Buffer.from(data, "base64"));
+  ffmpeg("-i", png, "-c:v", "libwebp", "-quality", "76", "-compression_level", "6", file);
+  await p.evaluate(() => {
+    document.querySelectorAll(".demo-still").forEach((el) => el.remove());
+    for (const drawn of document.querySelectorAll("#demo-cap,#demo-cursor,.demo-mark,.demo-ring")) drawn.style.visibility = "";
+  });
+}
+
+/** Films the page: every picture Chrome paints, sharp, with its time. Returns stop(), which makes the clip. */
+export async function film(p, key) {
+  const dir = path.join(TMP, key);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const cdp = await p.context().newCDPSession(p);
+  const frames = [];
+  let over = false;
+  cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
+    cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+    if (over) return; // one more can come after the end
+    const name = `${String(frames.length).padStart(5, "0")}.jpg`;
+    writeFileSync(path.join(dir, name), Buffer.from(data, "base64"));
+    frames.push({ name, at: metadata.timestamp });
+  });
+  take.marks = [];
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 93, maxWidth: VP.width, maxHeight: VP.height, everyNthFrame: 2 });
+  await p.waitForTimeout(200);
+  take.start = Date.now();
+  const first = Date.now() / 1000;
+  return async (mp4) => {
+    const end = Date.now() / 1000;
+    over = true;
+    await cdp.send("Page.stopScreencast").catch(() => {});
+    // what was on screen when the take began opens the clip
+    const from = Math.max(0, frames.findLastIndex((f) => f.at <= first));
+    const list = frames.slice(from).map((f, i, all) => `file '${f.name}'\nduration ${Math.max(0.001, (all[i + 1]?.at ?? end) - Math.max(f.at, first)).toFixed(4)}`);
+    writeFileSync(path.join(dir, "list.txt"), `${list.join("\n")}\nfile '${frames.at(-1).name}'\n`);
+    ffmpeg("-f", "concat", "-safe", "0", "-i", path.join(dir, "list.txt"), "-an", "-vf", `fps=24,scale=${VP.width}:${VP.height}:out_range=tv,format=yuv420p`, "-c:v", "libx264", "-profile:v", "high", "-preset", "slower", "-tune", "animation", "-crf", "31", "-g", "300", "-movflags", "+faststart", mp4);
+    rmSync(dir, { recursive: true, force: true });
+    return Math.round((end - first) * 10) / 10;
+  };
 }
 
 /**
@@ -347,17 +401,18 @@ export async function showEmbed(p, embed, { width = 560 } = {}) {
 /** Takes the drawn Discord message (showEmbed) off the page again. */
 export const hideEmbed = (p) => p.evaluate(() => document.querySelectorAll(".demo-embed").forEach((el) => el.remove()));
 
-/** Hides what is not the tool (the Discord tile, the guide bar under a tool) for a clean frame. */
-export const tidy = (p) => p.addStyleTag({ content: ".rk-community-tile,.tool-guide-link-bar{display:none!important}" });
+/** Hides what is not the tool (the foot of the page) for a clean frame. */
+export const tidy = (p) => p.addStyleTag({ content: ".tool-foot,.gd-welcome{display:none!important}" });
 
 export const button = (p, name) => p.getByRole("button", { name, exact: true }).first();
 
-export const ffmpeg = (...args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
+/** ffmpeg from the path, or the program FFMPEG names. */
+export const ffmpeg = (...args) => execFileSync(process.env.FFMPEG || "ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
 
 /** The recorded .webm from `start` seconds on, as a small mp4 for the web, and its first frame as the poster. */
-export function encodeClip(webm, start, mp4, jpg) {
+export function encodeClip(webm, start, mp4, poster) {
   ffmpeg("-ss", start.toFixed(2), "-i", webm, "-an", "-r", "30", "-vf", "scale=1280:-2", "-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4);
-  ffmpeg("-ss", "0.5", "-i", mp4, "-frames:v", "1", "-q:v", "5", jpg);
+  ffmpeg("-ss", "0.5", "-i", mp4, "-frames:v", "1", "-vf", "scale=960:-2", "-c:v", "libwebp", "-quality", "72", poster);
 }
 
 /** The battle with the most players in the list (the clip opens that report). */

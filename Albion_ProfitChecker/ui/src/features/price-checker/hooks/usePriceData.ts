@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { assetUrl } from "@shared/assets/assets";
 import type { Region } from "@shared/types";
-import { buildItemIndex, type ItemIndex, type ItemRow } from "../core/items";
+import { buildItemIndex, type ItemIndex } from "../core/items";
+import { unpackIndex, type PackedIndex } from "../core/itemPack";
+import { fetchData } from "@shared/data/dataVersion";
 import type { HistorySeries } from "../core/history";
 import type { QuoteRow } from "../core/quotes";
 
@@ -9,12 +10,12 @@ let indexRequest: Promise<ItemIndex> | null = null;
 
 /** The item list, fetched once per visit and shared by every component that needs it. */
 export function loadItemIndex(): Promise<ItemIndex> {
-  indexRequest ??= fetch(assetUrl("data/items-index.json"))
+  indexRequest ??= fetchData("/data/items.json")
     .then((res) => {
       if (!res.ok) throw new Error(`items index: HTTP ${res.status}`);
-      return res.json() as Promise<ItemRow[]>;
+      return res.json() as Promise<PackedIndex>;
     })
-    .then(buildItemIndex)
+    .then((packed) => buildItemIndex(unpackIndex(packed)))
     .catch((error) => {
       indexRequest = null;
       throw error;

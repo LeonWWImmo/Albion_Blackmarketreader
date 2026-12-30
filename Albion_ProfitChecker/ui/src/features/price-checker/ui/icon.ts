@@ -7,5 +7,12 @@ const PLACEHOLDER = assetUrl("picture/item-unknown.svg");
 export function onIconError(event: SyntheticEvent<HTMLImageElement>) {
   const img = event.currentTarget;
   if (img.src.endsWith(PLACEHOLDER)) return;
+  // a picture of ours the browser cannot show: the game's own
+  const { spare } = img.dataset;
+  if (spare && img.src !== spare) {
+    img.src = spare;
+    return;
+  }
+  img.removeAttribute("srcset");
   img.src = PLACEHOLDER;
 }

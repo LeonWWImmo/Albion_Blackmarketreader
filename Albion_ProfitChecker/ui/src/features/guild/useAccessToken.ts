@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { createAuthService } from "@shared/auth/authService";
+import { mayBeSignedIn } from "@shared/auth/openAuth";
 
 /**
  * The session the page knows: `token` is the player's first token of it and stays the same while
@@ -26,8 +26,9 @@ export function useAccessToken(): { token: string | null; ready: boolean } {
       setState({ token: null, ready: true });
       return;
     }
-    const auth = createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY });
+    const config = { supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY };
     let alive = true;
+    let stop = () => {};
     const apply = (session: Session | null) => {
       if (!alive) return;
       const user = session?.user?.email_confirmed_at ? session.user : null;
@@ -41,15 +42,33 @@ export function useAccessToken(): { token: string | null; ready: boolean } {
       const token = current.token;
       setState((s) => (s.ready && s.token === token ? s : { token, ready: true }));
     };
-    auth
-      .getSession()
-      .then(apply)
-      .catch(() => alive && setState({ token: null, ready: true }));
-    // a renewed session swaps the fresh token, an ended one signs out
-    const { data } = auth.client.auth.onAuthStateChange((_event, session) => apply(session));
+    const guest = () => alive && setState({ token: null, ready: true });
+    const open = () =>
+      import("@shared/auth/authService")
+        .then(({ createAuthService }) => {
+          if (!alive) return;
+          const auth = createAuthService(config);
+          auth.getSession().then(apply).catch(guest);
+          // a renewed session swaps the fresh token, an ended one signs out
+          const { data } = auth.client.auth.onAuthStateChange((_event, session) => apply(session));
+          stop = () => data.subscription.unsubscribe();
+        })
+        .catch(guest);
+    if (mayBeSignedIn()) void open();
+    else {
+      // a guest does not load the sign-in code, unless they sign in in another tab
+      guest();
+      const signedIn = () => {
+        if (!mayBeSignedIn()) return;
+        window.removeEventListener("storage", signedIn);
+        void open();
+      };
+      window.addEventListener("storage", signedIn);
+      stop = () => window.removeEventListener("storage", signedIn);
+    }
     return () => {
       alive = false;
-      data.subscription.unsubscribe();
+      stop();
     };
   }, []);
 

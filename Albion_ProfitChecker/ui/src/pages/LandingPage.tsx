@@ -106,9 +106,9 @@ export function LandingPage() {
     []
   );
 
-  const heroDesktop = assetUrl("picture/hero-forge-1280.webp");
-  const heroMobile = assetUrl("picture/hero-forge-768.webp");
-  const heroOriginal = assetUrl("picture/hero-forge.webp");
+  const heroDesktop = assetUrl("picture/hero-forge-1280.avif");
+  const heroMobile = assetUrl("picture/hero-forge-768.avif");
+  const heroOriginal = assetUrl("picture/hero-forge.avif");
   const heroSrcSet = `${heroMobile} 768w, ${heroDesktop} 1280w, ${heroOriginal} 1672w`;
 
 
@@ -222,9 +222,9 @@ export function LandingPage() {
 
       <section className="hero">
         <picture className="hero-media" aria-hidden="true">
-          <source media="(max-width: 768px)" srcSet={heroMobile} />
-          <source media="(max-width: 1280px)" srcSet={heroDesktop} />
-          <img src={heroOriginal} srcSet={heroSrcSet} sizes="100vw" alt="" {...{ fetchpriority: "high" }} />
+          <source type="image/avif" media="(max-width: 768px)" srcSet={heroMobile} />
+          <source type="image/avif" srcSet={heroSrcSet} sizes="100vw" />
+          <img src={assetUrl("picture/hero-forge.webp")} alt="" {...{ fetchpriority: "high" }} />
         </picture>
         <div className="hero-overlay" />
         <div className="eclipse-glow" />
@@ -347,7 +347,7 @@ export function LandingPage() {
             </div>
             <DemoVideo
               src={assetUrl("video/gold-tracker-demo.mp4")}
-              poster={assetUrl("video/gold-tracker-demo.jpg")}
+              poster={assetUrl("video/gold-tracker-demo.webp")}
               url="blackmarketreader.com/gold-tracker"
               label="Gold Tracker demo: the gold price chart, ranges and the gold calculator"
             />
@@ -372,7 +372,7 @@ export function LandingPage() {
             </div>
             <DemoVideo
               src={assetUrl("video/loot-split-demo.mp4")}
-              poster={assetUrl("video/loot-split-demo.jpg")}
+              poster={assetUrl("video/loot-split-demo.webp")}
               url="blackmarketreader.com/loot-split"
               label="Loot Split demo: a chest log priced and split between players"
             />
@@ -397,7 +397,7 @@ export function LandingPage() {
             </div>
             <DemoVideo
               src={assetUrl("video/prices-demo.mp4")}
-              poster={assetUrl("video/prices-demo.jpg")}
+              poster={assetUrl("video/prices-demo.webp")}
               url="blackmarketreader.com/prices"
               label="Price Checker demo: searching an item and comparing its price in every market"
             />
@@ -423,7 +423,7 @@ export function LandingPage() {
             </div>
             <DemoVideo
               src={assetUrl("video/guild-demo.mp4")}
-              poster={assetUrl("video/guild-demo.jpg")}
+              poster={assetUrl("video/guild-demo.webp")}
               url="blackmarketreader.com/guild"
               label="Guild Tools demo: a guild's overview, activity, battles, regear and bank log"
             />

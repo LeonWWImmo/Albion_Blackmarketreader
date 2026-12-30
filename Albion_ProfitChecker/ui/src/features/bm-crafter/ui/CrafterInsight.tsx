@@ -73,6 +73,10 @@ export function CrafterInsight({ row, materials, artefactCost, sources, held, on
       </p>
       <h2>{row.displayName}</h2>
       <DailyBonusTag percent={row.dailyBonusPercent ?? 0} />
+      <p className={`bp-gain ${result(economics.profit)}`}>
+        <strong>{(economics.profit ?? 0) > 0 ? "+" : ""}{formatNumber(economics.profit)}</strong>
+        <span>{formatPct(economics.profitPct)}</span>
+      </p>
 
       <div className="bp-plan">
         <ul className="bp-parts" style={{ "--n": parts.length } as CSSProperties}>
@@ -98,10 +102,6 @@ export function CrafterInsight({ row, materials, artefactCost, sources, held, on
         </p>
       </div>
 
-      <p className={`bp-gain ${result(economics.profit)}`}>
-        <strong>{(economics.profit ?? 0) > 0 ? "+" : ""}{formatNumber(economics.profit)}</strong>
-        <span>{formatPct(economics.profitPct)}</span>
-      </p>
       <dl className="bp-facts">
         {line("Sold a day", formatNumber(item.sold))}
         {line("Daily potential", formatNumber(economics.dailyPotential), result(economics.dailyPotential))}

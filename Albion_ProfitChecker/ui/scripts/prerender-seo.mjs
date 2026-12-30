@@ -28,11 +28,18 @@ const distDir = path.join(process.cwd(), "dist");
 const toolContent = JSON.parse(
   await fs.readFile(path.join(process.cwd(), "src", "shared", "content", "toolContent.json"), "utf8")
 );
+const contentFile = async (name) => JSON.parse(await fs.readFile(path.join(process.cwd(), "src", "shared", "content", name), "utf8"));
+/** the words the guides explain, and what is said when in their clips */
+const guideWords = await contentFile("guideWords.json");
+const guideClips = await contentFile("guideClips.json");
 
-/** Premium is visible (src/shared/premium/premium.ts): guides then name their premium tool too. */
-const PREMIUM_OPEN = /export const PREMIUM_OPEN = true\b/.test(
-  await fs.readFile(path.join(process.cwd(), "src", "shared", "premium", "premium.ts"), "utf8")
+/** Premium is visible (src/shared/premium/visible.ts): its tools and guides get their pages then too. */
+const premiumSwitch = /export const PREMIUM_OPEN = (true|false)\b/.exec(
+  await fs.readFile(path.join(process.cwd(), "src", "shared", "premium", "visible.ts"), "utf8")
 );
+// moved once without this file: the premium pages were then left out in silence
+if (!premiumSwitch) throw new Error("PREMIUM_OPEN is no longer in src/shared/premium/visible.ts");
+const PREMIUM_OPEN = premiumSwitch[1] === "true";
 
 /** Tool pages with their own share image; the rest use OG_IMAGE. Guides use their tool's. */
 const TOOL_OG_IMAGE = {
@@ -310,9 +317,11 @@ function guideHtml(entry) {
   // once premium is open, the premium tool that does the guide's job (GuidePage shows the same note)
   const premiumNote = PREMIUM_OPEN && entry.guide?.premiumTool ? `        <p>${escText(entry.guide.premiumTool.note)}</p>\n` : "";
   const quick = entry.quick
-    ? `        <p>${escText(entry.quick.tagline)}</p>\n${premiumNote}        <h2>How it works</h2>\n        <ol>\n${entry.quick.steps
+    ? `        <p>${escText(entry.quick.tagline)}</p>\n${premiumNote}        <h2>${escText(entry.quick.want)}: in 3 steps</h2>\n        <ol>\n${entry.quick.steps
         .map((step) => `          <li><strong>${escText(step.title)}</strong>: ${escText(step.text)}</li>`)
-        .join("\n")}\n        </ol>\n`
+        .join("\n")}\n        </ol>\n        <h2>An example</h2>\n        <p>${escText(entry.quick.example)}</p>\n        <h2>What the words mean</h2>\n        <dl>\n${entry.quick.words
+        .map((word) => `          <dt>${escText(guideWords[word][0])}</dt>\n          <dd>${escText(guideWords[word][1])}</dd>`)
+        .join("\n")}\n        </dl>\n`
     : "";
   const cards = entry.summary.cards
     .map(
@@ -421,6 +430,23 @@ function articleLd(route, canonical) {
   };
 }
 
+/** The guide's clip, so that it can show in the video results. */
+function videoLd(route) {
+  const quick = route.guideOf?.quick;
+  const clip = quick && guideClips[Object.keys(toolContent).find((key) => toolContent[key] === route.guideOf)];
+  if (!clip) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: `${route.guideOf.guide.toolLabel}: ${quick.want}`,
+    description: quick.tagline,
+    thumbnailUrl: `${SITE}/${quick.poster}`,
+    contentUrl: `${SITE}/${quick.video}`,
+    uploadDate: "2026-12-30T00:00:00Z",
+    duration: `PT${Math.round(clip.seconds)}S`,
+  };
+}
+
 function softwareAppLd(route, canonical) {
   return {
     "@context": "https://schema.org",
@@ -474,6 +500,7 @@ async function main() {
       jsonLd.push(breadcrumbLd(route, canonical));
       const faq = faqLd(route);
       if (faq) jsonLd.push(faq);
+      jsonLd.push(videoLd(route));
     }
     const html = applyPageMeta(route.path === "dashboard" ? await fastFlipper(template) : template, {
       title: route.title,

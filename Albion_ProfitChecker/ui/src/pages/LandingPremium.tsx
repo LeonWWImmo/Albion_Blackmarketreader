@@ -40,7 +40,7 @@ export function LandingPremium() {
             <DemoVideo
               key={tool.key}
               src={`/video/premium/${tool.key}.mp4`}
-              poster={`/video/premium/${tool.key}.jpg`}
+              poster={`/video/premium/${tool.key}.webp`}
               url={`blackmarketreader.com${tool.path}`}
               label={`${tool.title}: the real tool with live prices`}
               onEnded={() => setOn((i) => (i + 1) % TOOLS.length)}

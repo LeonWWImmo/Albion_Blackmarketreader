@@ -4,11 +4,8 @@ import {
   calculateCraftingUsageFee,
   calculateEconomics,
   getBonusCityForItem,
-  normalizeResultPriceEntry,
   productionBonusToReturnRate,
-  resolveArtefactPriceByCity,
-  resolveBlackMarketPrice,
-  resolveResultPrice
+  resolveArtefactPriceByCity
 } from "./craftingCalculator.logic";
 
 describe("crafting station usage fee (matches workbook CEILING)", () => {
@@ -56,56 +53,6 @@ describe("crafting calculator pricing helpers", () => {
     expect(productionBonusToReturnRate(0)).toBe(0);
   });
 
-  it("prefers structured city prices and falls back to legacy entries", () => {
-    const structured = [
-      {
-        prices: {
-          Lymhurst: 19000,
-          Caerleon: 23000
-        },
-        bm: 50000
-      },
-      {
-        prices: {
-          Lymhurst: 17000,
-          Caerleon: 21000
-        },
-        bm: 54000
-      }
-    ];
-
-    expect(resolveResultPrice(structured, "Lymhurst")).toBe(17000);
-
-    const legacy = [
-      { city: "Lymhurst", price: 29000 },
-      { city: "Lymhurst", price: 25000 },
-      { city: "Caerleon", price: 27000 }
-    ];
-
-    expect(resolveResultPrice(legacy, "Lymhurst")).toBe(25000);
-    expect(resolveBlackMarketPrice(structured)).toBe(54000);
-  });
-
-  it("normalizes legacy tuple rows so black market values remain usable", () => {
-    const normalized = normalizeResultPriceEntry([
-      "Lymhurst",
-      "T4_2H_BOW",
-      4895,
-      12569,
-      206.8,
-      156.8,
-      "14d"
-    ]);
-
-    expect(normalized).toEqual({
-      city: "Lymhurst",
-      id: "T4_2H_BOW",
-      itemId: "T4_2H_BOW",
-      lym: 4895,
-      bm: 12569,
-      sold: 206.8
-    });
-  });
 });
 
 describe("resolveArtefactPriceByCity", () => {

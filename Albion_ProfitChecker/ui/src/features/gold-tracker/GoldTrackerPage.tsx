@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { assetUrl } from "@shared/assets/assets";
-import { createAuthService, type AuthService } from "@shared/auth/authService";
+import type { AuthService } from "@shared/auth/authService";
+import { openAuth } from "@shared/auth/openAuth";
+import { CrestGrid } from "@shared/account/CrestGrid";
+import { crestPicture } from "@shared/theme/factions";
 import { isGuest, buildGuestProfile, enterGuest, exitGuest } from "@shared/auth/guestMode";
 import { RegionService } from "@shared/region/regionService";
 import { REGIONS, otherRegions, parseRegion, regionName as nameOf, type RegionId } from "@shared/region/regions";
@@ -68,16 +70,6 @@ type UserState = {
   avatar: string;
   region: GoldRegion | null;
 };
-
-const allowedAvatars = [
-  "/picture/accountsymbol.png",
-  "/picture/Bridgewatch.png",
-  "/picture/Carleon.png",
-  "/picture/Martlockwappen.png",
-  "/picture/Lymhurstwappen.png",
-  "/picture/Thefortwappen.png",
-  "/picture/Fortsterlingwappen.png"
-];
 
 function readStoredRegion(): GoldRegion | null {
   return parseRegion(localStorage.getItem("region"));
@@ -170,11 +162,7 @@ export function GoldTrackerPage() {
     return () => document.body.classList.remove("gold-tracker-body");
   }, []);
 
-  useEffect(() => {
-    const cfg = window.env;
-    if (!cfg?.SUPABASE_URL || !cfg?.SUPABASE_ANON_KEY) return;
-    setAuthService(createAuthService({ supabaseUrl: cfg.SUPABASE_URL, supabaseAnonKey: cfg.SUPABASE_ANON_KEY }));
-  }, []);
+  useEffect(() => openAuth(setAuthService), []);
 
   useEffect(() => {
     if (!authService) return;
@@ -397,9 +385,6 @@ export function GoldTrackerPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <div className="bm-logo" aria-hidden="true">
-                <img src={assetUrl("picture/testo ohne background.png")} alt="" />
-              </div>
               <h1>Blackmarket Reader</h1>
             </div>
             <ToolTitle />
@@ -410,7 +395,7 @@ export function GoldTrackerPage() {
             <LastUpdatedBadge stamp={stamp} emptyLabel="Loading prices" />
             <div className="account-wrap">
               <button ref={accountBtnRef} className="account-btn" type="button" onClick={() => setShowAccount(true)} aria-label="Account">
-                <img src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="avatar" />
+                <img src={crestPicture(user?.avatar || "/picture/accountsymbol.png")} alt="avatar" />
               </button>
             </div>
           </div>
@@ -435,7 +420,7 @@ export function GoldTrackerPage() {
       >
         <div className="account-header">
           <div className="avatar-ring">
-            <img id="profileAvatar" className="avatar-big" src={user?.avatar || assetUrl("picture/accountsymbol.png")} alt="Avatar" />
+            <img id="profileAvatar" className="avatar-big" src={crestPicture(user?.avatar || "/picture/accountsymbol.png")} alt="Avatar" />
             <span className="status-dot" aria-hidden="true"></span>
           </div>
           <div className="user-info">
@@ -462,17 +447,7 @@ export function GoldTrackerPage() {
 
         <div className="panel-section">
           <h4>Select profile avatar</h4>
-          <div className="avatar-grid">
-            {allowedAvatars.filter((src) => !src.includes("accountsymbol")).map((src) => (
-              <img
-                key={src}
-                src={assetUrl(src.replace(/^\//, ""))}
-                data-avatar={src}
-                alt=""
-                onClick={() => onAvatarChange(src)}
-              />
-            ))}
-          </div>
+          <CrestGrid open={showAccount} onPick={(avatar) => void onAvatarChange(avatar)} />
         </div>
 
         <div className="panel-section">

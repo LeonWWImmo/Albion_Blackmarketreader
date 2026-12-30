@@ -79,7 +79,7 @@ const FEATURES: Feature[] = [
 ];
 
 /** Each feature's picture and clip of the real tool, recorded by scripts/e2e/record-premium-demos.mjs. */
-const media = (key: string) => ({ picture: `/picture/premium/${key}.webp`, clip: `/video/premium/${key}.mp4`, poster: `/video/premium/${key}.jpg` });
+const media = (key: string) => ({ picture: `/picture/premium/${key}.webp`, clip: `/video/premium/${key}.mp4`, poster: `/video/premium/${key}.webp` });
 
 type Shown = { feature: Feature; kind: "picture" | "clip" };
 

@@ -2,25 +2,35 @@
   "bm-crafter": {
     "title": "How Black Market crafting actually works",
     "quick": {
-      "tagline": "Craft what the Black Market pays well for. The table shows which items are worth it.",
+      "want": "Craft gear the Black Market pays well for",
+      "tagline": "Every item you can craft for the Black Market, with what it costs to make and what is left. The best stands on top.",
       "video": "video/bm-crafter-demo.mp4",
-      "poster": "video/bm-crafter-demo.jpg",
+      "poster": "video/bm-crafter-demo.webp",
       "steps": [
         {
-          "title": "Set your tiers and city",
-          "text": "Pick the tiers you craft and your craft city.",
-          "image": "picture/guides/bm-crafter-1.jpg"
+          "title": "Say where and what you craft",
+          "text": "Pick your city under Craft in, then the tiers you are able to craft. The list changes at once.",
+          "image": "picture/guides/bm-crafter-1.webp"
         },
         {
-          "title": "Find the best item",
-          "text": "Profit per item and how many sell a day, best first.",
-          "image": "picture/guides/bm-crafter-2.jpg"
+          "title": "Go through the list",
+          "text": "Profit is what one item brings after all costs. Sold a day tells you how many you can get rid of. Move the mouse over a line and the plan on the right follows.",
+          "image": "picture/guides/bm-crafter-2.webp"
         },
         {
-          "title": "Check the recipe",
-          "text": "Point at a row to see its materials and costs. The button below them opens it in the Crafting Calculator.",
-          "image": "picture/guides/bm-crafter-3.jpg"
+          "title": "Read the plan",
+          "text": "It shows the materials with their prices, the cost and the profit. The button below opens the item in the Crafting Calculator, where you can change every price.",
+          "image": "picture/guides/bm-crafter-3.webp"
         }
+      ],
+      "example": "A staff needs 20 planks and 12 cloth, together 13.000 silver with the fee. The Black Market pays 37.000. About 22.700 silver are left for each staff.",
+      "words": [
+        "blackMarket",
+        "returnRate",
+        "bonusCity",
+        "stationFee",
+        "artefact",
+        "soldADay"
       ]
     },
     "sections": [
@@ -94,7 +104,7 @@
       "title": "Albion Online Black Market Crafting Guide | Blackmarket Reader",
       "description": "How Black Market crafting works in Albion Online: buy orders, craft cost, return rate, station fees, artefacts and the mistakes that quietly cost you silver.",
       "keywords": "Albion Online black market crafting, Albion black market guide, Albion crafting profit, Albion black market buy orders",
-      "toolLabel": "Black Market Crafter"
+      "toolLabel": "Blackmarket Crafter"
     },
     "summary": {
       "intro": "The Black Market is an NPC in Caerleon that buys finished gear and feeds it back into the world as mob loot. It pays instantly and never undercuts you, but every order it posts is limited, so filling one can bring the next back cheaper.",
@@ -127,25 +137,35 @@
   "crafting-calculator": {
     "title": "How to calculate Albion crafting profit properly",
     "quick": {
-      "tagline": "Pick an item and see what crafting it costs and what you keep, for every tier.",
+      "want": "See if crafting one item pays off",
+      "tagline": "Pick any item. You see every tier and enchantment at once: green earns silver, red loses it.",
       "video": "video/crafting-calculator-demo.mp4",
-      "poster": "video/crafting-calculator-demo.jpg",
+      "poster": "video/crafting-calculator-demo.webp",
       "steps": [
         {
-          "title": "Pick an item",
-          "text": "Any weapon, armour, tool or bag.",
-          "image": "picture/guides/crafting-calculator-1.jpg"
+          "title": "Pick the item",
+          "text": "Click the picture of the item and type its name. Any weapon, armor, bag, cape or tool works.",
+          "image": "picture/guides/crafting-calculator-1.webp"
         },
         {
-          "title": "Set where you craft",
-          "text": "City, focus and bonuses change how much material comes back.",
-          "image": "picture/guides/crafting-calculator-2.jpg"
+          "title": "Say where you craft and sell",
+          "text": "Set Craft City and Sell City. Tick focus if you use it. The return rate changes with it: that is how much material comes back.",
+          "image": "picture/guides/crafting-calculator-2.webp"
         },
         {
-          "title": "Read the profit",
-          "text": "Green rows make silver, red rows lose it.",
-          "image": "picture/guides/crafting-calculator-3.jpg"
+          "title": "Look for green",
+          "text": "In the coloured map every field is one version of the item. Click a green one: the table jumps to it and shows materials, costs and profit.",
+          "image": "picture/guides/crafting-calculator-3.webp"
         }
+      ],
+      "example": "The map shows 6.1 in strong green with +34%. That means: for every 100.000 silver you put into materials, 134.000 come back.",
+      "words": [
+        "returnRate",
+        "bonusCity",
+        "focus",
+        "stationFee",
+        "sellOrder",
+        "artefact"
       ]
     },
     "sections": [
@@ -266,25 +286,35 @@
   "refining-calculator": {
     "title": "How refining profit is calculated in Albion Online",
     "quick": {
-      "tagline": "Turn ore, wood, fiber, hide and stone into silver, and see which tier pays.",
+      "want": "Turn ore, wood, fiber, hide or stone into silver",
+      "tagline": "Refined material often sells for more than the raw one costs. Here you see at once which tier earns silver.",
       "video": "video/refining-calculator-demo.mp4",
-      "poster": "video/refining-calculator-demo.jpg",
+      "poster": "video/refining-calculator-demo.webp",
       "steps": [
         {
-          "title": "Pick a material",
-          "text": "Ore, wood, fiber, hide or stone.",
-          "image": "picture/guides/refining-calculator-1.jpg"
+          "title": "Pick your material",
+          "text": "Ore, Wood, Fiber, Hide or Stone at the top. Seven pots appear, one for each tier. The fuller a pot, the more it earns.",
+          "image": "picture/guides/refining-calculator-1.webp"
         },
         {
-          "title": "Check the prices",
-          "text": "Live raw and refined prices. Change any you know better.",
-          "image": "picture/guides/refining-calculator-2.jpg"
+          "title": "Set where you refine",
+          "text": "Every material has one city where much more comes back: leather in Martlock, bars in Thetford, cloth in Lymhurst, planks in Fort Sterling, stone in Bridgewatch.",
+          "image": "picture/guides/refining-calculator-2.webp"
         },
         {
-          "title": "See what pays",
-          "text": "Profit per tier, and when refining the lower tiers yourself is cheaper.",
-          "image": "picture/guides/refining-calculator-3.jpg"
+          "title": "Click the fullest pot",
+          "text": "You see what goes in, what comes out and the profit. Got a better price in the game? Type it into the table and everything is worked out again.",
+          "image": "picture/guides/refining-calculator-3.webp"
         }
+      ],
+      "example": "Tier 5 leather: the hide and the lower leather cost 4.100, the finished piece sells for 4.900. With focus a good half of the material comes back on top.",
+      "words": [
+        "refine",
+        "returnRate",
+        "bonusCity",
+        "focus",
+        "stacking",
+        "stationFee"
       ]
     },
     "sections": [
@@ -403,25 +433,35 @@
   "food-potion-crafter": {
     "title": "Cooking and alchemy profit, explained",
     "quick": {
-      "tagline": "Cook food and brew potions for profit. The scanner lists what pays today.",
+      "want": "Cook food or brew potions that sell every day",
+      "tagline": "Food and potions get used up, so players buy them again and again. The best recipes of today stand on the shelf.",
       "video": "video/food-potion-crafter-demo.mp4",
-      "poster": "video/food-potion-crafter-demo.jpg",
+      "poster": "video/food-potion-crafter-demo.webp",
       "steps": [
         {
           "title": "Food or potions",
-          "text": "Switch between the cooking and the potion scanner.",
-          "image": "picture/guides/food-potion-crafter-1.jpg"
+          "text": "Choose the scanner at the top. The shelf shows the recipes that bring the most silver a day right now.",
+          "image": "picture/guides/food-potion-crafter-1.webp"
         },
         {
-          "title": "Pick your tiers",
-          "text": "Filter by tier and enchant, hide what loses silver.",
-          "image": "picture/guides/food-potion-crafter-2.jpg"
+          "title": "Narrow it down",
+          "text": "Pick the tiers you can cook and tick Hide losses. Look at Sold a day: a recipe that sells 1.000 a day is never a problem.",
+          "image": "picture/guides/food-potion-crafter-2.webp"
         },
         {
-          "title": "Craft the top row",
-          "text": "Profit, profit per focus and daily sales, best first.",
-          "image": "picture/guides/food-potion-crafter-3.jpg"
+          "title": "Open a recipe",
+          "text": "Click it on the shelf or in the list. Every ingredient stands there with its amount and price. Change a price if you know a better one.",
+          "image": "picture/guides/food-potion-crafter-3.webp"
         }
+      ],
+      "example": "One craft makes 10 stews. The ingredients cost 60.000 together, the stews sell for 82.000. After the fee and tax about 15.000 are left for one click.",
+      "words": [
+        "returnRate",
+        "bonusCity",
+        "focus",
+        "stationFee",
+        "soldADay",
+        "tax"
       ]
     },
     "sections": [
@@ -520,25 +560,35 @@
   "dashboard": {
     "title": "Finding profitable Black Market flips",
     "quick": {
-      "tagline": "Buy cheap in a city, sell to the Black Market. The dashboard finds the deals for you.",
+      "want": "Buy cheap in a city, sell for more to the Black Market",
+      "tagline": "The Black Market often pays far more for gear than a city asks for it. This tool lists every such deal, with the best on top.",
       "video": "video/dashboard-demo.mp4",
-      "poster": "video/dashboard-demo.jpg",
+      "poster": "video/dashboard-demo.webp",
       "steps": [
         {
-          "title": "Open the deals",
-          "text": "Every day it lists items the Black Market pays far more for than a city sells them.",
-          "image": "picture/guides/dashboard-1.jpg"
+          "title": "Pick the city you are in",
+          "text": "Click its name above the list. All shows every city at once. The number below a name is what its deals are worth a day.",
+          "image": "picture/guides/dashboard-1.webp"
         },
         {
-          "title": "Filter what you want",
-          "text": "Pick a tier, a city and a minimum profit.",
-          "image": "picture/guides/dashboard-2.jpg"
+          "title": "Choose a deal from the list",
+          "text": "Each line says what you pay, what the Black Market pays, how many sell a day and what you keep. New here? Take something that sells at least 5 a day.",
+          "image": "picture/guides/dashboard-2.webp"
         },
         {
-          "title": "Buy, carry, sell",
-          "text": "Each card says where to buy, what the Black Market pays and how many sell a day.",
-          "image": "picture/guides/dashboard-3.jpg"
+          "title": "Check it, buy it, carry it to Caerleon",
+          "text": "Click the line. On the right, type in the price you see in the game: it tells you what is left after tax and up to which price it is worth it.",
+          "image": "picture/guides/dashboard-3.webp"
         }
+      ],
+      "example": "A Cleric Robe costs 20.000 in Martlock and the Black Market pays 31.000. The game takes 4% tax, that is 1.240. You keep 9.760 silver for one robe.",
+      "words": [
+        "blackMarket",
+        "soldADay",
+        "profitPct",
+        "tax",
+        "tier",
+        "priceAge"
       ]
     },
     "sections": [
@@ -547,13 +597,13 @@
         "paragraphs": [
           "A Black Market flip is one of the simplest money makers in Albion Online. You buy an item from a royal city market at the price players are asking, carry it to Caerleon, and sell it to the Black Market NPC for more than you paid. No crafting, no gathering, no specialisation required.",
           "It works because the two markets are barely connected. Royal city prices are set by players competing with each other to sell gear. Black Market prices are set by an NPC that needs to refill mob loot tables. When those two disagree, and they disagree constantly, there is silver sitting in the gap.",
-          "The dashboard exists to find those gaps for you, across every item and every city, instead of you clicking through market interfaces one item at a time."
+          "The Blackmarket Flipper exists to find those gaps for you, across every item and every city, instead of you clicking through market interfaces one item at a time."
         ]
       },
       {
         "heading": "Reading the numbers",
         "paragraphs": [
-          "Every row compares what an item currently costs in a royal city against what the Black Market is paying for it, and shows the difference after tax. A few columns deserve more attention than the profit figure itself."
+          "Every row compares what an item currently costs in a royal city against what the Black Market is paying for it, and shows the difference. The tax comes off in the details beside the list. A few columns deserve more attention than the profit figure itself."
         ],
         "list": [
           "Sold per day tells you whether an item moves at all. A large margin on something with no volume usually means the price data is stale rather than the opportunity being real.",
@@ -567,7 +617,7 @@
         "heading": "The risks nobody mentions in the guides",
         "paragraphs": [
           "Flipping looks risk free on a spreadsheet and is not risk free in practice.",
-          "Caerleon is a red zone. Everything you carry can be taken from you, and the route in is watched by people who know exactly why you are travelling. Carrying a full inventory of expensive gear through a portal at peak hours is a real gamble, and the maths on the dashboard does not include being killed.",
+          "Caerleon is a red zone. Everything you carry can be taken from you, and the route in is watched by people who know exactly why you are travelling. Carrying a full inventory of expensive gear through a portal at peak hours is a real gamble, and the maths here does not include being killed.",
           "Buy orders also disappear. The order you planned around can be filled by someone else while you are still walking, and the replacement order can pay meaningfully less. Large single orders are the most likely to vanish.",
           "Finally, your own purchases move the market. Buying out a cheap listing means the next unit costs more. On thin items your effective buy price after clearing the good listings can be far above the price you saw when you started."
         ]
@@ -601,7 +651,7 @@
       },
       {
         "q": "How current is the data?",
-        "a": "It comes from market scans, so items that are traded frequently are close to live and rarely traded items can lag. The dashboard shows what was last seen rather than guessing at a current price."
+        "a": "It comes from market scans, so items that are traded frequently are close to live and rarely traded items can lag. The Flipper shows what was last seen rather than guessing at a current price."
       },
       {
         "q": "Can I flip without entering a red zone?",
@@ -614,14 +664,14 @@
       "title": "Albion Online Black Market Flipping Guide | Blackmarket Reader",
       "description": "How to flip items to the Albion Online Black Market: where the price gaps come from, which columns matter, the risks nobody mentions, and a sensible way to start.",
       "keywords": "Albion Online black market flipping, Albion flipping guide, Albion market trading, Albion black market profit",
-      "toolLabel": "Black Market Dashboard"
+      "toolLabel": "Blackmarket Flipper"
     },
     "summary": {
       "intro": "A Black Market flip means buying gear in a royal city, carrying it to Caerleon, and selling it to the Black Market NPC for more than you paid. Royal prices are set by players, Black Market prices by an NPC refilling loot tables, and those two disagree constantly.",
       "cards": [
         {
-          "label": "Profit",
-          "formula": "blackMarketPrice - cityPrice - tax",
+          "label": "Left for you",
+          "formula": "blackMarketPrice x (1 - tax) - cityPrice",
           "text": "What the Black Market pays minus what the item costs in a royal city, after market tax."
         },
         {
@@ -647,25 +697,31 @@
   "gold-tracker": {
     "title": "How the Albion Online gold price works",
     "quick": {
-      "tagline": "The live gold price for Europe, America and Asia, and when it is a good moment to buy.",
+      "want": "Know if gold is cheap or expensive today",
+      "tagline": "The gold price changes every hour. Here you see it for all three servers, and if now is a good moment.",
       "video": "video/gold-tracker-demo.mp4",
-      "poster": "video/gold-tracker-demo.jpg",
+      "poster": "video/gold-tracker-demo.webp",
       "steps": [
         {
-          "title": "Check the price",
-          "text": "Silver per gold right now, updated every hour.",
-          "image": "picture/guides/gold-tracker-1.jpg"
+          "title": "Look at the big number",
+          "text": "So many silver you pay for one gold right now. Pick your server above it.",
+          "image": "picture/guides/gold-tracker-1.webp"
         },
         {
-          "title": "Look back",
-          "text": "From 24 hours up to 90 days, with low, high and average.",
-          "image": "picture/guides/gold-tracker-2.jpg"
+          "title": "Compare with the last weeks",
+          "text": "Click 30D or 90D. If the line is near the bottom today, gold is cheap. Move the mouse over it for any day.",
+          "image": "picture/guides/gold-tracker-2.webp"
         },
         {
-          "title": "Convert",
-          "text": "Type 3750 to see what 30 days of Premium cost in silver.",
-          "image": "picture/guides/gold-tracker-3.jpg"
+          "title": "Work out what you need",
+          "text": "Type 3750 into the calculator: that is 30 days of Albion Premium. You see right away what it costs in silver.",
+          "image": "picture/guides/gold-tracker-3.webp"
         }
+      ],
+      "example": "Gold stands at 10.200 silver. 3.750 gold for a month of Premium are 38.250.000 silver. A week ago it was 5% cheaper: waiting could have saved almost 2 million.",
+      "words": [
+        "gold",
+        "tax"
       ]
     },
     "sections": [
@@ -769,25 +825,33 @@
   "loot-split": {
     "title": "How to split loot in Albion Online",
     "quick": {
-      "tagline": "Paste the guild chest log and get each player's cut in silver.",
+      "want": "Share the loot fairly after a run",
+      "tagline": "Paste the log of the guild chest. The tool values every item and says how much silver each player gets.",
       "video": "video/loot-split-demo.mp4",
-      "poster": "video/loot-split-demo.jpg",
+      "poster": "video/loot-split-demo.webp",
       "steps": [
         {
-          "title": "Paste the chest log",
-          "text": "In the chest: Log, then Copy. Here: Ctrl + V.",
-          "image": "picture/guides/loot-split-1.jpg"
+          "title": "Copy the log in the game",
+          "text": "Open the guild chest, click Log, then Copy. On this page press Ctrl + V.",
+          "image": "picture/guides/loot-split-1.webp"
         },
         {
-          "title": "Pick your run",
-          "text": "Count only the part of the log you are splitting.",
-          "image": "picture/guides/loot-split-2.jpg"
+          "title": "Choose the time of your run",
+          "text": "The log is often weeks long. Pick only the hours of this run, everything else is left out.",
+          "image": "picture/guides/loot-split-2.webp"
         },
         {
-          "title": "Split and share",
-          "text": "Repairs back, the guild's cut, then everyone's share, ready for Discord.",
-          "image": "picture/guides/loot-split-3.jpg"
+          "title": "Share it out",
+          "text": "Enter what repairs cost and what the guild keeps. Everybody's share stands there, and one click copies it for Discord.",
+          "image": "picture/guides/loot-split-3.webp"
         }
+      ],
+      "example": "The chest holds 5.000.000, repairs were 500.000 and the guild takes 10%. 4.050.000 are left: with 5 players each gets 810.000.",
+      "words": [
+        "chestLog",
+        "tax",
+        "buyOrder",
+        "sellOrder"
       ]
     },
     "sections": [
@@ -892,25 +956,35 @@
   "prices": {
     "title": "How to check Albion Online prices",
     "quick": {
-      "tagline": "Search any item and see its price in every city and the Black Market, with how old each price is.",
+      "want": "Look up what any item costs, everywhere",
+      "tagline": "Type in an item and see its price in every city and at the Black Market, with the age of each price.",
       "video": "video/prices-demo.mp4",
-      "poster": "video/prices-demo.jpg",
+      "poster": "video/prices-demo.webp",
       "steps": [
         {
-          "title": "Search any item",
-          "text": "Type a name. \"t6 bag\" or \"4.1 bag\" jumps straight to a tier and enchantment.",
-          "image": "picture/guides/prices-1.jpg"
+          "title": "Type in a name",
+          "text": "For example bag. Faster: 6.1 bag opens tier 6 with one enchantment right away.",
+          "image": "picture/guides/prices-1.webp"
         },
         {
-          "title": "See the best deal",
-          "text": "Where to buy cheapest, where to sell straight away, and whether a flip pays after tax.",
-          "image": "picture/guides/prices-2.jpg"
+          "title": "Read the price tags",
+          "text": "Every city hangs on the line, the cheapest on the left. The light tag is the Black Market: that is what it pays you.",
+          "image": "picture/guides/prices-2.webp"
         },
         {
-          "title": "Compare every market",
-          "text": "Every city and the Black Market side by side, each price with its age and a week of history.",
-          "image": "picture/guides/prices-3.jpg"
+          "title": "Look at the days before",
+          "text": "Further down you see the last 7 to 30 days. A price far away from the usual one is often a mistake or soon gone.",
+          "image": "picture/guides/prices-3.webp"
         }
+      ],
+      "example": "The bag costs 5.100 in Bridgewatch and 6.400 in Caerleon. The Black Market pays 4.600: so here you buy to use it, not to resell it.",
+      "words": [
+        "priceAge",
+        "buyOrder",
+        "sellOrder",
+        "soldADay",
+        "quality",
+        "enchant"
       ]
     },
     "sections": [
@@ -1010,25 +1084,33 @@
   "guild": {
     "title": "How the guild tools work",
     "quick": {
-      "tagline": "Find your guild and see who plays, who fought, what the regear costs and who still gets paid.",
+      "want": "Keep an eye on your guild",
+      "tagline": "Who plays, who fights, who needs new gear and who still gets silver. Works for any guild, without an account.",
       "video": "video/guild-demo.mp4",
-      "poster": "video/guild-demo.jpg",
+      "poster": "video/guild-demo.webp",
       "steps": [
         {
           "title": "Find your guild",
-          "text": "Search it by name on the Guild page, pick Europe, America or Asia. Any guild works without an account.",
-          "image": "picture/guides/guild-1.jpg"
+          "text": "Pick your server and type the name. Click it in the list.",
+          "image": "picture/guides/guild-1.webp"
         },
         {
-          "title": "Sign in and mark it",
-          "text": "A marked guild gets a daily snapshot: fame gained per member, who went quiet, who joined and left.",
-          "image": "picture/guides/guild-2.jpg"
+          "title": "Mark it",
+          "text": "Sign in and press ☆ Mark. From then on the site writes down every day how much fame each member made.",
+          "image": "picture/guides/guild-2.webp"
         },
         {
-          "title": "Use the tabs",
-          "text": "Each tab has its own guide below: activity, killboard, battles, attendance, regear, bank log and the Discord report.",
-          "image": "picture/guides/guild-3.jpg"
+          "title": "Go through the tabs",
+          "text": "Every tab answers one question. Below you find a short guide for each of them.",
+          "image": "picture/guides/guild-3.webp"
         }
+      ],
+      "example": "You mark your guild today. In a week you see that 12 of 80 members have not played at all, and who they are.",
+      "words": [
+        "snapshot",
+        "killFame",
+        "regear",
+        "chestLog"
       ]
     },
     "sections": [
@@ -1148,25 +1230,31 @@
   "guild-activity": {
     "title": "How to see who is active in your Albion Online guild",
     "quick": {
-      "tagline": "Every member with their status, the fame they gained and when they last played: find who went quiet before the next kick round.",
+      "want": "See who really plays",
+      "tagline": "A list of all members with a coloured status. In a minute you know who has been gone for weeks.",
       "video": "video/guild-activity-demo.mp4",
-      "poster": "video/guild-activity-demo.jpg",
+      "poster": "video/guild-activity-demo.webp",
       "steps": [
         {
-          "title": "See every member's status",
-          "text": "Active played in the last 3 days, quiet 3 to 13 days, inactive 14 days or more. The cards on top count them.",
-          "image": "picture/guides/guild-activity-1.jpg"
+          "title": "Look at the numbers on top",
+          "text": "Active: played in the last 3 days. Quiet: 3 to 13 days ago. Inactive: 14 days or more.",
+          "image": "picture/guides/guild-activity-1.webp"
         },
         {
-          "title": "Filter the inactive ones",
-          "text": "The Inactive chip shows only them. Copy inactive list gives names and days for your officer channel.",
-          "image": "picture/guides/guild-activity-2.jpg"
+          "title": "Click Inactive",
+          "text": "Only the members who stopped playing are left. Copy inactive list puts the names into your clipboard, ready for Discord.",
+          "image": "picture/guides/guild-activity-2.webp"
         },
         {
-          "title": "Open a member",
-          "text": "Click a row: fame by kind (PvE, PvP, gathering, crafting), PvE by zone, gathering by resource and when they last fought.",
-          "image": "picture/guides/guild-activity-3.jpg"
+          "title": "Click a member",
+          "text": "You see what they do: fighting, gathering, crafting, and when they last fought.",
+          "image": "picture/guides/guild-activity-3.webp"
         }
+      ],
+      "example": "Your guild is full with 300 members. The Inactive button shows 41 who were gone for two weeks: there are your free places.",
+      "words": [
+        "snapshot",
+        "killFame"
       ]
     },
     "guide": {
@@ -1239,25 +1327,31 @@
   "guild-killboard": {
     "title": "How to read your Albion Online guild killboard",
     "quick": {
-      "tagline": "The guild's latest kills and deaths, each with its silver value, the builds on both sides, the bag and who helped.",
+      "want": "See every kill and every death with its value",
+      "tagline": "The newest fights of your guild: who killed whom, with what gear, and what it was worth.",
       "video": "video/guild-killboard-demo.mp4",
-      "poster": "video/guild-killboard-demo.jpg",
+      "poster": "video/guild-killboard-demo.webp",
       "steps": [
         {
-          "title": "Kills and deaths at a glance",
-          "text": "Kills, silver taken, deaths and silver lost on top; every kill below, newest first. Green is a kill, red a death.",
-          "image": "picture/guides/guild-killboard-1.jpg"
+          "title": "Look at the summary",
+          "text": "Kills and the silver you took, deaths and the silver you lost.",
+          "image": "picture/guides/guild-killboard-1.webp"
         },
         {
-          "title": "Sort and filter",
-          "text": "Kills or deaths only, by value (100k+, 1m+, 10m+), by area, or sort by most valuable or most fame. Find a player or guild by name.",
-          "image": "picture/guides/guild-killboard-2.jpg"
+          "title": "Find the interesting ones",
+          "text": "Click 1m+ for the expensive ones, or Most valuable to have the biggest on top. Green is your kill, red is your loss.",
+          "image": "picture/guides/guild-killboard-2.webp"
         },
         {
-          "title": "Open a kill",
-          "text": "Click it for both builds with the value per item, the victim's bag and the damage and heal of every helper.",
-          "image": "picture/guides/guild-killboard-3.jpg"
+          "title": "Open one",
+          "text": "Click it. You see the gear of both players piece by piece, what was in the bag and who helped.",
+          "image": "picture/guides/guild-killboard-3.webp"
         }
+      ],
+      "example": "A line in red says 2.4m: one of yours lost a set worth 2.400.000. Click it and you see which weapon beat them.",
+      "words": [
+        "killFame",
+        "priceAge"
       ]
     },
     "guide": {
@@ -1324,25 +1418,31 @@
   "guild-battles": {
     "title": "How to read an Albion Online battle report for your guild",
     "quick": {
-      "tagline": "The guild's fights of the last 7 days, and for each a full report: sides, best players, damage, heal and every kill.",
+      "want": "Understand what happened in a big fight",
+      "tagline": "All fights of the last 7 days. Each has a report: who was there, who won, who did the most.",
       "video": "video/guild-battles-demo.mp4",
-      "poster": "video/guild-battles-demo.jpg",
+      "poster": "video/guild-battles-demo.webp",
       "steps": [
         {
           "title": "Pick a fight",
-          "text": "Newest first, with the main enemy, how many of the guild were there, kills and deaths. The size chips find the big ones.",
-          "image": "picture/guides/guild-battles-1.jpg"
+          "text": "The newest is on top. Click 20+ players if you only want the big ones.",
+          "image": "picture/guides/guild-battles-1.webp"
         },
         {
-          "title": "Who fought",
-          "text": "Sides as Albion's players see them: an alliance with all its guilds counts as one side. Your side is marked, with who came out ahead.",
-          "image": "picture/guides/guild-battles-2.jpg"
+          "title": "See who fought whom",
+          "text": "All guilds of one alliance count as one side. Yours is marked, with kills and deaths.",
+          "image": "picture/guides/guild-battles-2.webp"
         },
         {
-          "title": "Best players and everyone",
-          "text": "Most kills, damage, assists and heal; then every player with kills, deaths, fame, damage and heal. Filter by guild.",
-          "image": "picture/guides/guild-battles-3.jpg"
+          "title": "Find the best players",
+          "text": "Most kills, most damage, most healing. Below stands everybody who took part.",
+          "image": "picture/guides/guild-battles-3.webp"
         }
+      ],
+      "example": "48 of you against 60: 35 kills, 21 deaths. The report shows that two healers did half of the healing. Good to know for the next fight.",
+      "words": [
+        "zvz",
+        "killFame"
       ]
     },
     "guide": {
@@ -1409,25 +1509,31 @@
   "guild-attendance": {
     "title": "How to track ZvZ attendance in your Albion Online guild",
     "quick": {
-      "tagline": "How many of the guild's fights each member was in, over the days and fight size you pick, and who was in none.",
+      "want": "See who comes to your fights",
+      "tagline": "For every member: in how many of the guild's fights they were. No list to keep by hand.",
       "video": "video/guild-attendance-demo.mp4",
-      "poster": "video/guild-attendance-demo.jpg",
+      "poster": "video/guild-attendance-demo.webp",
       "steps": [
         {
-          "title": "The numbers on top",
-          "text": "Fights counted, members who took part, members in none and the average of us per fight.",
-          "image": "picture/guides/guild-attendance-1.jpg"
+          "title": "Look at the numbers on top",
+          "text": "How many fights there were, how many members came at least once and how many never.",
+          "image": "picture/guides/guild-attendance-1.webp"
         },
         {
-          "title": "Pick the time and size",
-          "text": "24 hours, 3 or 7 days, and count only fights with at least 10, 20 or 50 players to see who shows up for the ZvZs.",
-          "image": "picture/guides/guild-attendance-2.jpg"
+          "title": "Set what counts",
+          "text": "Choose the days and how big a fight must be. With 50 players and more only the real ZvZs count.",
+          "image": "picture/guides/guild-attendance-2.webp"
         },
         {
-          "title": "The fights behind it",
-          "text": "The list of the counted fights below, with players, kills and deaths. Copy who was in none for your officers.",
-          "image": "picture/guides/guild-attendance-3.jpg"
+          "title": "Copy the names",
+          "text": "One click copies who was in none. Under the list you see every fight that was counted.",
+          "image": "picture/guides/guild-attendance-3.webp"
         }
+      ],
+      "example": "20 ZvZs in 7 days. One member was in 18 of them, that is 90%. Eleven were in none: talk to them.",
+      "words": [
+        "zvz",
+        "snapshot"
       ]
     },
     "guide": {
@@ -1494,25 +1600,32 @@
   "guild-regear": {
     "title": "How to do regears for your Albion Online guild",
     "quick": {
-      "tagline": "Pick the fight, see every death of the guild with what the gear was worth, tick who is paid and buy what is missing.",
+      "want": "Pay back lost gear without a mess",
+      "tagline": "Choose a fight and get a list of everybody who died, what they lost and what it costs to replace.",
       "video": "video/guild-regear-demo.mp4",
-      "poster": "video/guild-regear-demo.jpg",
+      "poster": "video/guild-regear-demo.webp",
       "steps": [
         {
-          "title": "Pick and mark the fight",
-          "text": "Size chips (20+, 50+, 100+ players) find the ZvZ of the last 7 days. Mark this fight keeps it under ★ Marked, also after the 7 days.",
-          "image": "picture/guides/guild-regear-1.jpg"
+          "title": "Choose the fight",
+          "text": "Click 20+ or 50+ to find it. Mark this fight keeps it, so you find it again next week.",
+          "image": "picture/guides/guild-regear-1.webp"
         },
         {
-          "title": "The regear list",
-          "text": "Every death with gear, value and killer. Count the bag too adds the bag. Signed in, tick each death once it is paid.",
-          "image": "picture/guides/guild-regear-2.jpg"
+          "title": "Go through the list",
+          "text": "Each line is one death with the value of the gear. Click it to see every piece. Tick it once the player is paid.",
+          "image": "picture/guides/guild-regear-2.webp"
         },
         {
-          "title": "Details of a death",
-          "text": "Click a row: every item with its value, the bag, kills, damage and heal in the fight, and who killed them.",
-          "image": "picture/guides/guild-regear-3.jpg"
+          "title": "Go shopping",
+          "text": "At the bottom stands everything you have to buy, added up: 6 of these, 4 of those.",
+          "image": "picture/guides/guild-regear-3.webp"
         }
+      ],
+      "example": "17 deaths worth 9.300.000 silver. You tick 5 as paid, so 12 are open, and the shopping list shrinks with it.",
+      "words": [
+        "regear",
+        "zvz",
+        "priceAge"
       ]
     },
     "guide": {
@@ -1585,25 +1698,31 @@
   "guild-bank": {
     "title": "How to split mass loot from the Albion Online guild chest",
     "quick": {
-      "tagline": "Paste the chest log, see who put in and took out what, split loot runs between the players and tick who got their silver.",
+      "want": "Know who puts in and who takes out",
+      "tagline": "Paste the log of the guild chest. You see it for every player, and you can split the loot of a run.",
       "video": "video/guild-bank-demo.mp4",
-      "poster": "video/guild-bank-demo.jpg",
+      "poster": "video/guild-bank-demo.webp",
       "steps": [
         {
-          "title": "Add the chest log",
-          "text": "In the game: chest, Log, Copy; paste it here. Per player: put in, taken out and the balance in silver. Pasting again adds new rows.",
-          "image": "picture/guides/guild-bank-1.jpg"
+          "title": "Bring in the log",
+          "text": "In the game: open the chest, Log, Copy. Paste it here and press Add log. Do it every few days, nothing counts twice.",
+          "image": "picture/guides/guild-bank-1.webp"
         },
         {
-          "title": "Split one or more runs",
-          "text": "Tick the runs (or set a time by hand), tick who is in, set the guild's cut. The loot shows with icons and values; save it.",
-          "image": "picture/guides/guild-bank-2.jpg"
+          "title": "Choose a run to split",
+          "text": "The site finds the runs by itself. Tick one, tick who was there, enter what the guild keeps. Save.",
+          "image": "picture/guides/guild-bank-2.webp"
         },
         {
-          "title": "Tick who got paid",
-          "text": "The saved split opens with a box per player. Tick each once paid, Everyone paid, or copy who is not paid yet.",
-          "image": "picture/guides/guild-bank-3.jpg"
+          "title": "Pay and tick",
+          "text": "A box for each player. Tick it when the silver is handed over, and nobody is forgotten.",
+          "image": "picture/guides/guild-bank-3.webp"
         }
+      ],
+      "example": "One evening, 6 players, loot worth 3.000.000, 10% for the guild: each gets 450.000. Two days later you still see who is not paid.",
+      "words": [
+        "chestLog",
+        "tax"
       ]
     },
     "guide": {
@@ -1676,25 +1795,32 @@
   "guild-discord": {
     "title": "How to get a daily Albion Online guild report in Discord",
     "quick": {
-      "tagline": "Every morning a report of your guild in your Discord channel: members, joins and leaves, the last day's fights and the top fame gainers.",
+      "want": "Get news of your guild every morning",
+      "tagline": "One message a day in your Discord: who joined, who left, how the fights went, who made the most fame.",
       "video": "video/guild-discord-demo.mp4",
-      "poster": "video/guild-discord-demo.jpg",
+      "poster": "video/guild-discord-demo.webp",
       "steps": [
         {
           "title": "Mark your guild",
-          "text": "Sign in and press ☆ Mark on your guild: it gets a daily snapshot, and the report is about the guild you marked.",
-          "image": "picture/guides/guild-discord-1.jpg"
+          "text": "Sign in and press ☆ Mark. The report is about this guild.",
+          "image": "picture/guides/guild-discord-1.webp"
         },
         {
-          "title": "Paste a webhook link",
-          "text": "In Discord: Server settings, Integrations, Webhooks, New Webhook, Copy Webhook URL. Paste it in the Discord tab and press Connect.",
-          "image": "picture/guides/guild-discord-2.jpg"
+          "title": "Make the address in Discord",
+          "text": "Server settings, Integrations, Webhooks, New Webhook. Choose the channel, then Copy Webhook URL. You need the right to manage the server.",
+          "image": "picture/guides/guild-discord-2.webp"
         },
         {
-          "title": "Get the report every day",
-          "text": "Between 03:30 and 04:30 UTC: a member bar, joins and leaves, fights of the last 24 hours, top fame and links. It pings nobody.",
-          "image": "picture/guides/guild-discord-3.jpg"
+          "title": "Paste it here and press Connect",
+          "text": "A first message comes right away, so you know it works. From tomorrow on it comes every morning, without a ping.",
+          "image": "picture/guides/guild-discord-3.webp"
         }
+      ],
+      "example": "You make a channel #guild-news and connect it. The next morning it says: 2 joined, 1 left, 14 kills, 6 deaths.",
+      "words": [
+        "webhook",
+        "snapshot",
+        "killFame"
       ]
     },
     "guide": {
@@ -1761,25 +1887,35 @@
   "city-crafter": {
     "title": "City crafting in Albion Online: craft and sell in one city",
     "quick": {
-      "tagline": "Craft in the city that gives your item its bonus, sell it right there, and carry nothing through danger.",
+      "want": "Craft and sell in the same city, no dangerous roads",
+      "tagline": "You buy materials, craft and sell without leaving the city. The City Crafter ranks every item of a city by what it earns a day.",
       "video": "video/city-crafter-demo.mp4",
-      "poster": "video/city-crafter-demo.jpg",
+      "poster": "video/city-crafter-demo.webp",
       "steps": [
         {
-          "title": "Pick the bonus city",
-          "text": "Each royal city gives 15 extra points to its own item types.",
-          "image": "picture/guides/city-crafting-1.jpg"
+          "title": "Pick your city",
+          "text": "Click it on the horizon. The higher it stands, the more it earns today.",
+          "image": "picture/guides/city-crafter-1.webp"
         },
         {
-          "title": "Buy the materials",
-          "text": "In that city, or where they are cheapest among the outer royal cities.",
-          "image": "picture/guides/city-crafting-2.jpg"
+          "title": "Take a craft from the top",
+          "text": "The list is sorted by profit a day: what one brings, times how many the city really buys. The small line says where the materials are cheapest.",
+          "image": "picture/guides/city-crafter-2.webp"
         },
         {
-          "title": "Sell where you craft",
-          "text": "Sell order or instant sell, as many as the city buys a day.",
-          "image": "picture/guides/city-crafting-3.jpg"
+          "title": "Open it for the shopping list",
+          "text": "Click the line: every material with its amount and price, the fee, the tax and what you keep. Craft not more than the city sells a day.",
+          "image": "picture/guides/city-crafter-3.webp"
         }
+      ],
+      "example": "A robe costs 36.000 to make and sells for 75.500. That is 34.500 for each. The city sells about 150 a day, so 5 of them are gone within hours.",
+      "words": [
+        "returnRate",
+        "bonusCity",
+        "sellOrder",
+        "soldADay",
+        "journal",
+        "tax"
       ]
     },
     "guide": {
@@ -1788,7 +1924,7 @@
       "title": "Albion Online City Crafting Guide | Blackmarket Reader",
       "description": "How city crafting works in Albion Online: bonus cities, return rates with and without focus, where to buy materials, sell orders against instant sells, and how many to craft.",
       "keywords": "Albion Online city crafting, Albion crafting bonus city, Albion local production bonus, Albion crafting profit, Albion return rate",
-      "toolLabel": "Crafting Calculator",
+      "toolLabel": "City Crafter",
       "toolPath": "/crafting-calculator",
       "premiumTool": {
         "label": "City Crafter",
@@ -1892,25 +2028,35 @@
   "city-flipper": {
     "title": "Albion Online market flipping: buy in one city, sell in another",
     "quick": {
-      "tagline": "Every item, every city and the Black Market, fresh every 30 minutes: see which flips pay right now, after tax, and how many of them sell.",
+      "want": "Find the best trade between any two cities right now",
+      "tagline": "Every item in all eight markets, with prices from the last minutes. Pick where you buy and where you sell, and see what pays.",
       "video": "video/city-flipper-demo.mp4",
-      "poster": "video/city-flipper-demo.jpg",
+      "poster": "video/city-flipper-demo.webp",
       "steps": [
         {
-          "title": "Pick the city you buy in",
-          "text": "Each city shows what its flips make a day, so you start where you stand.",
-          "image": "picture/guides/city-flipper-1.jpg"
+          "title": "Say where you buy and where you sell",
+          "text": "Two fields above the list, or click a city on the map. Every city means: wherever it is cheapest. The number at a city is what it is worth a day.",
+          "image": "picture/guides/city-flipper-1.webp"
         },
         {
-          "title": "Choose how you sell",
-          "text": "Into the best buy order now, or a sell order at the cheapest listing. Tax and fees come off.",
-          "image": "picture/guides/city-flipper-2.jpg"
+          "title": "Read the list",
+          "text": "Small crests show the way. Under every price stands how old it is: green is fresh, red is old. The best profit is on top; click a heading to sort.",
+          "image": "picture/guides/city-flipper-2.webp"
         },
         {
-          "title": "Open a flip",
-          "text": "Both prices with their age, the trip step by step and what the other markets pay.",
-          "image": "picture/guides/city-flipper-3.jpg"
+          "title": "Let it pack your trip",
+          "text": "Open My trip, type how much silver you take along and how many free slots you have. You get a shopping list to tick off while you buy.",
+          "image": "picture/guides/city-flipper-3.webp"
         }
+      ],
+      "example": "You have 2.000.000 silver and 48 free slots. The trip packs the items that bring the most for exactly that, and says how much you come home with.",
+      "words": [
+        "flip",
+        "buyOrder",
+        "sellOrder",
+        "priceAge",
+        "soldADay",
+        "tax"
       ]
     },
     "guide": {
@@ -2013,25 +2159,35 @@
   "enchant-flipper": {
     "title": "Enchanting for profit in Albion Online: runes, souls and relics",
     "quick": {
-      "tagline": "Buy gear at .0, .1 or .2, enchant it with runes, souls or relics and sell it higher, in the same city: every step priced live.",
+      "want": "Buy plain gear, enchant it, sell it for more",
+      "tagline": "Sometimes a better version of an item costs much more than making it yourself. This tool finds those items.",
       "video": "video/enchant-flipper-demo.mp4",
-      "poster": "video/enchant-flipper-demo.jpg",
+      "poster": "video/enchant-flipper-demo.webp",
       "steps": [
         {
-          "title": "Find an enchant that pays",
-          "text": "Every gear item in every city, sorted by what it makes a day.",
-          "image": "picture/guides/enchant-flipper-1.jpg"
+          "title": "Pick your city",
+          "text": "Buy in and Sell in stand on top. Same city means: no carrying at all. Then look at the first lines of the list.",
+          "image": "picture/guides/enchant-flipper-1.webp"
         },
         {
-          "title": "Read the ladder",
-          "text": "The item at each level and what each step costs in runes, souls or relics.",
-          "image": "picture/guides/enchant-flipper-2.jpg"
+          "title": "Look at the stairs",
+          "text": "Click a line. Each stair is one enchantment with its price. Between them stands what you need for the step: runes, souls or relics, and how many.",
+          "image": "picture/guides/enchant-flipper-2.webp"
         },
         {
           "title": "Buy, enchant, sell",
-          "text": "Buy the item and the materials, enchant at any crafting station, list it in the same city.",
-          "image": "picture/guides/enchant-flipper-3.jpg"
+          "text": "Below the stairs is your list: the item, the materials and what is left at the end. Enchant at the crafting station that makes this kind of item. It never fails.",
+          "image": "picture/guides/enchant-flipper-3.webp"
         }
+      ],
+      "example": "A 4.0 cowl costs 10.000, the runes and souls 7.000. As 4.2 it sells for 38.000. After tax and fee about 18.000 silver are left for one cowl.",
+      "words": [
+        "enchant",
+        "runes",
+        "quality",
+        "sellOrder",
+        "soldADay",
+        "priceAge"
       ]
     },
     "guide": {
@@ -2132,25 +2288,35 @@
   "focus-planner": {
     "title": "How to use your focus in Albion Online: a daily crafting plan",
     "quick": {
-      "tagline": "Type how much focus you want to spend and get the day's plan: which crafts, in which city, how many of each, and the silver it makes.",
+      "want": "Turn your daily focus into the most silver",
+      "tagline": "Type in how much focus you have. You get a to-do list: craft this, there, that often.",
       "video": "video/focus-planner-demo.mp4",
-      "poster": "video/focus-planner-demo.jpg",
+      "poster": "video/focus-planner-demo.webp",
       "steps": [
         {
-          "title": "Type your focus",
-          "text": "10,000 is one day with Albion premium, 30,000 the most you can save up.",
-          "image": "picture/guides/focus-planner-1.jpg"
+          "title": "Type in your focus",
+          "text": "You see it in the game at any crafting station. 10.000 is what you get in one day.",
+          "image": "picture/guides/focus-planner-1.webp"
         },
         {
-          "title": "Read today's plan",
-          "text": "The best crafts by silver per focus point, never more than the city sells a day.",
-          "image": "picture/guides/focus-planner-2.jpg"
+          "title": "Follow the steps from 1 on",
+          "text": "Each step says what to craft, in which city and how many times. The first ones earn the most for your focus.",
+          "image": "picture/guides/focus-planner-2.webp"
         },
         {
-          "title": "Open a craft",
-          "text": "Materials, focus cost and profit, with your specs from the Crafting Calculator.",
-          "image": "picture/guides/focus-planner-3.jpg"
+          "title": "Open a step before you start",
+          "text": "Click it for the materials, where to buy them and what they cost. Then switch on focus at the station and craft.",
+          "image": "picture/guides/focus-planner-3.webp"
         }
+      ],
+      "example": "10.000 focus, 13 crafts in 6 steps, together about 630.000 silver.",
+      "words": [
+        "focus",
+        "specs",
+        "returnRate",
+        "bonusCity",
+        "soldADay",
+        "quality"
       ]
     },
     "guide": {
