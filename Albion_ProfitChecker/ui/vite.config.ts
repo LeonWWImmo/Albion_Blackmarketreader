@@ -125,6 +125,7 @@ function devApi(): Plugin {
           findPlayer: gameinfo.findPlayer,
           playerDeaths: gameinfo.getPlayerDeaths,
           getKill: gameinfo.getKill,
+          getBattleReport: gameinfo.getBattleReport,
           itemKey,
           values: loadValues,
           messages: testBot ? real : { send: played("send"), edit: played("edit"), cut: played("cut") },

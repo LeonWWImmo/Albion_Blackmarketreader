@@ -6,10 +6,11 @@ import { itemKey, itemType } from "../_lib/itemNames.js";
 import { handleRegearInteraction, isRegearInteraction } from "../_lib/regearButtons.js";
 import { cardMessage } from "../_lib/regearCards.js";
 import { remindRegears } from "../_lib/regearDo.js";
-import { fillRegears, freshDoc, needsOf, readKill } from "../_lib/regears.js";
+import { KEEP_MS, REGEARS_MAX, doubtsOf, fillRegears, freshDoc, gotLately, needsOf, readKill } from "../_lib/regears.js";
 import { memoryReminderStore } from "../_lib/remindersStore.js";
 
 const DAY = 86_400_000;
+const G_ID = "AbCdEfGhIjKlMnOpQrStUv";
 const START = Date.parse("2026-12-30T12:00:00Z");
 const MACE = "Elder's Mace|1";
 const SHIELD = "Elder's Shield|0";
@@ -69,6 +70,7 @@ beforeEach(async () => {
       fighterOf: async () => null,
       findPlayer: (_, name) => board(/^(Ann|Bo|Cy)$/.test(name) ? { id: `id-${name}`, name } : null),
       playerDeaths: (_, id) => board(deaths.filter((d) => d.victim.id === id)),
+      getBattleReport: (_, id) => board({ battle: { id, players: [{ guildId: "g1", guildName: "Reds" }, { guildId: "g2", guildName: "Bad Guys" }] }, events: deaths, complete: true }),
       getKill: (_, id) => board(deaths.find((d) => d.id === id) ?? null),
       itemKey,
       values: async () => ({ table: new Map([["T8_MAIN_MACE@1", new Map([[1, 900_000]])]]) }),
@@ -98,8 +100,8 @@ describe("asking for a regear", () => {
     const { body } = await api("deaths", "bo");
     expect(body.name).toBe("Bo");
     expect(body.deaths[0]).toEqual({
-      d: { e: 500001, t: Date.parse("2026-12-30T11:30:00.123Z"), n: "Bo", by: "Grim", bg: "Bad Guys", ip: 1300, v: 900_000, f: 1000, c: 3 },
-      p: [{ k: MACE, s: "MainHand" }, { k: SHIELD, s: "OffHand" }, { k: CAPE, s: "Cape" }, { k: BAG, s: "Bag" }]
+      d: { e: 500001, t: Date.parse("2026-12-30T11:30:00.123Z"), n: "Bo", by: "Grim", bg: "Bad Guys", ip: 1300, v: 900_000, f: 1000, c: 3, kip: 1400 },
+      p: [{ k: MACE, s: "MainHand", q: 2, v: 900_000 }, { k: SHIELD, s: "OffHand", q: 2 }, { k: CAPE, s: "Cape", q: 2 }, { k: BAG, s: "Bag", q: 2 }]
     });
     expect((await api("deaths", "cy")).body).toEqual({ name: "Cy", deaths: [] });
     expect((await api("deaths", "dan")).status).toBe(404);
@@ -173,8 +175,8 @@ describe("putting a regear together", () => {
     await stock({ [MACE]: 1, [CAPE]: 5 });
     await ask();
     const { body } = await act("ann", "yes", { id: 1 });
-    expect(body.doc.rg[0].p).toEqual([expect.objectContaining({ k: MACE, h: "farm0", j: 0 }), { k: SHIELD, s: "OffHand" }, expect.objectContaining({ k: CAPE, h: "farm0" }), { k: BAG, s: "Bag", x: true }]);
-    expect(needsOf(body.doc)).toEqual([{ k: SHIELD, c: "", cu: "", n: 1, who: ["Bo"], own: 0 }]);
+    expect(body.doc.rg[0].p).toEqual([expect.objectContaining({ k: MACE, h: "farm0", j: 0 }), { k: SHIELD, s: "OffHand", q: 2 }, expect.objectContaining({ k: CAPE, h: "farm0" }), { k: BAG, s: "Bag", q: 2, x: true }]);
+    expect(needsOf(body.doc)).toEqual([{ k: SHIELD, c: "", cu: "", n: 1, who: ["Bo"], own: 0, q: { 2: 1 } }]);
     // the only mace is taken: the next one has to be made
     await ask(500002);
     expect(needsOf((await act("ann", "yes", { id: 2 })).body.doc)).toEqual([expect.objectContaining({ k: SHIELD, n: 2, who: ["Bo"] }), expect.objectContaining({ k: MACE, n: 1 })]);
@@ -219,7 +221,7 @@ describe("putting a regear together", () => {
     expect((await act("bo", "order", { k: BAG, n: 5 })).status).toBe(403);
     await act("ann", "order", { k: BAG, n: 5 });
     await act("ann", "order", { k: BAG, n: 7.9 });
-    expect(needsOf(await docOf())).toEqual([{ k: BAG, c: "", cu: "", n: 7, who: [], own: 7 }]);
+    expect(needsOf(await docOf())).toEqual([{ k: BAG, c: "", cu: "", n: 7, who: [], own: 7, q: {} }]);
     await act("bo", "craft", { k: BAG, on: true });
     await act("ann", "order", { k: BAG, n: 2 }); // more of it, next to the ones Bo makes
     expect(needsOf(await docOf()).map((x) => [x.c, x.n])).toEqual([["", 2], ["Bo", 7]]);
@@ -299,6 +301,71 @@ describe("what the chests hold for regears", () => {
   });
 });
 
+describe("a guild with many of them", () => {
+  const G = { g: { id: "g1", n: "Reds", s: "reds" } };
+  const inGuild = (id, name, more = {}) => {
+    const e = death(id, name);
+    return { ...e, battleId: 77, victim: { ...e.victim, guildId: "g1", ...more } };
+  };
+  it("decides about many at once, and leaves out what does not fit any more", async () => {
+    await act("bo", "ask", { event: 500001, pl: "Mists" });
+    await act("bo", "ask", { event: 500002, pl: "Mists" });
+    expect((await act("bo", "many", { ids: [1, 2], what: "yes" })).status).toBe(403);
+    expect((await act("ann", "many", { ids: [1, 2], what: "constructor" })).status).toBe(400);
+    expect((await act("ann", "many", { ids: [], what: "yes" })).status).toBe(400);
+    expect((await act("ann", "many", { ids: [1, 2, 2, 99], what: "yes" })).body.did.n).toBe(2);
+    expect((await act("ann", "many", { ids: [1], what: "yes" })).status).toBe(409);
+    await stock({ [MACE]: 2 });
+    const { doc } = (await act("ann", "many", { ids: [1, 2], what: "ready" })).body;
+    expect(doc.rg.map((r) => r.st)).toEqual(["open", "open"]);
+  });
+  it("gives regears for a whole fight, also to who did not ask and is not on the island", async () => {
+    deaths = [inGuild(500001, "Bo"), inGuild(500002, "Zed"), inGuild(500003, "Foe", { guildId: "g2" })];
+    const look = () => api("fight", "ann", null, { battle: "77" });
+    expect((await look()).status).toBe(409); // no guild connected
+    await stock({}, G);
+    expect((await api("fight", "bo", null, { battle: "77" })).status).toBe(403);
+    await act("bo", "ask", { event: 500001, pl: "Castle" });
+    const { body } = await look();
+    expect([body.enemy, body.complete, body.deaths.map((x) => [x.d.n, x.st])]).toEqual(["Bad Guys", true, [["Bo", "asked"], ["Zed", undefined]]]);
+    expect((await act("bo", "fight", { battle: 77, events: [500002] })).status).toBe(403);
+    const did = await act("ann", "fight", { battle: 77, events: [500001, 500002, 500003] });
+    expect(did.body.did.n).toBe(2);
+    expect(did.body.doc.rg.map((r) => [r.w, r.u, r.st, r.pl])).toEqual([["Bo", "bo", "ok", "Castle"], ["Zed", undefined, "ok", "Fight against Bad Guys"]]);
+    expect((await act("ann", "fight", { battle: 77, events: [500001, 500002] })).status).toBe(409);
+  });
+  it("shows both sides of a kill", async () => {
+    deaths = [{ ...death(500001), helpers: [{ name: "Grim", guildName: "Bad Guys", itemPower: 1400, damage: 900, heal: 0 }] }];
+    deaths[0].killer.gear = { MainHand: { type: "T8_MAIN_MACE@1", quality: 4, count: 1 } };
+    deaths[0].victim.inventory = [{ type: "T8_BAG", quality: 0, count: 2 }];
+    const { body } = await api("kill", null, null, { e: "500001" });
+    expect(body).toMatchObject({ v: { n: "Bo", ip: 1300 }, k: { n: "Grim", ip: 1400, p: [{ k: MACE, s: "MainHand", q: 4 }] }, bag: [{ k: BAG, q: 1, n: 2 }], by: [{ n: "Grim", d: 900 }] });
+    expect((await api("kill", null, null, { e: "500009" })).status).toBe(404);
+    expect((await api("kill", null, null, { e: "x" })).status).toBe(400);
+  });
+  it("marks what an officer should look at", () => {
+    const p = [{ k: MACE }];
+    const doc = { ...freshDoc(), ru: { ip: 1300, wk: 1 }, rg: [{ id: 1, w: "Bo", st: "taken", at: START - DAY, ot: START - DAY, p: [{ k: MACE, v: 5 }] }] };
+    const of = (r) => doubtsOf(doc, { id: 9, st: "asked", p, ...r }, START);
+    expect(of({ w: "Cy", d: { n: "Cy", ip: 1300 } })).toEqual([]);
+    expect(of({ w: "bo", d: { n: "Ann", ip: 1200 } })).toEqual(["Death of Ann", "Under 1300 IP", "1 in 7 days already"]);
+    expect(of({ w: "Cy", p: [] })).toEqual(["Told by hand", "No gear picked"]);
+    expect(gotLately(doc, { id: 9, w: "Bo" }, START)).toEqual({ n: 1, v: 5 });
+    expect(gotLately(doc, { id: 9, w: "Bo" }, START + KEEP_MS).n).toBe(0);
+  });
+  it("makes room by itself: finished ones go, open ones stay", async () => {
+    const one = (id, st, at) => ({ id, w: "Cy", r: "Tank", st, at, p: [{ k: MACE }] });
+    await stock({}, { id: 2000, rg: [one(1, "taken", START - KEEP_MS - DAY), one(2, "asked", START - KEEP_MS - DAY), ...Array.from({ length: REGEARS_MAX - 1 }, (_, i) => one(i + 3, "taken", START - DAY + i))] });
+    const { doc } = (await act("bo", "ask", { event: 500001, pl: "Mists" })).body;
+    expect([doc.rg.length, doc.rg[0].id, doc.rg[1].id, doc.rg.at(-1).w]).toEqual([REGEARS_MAX, 2, 4, "Bo"]);
+  });
+  it("keeps the rules and the guild an officer picked, and nothing else in them", () => {
+    const doc = cleanGuildDoc({ ...freshDoc(), ru: { ip: 1300, wk: -1, x: 1 }, g: { id: G_ID, n: "Reds", s: "reds", x: 1 } });
+    expect(cleanGuildDoc({ ...freshDoc(), g: { id: "<b>", n: "Reds", s: "reds" } }).g).toBeUndefined();
+    expect([doc.ru, doc.g]).toEqual([{ ip: 1300 }, { id: G_ID, n: "Reds", s: "reds" }]);
+  });
+});
+
 describe("on Discord", () => {
   beforeEach(onDiscord);
   const ids = (message) => message.components.flatMap((r) => r.components).flatMap((c) => c.custom_id ?? []);
@@ -306,7 +373,7 @@ describe("on Discord", () => {
   it("one message goes with the regear from the question to the pick-up", async () => {
     await act("bo", "ask", { event: 500001, pl: "Mists" });
     expect(last()).toMatchObject({ do: "send", content: "<@11> <@33> **Bo asks for a regear**", allowed_mentions: { parse: [], users: ["11", "33"] } });
-    expect(last().embeds[0].description).toMatch(/Grim \(Bad Guys\), 3 players[\s\S]*900k silver, item power 1300[\s\S]*Elder's Mace \.1, Elder's Shield, Elder's Cape$/);
+    expect(last().embeds[0].description).toMatch(/Grim \(Bad Guys\), 3 players[\s\S]*1300 against 1400[\s\S]*900k silver[\s\S]*Elder's Mace \.1 \(Good\), Elder's Shield \(Good\), Elder's Cape \(Good\)$/);
     expect(ids(last())).toEqual(["regear:yes:1", "regear:no:1"]);
     const first = last().id;
     expect((await regear(1)).m).toBe(first);

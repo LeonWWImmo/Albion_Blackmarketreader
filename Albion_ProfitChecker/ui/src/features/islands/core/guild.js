@@ -167,7 +167,7 @@ export async function doRegear(what, data = {}) {
     const done = REGEAR_ACTIONS[what](doc, me(), { ...structuredClone(typeof data === "function" ? data() : data), now: Date.now() });
     guild.doc = doc;
     onReplace();
-    return { example: true, id: [done].flat()[0]?.id };
+    return { example: true, id: [done].flat()[0]?.id, n: [done].flat().length };
   }
   await sendAll();
   let did = {};

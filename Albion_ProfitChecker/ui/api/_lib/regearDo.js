@@ -3,11 +3,11 @@
 // date and tells who has to know. The site (islandsApi.js) and the buttons on Discord (regearButtons.js) both
 // come through here.
 // deps.regear { channels (remindersStore.js) | null, fighterOf(userId, region), findPlayer, playerDeaths(region, id, { fresh }),
-//               getKill(region, id), itemKey(type), values(region, types), messages (webhookMessages), push?(device, message), postOwn(url, message) }
+//               getKill(region, id), getBattleReport(region, id), itemKey(type), values(region, types), messages (webhookMessages), push?(device, message), postOwn(url, message) }
 import { ITEM_KEY } from "./islandPlan.js";
 import { unitValue } from "./itemValue.js";
-import { cardMessage, listMessage, playerMessage, waitingMessage } from "./regearCards.js";
-import { REGEAR_ACTIONS, Refused, SLOT_NAMES, freshDoc, inChest, isComplete, isLive, need, needsOf, readKill } from "./regears.js";
+import { cardMessage, fightMessage, listMessage, playerMessage, waitingMessage } from "./regearCards.js";
+import { MANY_MAX, REGEAR_ACTIONS, Refused, SLOT_NAMES, freshDoc, inChest, isComplete, isLive, need, needsOf, readKill } from "./regears.js";
 
 const TRIES = 6;
 const DAY_MS = 86_400_000;
@@ -39,17 +39,82 @@ export async function changeGuild(store, guildId, change) {
 
 // ---- the killboard
 
+const timeOf = (e) => Date.parse(/Z$/i.test(e.time) ? e.time : `${e.time}Z`);
+/** What a list of items is worth on the market; without prices everything is 0. */
+const tableOf = (region, types, { values }) => (types.length ? values(region, types).then((x) => x.table, () => new Map()) : Promise.resolve(new Map()));
+/** The gear of one side as pieces: [{ k, s, q, v? }]. */
+const piecesOf = (gear, table, itemKey) =>
+  Object.entries(gear).filter(([slot]) => slot in SLOT_NAMES).map(([s, g]) => {
+    const v = Math.round(unitValue(table, g.type, g.quality) * g.count);
+    return { k: itemKey(g.type), s, q: g.quality || 1, ...(v > 0 && { v }) };
+  });
+const sumOf = (pieces) => pieces.reduce((sum, p) => sum + (p.v ?? 0), 0);
+
 /** A death as the guild sees it, without its pieces: see regears.js. */
-const deathOf = (e, worth) => ({ e: e.id, t: Date.parse(/Z$/i.test(e.time) ? e.time : `${e.time}Z`), n: e.victim.name, by: e.killer.name, bg: e.killer.guildName ?? "", ip: e.victim.itemPower, v: worth, f: e.fame, c: e.participants });
-async function withPieces(region, events, { itemKey, values }) {
-  const types = events.flatMap((e) => Object.values(e.victim.gear).map((g) => g.type));
-  const table = types.length ? await values(region, types).then((x) => x.table, () => new Map()) : new Map();
+function deathOf(e, worth, itemKey) {
+  const { killer, victim } = e;
+  const weapon = killer.gear.MainHand;
+  return { e: e.id, t: timeOf(e), n: victim.name, by: killer.name, bg: killer.guildName ?? "", ip: victim.itemPower, v: worth, f: e.fame, c: e.participants, ...(e.battleId && { b: e.battleId }), ...(killer.itemPower && { kip: killer.itemPower }), ...(weapon && { kw: itemKey(weapon.type), kq: weapon.quality || 1 }) };
+}
+async function withPieces(region, events, from) {
+  const table = await tableOf(region, events.flatMap((e) => Object.values(e.victim.gear).map((g) => g.type)), from);
   return events.map((e) => {
-    const gear = Object.entries(e.victim.gear).filter(([slot]) => slot in SLOT_NAMES);
+    const p = piecesOf(e.victim.gear, table, from.itemKey);
+    return { d: deathOf(e, sumOf(p), from.itemKey), p };
+  });
+}
+/** Says of each death whether it was asked for or dealt with already. */
+function withState(list, data) {
+  const asked = new Map((data?.rg ?? []).filter((r) => r.d).map((r) => [r.d.e, r.st]));
+  const over = new Set(data?.ev ?? []);
+  return list.map((x) => ({ ...x, ...((asked.has(x.d.e) || over.has(x.d.e)) && { st: asked.get(x.d.e) ?? "taken" }) }));
+}
+/** Errors of the killboard in words a player understands. */
+async function fromBoard(ask) {
+  try {
+    return await ask();
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    throw new Refused(502, DOWN);
+  }
+}
+
+/** Everything about one kill, for both sides: what they wore, the bag that was lost and who helped. The same for everybody. */
+export function killOf(region, event, deps) {
+  const from = deps.regear;
+  return fromBoard(async () => {
+    const e = await from.getKill(region, event);
+    need(e, 404, "The killboard has no kill with this number.");
+    const bag = e.victim.inventory ?? [];
+    const table = await tableOf(region, [...Object.values(e.victim.gear), ...Object.values(e.killer.gear), ...bag].map((g) => g.type), from);
+    const side = (x) => ({ n: x.name, g: x.guildName ?? "", a: x.allianceName ?? "", ip: x.itemPower, p: piecesOf(x.gear, table, from.itemKey) });
     return {
-      d: deathOf(e, Math.round(gear.reduce((sum, [, g]) => sum + unitValue(table, g.type, g.quality) * g.count, 0))),
-      p: gear.map(([s, g]) => ({ k: itemKey(g.type), s }))
+      e: e.id,
+      t: timeOf(e),
+      v: side(e.victim),
+      k: side(e.killer),
+      bag: bag.map((g) => ({ k: from.itemKey(g.type), q: g.quality || 1, n: g.count, v: Math.round(unitValue(table, g.type, g.quality) * g.count) })).sort((a, b) => b.v - a.v),
+      by: (e.helpers ?? []).map((h) => ({ n: h.name, g: h.guildName ?? "", ip: h.itemPower, d: h.damage, h: h.heal }))
     };
+  });
+}
+
+/** The guild with the most players against ours in a fight. */
+function enemyOf({ players }, guildId) {
+  const ally = players.find((p) => p.guildId === guildId)?.allianceId;
+  const count = new Map();
+  for (const p of players) if (p.guildName && p.guildId !== guildId && !(ally && p.allianceId === ally)) count.set(p.guildName, (count.get(p.guildName) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
+}
+/** Our deaths in one fight, the worth most first: { enemy, deaths: [{ d, p, st? }], complete }. */
+export function fightOf({ region, data }, battle, deps) {
+  const from = deps.regear;
+  const id = data?.g?.id;
+  need(id, 409, "Connect your guild first, under Members.");
+  return fromBoard(async () => {
+    const report = await from.getBattleReport(region, battle);
+    const deaths = await withPieces(region, report.events.filter((e) => e.victim.guildId === id), from);
+    return { enemy: enemyOf(report.battle, id), deaths: withState(deaths, data).sort((a, b) => b.d.v - a.d.v), complete: report.complete };
   });
 }
 /** The character whose deaths count: the one linked with Battle trophies, else the one with the member's name. */
@@ -61,18 +126,13 @@ async function characterOf(member, region, { fighterOf, findPlayer }) {
 /** A member's last deaths: { name, deaths: [{ d, p, st? }] }; `st` when one was asked for already. */
 export async function deathsOf(member, { region, data }, deps, { fresh = false, event = null } = {}) {
   const from = deps.regear;
-  try {
+  return fromBoard(async () => {
     const who = event ? null : await characterOf(member, region, from);
     if (!event && !who) return { name: "", deaths: [] };
     const events = event ? [await from.getKill(region, event)].filter(Boolean) : (await from.playerDeaths(region, who.id, { fresh })).slice(0, 10);
     need(!event || events.length, 404, "The killboard has no kill with this number. Check the link and the server.");
-    const asked = new Map((data?.rg ?? []).filter((r) => r.d).map((r) => [r.d.e, r.st]));
-    const over = new Set(data?.ev ?? []);
-    return { name: who?.name ?? events[0].victim.name, deaths: (await withPieces(region, events, from)).map((x) => ({ ...x, ...((asked.has(x.d.e) || over.has(x.d.e)) && { st: asked.get(x.d.e) ?? "taken" }) })) };
-  } catch (error) {
-    if (error instanceof Refused) throw error;
-    throw new Refused(502, DOWN);
-  }
+    return { name: who?.name ?? events[0].victim.name, deaths: withState(await withPieces(region, events, from), data) };
+  });
 }
 // ---- telling people
 
@@ -106,6 +166,32 @@ async function pushTo(userIds, message, { channels, push }) {
   return sent.filter((x) => x === "ok").length;
 }
 
+/** Changes the messages of many regears, as many as Discord takes at once. */
+async function showCards(at, list, channel, deps) {
+  for (const r of list.slice(0, CARDS_MAX)) await showCard(at, r, channel, deps);
+}
+/** The same answer went to many: one message in the channel for the ones that are ready, and every player's browser. */
+async function tellMany(what, at, list, me, deps) {
+  if (list.length === 1) return tell(what, at, list, me, deps);
+  const { channels } = deps.regear;
+  const { guild, members } = at;
+  if (what === "ready") {
+    const channel = await channelFor(channels, guild.id);
+    const did = channel ? await postWaiting(at, list, channel, deps) : {};
+    await pushAll(at, list, deps);
+    await showCards(at, list.filter((r) => r.m), channel, deps);
+    return did;
+  }
+  if (what === "no") await pushAll(at, list, deps);
+  await showCards(at, list.filter((r) => r.m), await channelFor(channels, guild.id), deps);
+  return {};
+}
+const pushAll = ({ guild, members }, list, deps) =>
+  Promise.all(list.map((r) => {
+    const user = ownerOf(r, members);
+    return pushTo(user ? [user] : [], { ...playerMessage(guild, r), url: `/islands?${r.st === "open" ? `regear=${r.id}` : "guild=hall"}&server=${guild.region}`, tag: `regear-${r.id}` }, deps.regear);
+  }));
+
 /**
  * Tells what happened to a regear. Answers how its player was reached when it lies in the chest: { ping: called by name in the
  * guild's channel, own: in their own channel, post: only written there, push: browsers }.
@@ -124,6 +210,11 @@ async function tell(what, at, list, me, deps) {
     const [posted] = await Promise.all([showCard(at, r, channel, deps, { ping }), first && pushTo(lead, { title: `${r.w} asks for a regear`, body: r.pl, url: link(r), tag: "regear-ask" }, deps.regear)]);
     return { post: posted };
   }
+  if (what === "fight") {
+    const { status } = channel ? await deps.regear.messages.send(channel.webhook_url, fightMessage(guild, list)) : {};
+    await showCards(at, list.filter((r) => r.m), channel, deps);
+    return { post: status === "ok" };
+  }
   if (what === "ready" || what === "ping" || what === "no") {
     const [r] = list;
     const user = ownerOf(r, members);
@@ -140,6 +231,7 @@ async function tell(what, at, list, me, deps) {
   }
   // the rest only changes what the messages say
   const full = what === "bring" ? list.filter((r) => r.st === "ok" && isComplete(r)) : [];
+  if (list.length > CARDS_MAX) return void (await showCards(at, list.filter((r) => r.m), channel, deps));
   for (const r of list) {
     if (full.includes(r) && r.au && r.au !== me.id) {
       const discord = channels ? (await channels.discordOf([r.au])).get(r.au) : null;
@@ -165,6 +257,15 @@ async function read(what, body, member, guild, deps) {
     need(more.pl, 400, "Say where it happened."); // before the killboard is asked
     const [death] = (await deathsOf(member, guild, deps, { event })).deaths;
     return { ...more, ...death };
+  }
+  if (what === "many") return { now, ids: (Array.isArray(body.ids) ? body.ids : []).filter(Number.isInteger), what: String(body.what ?? ""), why: typed(body.why, 200) };
+  if (what === "fight") {
+    const battle = Number.isSafeInteger(body.battle) && body.battle > 0 ? body.battle : 0;
+    need(battle, 400, "Pick a fight first.");
+    const wanted = new Set((Array.isArray(body.events) ? body.events : []).slice(0, MANY_MAX));
+    const { enemy, deaths } = await fightOf(guild, battle, deps);
+    const { members } = await deps.store.guildById(guild.id);
+    return { now, pl: enemy ? `Fight against ${enemy}`.slice(0, 40) : "Guild fight", list: deaths.filter((x) => wanted.has(x.d.e)).map(({ d, p }) => ({ d, p, u: members.find((m) => m.name.toLowerCase() === d.n.toLowerCase())?.user_id })) };
   }
   if (what === "yes") return { id, now, off: Array.isArray(body.off) ? body.off : undefined, set: typed(body.set, 20) || undefined };
   if (what === "no") return { id, now, why: typed(body.why, 200) };
@@ -192,7 +293,8 @@ export async function doRegear(what, body, { guild, member }, deps) {
     return what === "ping" ? pingAll(at, body.id, me, deps) : postList(at, deps);
   }
   need(Object.hasOwn(REGEAR_ACTIONS, what), 400, "Unknown action.");
-  const data = await read(what, body, member, guild, deps);
+  need(what !== "fight" || me.lead, 403, LEAD);
+  const data = await read(what, body, member, what === "fight" ? (await store.guildById(guild.id, { plan: true })).guild : guild, deps);
   const at = await changeGuild(store, guild.id, (doc) => [REGEAR_ACTIONS[what](doc, me, structuredClone(data))].flat());
   const list = at.result;
   if (what === "withdraw") {
@@ -201,8 +303,8 @@ export async function doRegear(what, body, { guild, member }, deps) {
     return { id: list[0].id };
   }
   // the change is made: whoever cannot be told does not undo it
-  const reached = await tell(what, at, list, me, deps).catch((error) => (console.error("regear not told", error), {}));
-  return { id: list[0]?.id, ...reached };
+  const reached = await (what === "many" ? tellMany(data.what, at, list, me, deps) : tell(what, at, list, me, deps)).catch((error) => (console.error("regear not told", error), {}));
+  return { id: list[0]?.id, n: list.length, ...reached };
 }
 
 /**
@@ -233,14 +335,17 @@ async function pingAll(at, id, me, deps) {
   const list = rg.filter((r) => inChest(r) && (id == null || r.id === id));
   need(list.length, 404, id == null ? "No regear is waiting." : "This regear does not lie in a chest.");
   if (id != null) return { id, ...(await tell("ping", at, list, me, deps)) };
-  // one message for all of them
-  const { channels, messages } = deps.regear;
-  const channel = await channelFor(channels, at.guild.id);
+  const channel = await channelFor(deps.regear.channels, at.guild.id);
   need(channel, 404, "Your guild has no Discord channel. The leader can make one under Members.");
-  const discord = await channels.discordOf(list.flatMap((r) => ownerOf(r, at.members) ?? []));
-  const { status } = await messages.send(channel.webhook_url, waitingMessage(at.guild, list.map((r) => ({ r, discord: discord.get(ownerOf(r, at.members)) }))));
-  need(status === "ok", 502, "Discord did not take the message. Try again in a minute.");
-  return { post: true, ping: discord.size > 0 };
+  const did = await postWaiting(at, list, channel, deps);
+  need(did.post, 502, "Discord did not take the message. Try again in a minute.");
+  return did;
+}
+/** One message for everybody whose regear is ready. */
+async function postWaiting({ guild, members }, list, channel, { regear: { channels, messages } }) {
+  const discord = await channels.discordOf(list.flatMap((r) => ownerOf(r, members) ?? []));
+  const { status } = await messages.send(channel.webhook_url, waitingMessage(guild, list.map((r) => ({ r, discord: discord.get(ownerOf(r, members)) }))));
+  return { post: status === "ok", ping: status === "ok" && discord.size > 0 };
 }
 async function postList({ guild }, deps) {
   const rows = needsOf(guild.data);

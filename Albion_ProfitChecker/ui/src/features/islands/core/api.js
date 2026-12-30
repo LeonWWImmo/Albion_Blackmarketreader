@@ -17,7 +17,7 @@ export class ApiError extends Error {
 
 const KEEPALIVE_MAX = 20000; // characters, so also well under 64 KB with other alphabets
 
-async function call(action, { query = {}, body, open = false } = {}) {
+async function call(action, { query = {}, body, open = false, from = "islands" } = {}) {
   const params = new URLSearchParams(query).toString();
   const headers = {};
   if (token() && !open) headers.Authorization = `Bearer ${token()}`;
@@ -26,7 +26,7 @@ async function call(action, { query = {}, body, open = false } = {}) {
   let res;
   try {
     // keepalive: a save still arrives when the page closes right after it (browsers allow it up to 64 KB)
-    res = await fetch(`/api/islands/${action}${params ? `?${params}` : ""}`, { method: body ? "POST" : "GET", headers, body: text, keepalive: !!text && text.length < KEEPALIVE_MAX });
+    res = await fetch(`/api/${from}/${action}${params ? `?${params}` : ""}`, { method: body ? "POST" : "GET", headers, body: text, keepalive: !!text && text.length < KEEPALIVE_MAX });
   } catch {
     throw new ApiError("No connection. Try again in a moment.", 0);
   }
@@ -56,6 +56,12 @@ export const api = {
   guild: (region, have) => call("guild", { query: { region, ...(have && { have }) } }),
   /** The member's last deaths on the killboard, or the one of a link. */
   deaths: (region, more = {}) => call("deaths", { query: { region, ...more } }),
+  /** The guild pages' own data (api/_lib/guildApi.js); `mine` needs the account, the rest is public. */
+  albion: (action, query, account = false) => call(action, { query, from: "guild", open: !account }),
+  /** One kill, both sides in detail. */
+  kill: (region, e) => call("kill", { query: { region, e }, open: true }),
+  /** The guild's deaths in a fight. */
+  fight: (region, battle) => call("fight", { query: { region, battle } }),
   guildDo: (body) => call("guild-do", { body }),
   /** What the reminders are connected to; and to change it: "save", "device", "code", "test", "leave". */
   reminders: () => call("remind"),

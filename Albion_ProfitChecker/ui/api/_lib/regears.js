@@ -4,13 +4,15 @@
 // (api/_lib/regearDo.js) and the browser (the example guild, the pages of the Islands tool).
 //
 // A regear (doc.rg): { id, w: player, u?: their account, r: what it is, p: pieces, at, st, h?, j?: the chest to pick it up from,
-//   d?: the death { e: kill number, t, n: who died, by, bg, ip, v: silver, f: fame, c: how many fought },
+//   d?: the death { e: kill number, t, n: who died, by, bg, ip, v: silver, f: fame, c: how many fought, b?: the fight's number,
+//       kip?: the killer's item power, kw?, kq?: their weapon and its quality },
 //   pl?: where, no?: note, ab?, au?: who decided, why?: why not, rt?: in the chest since, tk?, by?, logged?, m?: its message on Discord }
 // st: "asked" -> "ok" (approved, being put together) or "no" -> "open" (in the chest) -> "taken"; "wrong": somebody else took it.
-// A piece: { k: "Name|enchantment", s?: slot, x?: not replaced, h?, j?: the chest a log says it lies in,
+// A piece: { k: "Name|enchantment", s?: slot, q?: the quality it was lost in (1-5), v?: silver it was worth then, x?: not replaced, h?, j?: the chest a log says it lies in,
 //   y?: who says that it is there, c?, cu?: who crafts it }.
 // doc.od: what the guild needs besides [{ id, k, n, c?, cu?, at }]; doc.sl: the slots the guild replaces;
-// doc.rc: the chest of the last regear { h, j }; doc.ev: deaths that were asked for.
+// doc.rc: the chest of the last regear { h, j }; doc.ev: deaths that were asked for; doc.ru: what is checked by itself
+// { ip: lowest item power, wk: regears a player gets in 7 days }; doc.g: the guild on Albion's killboard { id, n, s: its address here }.
 
 /** An error the player gets to read. */
 export class Refused extends Error {
@@ -27,7 +29,13 @@ export const need = (ok, status, message) => {
 export const SLOT_NAMES = { MainHand: "Weapon", OffHand: "Off-hand", Head: "Head", Armor: "Armor", Shoes: "Shoes", Cape: "Cape", Bag: "Bag", Mount: "Mount", Potion: "Potion", Food: "Food" };
 /** What a guild replaces until it says otherwise. */
 export const SLOTS_FIRST = ["MainHand", "OffHand", "Head", "Armor", "Shoes", "Cape"];
-export const REGEARS_MAX = 300;
+/** More than a big guild has open at once; the oldest finished ones make room by themselves. */
+export const REGEARS_MAX = 500;
+/** Finished ones stay this long: they say how much a player got lately. */
+export const KEEP_MS = 30 * 86_400_000;
+const WEEK_MS = 7 * 86_400_000;
+/** Decided or put in a chest with one click. */
+export const MANY_MAX = 100;
 export const ORDERS_MAX = 100;
 export const EVENTS_MAX = 2000;
 /** Requests of one member waiting for an answer at the same time. */
@@ -40,7 +48,7 @@ const COUNT_MAX = 999;
 const SETS = [
   { n: "Tank", items: ["Elder's Mace|0", "Elder's Shield|0", "Elder's Soldier Helmet|0", "Elder's Guardian Armor|0", "Elder's Soldier Boots|0"] },
   { n: "Healer", items: ["Elder's Great Holy Staff|0", "Elder's Cleric Cowl|0", "Elder's Cleric Robe|0", "Elder's Scholar Sandals|0"] },
-  { n: "DPS", items: ["Elder's Great Fire Staff|0", "Elder's Assassin Hood|0", "Elder's Mercenary Jacket|0", "Elder's Mercenary Shoes|0"] }
+  { n: "DPS", items: ["Vendetta's Wrath|0", "Elder's Assassin Hood|0", "Elder's Mercenary Jacket|0", "Elder's Mercenary Shoes|0"] }
 ];
 /** The first plan of a new guild island: four houses to put chests in. */
 export const freshDoc = () => ({
@@ -62,6 +70,29 @@ export const missingOf = (r) => given(r).filter((p) => !isThere(p));
 export const isComplete = (r) => given(r).length > 0 && !missingOf(r).length;
 /** Since when it waits for what comes next. */
 export const sinceOf = (r) => (inChest(r) && r.rt) || r.at;
+export const QUALITY_NAMES = ["", "Normal", "Good", "Outstanding", "Excellent", "Masterpiece"];
+/** What the pieces the player gets were worth when they were lost. */
+export const valueOf = (r) => given(r).reduce((sum, p) => sum + (p.v ?? 0), 0);
+const samePlayer = (a, b) => (a.u && b.u ? a.u === b.u : a.w.toLowerCase() === b.w.toLowerCase());
+/** What a player got approved within `ms` before `now`, this one left out: { n, v }. */
+export function gotLately(doc, r, now, ms = KEEP_MS) {
+  const some = doc.rg.filter((x) => x.id !== r.id && x.st !== "asked" && x.st !== "no" && samePlayer(x, r) && now - (x.ot ?? x.at) < ms);
+  return { n: some.length, v: some.reduce((sum, x) => sum + (valueOf(x) || (x.d?.v ?? 0)), 0) };
+}
+/** What an officer should look at before approving, as words; empty when nothing speaks against it. */
+export function doubtsOf(doc, r, now) {
+  const { ip, wk } = doc.ru ?? {};
+  const out = [];
+  if (!r.d) out.push("Told by hand");
+  else {
+    if (r.d.n && r.d.n.toLowerCase() !== r.w.toLowerCase()) out.push(`Death of ${r.d.n}`);
+    if (ip && r.d.ip < ip) out.push(`Under ${ip} IP`);
+  }
+  const had = wk ? gotLately(doc, r, now, WEEK_MS).n : 0;
+  if (had >= wk && wk) out.push(`${had} in 7 days already`);
+  if (!given(r).length) out.push("No gear picked");
+  return out;
+}
 /** "Elder's Mace|1" -> "Elder's Mace .1" */
 export const keyName = (key) => {
   const [name, step] = key.split("|");
@@ -157,19 +188,20 @@ export function chestGone(doc, h, j = null) {
 
 /**
  * What has to be crafted or bought, for the regears and the guild's own orders: [{ k, n, c: who crafts it or "",
- * cu, who: [players waiting for it], own: how many of it are orders }], what nobody does yet first.
+ * cu, who: [players waiting for it], own: how many of it are orders, q: { quality it was lost in: how many } }], what nobody does yet first.
  */
 export function needsOf(doc) {
   const rows = new Map();
-  const add = (k, c, cu, n, who) => {
+  const add = (k, c, cu, n, who, q = 1) => {
     const id = `${k}\n${cu ?? c ?? ""}`;
-    const row = rows.get(id) ?? { k, c: c ?? "", cu: cu ?? "", n: 0, who: [], own: 0 };
+    const row = rows.get(id) ?? { k, c: c ?? "", cu: cu ?? "", n: 0, who: [], own: 0, q: {} };
     row.n += n;
+    if (who) row.q[q] = (row.q[q] ?? 0) + 1;
     if (who && !row.who.includes(who)) row.who.push(who);
     if (!who) row.own += n;
     rows.set(id, row);
   };
-  for (const r of doc.rg) if (r.st === "ok") for (const p of missingOf(r)) add(p.k, p.c, p.cu, 1, r.w);
+  for (const r of doc.rg) if (r.st === "ok") for (const p of missingOf(r)) add(p.k, p.c, p.cu, 1, r.w, p.q);
   for (const o of doc.od ?? []) add(o.k, o.c, o.cu, o.n, "");
   return [...rows.values()].sort((a, b) => !!a.c - !!b.c || b.n - a.n || a.k.localeCompare(b.k));
 }
@@ -180,6 +212,22 @@ function missing(doc, k, id) {
 }
 
 // ---- what people do. me: { id: account, name, lead: leader or officer }. Each changes the plan or throws Refused, and answers the regear.
+
+/** Makes room: finished ones go after a month, and the oldest of them when the list is full. */
+function sweep(doc, now, room = 1) {
+  const when = (r) => r.tk ?? r.ot ?? r.at;
+  doc.rg = doc.rg.filter((r) => isLive(r) || now - when(r) < KEEP_MS);
+  const over = doc.rg.length + room - REGEARS_MAX;
+  if (over <= 0) return;
+  const old = new Set(doc.rg.filter((r) => !isLive(r)).sort((a, b) => when(a) - when(b)).slice(0, over));
+  doc.rg = doc.rg.filter((r) => !old.has(r));
+}
+/** Marks what the guild does not replace. */
+function pickSlots(doc, r) {
+  const slots = doc.sl ?? SLOTS_FIRST;
+  for (const x of r.p) if (x.s && !slots.includes(x.s)) x.x = true;
+}
+const noteDeath = (doc, e) => (doc.ev = [...(doc.ev ?? []), e].slice(-EVENTS_MAX));
 
 const LEAD = "Only leaders and officers can do this.";
 const GONE = "This regear is not on the list any more.";
@@ -204,14 +252,39 @@ export function askRegear(doc, me, { d, p = [], pl, no, now }) {
   }
   need(!d || !(doc.ev ?? []).includes(d.e), 409, "The regear for this death was dealt with already.");
   need(doc.rg.filter((r) => r.st === "asked" && r.u === me.id).length < ASKED_MAX, 409, "You have a lot of requests waiting. Let an officer look at them first.");
-  need(doc.rg.length < REGEARS_MAX, 409, "The list is full. An officer has to clear the regears that were picked up.");
+  sweep(doc, now);
+  need(doc.rg.length < REGEARS_MAX, 409, "The list is full. Your officers have to finish some regears first.");
   const pieces = p.slice(0, PIECES_MAX);
   const r = { id: doc.id++, w: me.name, u: me.id, r: labelOf(pieces), p: pieces, at: now, st: "asked", ...(d && { d }), pl, ...(no && { no }) };
-  const slots = doc.sl ?? SLOTS_FIRST;
-  for (const x of r.p) if (x.s && !slots.includes(x.s)) x.x = true;
+  pickSlots(doc, r);
   doc.rg.push(r);
-  if (d) doc.ev = [...(doc.ev ?? []), d.e].slice(-EVENTS_MAX);
+  if (d) noteDeath(doc, d.e);
   return r;
+}
+/** An officer gives regears for the deaths of one fight, asked for or not: list [{ d, p, u?: the account of who died }]. Answers all of them. */
+export function fightRegears(doc, me, { list, pl, now }) {
+  need(me.lead, 403, LEAD);
+  need(list.length, 400, "Pick at least one death.");
+  sweep(doc, now, list.length);
+  const over = new Set(doc.ev ?? []);
+  const out = [];
+  for (const { d, p, u } of list.slice(0, MANY_MAX)) {
+    const asked = doc.rg.find((r) => r.d?.e === d.e);
+    if (asked ? asked.st !== "asked" : over.has(d.e) || doc.rg.length >= REGEARS_MAX) continue;
+    const r = asked ?? { id: doc.id++, w: d.n, ...(u && { u }), r: labelOf(p), p: p.slice(0, PIECES_MAX), at: now, st: "asked", d, pl };
+    if (!asked) {
+      pickSlots(doc, r);
+      if (!given(r).length) continue;
+      doc.rg.push(r);
+      noteDeath(doc, d.e);
+    }
+    if (!given(r).length) continue;
+    Object.assign(r, { st: "ok", ab: me.name, au: me.id, ot: now });
+    out.push(r);
+  }
+  need(out.length, 409, "These deaths were dealt with already.");
+  fillRegears(doc);
+  return out;
 }
 /** The player does not want it any more. */
 export function withdrawRegear(doc, me, { id }) {
@@ -323,5 +396,23 @@ export function forgetMember(doc, userId) {
   for (const x of [...doc.rg.flatMap((r) => r.p), ...(doc.od ?? [])]) if (x.cu === userId) delete x.c, delete x.cu;
 }
 
+/** The same answer to many at once: `what` of MANY. The ones it does not fit any more are left out. */
+const MANY = { yes: approveRegear, no: declineRegear, ready: readyRegear, take: takeRegear };
+export function manyRegears(doc, me, { ids, what, why, now }) {
+  need(Object.hasOwn(MANY, what), 400, "Unknown action.");
+  let refused = null;
+  const done = [...new Set(ids)].slice(0, MANY_MAX).flatMap((id) => {
+    try {
+      return [MANY[what](doc, me, { id, now, ...(what === "no" && { why }), ...(what === "take" && { on: true }) })];
+    } catch (error) {
+      if (!(error instanceof Refused)) throw error;
+      refused = error;
+      return [];
+    }
+  });
+  if (!done.length) throw refused ?? new Refused(400, "Pick at least one regear.");
+  return done;
+}
+
 /** The answers to a regear's question, by their name in a request. */
-export const REGEAR_ACTIONS = { ask: askRegear, withdraw: withdrawRegear, yes: approveRegear, no: declineRegear, ready: readyRegear, take: takeRegear, craft: craftNeed, bring: bringNeed, order: orderNeed };
+export const REGEAR_ACTIONS = { many: manyRegears, fight: fightRegears, ask: askRegear, withdraw: withdrawRegear, yes: approveRegear, no: declineRegear, ready: readyRegear, take: takeRegear, craft: craftNeed, bring: bringNeed, order: orderNeed };

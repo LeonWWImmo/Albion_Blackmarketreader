@@ -20,7 +20,7 @@ export function fmt(n, sign = false) {
   const v =
     a >= 1e9
       ? (a / 1e9).toFixed(2) + "B"
-      : a >= 1e6
+      : a >= 999_500
         ? (a / 1e6).toFixed(a >= 1e8 ? 0 : 2) + "M"
         : a >= 1e4
           ? Math.round(a / 1e3) + "k"

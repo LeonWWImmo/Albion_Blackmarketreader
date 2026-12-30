@@ -2,7 +2,7 @@
 // the request to the pick-up. The buttons are answered in regearButtons.js.
 import { button, row } from "./discordBits.js";
 import { itemType } from "./itemNames.js";
-import { given, isComplete, isThere, keyName, killLink, missingOf, placeOf } from "./regears.js";
+import { QUALITY_NAMES, given, isComplete, isThere, keyName, killLink, missingOf, placeOf } from "./regears.js";
 
 const SITE = "https://blackmarketreader.com";
 const COLOR = { asked: 0xe5b84b, ok: 0x5b9cf0, open: 0x5cf0c8, wrong: 0xe06c5a, taken: 0x6b7280, no: 0x6b7280 };
@@ -31,6 +31,8 @@ const count = (keys) => {
   return [...n].map(([k, m]) => (m > 1 ? `${m}x ` : "") + itemText(k)).join(", ");
 };
 
+/** What was lost, better qualities by name. */
+const lostGear = (r) => given(r).map((p) => `${itemText(p.k)}${p.q > 1 ? ` (${QUALITY_NAMES[p.q]})` : ""}`).join(", ") || "nothing picked yet";
 /** What is known about the death, as lines. */
 function deathLines(region, r) {
   const { d } = r;
@@ -38,7 +40,8 @@ function deathLines(region, r) {
   if (d) {
     lines.push(`**When:** ${when(d.t)}`);
     lines.push(`**Killed by:** ${plain(d.by, 24)}${d.bg ? ` (${plain(d.bg, 40)})` : ""}${d.c > 1 ? `, ${d.c} players` : ", alone"}`);
-    lines.push(`**Lost:** ${d.v ? `${silver(d.v)} silver, ` : ""}item power ${d.ip}`);
+    lines.push(`**Item power:** ${d.ip}${d.kip ? ` against ${d.kip}` : ""}${d.kw ? `, killed with ${itemText(d.kw)}` : ""}`);
+    if (d.v) lines.push(`**Lost:** ${silver(d.v)} silver`);
     if (d.n && d.n.toLowerCase() !== r.w.toLowerCase()) lines.push(`**Careful:** this is a death of ${plain(d.n, 24)}, not of ${plain(r.w, 24)}`);
   } else lines.push("**Told by hand,** there is no death from the killboard");
   if (r.no) lines.push(`**Note:** ${quiet(r.no, 200)}`);
@@ -69,7 +72,7 @@ export function cardMessage(guild, members, r, ping = [], { buttons = true } = {
   const [title, lines, actions] = {
     asked: () => [
       `${who} asks for a regear`,
-      [...deathLines(region, r), `**Gear:** ${pieces}`],
+      [...deathLines(region, r), `**Gear:** ${lostGear(r)}`],
       given(r).length ? [button(`regear:yes:${r.id}`, "Approve", 3), button(`regear:no:${r.id}`, "Decline", 4)] : [siteLink("Pick the gear", region, r), button(`regear:no:${r.id}`, "Decline", 4)]
     ],
     ok: () => [
@@ -118,6 +121,19 @@ export function waitingMessage(guild, list) {
     allowed_mentions: { parse: [], users },
     embeds: [{ title: `${list.length} regears are ready`, color: COLOR.open, description: list.slice(0, LINES_MAX).map(line).join("\n") + (rest > 0 ? `\nAnd ${rest} more` : ""), footer: { text: `${plain(guild.name, 32)} guild island` } }],
     components: [row(link("Open the guild island", `${SITE}/islands?guild&server=${guild.region}`))]
+  };
+}
+
+/** The deaths of a fight an officer approved together. */
+export function fightMessage(guild, list) {
+  const rest = list.length - LINES_MAX;
+  const line = (r) => `- **${plain(r.w, 24)}**: ${itemText(given(r)[0].k)}${r.d?.ip ? `, item power ${r.d.ip}` : ""}`;
+  return {
+    username: "Blackmarket Reader",
+    avatar_url: `${SITE}/apple-touch-icon.png`,
+    allowed_mentions: { parse: [] },
+    embeds: [{ title: `${list.length} regear${list.length === 1 ? "" : "s"} approved`, color: COLOR.ok, description: `${quiet(list[0].pl, 40)}\n${list.slice(0, LINES_MAX).map(line).join("\n")}${rest > 0 ? `\nAnd ${rest} more` : ""}`, footer: { text: `${plain(guild.name, 32)} guild island` } }],
+    components: [row(link("Open the guild hall", `${SITE}/islands?guild=hall&server=${guild.region}`))]
   };
 }
 

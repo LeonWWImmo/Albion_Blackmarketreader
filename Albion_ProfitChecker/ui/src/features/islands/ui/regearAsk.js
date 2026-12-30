@@ -6,6 +6,7 @@ import { doRegear, guild } from "../core/guild.js";
 import { EXAMPLE_DEATHS } from "../core/guildExample.js";
 import { loadNames } from "../core/items.js";
 import { itemOf, matchNames } from "../core/market.js";
+import { pic as itemPic, nameOf, qualityOf } from "./hallKit.js";
 import { ui } from "../core/state.js";
 import { SLOTS_FIRST, isLive, keyName } from "../../../../api/_lib/regears.js";
 import { q, register } from "./actions.js";
@@ -30,7 +31,8 @@ function deathHTML({ d, p, st }) {
   const kept = p.length - lost.length;
   return `<button class="dt9 ${form.pick === d.e ? "on" : ""}" ${st ? "disabled" : ""} data-click="askPick(${+d.e})" aria-pressed="${form.pick === d.e}">
     <span class="wn"><b>${ago(d.t)}</b><small>killed by ${esc(d.by)}${d.c > 1 ? ` and ${fmtInt(d.c - 1)} more` : ""}</small></span>
-    <span class="pc">${lost.map((x) => pic(x.k)).join("")}${kept ? `<em title="Not replaced by your guild">+${kept}</em>` : ""}</span>
+    <span class="ip11"><b class="num">${fmtInt(d.ip)}</b><small>${d.kip ? `vs ${fmtInt(d.kip)}` : "IP"}</small></span>
+    <span class="pc">${lost.map((x) => `<span title="${esc(`${nameOf(x.k)}${x.q > 1 ? `, ${qualityOf(x.q)}` : ""}`)}">${itemPic(x.k, x.q)}</span>`).join("")}${kept ? `<em title="Not replaced by your guild">+${kept}</em>` : ""}</span>
     <span class="wr">${st ? `<b class="dim">${STATE[st]}</b>` : `<b class="num">${d.v ? fmt(d.v) : "–"}</b><small>lost</small>`}</span></button>`;
 }
 function listHTML() {

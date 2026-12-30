@@ -17,7 +17,7 @@ const calc = await load("./core/calc.js");
 const places = await load("./core/places.js");
 const { avatarItem, ringLook } = await load("./core/avatar.js");
 const { findInBank, fitsItem } = await load("./core/bankSearch.js");
-const { noteGuildLog, sharesOf, MOVES_MAX } = await load("./core/guildStats.js");
+const { noteGuildLog, MOVES_MAX } = await load("./core/guildStats.js");
 const ledger = await load("./core/ledger.js");
 const sync = await load("./core/sync.js");
 const { setToken } = await load("./core/api.js");
@@ -172,6 +172,14 @@ describe("actions in the page's HTML", () => {
     expect(unknown).toEqual([]);
   });
 
+  it("have one name each: two pages would take each other's", () => {
+    const names = readdirSync(new URL("./ui/", import.meta.url)).filter((f) => f.endsWith(".js")).flatMap((file) => {
+      const code = readFileSync(new URL(`./ui/${file}`, import.meta.url), "utf8");
+      return [...code.matchAll(/^register\(\{([\s\S]*?)^\}\);/gm)].flatMap(([, body]) => [...body.matchAll(/^  (?:async )?(\w+)\s*[(:,]/gm)].map((m) => m[1]));
+    });
+    expect(names.length).toBeGreaterThan(100);
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+  });
   it("pass plain values only", () => {
     register({ testAction: () => {} });
     const el = { value: "typed" };
@@ -588,10 +596,21 @@ describe("the guild hall", () => {
     noteGuildLog(doc, "farm0", "Tank", Array.from({ length: MOVES_MAX + 9 }, (_, i) => row("Bo", `X${i}|0`, 1, i + 1)), now);
     expect([doc.mv.length, doc.mv[0].w]).toEqual([MOVES_MAX, "Cy"]);
   });
-  it("adds up what a player gave and took, however the name is written", () => {
-    const now = 1e12;
-    const moves = [{ w: "Bo", k: "a", n: 2, at: now }, { w: "bo", k: "a", n: -1, at: now - 5 }, { w: "Bo", k: "a", n: 9, at: now - 40 * 864e5 }];
-    expect(sharesOf(moves, () => 10, 30, now).get("bo")).toEqual({ w: "Bo", gave: 20, took: 10, at: now });
-    expect(sharesOf(undefined, () => 10).size).toBe(0);
+  it("lists everybody of the guild and the island once, with fights and regears", async () => {
+    const { albion, loadAlbion, roster, playerOf, fightOfDeath } = await load("./core/guildAlbion.js");
+    const { exampleGuild } = await load("./core/guildExample.js");
+    const guild = await load("./core/guild.js");
+    guild.setGuild(exampleGuild("Lymhurst"));
+    await loadAlbion(() => {});
+    const all = roster();
+    expect(new Set(all.map((x: any) => x.name.toLowerCase())).size).toBe(all.length);
+    const mira = all.find((x: any) => x.name === "Mira");
+    expect(mira.here).toBeTruthy();
+    expect(mira.of.gains[7].total).toBeGreaterThan(0);
+    expect(all.some((x: any) => x.of && !x.here)).toBe(true);
+    expect(mira.fights[1]).toBe(albion.fights.length);
+    const asked = guild.guild.doc.rg.find((r: any) => r.st === "asked" && r.d?.b);
+    expect(playerOf(asked).of.name).toBe(asked.w);
+    expect(fightOfDeath(asked.d).id).toBe(asked.d.b);
   });
 });

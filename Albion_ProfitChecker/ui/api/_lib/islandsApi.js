@@ -10,7 +10,7 @@ import { randomBytes } from "node:crypto";
 import { CITY_NAMES } from "./islandData.js";
 import { cleanGuildDoc, publicPlan } from "./islandPlan.js";
 import { isRegionId } from "./regions.js";
-import { changeGuild, deathsOf, doRegear, isLead, tellSaved } from "./regearDo.js";
+import { changeGuild, deathsOf, doRegear, fightOf, isLead, killOf, tellSaved } from "./regearDo.js";
 import { Refused, forgetMember, freshDoc, need, readKill } from "./regears.js";
 
 const LOOKS = new Set(["private", "guild", "public"]);
@@ -21,7 +21,7 @@ const BACK_DAYS = new Set([1, 7, 30]);
 const DAY_MS = 86_400_000;
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 /** Answers that are the same for everybody and how long the CDN keeps them, in seconds. */
-const CACHE_S = { history: 600, near: 900, items: 43200 };
+const CACHE_S = { history: 600, near: 900, items: 43200, kill: 3600 };
 const NAME_MAX = 24;
 const MEMBERS_MAX = 300;
 const PLAN_MAX_BYTES = 1_000_000;
@@ -154,6 +154,25 @@ const GET = {
     return guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id, deps);
   },
 
+  /** One kill in every detail, what both sides wore; it never changes, so the CDN keeps it. */
+  async kill({ region, query, deps }) {
+    need(deps.regear, 503, "Regears are not available right now.");
+    const { e } = readKill(query.e, region);
+    need(e, 400, "Pick a kill first.");
+    return killOf(region, e, deps);
+  },
+
+  /** The guild's deaths in one fight, for an officer who gives regears for all of them. */
+  async fight({ user, region, query, deps }) {
+    need(deps.regear, 503, "Regears are not available right now.");
+    const found = await deps.store.guildOf(user.id, region, { plan: true });
+    need(found, 404, "You are not on a guild island any more.");
+    need(isLead(found.members.find((m) => m.user_id === user.id).role), 403, "Only leaders and officers can do this.");
+    need(/^[1-9]\d{0,14}$/.test(query.battle ?? ""), 400, "Pick a fight first.");
+    if (deps.killLimiter) need(deps.killLimiter.take(user.id), 429, "Too many looks at the killboard. Wait a few minutes and try again.");
+    return fightOf(found.guild, +query.battle, deps);
+  },
+
   /** The member's last deaths on the killboard, to ask for a regear; `kill`: the one of a pasted link. */
   async deaths({ user, region, query, deps }) {
     need(deps.regear, 503, "Regears are not available right now.");
@@ -276,7 +295,7 @@ const GUILD = {
 };
 
 /** These work without an account; signed in, the answer knows who asks. */
-const OPEN = new Set(["ranking", "history", "near", "items", "island"]);
+const OPEN = new Set(["ranking", "history", "near", "items", "island", "kill"]);
 const NO_REGION = new Set(["history", "island", "items"]);
 
 export async function handleIslands(action, request, deps) {

@@ -1,5 +1,5 @@
 // What the live regears (regearDo.js) work with: the database, Albion's killboard, prices, Discord and browsers.
-import { getKill, getPlayerDeaths, findPlayer } from "./gameinfo.js";
+import { findPlayer, getBattleReport, getKill, getPlayerDeaths } from "./gameinfo.js";
 import { postWebhook, webhookMessages } from "./guildDiscord.js";
 import { itemKey } from "./itemNames.js";
 import { loadValues } from "./itemValue.js";
@@ -17,6 +17,7 @@ export function regearDeps(db) {
     findPlayer,
     playerDeaths: getPlayerDeaths,
     getKill,
+    getBattleReport,
     itemKey,
     values: loadValues,
     messages: webhookMessages,

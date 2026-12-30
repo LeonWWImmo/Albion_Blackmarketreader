@@ -7762,7 +7762,6 @@
 #islands .gh9 .up {
   color: var(--pos);
 }
-/* regears: who, what happened, the gear, what comes next */
 #islands .gh9 {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -7776,122 +7775,6 @@
   color: var(--dim);
   font-style: normal;
 }
-#islands .rg11 {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 270px 372px;
-  align-items: center;
-  gap: 10px 22px;
-  padding: 14px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-#islands .rg11 .wh {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-#islands .rg11 .wh > span:last-child {
-  min-width: 0;
-}
-#islands .rg11 .av9 {
-  width: 42px;
-}
-#islands .rg11 b {
-  display: block;
-  font-size: 15.5px;
-  font-weight: 600;
-}
-#islands .rg11 small {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-#islands .rg11 small.wrn {
-  color: var(--warn);
-}
-#islands .rg11 .de10 {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-#islands .rg11 .de10 em {
-  margin-left: 6px;
-  color: var(--muted);
-  font-size: 13.5px;
-  font-style: normal;
-  font-weight: 500;
-}
-#islands .rg11 .qt {
-  color: var(--text);
-}
-#islands .rg11 .de10 a.tl8 {
-  font-size: 13px;
-}
-#islands .pc10 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-#islands .pc10 > * {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.3);
-}
-#islands .pc10 img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-#islands .pc10 button {
-  cursor: pointer;
-}
-#islands .pc10 button:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-#islands .pc10 .x img {
-  opacity: 0.25;
-  filter: grayscale(1);
-}
-#islands .pc10 .x::after {
-  content: "";
-  position: absolute;
-  inset: 50% 8px auto;
-  border-top: 1.5px solid var(--muted);
-  rotate: -45deg;
-}
-#islands .pc10 .no {
-  box-shadow: inset 0 0 0 1.5px var(--warn);
-}
-#islands .pc10 .mk {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-}
-#islands .ac10b {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 10px;
-  font-size: 14px;
-  text-align: right;
-}
-#islands .ac10b select {
-  width: auto;
-  max-width: 170px;
-  height: 36px;
-}
-#islands .ac10b input {
-  flex: 1 1 180px;
-  min-width: 0;
-  height: 36px;
-}
-#islands .ac10b .btn {
-  height: 36px;
-}
-#islands .ac10b .dim,
 #islands .nd10 .dim {
   color: var(--muted);
 }
@@ -7900,31 +7783,6 @@
 }
 #islands .gh9 .li10 {
   margin-bottom: 8px;
-}
-#islands .sl10 {
-  margin-top: 16px;
-}
-#islands .sl10 summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--muted);
-  font-size: 14px;
-  cursor: pointer;
-  list-style: none;
-}
-#islands .sl10 summary:hover {
-  color: var(--text);
-}
-#islands .sl10 summary .ms {
-  font-size: 19px;
-}
-#islands .sl10[open] summary .ms {
-  rotate: 180deg;
-}
-#islands .sl10 > small {
-  color: var(--muted);
-  font-size: 13px;
 }
 #islands .ch10 {
   display: flex;
@@ -8027,7 +7885,7 @@
 }
 #islands .dt9 {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) 70px;
+  grid-template-columns: 170px 56px minmax(0, 1fr) 70px;
   align-items: center;
   gap: 16px;
   padding: 10px 16px;
@@ -8144,28 +8002,7 @@
 #islands #askMsg:empty {
   display: none;
 }
-@media (max-width: 1180px) {
-  #islands .rg11 {
-    grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr);
-  }
-  #islands .rg11 .ac10b {
-    grid-column: 2 / -1;
-  }
-}
 @media (max-width: 760px) {
-  #islands .rg11 {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 18px 0;
-  }
-  #islands .rg11 .ac10b {
-    grid-column: auto;
-    justify-content: flex-start;
-    text-align: left;
-  }
-  #islands .rg11 .ac10b .btn {
-    min-height: 40px;
-  }
   #islands .nd10 {
     grid-template-columns: 46px 40px minmax(0, 1fr) auto;
     gap: 6px 10px;
@@ -8178,96 +8015,13 @@
     justify-content: flex-start;
   }
   #islands .dt9 {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px 14px;
   }
   #islands .dt9 .pc {
     grid-row: 2;
     grid-column: 1 / -1;
   }
-}
-#islands .gh9-2 {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 0 52px;
-}
-#islands .mv10,
-#islands .mb10 {
-  display: grid;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  color: inherit;
-  font-size: 15px;
-  text-align: left;
-}
-#islands .mv10 {
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) 66px;
-}
-#islands .mb10 {
-  grid-template-columns: 36px minmax(0, 1fr) 100px 100px;
-}
-#islands button.mb10:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-#islands .mb10.hd {
-  padding: 0 0 4px;
-  color: var(--dim);
-  font-size: 13px;
-}
-#islands :is(.mv10, .mb10) b {
-  display: block;
-  overflow: hidden;
-  font-weight: 550;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#islands :is(.mv10, .mb10) small {
-  color: var(--muted);
-  font-size: 13px;
-}
-#islands .mv10 > span:not(.nr) {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-#islands .mv10 > span > span:last-child {
-  min-width: 0;
-}
-#islands .mv10 .it img {
-  flex: none;
-  width: 38px;
-  height: 38px;
-}
-#islands :is(.mv10, .mb10) .av9 {
-  width: 34px;
-}
-#islands .mv10 .nr {
-  text-align: right;
-}
-#islands .mb10 .sb9 {
-  display: grid;
-  gap: 4px;
-}
-#islands .mb10 .sb9 i {
-  height: 3px;
-  min-width: 2px;
-  border-radius: 2px;
-  background: var(--muted);
-}
-#islands .mb10 .sb9 i.up {
-  background: var(--pos);
-}
-#islands .mb10 .sb9 em {
-  grid-row: 1;
-  font-size: 14px;
-  font-style: normal;
-}
-#islands #guildM .btn.wide {
-  margin-top: 14px;
 }
 #islands .sp10 {
   display: flex;
@@ -8304,24 +8058,968 @@
   color: var(--accent);
   font: inherit;
 }
-@media (max-width: 900px) {
-  #islands .gh9-2 {
+/* the hall's picture is only its head: what is to do comes right below it */
+#islands #guild9 .room9 {
+  height: 300px;
+}
+#islands #guild9 .im9 {
+  top: -190px;
+  height: var(--room);
+}
+#islands .gh9.bk9 {
+  gap: 20px;
+  width: min(1480px, 100%);
+}
+#islands .gh9 section {
+  margin-top: 4px;
+}
+/* regears, needs, members: the numbers are the way there */
+#islands .nv11 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 30px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+#islands .nv11 button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 14px 22px;
+  background: rgba(10, 13, 17, 0.86);
+  text-align: left;
+  transition: background 0.15s ease;
+}
+#islands .nv11 button:hover {
+  background: rgba(21, 26, 33, 0.9);
+}
+#islands .nv11 button.on {
+  background: #18202a;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+#islands .nv11 span {
+  font-size: 16px;
+  font-weight: 600;
+}
+#islands .nv11 b {
+  grid-area: 1 / 2 / 3 / 3;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+#islands .nv11 small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+#islands .tb11,
+#islands .sb11 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+#islands .tb11 .search {
+  flex: 1 1 190px;
+  width: auto;
+  height: 38px;
+}
+#islands .tb11 .btn {
+  height: 38px;
+}
+#islands .gh9 .tb11 .seg button {
+  padding: 0 13px;
+}
+#islands :is(.tb11 .seg, .gh9 .ch10) i {
+  margin-left: 4px;
+  color: var(--dim);
+  font-style: normal;
+}
+#islands .tb11 .seg .on i {
+  color: inherit;
+  opacity: 0.65;
+}
+#islands .tb11 .search {
+  background-color: rgba(14, 18, 23, 0.88);
+}
+#islands .sb11 {
+  margin: 2px 0;
+}
+#islands .sb11 .ch10 {
+  flex: 1;
+  margin: 0;
+}
+#islands .sb11 .search {
+  width: 220px;
+}
+/* what the guild replaces and what is marked */
+#islands .ru11 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px 230px;
+  gap: 12px 30px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+}
+#islands .ru11 b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 550;
+}
+#islands .ru11 .ch10 {
+  margin: 0;
+}
+#islands .ru11 > small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* the list, and the open one next to it */
+#islands .bo11 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 26px;
+  min-height: 300px;
+}
+#islands .bo11.op {
+  grid-template-columns: minmax(0, 1fr) 468px;
+}
+#islands .li11 {
+  min-width: 0;
+}
+#islands .rw11 {
+  display: grid;
+  grid-template-columns: 20px minmax(150px, 1fr) 58px 212px 122px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
+  cursor: pointer;
+}
+#islands .rw11.np {
+  grid-template-columns: minmax(150px, 1fr) 58px 212px 122px;
+}
+#islands .rw11:not(.hd):hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+#islands .rw11.sel {
+  background: rgba(var(--a), 0.07);
+}
+#islands .rw11.on {
+  border-radius: 10px;
+  border-bottom-color: transparent;
+  background: rgba(255, 255, 255, 0.085);
+}
+#islands .rw11:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#islands .rw11.hd {
+  min-height: 34px;
+  color: var(--dim);
+  font-size: 13px;
+  cursor: default;
+}
+#islands :is(.rw11, .me11).hd button:not(.cb11) {
+  color: var(--dim);
+  font-size: 13px;
+}
+#islands :is(.rw11, .me11).hd button:not(.cb11):hover {
+  color: var(--text);
+}
+#islands :is(.rw11, .me11).hd button.on {
+  color: var(--text);
+  font-weight: 550;
+}
+#islands .cb11 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px #4b5563;
+}
+/* a finger needs more than the box */
+#islands button.cb11::after {
+  content: "";
+  position: absolute;
+  inset: -14px -10px;
+}
+#islands .cb11 .ms {
+  color: transparent;
+  font-size: 16px;
+}
+#islands .rw11:hover .cb11 {
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+#islands :is(.cb11[aria-checked="true"], .rw11.sel .cb11) {
+  background: var(--accent);
+  box-shadow: none;
+}
+#islands :is(.cb11[aria-checked="true"], .rw11.sel .cb11) .ms {
+  color: var(--on-fill);
+}
+#islands .wh11 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+#islands .wh11 .av9 {
+  flex: none;
+  width: 36px;
+}
+#islands .wh11 > span:last-child:not(.av9) {
+  min-width: 0;
+}
+#islands :is(.wh11, .ip11, .vl11, .s11) :is(b, .nm11) {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#islands :is(.wh11, .ip11, .vl11, .s11) small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#islands .wh11 small i {
+  font-style: normal;
+}
+#islands .gh9 .wrn,
+#islands .aq9 i.wrn {
+  color: var(--warn);
+}
+#islands :is(.vl11, .ip11) small.up {
+  color: var(--pos);
+}
+#islands :is(.ip11, .vl11) {
+  text-align: right;
+}
+#islands .pc11 {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+#islands .pc11 > span {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+#islands .pc11 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#islands .pc11 .no {
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+}
+#islands .pc11 .no img {
+  opacity: 0.55;
+}
+#islands .pc11 .mk {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+#islands .gr11 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 20px 12px 8px;
+}
+#islands .gr11 b {
+  font-size: 15px;
+  font-weight: 600;
+}
+#islands .gr11 span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+/* the open one */
+#islands .dt11 {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  max-height: calc(100dvh - 90px);
+  padding: 18px 20px 0;
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  background: #0d1116;
+  scrollbar-width: thin;
+}
+#islands .dt11 > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#islands .dt11 > header .av9 {
+  width: 44px;
+}
+#islands .dt11 > header > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+#islands .dt11 > header b {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+#islands .dt11 > header small {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+#islands .bk11 {
+  display: none;
+}
+#islands .wo11 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  font-size: 15px;
+}
+#islands .wo11 b {
+  font-weight: 550;
+}
+#islands .wo11 small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+#islands .dt11 p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#islands .qt11 {
+  color: #cbd5e1;
+}
+#islands .ck11 {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(226, 177, 85, 0.1);
+  color: var(--warn);
+  font-size: 14px;
+  list-style: none;
+}
+/* both sides, laid out like the game's own kill screen */
+#islands .vs11 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#islands .si11 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+#islands .si11.foe {
+  background: rgba(248, 113, 113, 0.07);
+}
+#islands .si11 > :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#islands .si11 > b {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+#islands .si11 > small {
+  grid-row: 2;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+#islands .si11 strong {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#islands .si11 strong i {
+  margin-left: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  letter-spacing: 0;
+}
+#islands .do11 {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template: "Bag Head Cape" "MainHand Armor OffHand" "Potion Shoes Food" ". Mount ." / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px;
+  margin-top: 12px;
+}
+#islands .do11 > span {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.28);
+}
+#islands .do11 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#islands .do11 span > i {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: rgba(5, 7, 10, 0.78);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 16px;
+}
+#islands .do11.no {
+  display: grid;
+  grid-template: none;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 200px;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+#islands .do11.no em {
+  font-style: normal;
+}
+#islands .do11.no span {
+  width: 64px;
+}
+#islands .ln11 {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+#islands .hp11 {
+  display: grid;
+  gap: 5px;
+}
+#islands .hp11 > span {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+}
+#islands .hp11 b {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+#islands :is(.hp11, .at11) i {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--bar, #f87171) var(--w), rgba(255, 255, 255, 0.08) var(--w));
+}
+#islands .hp11 small {
+  color: var(--muted);
+  font-size: 13px;
+}
+#islands .bg11 {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#islands .bg11 > span:first-child {
+  margin-right: 8px;
+}
+#islands .bg11 .it {
+  width: 32px;
+  height: 32px;
+}
+#islands .bg11 .it img {
+  width: 100%;
+  height: 100%;
+}
+#islands .bg11 small.num {
+  margin-left: auto;
+}
+/* what the player gets, piece by piece */
+#islands .sc11 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+#islands .gh9 .sc11 h4 {
+  margin: 0;
+  color: var(--text);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+#islands .sc11 span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 14px;
+}
+#islands .sc11 select {
+  width: auto;
+  max-width: 170px;
+  height: 34px;
+}
+#islands .pl11 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: -12px;
+  padding: 5px 0;
+  text-align: left;
+}
+#islands .sc11 + .pl11 {
+  margin-top: -6px;
+}
+#islands .pl11 img {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+#islands .pl11 .tx {
+  flex: 1;
+  min-width: 0;
+}
+#islands .pl11 b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+#islands .pl11 small {
+  color: var(--muted);
+  font-size: 13px;
+}
+#islands .pl11.x :is(img, .tx, b) {
+  opacity: 0.45;
+}
+#islands .sw11 {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--accent);
+}
+#islands .sw11::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--on-fill);
+}
+#islands .pl11.x .sw11 {
+  background: #333c48;
+}
+#islands .pl11.x .sw11::after {
+  right: 16px;
+  background: #9aa6b5;
+}
+#islands .fa11 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin: 2px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+#islands .fa11 dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+#islands .fa11 dd {
+  margin: 1px 0 0;
+  font-size: 14.5px;
+  font-weight: 550;
+}
+#islands .dt11 > footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -20px;
+  padding: 14px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: #0d1116;
+}
+#islands .dt11 > footer .btn {
+  height: 40px;
+}
+#islands .dt11 > footer .btn.primary {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+#islands .dt11 > footer .inp {
+  flex: 1 1 170px;
+  width: auto;
+  min-width: 0;
+  height: 40px;
+}
+#islands kbd {
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgba(127, 140, 155, 0.25);
+  font: inherit;
+  font-size: 12px;
+  opacity: 0.8;
+}
+/* what happens to the chosen ones */
+#islands .br11 {
+  position: sticky;
+  bottom: 18px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 14px;
+  padding: 10px 12px 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: #1a222c;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5);
+  font-size: 15px;
+}
+#islands .br11 > span {
+  color: var(--muted);
+}
+#islands .br11 .btn {
+  height: 38px;
+}
+/* a whole fight */
+#islands .stg9.full ~ #fight9 {
+  background: #07090c;
+}
+#islands .aq9.wi11 {
+  width: min(900px, 100%);
+}
+#islands .fl11,
+#islands .fd11 {
+  text-align: left;
+}
+#islands .fd11 .rw11 {
+  grid-template-columns: 20px minmax(110px, 1fr) 58px 248px 84px;
+}
+#islands .fr11 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 110px 20px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: left;
+}
+#islands .fr11:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+#islands .fr11 b {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+#islands .fr11 small {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+#islands .ff11 {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 0;
+  background: #07090c;
+}
+#islands .ff11 span {
+  flex: 1;
+  color: var(--muted);
+  text-align: right;
+}
+#islands .ff11 .btn {
+  height: 42px;
+}
+/* the members, with what the guild page knows */
+#islands .me11 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 120px 170px 150px;
+  align-items: center;
+  gap: 18px;
+  min-height: 54px;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 15px;
+}
+#islands .me11.hd {
+  min-height: 36px;
+}
+#islands .me11 > :nth-child(n + 3) {
+  text-align: right;
+}
+#islands .s11 b {
+  font-weight: 500;
+}
+#islands .s11.active b {
+  color: var(--pos);
+}
+#islands .s11.quiet b {
+  color: var(--warn);
+}
+#islands .s11.inactive b {
+  color: var(--neg);
+}
+#islands .at11 {
+  display: grid;
+  gap: 5px;
+}
+#islands .at11 b {
+  font-weight: 500;
+}
+#islands .at11 i {
+  --bar: var(--accent);
+}
+#islands .co11 {
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+  margin-bottom: 26px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+}
+#islands .co11 .ln {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+}
+#islands .co11 .ln .tx {
+  flex: 1;
+  min-width: 0;
+}
+#islands .gh9 section > .nn9 {
+  max-width: none;
+  margin: 0 0 12px;
+  font-size: 14.5px;
+}
+#islands .co11 :is(h3, p) {
+  margin: 0;
+}
+#islands .co11 h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+#islands .co11 p {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+#islands .dt9 .ip11 {
+  text-align: left;
+}
+#islands .nd10 .tx small {
+  display: block;
+}
+/* the round close button floats over the page's right edge */
+@media (max-width: 1620px) {
+  #islands .dt11 {
+    top: 76px;
+    max-height: calc(100dvh - 96px);
+  }
+}
+@media (max-width: 1360px) {
+  #islands .bo11.op {
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 18px;
+  }
+  #islands .bo11.op .rw11 {
+    grid-template-columns: 20px minmax(110px, 1fr) 64px 108px 112px;
+    gap: 10px;
+  }
+  #islands .bo11.op .rw11.np {
+    grid-template-columns: minmax(110px, 1fr) 64px 108px 112px;
+  }
+  /* weapon, head and armor say enough here; the open one shows all */
+  #islands .bo11.op .pc11 > span:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  #islands .bo11.op {
     grid-template-columns: minmax(0, 1fr);
   }
-  #islands .gh9 section {
-    margin-top: 32px;
+  #islands .dt11 {
+    position: fixed;
+    inset: 0;
+    top: 0;
+    z-index: 6;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+  #islands .bk11 {
+    display: grid;
+  }
+}
+@media (max-width: 900px) {
+  #islands .ru11 {
+    grid-template-columns: minmax(0, 1fr);
   }
   #islands .hd10 .search {
     width: 100%;
   }
-  #islands .mb10 {
-    grid-template-columns: 34px minmax(0, 1fr) 72px 72px;
-    gap: 10px;
+  #islands .me11 {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 14px;
+    padding: 10px 0;
   }
-  #islands .mv10 {
-    gap: 10px;
+  #islands .me11.hd,
+  #islands .me11 > :nth-child(3) {
+    display: none;
   }
-  #islands .mv10 .wh .av9 {
+  #islands .me11 .s11 {
+    text-align: right;
+  }
+  #islands .me11 .at11 {
+    grid-template-columns: auto 70px;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+    padding-left: 48px;
+    text-align: left;
+  }
+  #islands .sb11 .search {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  #islands .nv11 {
+    margin-top: 10px;
+  }
+  #islands .gh9.bk9 > header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  #islands .gh9.bk9 > header > div:first-child {
+    flex: 1 1 100%;
+    padding-right: 50px;
+  }
+  #islands .gr11 {
+    padding: 18px 2px 6px;
+  }
+  #islands .gr11 b {
+    flex: 1 1 100%;
+  }
+  #islands .nv11 button {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 12px;
+  }
+  #islands .nv11 b {
+    grid-area: auto;
+    grid-row: 1;
+    font-size: 24px;
+  }
+  #islands .nv11 span {
+    font-size: 14px;
+  }
+  #islands .nv11 small {
+    font-size: 12.5px;
+  }
+  #islands .tb11 .seg {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #islands .tb11 .seg button {
+    flex: none;
+  }
+  #islands :is(.bo11, .bo11.op) .rw11:not(.hd),
+  #islands .fd11 .rw11 {
+    grid-template-columns: 20px minmax(0, 1fr) auto auto;
+    gap: 8px 12px;
+    padding: 10px 2px;
+  }
+  #islands :is(.bo11, .bo11.op) .rw11.np:not(.hd) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  #islands .rw11 .pc11 {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+  #islands .rw11.np .pc11 {
+    grid-column: 1 / -1;
+  }
+  #islands .bo11.op .pc11 > span:nth-child(n + 4) {
+    display: block;
+  }
+  #islands .bo11 .rw11.hd {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 2px;
+  }
+  #islands .rw11.hd .pc11 {
+    display: none;
+  }
+  #islands .br11 {
+    justify-self: stretch;
+    gap: 10px;
+    padding-left: 14px;
+  }
+  #islands .br11 > span {
+    display: none;
+  }
+  #islands .br11 .btn.primary {
+    margin-left: auto;
+  }
+  #islands .fr11 {
+    grid-template-columns: minmax(0, 1fr) auto 20px;
+    padding: 12px 2px;
+  }
+  #islands .fr11 > small {
     display: none;
   }
 }

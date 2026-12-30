@@ -11,7 +11,7 @@ import { q, register } from "./actions.js";
 import { redrawIns, renderIns } from "./app.js";
 import { cvGo, places, toGuild } from "./chestView.js";
 import { fillChestPrices } from "./chests.js";
-import { sayReady } from "./guildHall.js";
+import { sayReady } from "./hallKit.js";
 import { $, copyTxt, more, secI, toast } from "./kit.js";
 
 const PLAYER_MAX = 24;
