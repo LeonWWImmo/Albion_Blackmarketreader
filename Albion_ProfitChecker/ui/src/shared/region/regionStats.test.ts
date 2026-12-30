@@ -67,7 +67,8 @@ describe("region stats", () => {
   });
 
   it("counts a look left to the browser as not picked, and nothing before the question", async () => {
-    localStorage.clear();
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value), removeItem: (key: string) => void kept.delete(key) });
     vi.resetModules(); // a browser that never picked one
     const theme = await import("@shared/theme/theme");
     const { lookOfWeek } = await import("./regionStats");
