@@ -76,7 +76,7 @@
   outline: none;
   border-color: var(--t-ink);
 }
-.ef-join img {
+.ef-join > :is(img, .ef-blank) {
   width: 24px;
   height: 24px;
 }
@@ -334,7 +334,7 @@
 .ef-step.is-in {
   background: var(--t-panel);
 }
-.ef-step img {
+.ef-step > :is(img, .ef-blank) {
   width: 50px;
   height: 50px;
 }

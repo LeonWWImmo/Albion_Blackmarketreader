@@ -280,7 +280,6 @@ export function LegalPage() {
               browser (Europe, America or Asia). Only the number per day and region is kept, nothing about you.
               Once a week the same count also adds one to the look you use (light, dark or city), again only a number.
             </li>
-            <li>Fonts are loaded from Google Fonts, which sees your IP address when your browser loads them.</li>
             <li>Item pictures are loaded from Albion Online's render service (render.albiononline.com).</li>
           </ul>
         </section>

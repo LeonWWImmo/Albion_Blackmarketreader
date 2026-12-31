@@ -1,3 +1,4 @@
+import { likelyRegion } from "@shared/region/regionChoice";
 import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { smallIcon, onItemIconError } from "@shared/assets/assets";
@@ -41,7 +42,7 @@ import { AccountSecurity } from "@shared/account/AccountSecurity";
 import { InfoTip } from "@shared/ui/InfoTip";
 
 function useRegion(): [MarketRegion, (next: MarketRegion) => void] {
-  const [service] = useState(() => new RegionService("eu"));
+  const [service] = useState(() => new RegionService());
   const [region, setRegion] = useState<MarketRegion>(service.getRegion());
 
   useEffect(() => {
@@ -223,7 +224,7 @@ export function BmCrafterPage() {
         enterGuest();
         const guest = buildGuestProfile();
         if (needsRegionChoice(null)) setShowRegionPicker(true);
-        const guestRegion: MarketRegion = readStoredRegion() || guest.region || "eu";
+        const guestRegion: MarketRegion = readStoredRegion() || guest.region || likelyRegion();
         setUser({
           id: guest.id,
           email: guest.email,
@@ -254,7 +255,7 @@ export function BmCrafterPage() {
         window.location.href = `/login?next=${next}`;
         return;
       }
-      const safeRegion: MarketRegion = readStoredRegion() || profile.region || "eu";
+      const safeRegion: MarketRegion = readStoredRegion() || profile.region || likelyRegion();
       const askRegion = needsRegionChoice(profile.region);
       if (askRegion) setShowRegionPicker(true);
       setUser({

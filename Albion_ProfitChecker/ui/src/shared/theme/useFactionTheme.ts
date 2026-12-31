@@ -21,9 +21,11 @@ function readStoredAvatar(): string | null {
 /**
  * True once the player has answered the look picker, however they answered it. The look is newer than the
  * crests: who picked a crest before there were looks ("factionChosenV1") has not answered yet and is
- * asked once more, on the first visit after the new design.
+ * asked once more, on the first visit after the new design. A new visitor is not asked: the page looks as the
+ * browser is set, and the switch is at the foot of the side bar, in the phone's menu and in the account.
  */
 export function hasChosenFaction(): boolean {
+  if (!wasAskedForLook() && !knowsOldLook()) markFactionChosen();
   return wasAskedForLook();
 }
 

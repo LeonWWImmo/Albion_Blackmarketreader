@@ -4,7 +4,7 @@
 // Both use the sign-in page's frame. The new-password form only opens from a reset link.
 import { useEffect, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createAuthService } from "@shared/index";
+import { createAuthService } from "@shared/auth/authService";
 import { checkNewPassword, PASSWORD_MIN, readLink, sendPasswordLink, setNewPassword, type LinkState } from "@shared/account/accountMail";
 import { MailHint } from "@shared/account/MailHint";
 import { AuthFrame } from "./AuthFrame";

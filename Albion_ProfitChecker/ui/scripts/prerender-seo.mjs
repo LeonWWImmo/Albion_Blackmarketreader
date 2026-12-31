@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { islandsAsleep } from "../api/_lib/islandsOpen.js";
 import { applyPageMeta, escText } from "../api/_lib/pageMeta.js";
 
 /**
@@ -12,7 +13,7 @@ import { applyPageMeta, escText } from "../api/_lib/pageMeta.js";
  * SoftwareApplication + BreadcrumbList JSON-LD, and crawler-visible <noscript> content.
  *
  * vercel.json serves these static files directly (filesystem precedence) and falls back
- * to the SPA shell for any unknown path.
+ * to the SPA shell (app.html, app-prices.html, app-guild.html) for any other path.
  *
  * Run automatically after `vite build` (see package.json build script).
  */
@@ -87,7 +88,7 @@ function popularItemsHtml() {
   return `        <h2>Popular item prices</h2>\n        <ul>\n${items}\n        </ul>`;
 }
 
-/** Indexable routes. Home (/) keeps the as-built dist/index.html. */
+/** Indexable routes. Home (/) keeps the as-built dist/index.html, with its title and map in it (homepage()). */
 const ROUTES = [
   {
     path: "dashboard",
@@ -471,24 +472,35 @@ function breadcrumbLd(route, canonical) {
   };
 }
 
-/**
- * The Blackmarket Flipper's page asks for everything it needs at once instead of one after the other:
- * its code and styles, its font (only the letters it uses, from here instead of Google) and the deals of
- * the visitor's server. What to ask for comes from the build (vite.flipper.ts).
- */
-async function fastFlipper(html) {
-  const { head, unused } = JSON.parse(await fs.readFile(path.join(process.cwd(), "node_modules/.cache/flipper-head.json"), "utf8"));
-  const lean = html.replace(new RegExp(`\\s*<link\\b[^>]*(?:${unused.join("|")})[^>]*>`, "g"), "");
-  if (/fonts\.g/.test(lean)) throw new Error("prerender: the flipper's page still loads Google's fonts");
-  // after the daily files' versions (vite.dataVersions.ts): the deals are asked for by theirs
+/** What each page needs first (vite.pageHeads.ts), as tags for its own HTML. */
+const HEADS = JSON.parse(await fs.readFile(path.join(process.cwd(), "node_modules/.cache/page-heads.json"), "utf8"));
+
+function withHead(html, key) {
+  const head = HEADS[key];
+  if (!head) throw new Error(`prerender: vite.pageHeads.ts does not know "${key}"`);
+  // after the daily files' versions (vite.dataVersions.ts): the data is asked for by them
   const versions = /<script>window\.__data=.*?<\/script>/;
-  if (!versions.test(lean)) throw new Error("prerender: the daily files' versions are missing in index.html");
-  return lean.replace(versions, (script) => `${script}\n    ${head}`);
+  if (!versions.test(html)) throw new Error("prerender: the daily files' versions are missing in index.html");
+  return html.replace(versions, (script) => `${script}${head.script ? `\n    ${head.script}` : ""}`).replace("</head>", () => `  ${head.links}\n  </head>`);
+}
+
+/** The homepage's title and map, there before its code: src/pages/home/first.html. */
+async function homepage(template) {
+  const first = (await fs.readFile(path.join(process.cwd(), "src/pages/home/first.html"), "utf8")).replace(/<!--[\s\S]*?-->\s*/g, "").trim();
+  const root = '<div id="root"></div>';
+  if (!template.includes(root)) throw new Error("prerender: #root is missing in index.html");
+  return withHead(template, "").replace(root, () => `<div id="root">${first}</div>`);
 }
 
 async function main() {
   const template = await fs.readFile(path.join(distDir, "index.html"), "utf8");
   let generated = 0;
+
+  // "/" gets its own page; every address without a file of its own opens one of these (vercel.json)
+  await fs.writeFile(path.join(distDir, "app.html"), template, "utf8");
+  await fs.writeFile(path.join(distDir, "app-prices.html"), withHead(template, "prices/*"), "utf8");
+  await fs.writeFile(path.join(distDir, "app-guild.html"), withHead(template, "guild/*"), "utf8");
+  await fs.writeFile(path.join(distDir, "index.html"), await homepage(template), "utf8");
 
   for (const route of ROUTES) {
     const canonical = `${SITE}/${route.path}`;
@@ -502,7 +514,7 @@ async function main() {
       if (faq) jsonLd.push(faq);
       jsonLd.push(videoLd(route));
     }
-    const html = applyPageMeta(route.path === "dashboard" ? await fastFlipper(template) : template, {
+    const html = applyPageMeta(withHead(template, route.path.startsWith("guides/") ? "guides/*" : route.path), {
       title: route.title,
       description: route.description,
       keywords: route.keywords,
@@ -519,6 +531,9 @@ async function main() {
     generated += 1;
     console.log(`prerendered /${route.path} -> ${route.path}/index.html`);
   }
+
+  // the Windows program of Islands: not on the live site before the launch (previews keep it)
+  if (islandsAsleep()) await fs.rm(path.join(distDir, "download"), { recursive: true, force: true });
 
   console.log(`SEO prerender complete: ${generated} routes.`);
 }

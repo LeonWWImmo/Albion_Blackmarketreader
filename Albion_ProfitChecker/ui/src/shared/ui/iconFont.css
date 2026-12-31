@@ -1,0 +1,23 @@
+/* icons: account_balance,add,arrow_back,arrow_back_ios_new,arrow_downward,arrow_forward,arrow_forward_ios,arrow_upward,calculate,check,checklist,chevron_right,close,construction,content_copy,date_range,delete,download,edit,expand_more,fit_screen,flag,grid_view,help,home,info,inventory_2,language,leaderboard,link,location_city,lock,map,north_east,notifications,person_off,play_circle,receipt_long,remove,restart_alt,restaurant,sailing,science,search,shield,storefront,swords,terminal,trending_up,trophy,tune,view_list,warning,workspace_premium */
+/* made by scripts/icon-font.mjs, which also adds an icon: node scripts/icon-font.mjs add <name> */
+@font-face {
+  font-family: "Material Symbols Outlined";
+  src: url("./icons.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: block; /* until it is there: nothing instead of the icon's name as a word */
+}
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+}

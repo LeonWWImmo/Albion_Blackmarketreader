@@ -451,7 +451,9 @@ function TopGuilds({ region, setRegion }: { region: Region; setRegion: (next: Re
       ) : guilds ? (
         <p className="gd-card gd-muted gd-top-empty">No big fights on the {serverName(region)} server {current.note} yet.</p>
       ) : (
-        <div className="gd-skeleton is-row" />
+        <div className="gd-top-wait">
+          <div className="gd-skeleton is-row" />
+        </div>
       )}
       <p className="gd-top-note">
         {serverName(region)} server, {current.label.toLowerCase()} ({current.note}): kill fame in the ~100 biggest fights on Albion's killboard.

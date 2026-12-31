@@ -5,8 +5,8 @@ import "./shelf.css";
 
 export type ShelfItem = { key: string; id: string; name: string; level: string; gain: string; note: string; sold: string; spare: string };
 
-export function Shelf({ kind, items, picked, onPick }: { kind: "food" | "potion"; items: ShelfItem[]; picked?: string | null; onPick: (item: ShelfItem) => void }) {
-  if (!items.length) return null;
+export function Shelf({ kind, items, waiting, picked, onPick }: { kind: "food" | "potion"; items: ShelfItem[]; /** the prices are on their way: the empty shelf keeps the place */ waiting: boolean; picked?: string | null; onPick: (item: ShelfItem) => void }) {
+  if (!items.length) return waiting ? <div className={`sh is-${kind} is-waiting`} /> : null;
   return (
     <section className={`sh is-${kind}`} aria-label={kind === "food" ? "The best dishes now" : "The best potions now"}>
       <h3>Most silver a day right now</h3>

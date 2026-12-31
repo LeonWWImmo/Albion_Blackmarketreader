@@ -1,4 +1,5 @@
 import type { Region } from "../types";
+import { likelyRegion } from "./regionChoice";
 import { isRegionId, parseRegion } from "./regions";
 
 type RegionSubscriber = (region: Region) => void;
@@ -11,7 +12,7 @@ export class RegionService {
   private readonly channel: BroadcastChannel | null;
   private region: Region;
 
-  constructor(defaultRegion: Region = "eu") {
+  constructor(defaultRegion: Region = likelyRegion()) {
     this.region = this.readRegion(defaultRegion);
     this.channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
 

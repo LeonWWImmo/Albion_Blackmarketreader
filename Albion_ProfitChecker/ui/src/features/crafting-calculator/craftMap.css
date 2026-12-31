@@ -13,6 +13,11 @@
   display: block;
   padding: 0 0 12px;
 }
+/* its place while the items load */
+.cm.is-waiting {
+  box-sizing: border-box;
+  height: 237px;
+}
 .cm-item {
   display: flex;
   flex-direction: column;

@@ -13,6 +13,10 @@
   font-family: var(--t-font);
   font-variant-numeric: tabular-nums;
 }
+.sh.is-waiting {
+  box-sizing: border-box;
+  height: 279px;
+}
 .sh.is-potion {
   --wall: oklch(0.27 0.035 165);
   --board: oklch(0.44 0.05 160);
@@ -136,6 +140,9 @@
   }
 }
 @media (max-width: 768px) {
+  .sh.is-waiting {
+    height: 255px;
+  }
   .sh {
     padding: 34px 0 0;
     background-position: 0 124px, 0 133px, 0 0;

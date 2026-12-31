@@ -21,7 +21,7 @@ import { MobileNavBurger } from "@shared/ui/MobileNavBurger";
 import { RegionButton } from "@shared/ui/RegionButton";
 import { ToolSearch } from "@shared/ui/ToolSearch";
 import { ToolTitle } from "@shared/ui/ToolTitle";
-import { needsRegionChoice } from "@shared/region/regionChoice";
+import { likelyRegion, needsRegionChoice } from "@shared/region/regionChoice";
 import { useSeo } from "../../shared/seo/useSeo";
 import "./dashboard.css";
 import "./flipper.css";
@@ -81,7 +81,7 @@ export function DashboardPage() {
   // a sign-in is still being checked: a crest picked now would be lost to the account's own
   const [checking, setChecking] = useState(mayBeSignedIn);
 
-  const [region, setRegion] = useState<Region>(() => readStoredRegion() ?? "us");
+  const [region, setRegion] = useState<Region>(() => readStoredRegion() ?? likelyRegion());
   // null: every city
   const [city, setCity] = useState<City | null>(null);
   const [sort, setSort] = useSessionState<Sort>("flip:sort", "silver");
@@ -155,7 +155,7 @@ export function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    const regionSync = new RegionService("us");
+    const regionSync = new RegionService();
     setRegionService(regionSync);
     return () => regionSync.destroy();
   }, []);
@@ -190,7 +190,7 @@ export function DashboardPage() {
         enterGuest();
         const guest = buildGuestProfile();
         const storedRegion = readStoredRegion();
-        const guestRegion = (storedRegion || guest.region || "us") as Region;
+        const guestRegion = (storedRegion || guest.region || likelyRegion()) as Region;
         setUser({
           id: guest.id,
           email: guest.email,
@@ -224,7 +224,7 @@ export function DashboardPage() {
         return;
       }
       const storedRegion = readStoredRegion();
-      const regionFromMeta = (storedRegion || (profile.region as Region | null) || "us") as Region;
+      const regionFromMeta = (storedRegion || (profile.region as Region | null) || likelyRegion()) as Region;
       setUser({
         id: profile.id,
         email: profile.email,

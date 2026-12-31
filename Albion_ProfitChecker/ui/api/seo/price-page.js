@@ -1,4 +1,4 @@
-// GET /prices/<slug> (vercel.json rewrites item pages here)  ->  the app's index.html with this
+// GET /prices/<slug> (vercel.json rewrites item pages here)  ->  the app's HTML with this
 // item's title, description, canonical and share preview, so search engines and Discord link
 // previews see the item without running JavaScript. The CDN keeps each page for a day; a new
 // deployment starts with an empty cache, so a page never points at an old build's files.
@@ -12,10 +12,10 @@ const FETCH_TIMEOUT_MS = 4000;
 
 let assets = null;
 
-/** index.html and the item list, read once per function instance. */
+/** The app's HTML for item pages (scripts/prerender-seo.mjs) and the item list, read once per function instance. */
 function loadAssets(origin) {
   assets ??= Promise.all([
-    fetch(`${origin}/index.html`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`index.html ${r.status}`)))),
+    fetch(`${origin}/app-prices.html`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`app-prices.html ${r.status}`)))),
     fetch(`${origin}/data/items-index.json`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`items-index ${r.status}`))))
   ])
     .then(([template, rows]) => ({ template, rows }))

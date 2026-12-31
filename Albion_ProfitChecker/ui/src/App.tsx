@@ -1,101 +1,101 @@
-import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { lazy, Suspense, useState, type ComponentType } from "react";
+import { matchPath, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { PageErrorBoundary } from "./shared/ui/PageErrorBoundary";
 import { useThemeOnPage } from "@shared/theme/theme";
 import { ToolRail } from "./shared/ui/ToolRail";
 import { islandsVisible } from "./shared/islands/visible";
 
-const LandingPage = lazy(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })));
-const LoginPage = lazy(() => import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })));
-const DashboardPage = lazy(() => import("./features/dashboard").then((m) => ({ default: m.DashboardPage })));
-const CommunityPage = lazy(() => import("./pages/CommunityPage").then((m) => ({ default: m.CommunityPage })));
-const BanditPingPage = lazy(() => import("./pages/BanditPingPage").then((m) => ({ default: m.BanditPingPage })));
-const PremiumPage = lazy(() => import("./pages/PremiumPage").then((m) => ({ default: m.PremiumPage })));
-const AccountPasswordPage = lazy(() => import("./pages/AccountPage").then((m) => ({ default: m.AccountPasswordPage })));
-const AccountEmailPage = lazy(() => import("./pages/AccountPage").then((m) => ({ default: m.AccountEmailPage })));
-const LegalPage = lazy(() => import("./pages/LegalPage").then((m) => ({ default: m.LegalPage })));
-const GuidesIndexPage = lazy(() => import("./pages/GuidesIndexPage").then((m) => ({ default: m.GuidesIndexPage })));
-const GuidePage = lazy(() => import("./pages/GuidePage").then((m) => ({ default: m.GuidePage })));
-const CraftingCalculatorPage = lazy(() =>
-  import("./features/crafting-calculator").then((m) => ({ default: m.CraftingCalculatorPage }))
-);
-const BmCrafterPage = lazy(() => import("./features/bm-crafter").then((m) => ({ default: m.BmCrafterPage })));
-const RefiningCalculatorPage = lazy(() =>
-  import("./features/refining-calculator").then((m) => ({ default: m.RefiningCalculatorPage }))
-);
-const FoodPotionCrafterPage = lazy(() =>
-  import("./features/food-potion-crafter").then((m) => ({ default: m.FoodPotionCrafterPage }))
-);
-const FocusPlannerPage = lazy(() => import("./features/focus-planner").then((m) => ({ default: m.FocusPlannerPage })));
-const CityCrafterPage = lazy(() => import("./features/city-crafter").then((m) => ({ default: m.CityCrafterPage })));
-const CityFlipperPage = lazy(() => import("./features/city-flipper").then((m) => ({ default: m.CityFlipperPage })));
-const EnchantFlipperPage = lazy(() => import("./features/enchant-flipper").then((m) => ({ default: m.EnchantFlipperPage })));
-const GoldTrackerPage = lazy(() => import("./features/gold-tracker").then((m) => ({ default: m.GoldTrackerPage })));
-const LootSplitPage = lazy(() => import("./features/loot-split").then((m) => ({ default: m.LootSplitPage })));
-const PriceCheckerPage = lazy(() => import("./features/price-checker").then((m) => ({ default: m.PriceCheckerPage })));
-const ItemPricePage = lazy(() => import("./features/price-checker").then((m) => ({ default: m.ItemPricePage })));
-const IslandsPage = lazy(() => import("./features/islands/IslandsPage").then((m) => ({ default: m.IslandsPage })));
-const GuildStartPage = lazy(() => import("./features/guild").then((m) => ({ default: m.GuildStartPage })));
-const GuildPage = lazy(() => import("./features/guild").then((m) => ({ default: m.GuildPage })));
-const BattlePage = lazy(() => import("./features/guild").then((m) => ({ default: m.BattlePage })));
+/**
+ * A page whose code loads on its own. Once it is here (the first page: main.tsx, a tool: the pointer on its row in the
+ * rail) the page shows at once; React would put an empty one first and hold the real one back for half a second.
+ */
+function page(load: () => Promise<ComponentType>) {
+  let here: ComponentType | null = null;
+  const get = () => load().then((Page) => (here = Page));
+  const Later = lazy(() => get().then((Page) => ({ default: Page })));
+  const Page = () => {
+    const [Now] = useState(() => here);
+    return Now ? <Now /> : <Later />;
+  };
+  return Object.assign(Page, { load: get });
+}
 
-/** Each tool's code, asked for while the pointer rests on its row in the rail: the page is there on click. */
-const TOOL_CODE: Record<string, () => Promise<unknown>> = {
-  "/crafting-calculator": () => import("./features/crafting-calculator"),
-  "/bm-crafter": () => import("./features/bm-crafter"),
-  "/refining-calculator": () => import("./features/refining-calculator"),
-  "/food-potion-crafter": () => import("./features/food-potion-crafter"),
-  "/focus-planner": () => import("./features/focus-planner"),
-  "/city-crafter": () => import("./features/city-crafter"),
-  "/city-flipper": () => import("./features/city-flipper"),
-  "/enchant-flipper": () => import("./features/enchant-flipper"),
-  "/gold-tracker": () => import("./features/gold-tracker"),
-  "/loot-split": () => import("./features/loot-split"),
-  "/prices": () => import("./features/price-checker"),
-  "/islands": () => import("./features/islands/IslandsPage"),
-  "/guild": () => import("./features/guild"),
-  "/dashboard": () => import("./features/dashboard"),
-  "/premium": () => import("./pages/PremiumPage")
+const HomePage = page(() => import("./pages/LandingPage").then((m) => m.LandingPage));
+const LoginPage = page(() => import("./pages/LoginPage").then((m) => m.LoginPage));
+const DashboardPage = page(() => import("./features/dashboard").then((m) => m.DashboardPage));
+const CommunityPage = page(() => import("./pages/CommunityPage").then((m) => m.CommunityPage));
+const BanditPingPage = page(() => import("./pages/BanditPingPage").then((m) => m.BanditPingPage));
+const PremiumPage = page(() => import("./pages/PremiumPage").then((m) => m.PremiumPage));
+const AccountPasswordPage = page(() => import("./pages/AccountPage").then((m) => m.AccountPasswordPage));
+const AccountEmailPage = page(() => import("./pages/AccountPage").then((m) => m.AccountEmailPage));
+const LegalPage = page(() => import("./pages/LegalPage").then((m) => m.LegalPage));
+const GuidesIndexPage = page(() => import("./pages/GuidesIndexPage").then((m) => m.GuidesIndexPage));
+const GuidePage = page(() => import("./pages/GuidePage").then((m) => m.GuidePage));
+const CraftingCalculatorPage = page(() => import("./features/crafting-calculator").then((m) => m.CraftingCalculatorPage));
+const BmCrafterPage = page(() => import("./features/bm-crafter").then((m) => m.BmCrafterPage));
+const RefiningCalculatorPage = page(() => import("./features/refining-calculator").then((m) => m.RefiningCalculatorPage));
+const FoodPotionCrafterPage = page(() => import("./features/food-potion-crafter").then((m) => m.FoodPotionCrafterPage));
+const FocusPlannerPage = page(() => import("./features/focus-planner").then((m) => m.FocusPlannerPage));
+const CityCrafterPage = page(() => import("./features/city-crafter").then((m) => m.CityCrafterPage));
+const CityFlipperPage = page(() => import("./features/city-flipper").then((m) => m.CityFlipperPage));
+const EnchantFlipperPage = page(() => import("./features/enchant-flipper").then((m) => m.EnchantFlipperPage));
+const GoldTrackerPage = page(() => import("./features/gold-tracker").then((m) => m.GoldTrackerPage));
+const LootSplitPage = page(() => import("./features/loot-split").then((m) => m.LootSplitPage));
+const PriceCheckerPage = page(() => import("./features/price-checker").then((m) => m.PriceCheckerPage));
+const ItemPricePage = page(() => import("./features/price-checker").then((m) => m.ItemPricePage));
+const IslandsPage = page(() => import("./features/islands/IslandsPage").then((m) => m.IslandsPage));
+const GuildStartPage = page(() => import("./features/guild").then((m) => m.GuildStartPage));
+const GuildPage = page(() => import("./features/guild").then((m) => m.GuildPage));
+const BattlePage = page(() => import("./features/guild").then((m) => m.BattlePage));
+
+/** The pages by address; the ones of the rail are asked for while the pointer rests on their row. */
+const PAGES: [path: string, Page: ReturnType<typeof page>][] = [
+  ["/", HomePage],
+  ["/login", LoginPage],
+  ["/account/password", AccountPasswordPage],
+  ["/account/email", AccountEmailPage],
+  ["/dashboard", DashboardPage],
+  ["/community", CommunityPage],
+  ["/bandit-ping", BanditPingPage],
+  ["/legal", LegalPage],
+  ["/premium", PremiumPage],
+  ["/guides", GuidesIndexPage],
+  ["/guides/:slug", GuidePage],
+  ["/bm-crafter", BmCrafterPage],
+  ["/crafting-calculator", CraftingCalculatorPage],
+  ["/refining-calculator", RefiningCalculatorPage],
+  ["/food-potion-crafter", FoodPotionCrafterPage],
+  ["/city-crafter", CityCrafterPage],
+  ["/focus-planner", FocusPlannerPage],
+  ["/city-flipper", CityFlipperPage],
+  ["/enchant-flipper", EnchantFlipperPage],
+  ["/gold-tracker", GoldTrackerPage],
+  ["/loot-split", LootSplitPage],
+  ["/prices", PriceCheckerPage],
+  ["/prices/:slug", ItemPricePage],
+  ...(islandsVisible() ? [["/islands", IslandsPage] as [string, typeof IslandsPage]] : []),
+  ["/guild", GuildStartPage],
+  ["/guild/battle/:region/:id", BattlePage],
+  ["/guild/:region/:slug", GuildPage],
+  ["/guild/:region/:slug/:tab", GuildPage]
+];
+
+/** The code of the page at an address. Never fails: a page whose code does not load says so itself. */
+export const loadPage = async (pathname: string): Promise<void> => {
+  const found = PAGES.find(([path]) => matchPath(path, pathname));
+  await found?.[1].load().catch(() => undefined);
 };
-const preloadTool = (path: string) => void TOOL_CODE[path]?.().catch(() => undefined);
 
 export function App() {
   const { pathname } = useLocation();
   useThemeOnPage();
   return (
     <>
-      <ToolRail onAim={preloadTool} />
+      <ToolRail onAim={loadPage} />
       <PageErrorBoundary resetKey={pathname}>
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/account/password" element={<AccountPasswordPage />} />
-            <Route path="/account/email" element={<AccountEmailPage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/community" element={<CommunityPage />} />
-            <Route path="/bandit-ping" element={<BanditPingPage />} />
-            <Route path="/legal" element={<LegalPage />} />
-            <Route path="/premium" element={<PremiumPage />} />
-            <Route path="/guides" element={<GuidesIndexPage />} />
-            <Route path="/guides/:slug" element={<GuidePage />} />
-            <Route path="/bm-crafter" element={<BmCrafterPage />} />
-            <Route path="/crafting-calculator" element={<CraftingCalculatorPage />} />
-            <Route path="/refining-calculator" element={<RefiningCalculatorPage />} />
-            <Route path="/food-potion-crafter" element={<FoodPotionCrafterPage />} />
-            <Route path="/city-crafter" element={<CityCrafterPage />} />
-            <Route path="/focus-planner" element={<FocusPlannerPage />} />
-            <Route path="/city-flipper" element={<CityFlipperPage />} />
-            <Route path="/enchant-flipper" element={<EnchantFlipperPage />} />
-            <Route path="/gold-tracker" element={<GoldTrackerPage />} />
-            <Route path="/loot-split" element={<LootSplitPage />} />
-            <Route path="/prices" element={<PriceCheckerPage />} />
-            <Route path="/prices/:slug" element={<ItemPricePage />} />
-            <Route path="/islands" element={islandsVisible() ? <IslandsPage /> : <Navigate to="/" replace />} />
-            <Route path="/guild" element={<GuildStartPage />} />
-            <Route path="/guild/battle/:region/:id" element={<BattlePage />} />
-            <Route path="/guild/:region/:slug" element={<GuildPage />} />
-            <Route path="/guild/:region/:slug/:tab" element={<GuildPage />} />
+            {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
             <Route path="/Blackmarket-Crafter" element={<Navigate to="/bm-crafter" replace />} />
             <Route path="/Blackmarket-Crafter/index.html" element={<Navigate to="/bm-crafter" replace />} />
             <Route path="/crafting-calculator/index.html" element={<Navigate to="/crafting-calculator" replace />} />

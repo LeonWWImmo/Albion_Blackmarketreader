@@ -607,6 +607,17 @@ html:has(.hm) {
   .hm-lead {
     max-width: none;
   }
+  /* the way in first: it is on the first screen, today's deal comes after it */
+  .hm-side {
+    display: flex;
+    flex-direction: column;
+  }
+  .hm-ticket {
+    order: 1;
+  }
+  .hm-go {
+    margin: 0 0 14px;
+  }
 }
 @media (max-width: 768px) {
   .hm .hm-ticket {
@@ -706,6 +717,12 @@ html:has(.hm) {
   }
   .hm-discord svg {
     width: 52px;
+  }
+}
+/* a phone with the browser's bars: the title on two lines, so the button is there without scrolling */
+@media (max-width: 768px) and (max-height: 780px) {
+  .hm-hero h1 {
+    font-size: min(13.2vw, 84px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

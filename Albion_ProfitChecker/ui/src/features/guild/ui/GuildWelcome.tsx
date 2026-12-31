@@ -23,7 +23,8 @@ export function GuildWelcome() {
   const { pathname } = useLocation();
   const { token, ready } = useAccessToken();
   const [open, setOpen] = useState(() => !seen());
-  if (!open) return null;
+  // with its buttons, which depend on the account: it would grow under the reader's eyes
+  if (!open || !ready) return null;
 
   const close = () => {
     setOpen(false);

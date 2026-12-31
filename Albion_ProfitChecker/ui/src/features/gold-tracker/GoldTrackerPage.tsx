@@ -1,3 +1,4 @@
+import { likelyRegion } from "@shared/region/regionChoice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AuthService } from "@shared/auth/authService";
 import { openAuth } from "@shared/auth/openAuth";
@@ -77,7 +78,7 @@ function readStoredRegion(): GoldRegion | null {
 }
 
 function useRegion(): [GoldRegion, (next: GoldRegion) => void] {
-  const [service] = useState(() => new RegionService("eu"));
+  const [service] = useState(() => new RegionService());
   const [region, setRegion] = useState<GoldRegion>(service.getRegion());
   useEffect(() => {
     const off = service.subscribe((next) => setRegion(next));
@@ -177,7 +178,7 @@ export function GoldTrackerPage() {
         enterGuest();
         const guest = buildGuestProfile();
         if (needsRegionChoice(null)) setShowRegionPicker(true);
-        const guestRegion: GoldRegion = readStoredRegion() || guest.region || "eu";
+        const guestRegion: GoldRegion = readStoredRegion() || guest.region || likelyRegion();
         setUser({
           id: guest.id,
           email: guest.email,
@@ -207,7 +208,7 @@ export function GoldTrackerPage() {
         window.location.href = "/login?next=%2Fgold-tracker";
         return;
       }
-      const safeRegion: GoldRegion = readStoredRegion() || profile.region || "eu";
+      const safeRegion: GoldRegion = readStoredRegion() || profile.region || likelyRegion();
       const askRegion = needsRegionChoice(profile.region);
       if (askRegion) setShowRegionPicker(true);
       setUser({

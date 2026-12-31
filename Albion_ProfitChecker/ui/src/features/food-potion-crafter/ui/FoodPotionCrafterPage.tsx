@@ -2,6 +2,7 @@ import { fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { smallIcon, onItemIconError } from "@shared/assets/assets";
 import type { AuthService } from "@shared/auth/authService";
+import { useFirstRows } from "@shared/hooks/useFirstRows";
 import { openAuth } from "@shared/auth/openAuth";
 import { CrestGrid } from "@shared/account/CrestGrid";
 import { crestPicture } from "@shared/theme/factions";
@@ -179,7 +180,7 @@ function readManualPrices(): Record<string, string> {
 }
 
 function useRegion(): [MarketRegion, (next: MarketRegion) => void] {
-  const [service] = useState(() => new RegionService("eu"));
+  const [service] = useState(() => new RegionService());
   const [region, setRegion] = useState<MarketRegion>(service.getRegion() as MarketRegion);
   useEffect(() => {
     const off = service.subscribe((next) => setRegion(next as MarketRegion));
@@ -487,6 +488,9 @@ export function FoodPotionCrafterPage() {
     () => (scannerEnchant === "all" ? rows : rows.filter((row) => enchantOf(row.recipe.itemId) === scannerEnchant)),
     [rows, scannerEnchant]
   );
+  /** recipes or prices are still on their way */
+  const waiting = !recipes.length || !priceByItemId.size;
+  const firstRows = useFirstRows(visibleRows.length > 0);
   // Reflects the active enchant filter so "Profitable" and "Showing" stay consistent.
   // the shelf: of each dish or potion the variant that earns most a day, the best eight
   const shelf = useMemo(() => {
@@ -697,6 +701,7 @@ export function FoodPotionCrafterPage() {
       <Shelf
         kind={filters.category}
         items={shelf}
+        waiting={waiting}
         picked={mode === "crafter" ? selectedRowKey : null}
         onPick={(item) => {
           setSelectedFamily(familyBase(item.id));
@@ -831,7 +836,7 @@ export function FoodPotionCrafterPage() {
                 </thead>
                 <tbody>
                   {!visibleRows.length ? (<tr><td colSpan={9}>No recipes match — enter ingredient prices or adjust filters.</td></tr>) : null}
-                  {visibleRows.map((row, index) => {
+                  {visibleRows.slice(0, firstRows).map((row, index) => {
                     const priced = isPriced(row);
                     const suspect = isSuspectPrice(row.result);
                     return (
@@ -882,10 +887,12 @@ export function FoodPotionCrafterPage() {
                 </tbody>
               </table>
             </div>
-            <div className="table-footer">
-              <p>Showing {visibleRows.length} {filters.category === "food" ? "food" : "potion"} recipes</p>
-              <p>Region {region.toUpperCase()} · profit shown only when prices are complete</p>
-            </div>
+            {waiting ? null : (
+              <div className="table-footer">
+                <p>Showing {visibleRows.length} {filters.category === "food" ? "food" : "potion"} recipes</p>
+                <p>Region {region.toUpperCase()} · profit shown only when prices are complete</p>
+              </div>
+            )}
           </section>
         ) : (
           <section className="fp-crafter-stage fp-crafter-full">

@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
 // Whether Islands shows. Off until its launch: no visitor finds the tool, its links, its part of /legal or the
 // Discord channel it makes. In its own small file, because the side rail and the phone menu ask it on every page.
+import { ISLANDS_OPEN } from "../../../api/_lib/islandsOpen";
 
-/** Turn this on for the launch (the other steps: "Islands launch" in CLAUDE.md). */
-export const ISLANDS_OPEN = false;
+export { ISLANDS_OPEN };
 const KEY = "bmr-islands-preview";
 
 /**

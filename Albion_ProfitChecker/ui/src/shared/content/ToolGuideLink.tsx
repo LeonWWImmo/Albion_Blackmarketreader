@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AuthService } from "@shared/auth/authService";
 import { DiscordIcon } from "@shared/ui/DiscordIcon";
@@ -22,10 +23,26 @@ export function ToolGuideLink({ slug, authService }: { slug: ToolSlug; authServi
   const guide = guideLinks[slug];
   const { dismissed, dismiss } = useGuideDismissal(slug, authService ?? null);
 
+  const foot = useRef<HTMLElement>(null);
+  const [settled, setSettled] = useState(false);
+  // While the list above is still loading the foot would stand in the middle of the screen and jump away: it
+  // shows once the list has pushed it out of view, or after a moment on a page that stays short.
+  useEffect(() => {
+    if (!foot.current) return;
+    const show = () => setSettled(true);
+    const timer = window.setTimeout(show, 2500);
+    const watch = new IntersectionObserver(([entry]) => !entry.isIntersecting && show());
+    watch.observe(foot.current);
+    return () => {
+      window.clearTimeout(timer);
+      watch.disconnect();
+    };
+  }, []);
+
   if (!guide || dismissed) return null;
 
   return (
-    <footer className="tool-foot">
+    <footer className={`tool-foot${settled ? "" : " is-waiting"}`} ref={foot}>
       <Link className="tool-foot-link" to={`/guides/${guide.slug}`} reloadDocument={slug === "dashboard"}>
         <small>Tool Guide</small>
         <strong>{guide.h1}<Arrow /></strong>

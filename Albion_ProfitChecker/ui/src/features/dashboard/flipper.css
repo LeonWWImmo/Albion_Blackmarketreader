@@ -31,9 +31,10 @@
   min-height: calc(100svh - 72px);
   padding: 4px 24px 16px;
 }
-.fl button,
-.fl-market button,
-.fl-filters button {
+/* not the pieces all tools share, they bring their own (cityTabs.css, liveData.css): else it hangs on which file loads last */
+.fl button:where(:not(.ct > *, .lv-seg > *)),
+.fl-market button:where(:not(.ct > *, .lv-seg > *)),
+.fl-filters button:where(:not(.ct > *, .lv-seg > *)) {
   border: 0;
   background: none;
   color: inherit;

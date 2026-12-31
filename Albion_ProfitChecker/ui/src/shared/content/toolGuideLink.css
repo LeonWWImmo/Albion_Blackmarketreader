@@ -11,6 +11,9 @@
   color: var(--t-ink);
   font-family: var(--t-font);
 }
+.tool-foot.is-waiting {
+  visibility: hidden;
+}
 .tool-foot-link {
   display: grid;
   align-content: start;

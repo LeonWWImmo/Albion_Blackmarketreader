@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { assetUrl, createAuthService, enterGuest, exitGuest, parseRegion } from "@shared/index";
-import type { AuthService } from "@shared/index";
+import { createAuthService, type AuthService } from "@shared/auth/authService";
+import { enterGuest, exitGuest } from "@shared/auth/guestMode";
+import { assetUrl } from "@shared/assets/assets";
+import { parseRegion } from "@shared/region/regions";
 import { sendPasswordLink } from "@shared/account/accountMail";
 import { MailHint } from "@shared/account/MailHint";
 import { REGION_IDS } from "@shared/region/regions";

@@ -2,11 +2,11 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// index.html loads only the Material Symbols the app uses (icon_names). An icon missing from that
-// list shows as its name in plain text, so every icon in the code has to be in it.
+// icons.woff2 holds only the Material Symbols the site uses (scripts/icon-font.mjs). An icon missing from it
+// shows as its name in plain text, so every icon in the code has to be in its list.
 const root = process.cwd();
-const html = readFileSync(path.join(root, "index.html"), "utf8");
-const listed = (html.match(/Material\+Symbols\+Outlined[^"]*icon_names=([a-z0-9_,]+)/)?.[1] ?? "").split(",").filter(Boolean);
+const css = readFileSync(path.join(root, "src/shared/ui/iconFont.css"), "utf8");
+const listed = (css.match(/^\/\* icons: ([a-z0-9_,]+) \*\/$/m)?.[1] ?? "").split(",").filter(Boolean);
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -53,11 +53,11 @@ describe("Material Symbols subset", () => {
     expect(listed).toEqual([...listed].sort());
   });
 
-  it("is the same request in index.html and bmCrafter.css (its @import keeps the CSS order icon sizes rely on)", () => {
-    const url = (text: string) => text.match(/https:\/\/fonts\.googleapis\.com\/css2\?family=Material\+Symbols\+Outlined[^"]*/)?.[0];
-    const css = readFileSync(path.join(root, "src", "features", "bm-crafter", "ui", "bmCrafter.css"), "utf8");
-    expect(url(css)).toBeDefined();
-    expect(url(css)).toBe(url(html));
+  it("comes from the site itself: no page waits for Google", () => {
+    const html = readFileSync(path.join(root, "index.html"), "utf8");
+    const styles = readdirSync(path.join(root, "src"), { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".css"));
+    expect(styles.filter((name) => /@import url|fonts\.g/.test(readFileSync(path.join(root, "src", name), "utf8")))).toEqual([]);
+    expect(html).not.toContain("fonts.g");
   });
 
   it("has every icon the code uses", () => {

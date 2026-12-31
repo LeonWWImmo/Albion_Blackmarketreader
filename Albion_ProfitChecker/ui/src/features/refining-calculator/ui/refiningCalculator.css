@@ -1159,6 +1159,9 @@
     grid-template-areas:
       "variant profit profit"
       "variant pct    pf";
+    /* a row out of view is only laid out when it comes near */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 50px;
     align-items: center;
     row-gap: 3px;
     height: auto;

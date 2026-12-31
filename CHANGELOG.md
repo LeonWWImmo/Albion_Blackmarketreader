@@ -17,9 +17,9 @@ Keep them short and player-friendly (not technical), and without emoji.
 - City Crafter: the cities stand on a horizon with what each one earns, click one to work there. Focus Planner: what you spend and what it earns on top, then the day's plan as numbered steps: what to craft, where and how often. The tables use the whole width of the page.
 - Every tool has a face of its own. Refining: a line of crucibles from T2 to T8, each filled as high as it pays. Food & Potion: the best recipes stand on a shelf with their price tags. Crafting Calculator: a map of every tier and enchantment, green where it pays. Blackmarket Crafter: the craft as a blueprint, shown for the line you point at; a click holds it, a button opens it in the Crafting Calculator.
 - Price Checker: every city's price hangs on a line, the cheaper the lower. Gold Tracker: the price poured in gold over the whole page. Loot Split: drop your log into the chest and see the silver cut into everybody's piece. Guild: the five strongest guilds fly their banners.
-- The first time you open a tool you are asked once how you like it: light, dark or your city. Everything else is where it was.
+- Straight to the deals: from the homepage nothing asks you anything first. It starts with the server closest to you, one click changes it.
 - New guides: every one starts with what you want to do, a short clip you can jump around in, three steps with pictures, one example with real numbers, and the words explained. The long version is still there, folded below.
-- Every page loads with far less data: about a third to two thirds less on most tools, pictures as sharp as before.
+- Every page loads with far less data: about a third to two thirds less on most tools, pictures as sharp as before. Pages show up sooner, most of all on a phone, and nothing jumps while they load.
 - Crafting Calculator: an item nobody offers in your sell city no longer shows the Black Market's price there, which made crafts look better than they are. The map waits until all prices are there.
 - Our Discord has a new page: see what lands in every channel, with the gold price of all three servers live.
 - The premium tools wear gold. The guide and our Discord have a fixed place in every tool, and nothing floats over the page any more.

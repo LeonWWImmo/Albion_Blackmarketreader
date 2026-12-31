@@ -1,7 +1,9 @@
+import { likelyRegion } from "@shared/region/regionChoice";
 import { fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { assetUrl, onItemIconError } from "@shared/assets/assets";
 import type { AuthService } from "@shared/auth/authService";
+import { useFirstRows } from "@shared/hooks/useFirstRows";
 import { openAuth } from "@shared/auth/openAuth";
 import { CrestGrid } from "@shared/account/CrestGrid";
 import { crestPicture } from "@shared/theme/factions";
@@ -286,7 +288,7 @@ const REFINED_BASE_ID: Record<MaterialKey, string> = { metal: "METALBAR", wood: 
 const REFINING_BONUS_CATEGORIES: ReadonlySet<string> = new Set(["ore", "wood", "fiber", "hide", "rock"]);
 
 function useRegion(): [MarketRegion, (next: MarketRegion) => void] {
-  const [service] = useState(() => new RegionService("eu"));
+  const [service] = useState(() => new RegionService());
   const [region, setRegion] = useState<MarketRegion>(service.getRegion());
   useEffect(() => {
     const off = service.subscribe((next) => setRegion(next as MarketRegion));
@@ -424,7 +426,7 @@ export function RefiningCalculatorPage() {
         enterGuest();
         const guest = buildGuestProfile();
         if (needsRegionChoice(null)) setShowRegionPicker(true);
-        const guestRegion = readStoredRegion() || guest.region || "eu";
+        const guestRegion = readStoredRegion() || guest.region || likelyRegion();
         setUser({ id: guest.id, email: guest.email, avatar: sanitizeAvatarUrl(guest.avatar || localStorage.getItem("avatar")), region: guestRegion });
         const guestSpecs = normalizeFocusSpecs(undefined);
         setFocusSpecs(guestSpecs);
@@ -443,7 +445,7 @@ export function RefiningCalculatorPage() {
       }
       const currentUser = await authService.getCurrentUser().catch(() => null);
       const savedFocusSpecs = normalizeFocusSpecs(currentUser?.user_metadata?.refiningFocusSpecs);
-      const safeRegion = readStoredRegion() || profile.region || "eu";
+      const safeRegion = readStoredRegion() || profile.region || likelyRegion();
       if (needsRegionChoice(profile.region)) setShowRegionPicker(true);
       setUser({ id: profile.id, email: profile.email, avatar: sanitizeAvatarUrl(profile.avatar || localStorage.getItem("avatar")), region: safeRegion });
       setFocusSpecs(savedFocusSpecs);
@@ -633,7 +635,8 @@ export function RefiningCalculatorPage() {
       ].some((value) => value.toLowerCase().includes(search));
     });
   }, [resultSearchTerm, rows, logicFilter]);
-  const visibleRows = filteredRows.slice(0, visibleRowCount);
+  const firstRows = useFirstRows(filteredRows.length > 0);
+  const visibleRows = filteredRows.slice(0, Math.min(firstRows, visibleRowCount));
   const profitableCount = filteredRows.filter((row) => row.positive).length;
   const hasDisplayData = hasLiveData || hasManualOverrideValues(manualOverrides);
   const focusSpecsValidationError = useMemo(() => getFocusSpecValidationError(focusSpecsDraft), [focusSpecsDraft]);

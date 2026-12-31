@@ -6,6 +6,7 @@ import { CityMark, CutOut } from "@shared/paper/kit";
 import { RollNumber } from "@shared/paper/RollNumber";
 import { premiumVisible, TRIAL_CTA } from "@shared/premium/visible";
 import { REGIONS } from "@shared/region/regions";
+import { keepShownRegion } from "@shared/region/regionChoice";
 import { useRegion } from "@shared/region/useRegion";
 import { useTheme } from "@shared/theme/theme";
 import { DiscordIcon } from "@shared/ui/DiscordIcon";
@@ -32,6 +33,14 @@ export function LandingPage() {
   const rides = deals && deals !== "none" ? deals.byCity : NONE;
   const [at, setAt] = useState(0);
   useEffect(() => setAt(0), [region]);
+  const pickRegion = (next: typeof region) => {
+    setRegion(next);
+    keepShownRegion(next); // also the one that is lit already
+  };
+  /** Any way on from here, by a click or the search: the tools go on with the server shown here. */
+  const goOn = (target: EventTarget) => {
+    if ((target as Element).closest?.('a[href^="/"], .tool-search')) keepShownRegion(region);
+  };
   const tabs = toolTabs();
   const premium = premiumVisible();
 
@@ -75,7 +84,7 @@ export function LandingPage() {
   };
 
   return (
-    <div className="site hm">
+    <div className="site hm" onClickCapture={(event) => goOn(event.target)} onKeyDownCapture={(event) => event.key === "Enter" && goOn(event.target)}>
       <SiteBar tools="#platform-overview" />
 
       <section className="hm-hero">
@@ -94,7 +103,7 @@ export function LandingPage() {
             </Link>
             <div className="hm-server" role="group" aria-label="Server">
               {REGIONS.map((one) => (
-                <button key={one.id} type="button" className={one.id === region ? "is-on" : ""} aria-pressed={one.id === region} onClick={() => setRegion(one.id)}>
+                <button key={one.id} type="button" className={one.id === region ? "is-on" : ""} aria-pressed={one.id === region} onClick={() => pickRegion(one.id)}>
                   {one.name}
                 </button>
               ))}

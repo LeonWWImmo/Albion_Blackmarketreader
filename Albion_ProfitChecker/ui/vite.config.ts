@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
 import { flipper } from "./vite.flipper";
 import { dataVersions } from "./vite.dataVersions";
+import { chunks } from "./vite.chunks";
+import { pageHeads } from "./vite.pageHeads";
 import { guideLinks } from "./vite.guideLinks";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
@@ -405,8 +407,25 @@ function devApi(): Plugin {
   };
 }
 
+/** The build writes env.js (the public address and key of the database) into the HTML: one request less that everything waits for. */
+function inlineEnv(): Plugin {
+  const tag = '<script src="/env.js"></script>';
+  return {
+    name: "inline-env",
+    apply: "build",
+    transformIndexHtml: async (html) => {
+      const env = (await readFile(path.join(rootDir, "public/env.js"), "utf8")).replace(/^\uFEFF/, "").trim();
+      if (!html.includes(tag) || /<\/script/i.test(env)) throw new Error("vite.config.ts: env.js cannot go into index.html");
+      return html.replace(tag, () => `<script>${env}</script>`);
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), devApi(), guideLinks(), flipper(), dataVersions()],
+  plugins: [react(), devApi(), guideLinks(), flipper(), dataVersions(), inlineEnv(), pageHeads()],
+  build: {
+    rollupOptions: { output: { manualChunks: chunks() } }
+  },
   resolve: {
     alias: {
       "@shared": path.resolve(rootDir, "src/shared")

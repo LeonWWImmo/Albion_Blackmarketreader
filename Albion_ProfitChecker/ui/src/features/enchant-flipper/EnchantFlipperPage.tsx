@@ -132,10 +132,12 @@ type LadderProps = {
   steps: LadderStep[] | null;
   nameOf: (id: string) => string;
   now: number;
+  /** the preview is on its way: the steps without pictures, those of an example would load for nothing */
+  waiting?: boolean;
 };
 
 /** The item at .0 to .3 as rising steps: buy, the materials between the steps, what each level above costs and makes. */
-function Ladder({ base, from, to, quality, city, steps, nameOf, now }: LadderProps) {
+function Ladder({ base, from, to, quality, city, steps, nameOf, now, waiting }: LadderProps) {
   const tier = Number(base.match(/^T(\d)/)?.[1] ?? 4);
   const count = enchantCount(base);
   return (
@@ -149,7 +151,7 @@ function Ladder({ base, from, to, quality, city, steps, nameOf, now }: LadderPro
             style={{ "--e": ENCHANT_COLOR[level], "--h": `${STEP_HEIGHT[level]}%`, "--d": `${level * 120}ms` } as CSSProperties}
           >
             {level === from ? <span className="ef-tag">Buy</span> : level === to ? <span className="ef-tag">Sell</span> : null}
-            <img {...iconPicture(idAt(base, level), 56, quality || 1)} />
+            {waiting ? <i className="ef-blank" /> : <img {...iconPicture(idAt(base, level), 50, quality || 1)} />}
             <span className="ef-lv">.{level}</span>
             <span className="ef-pr">{step ? (step.price ? silver(step.price) : "–") : "✦"}</span>
             {step && level > from ? (
@@ -178,7 +180,7 @@ function Ladder({ base, from, to, quality, city, steps, nameOf, now }: LadderPro
             tabIndex={steps ? 0 : undefined}
             aria-label={`${MATERIAL_NAME[level]}s: .${level - 1} → .${level}`}
           >
-            <img {...iconPicture(`T${tier}_${MATERIALS[level]}`, 30)} />
+            {waiting ? <i className="ef-blank" /> : <img {...iconPicture(`T${tier}_${MATERIALS[level]}`, 24)} />}
             <span>×{count}</span>
             {m ? <small>{short(m.count * m.price)}</small> : null}
             {m ? <MaterialTip m={m} name={nameOf(m.id)} city={city} now={now} /> : null}
@@ -489,7 +491,7 @@ export function EnchantFlipperPage() {
             </EnchantSide>
           ) : market ? null : (
             <aside className={`pp-side ef-side${narrow ? " is-sheet" : ""}`} data-city="Lymhurst">
-              <Ladder base="T6_MAIN_SWORD" from={1} to={2} quality={1} city="" steps={null} nameOf={nameOf} now={now} />
+              <Ladder base="T6_MAIN_SWORD" from={1} to={2} quality={1} city="" steps={null} nameOf={nameOf} now={now} waiting={teaser !== "failed"} />
             </aside>
           )}
         </div>

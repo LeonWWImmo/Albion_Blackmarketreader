@@ -2,7 +2,7 @@ export * from "./types";
 
 export * from "./api/apiClient";
 
-export * from "./auth/authService";
+// not here: ./auth/authService (Supabase). It loads only where a sign-in is stored, see ./auth/openAuth.ts
 export * from "./auth/AuthGuard";
 export * from "./auth/guestMode";
 

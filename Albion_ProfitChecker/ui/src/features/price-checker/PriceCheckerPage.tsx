@@ -13,7 +13,14 @@ import { RECENT_KEY, WATCH_KEY, isSavedItem, sameSaved, type SavedItem } from ".
 import { premiumVisible } from "@shared/premium/premium";
 import { AlertsOverview } from "./alerts/AlertsOverview";
 
-const EXAMPLES = ["adepts-bag", "elders-crossbow", "adepts-transport-ox", "pine-planks", "experts-rune"];
+/** written out, so they are there before the item list is */
+const EXAMPLES = [
+  { id: "T4_BAG", slug: "adepts-bag", name: "Adept's Bag" },
+  { id: "T8_2H_CROSSBOW", slug: "elders-crossbow", name: "Elder's Crossbow" },
+  { id: "T4_MOUNT_OX", slug: "adepts-transport-ox", name: "Adept's Transport Ox" },
+  { id: "T4_PLANKS", slug: "pine-planks", name: "Pine Planks" },
+  { id: "T5_RUNE", slug: "experts-rune", name: "Expert's Rune" }
+];
 const BROWSE_FIRST = 48;
 
 /** One tile per kind of item in a category: the T4 member (or the lowest tier) stands for all tiers. */
@@ -92,15 +99,12 @@ export function PriceCheckerPage() {
             {failed ? <p className="pc-error">The item list could not load. Reload the page to try again.</p> : null}
             <div className="pc-examples">
               <span>Try</span>
-              {EXAMPLES.map((slug) => {
-                const item = index?.bySlug.get(slug);
-                return item ? (
-                  <Link key={slug} to={itemPath(item)}>
-                    <img {...iconPicture(item.id, 22)} loading="lazy" onError={onIconError} />
-                    {item.name}
-                  </Link>
-                ) : null;
-              })}
+              {EXAMPLES.map(({ id, slug, name }) => (
+                <Link key={slug} to={`/prices/${slug}`}>
+                  <img {...iconPicture(id, 22)} loading="lazy" onError={onIconError} />
+                  {name}
+                </Link>
+              ))}
             </div>
           </section>
 

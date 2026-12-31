@@ -1,3 +1,4 @@
+import { likelyRegion } from "@shared/region/regionChoice";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AuthService } from "@shared/auth/authService";
 import { openAuth } from "@shared/auth/openAuth";
@@ -54,6 +55,8 @@ export function useToolAccount(
   updatedAt?: string | null
 ): { meta: ReactNode; layers: ReactNode; faction: Faction | null } {
   const NEXT = encodeURIComponent(path);
+  // the premium page shows no prices: nothing stands between a visitor and what it offers
+  const ASKS = path !== "/premium";
   const [authService, setAuthService] = useState<AuthService | null>(null);
   const [user, setUser] = useState<UserState | null>(null);
   const faction = useFactionTheme(user?.avatar ?? null);
@@ -81,8 +84,8 @@ export function useToolAccount(
         // No session: the tool opens as a guest, the same working page a crawler sees.
         enterGuest();
         const guest = buildGuestProfile();
-        if (needsRegionChoice(null)) setShowRegionPicker(true);
-        const guestRegion: Region = readStoredRegion() || guest.region || "eu";
+        if (ASKS && needsRegionChoice(null)) setShowRegionPicker(true);
+        const guestRegion: Region = readStoredRegion() || guest.region || likelyRegion();
         setUser({ id: guest.id, email: guest.email, avatar: sanitizeAvatarUrl(guest.avatar || localStorage.getItem("avatar")), region: guestRegion });
         setRegion(guestRegion);
         return;
@@ -106,9 +109,9 @@ export function useToolAccount(
         window.location.href = `/login?next=${NEXT}`;
         return;
       }
-      const safeRegion: Region = readStoredRegion() || profile.region || "eu";
+      const safeRegion: Region = readStoredRegion() || profile.region || likelyRegion();
       const askRegion = needsRegionChoice(profile.region);
-      if (askRegion) setShowRegionPicker(true);
+      if (ASKS && askRegion) setShowRegionPicker(true);
       setUser({ id: profile.id, email: profile.email, avatar: sanitizeAvatarUrl(profile.avatar || localStorage.getItem("avatar")), region: safeRegion });
       setRegion(safeRegion);
       if (!askRegion && safeRegion !== profile.region) {

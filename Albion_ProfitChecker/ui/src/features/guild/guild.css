@@ -1,4 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap");
+/* the guild's name (SIL Open Font License) */
+@font-face {
+  font-family: "Cinzel";
+  src: url("./cinzel.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
 
 /* ===========================================================================
    Guild — tools for guild leaders
@@ -332,6 +338,10 @@ div.gd-error p {
   margin: 0;
 }
 
+/* the place of the list while it loads: what is below it does not jump */
+.gd-top-wait {
+  min-height: 70vh;
+}
 .gd-top-note {
   margin: 6px 2px 0;
   color: var(--gd-muted);

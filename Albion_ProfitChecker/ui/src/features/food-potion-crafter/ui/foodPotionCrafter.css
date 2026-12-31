@@ -868,6 +868,9 @@ strong.fp-return-rate {
     grid-template-areas:
       "recipe profit profit"
       "recipe pct    sold";
+    /* a row out of view is only laid out when it comes near */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 50px;
     align-items: center;
     row-gap: 3px;
     height: auto;

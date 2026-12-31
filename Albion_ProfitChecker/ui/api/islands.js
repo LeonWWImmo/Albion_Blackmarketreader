@@ -9,6 +9,7 @@ import { findPlayer, getPlayerFame, getPlayerKillFame, getPlayerTopKills } from 
 import { closeGuildChannel, handleGuildChannel, isChannelAction } from "./_lib/guildChannel.js";
 import { userFromToken } from "./_lib/guildStore.js";
 import { handleIslands } from "./_lib/islandsApi.js";
+import { islandsAsleep } from "./_lib/islandsOpen.js";
 import { liveIslandsStore } from "./_lib/islandsStore.js";
 import { loadItemList } from "./_lib/itemList.js";
 import { loadValues } from "./_lib/itemValue.js";
@@ -44,10 +45,15 @@ function readBody(raw) {
   }
 }
 
+/** The two jobs Vercel starts by itself (vercel.json). */
+const JOBS = ["remind-run", "kills-run"];
+
 export default async function handler(req, res) {
-  const live = liveIslandsStore();
   const { action, ...query } = req.query ?? {};
   const name = String(action ?? "");
+  // before the launch they do nothing on the live site: nobody is reminded, no killboard is asked, no table is needed
+  if (JOBS.includes(name) && islandsAsleep()) return sendResult(res, { status: 200, body: { skipped: "Islands is not open yet" } }, req);
+  const live = liveIslandsStore();
   const botToken = process.env.DISCORD_BOT_TOKEN;
   const discord = botToken ? discordClient(botToken) : null;
   const channels = live ? reminderStoreOn(live.db) : null;

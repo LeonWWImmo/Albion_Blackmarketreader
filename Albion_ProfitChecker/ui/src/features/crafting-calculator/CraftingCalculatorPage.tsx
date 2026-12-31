@@ -1,3 +1,4 @@
+import { likelyRegion } from "@shared/region/regionChoice";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { fetchData, useDataVersion } from "@shared/data/dataVersion";
 import { parseRegion, type RegionId } from "@shared/region/regions";
@@ -346,7 +347,7 @@ async function loadCityPrices(region: MarketRegion): Promise<{ at: string | null
 
 
 function useRegion(): [MarketRegion, (next: MarketRegion) => void] {
-  const [service] = useState(() => new RegionService("eu"));
+  const [service] = useState(() => new RegionService());
   const [region, setRegion] = useState<MarketRegion>(service.getRegion());
 
   useEffect(() => {
@@ -670,7 +671,7 @@ export function CraftingCalculatorPage() {
         const guest = buildGuestProfile();
         if (needsRegionChoice(null, linkRegion)) setShowRegionPicker(true);
         else setRegionSettled(true);
-        const guestRegion: MarketRegion = readStoredRegion() || guest.region || "eu";
+        const guestRegion: MarketRegion = readStoredRegion() || guest.region || likelyRegion();
         setUser({
           id: guest.id,
           email: guest.email,
@@ -701,7 +702,7 @@ export function CraftingCalculatorPage() {
         window.location.href = `/login?next=${next}`;
         return;
       }
-      const safeRegion = readStoredRegion() || profile.region || "eu";
+      const safeRegion = readStoredRegion() || profile.region || likelyRegion();
       const storedRegion = readStoredRegion();
       if (needsRegionChoice(profile.region, linkRegion)) setShowRegionPicker(true);
       else setRegionSettled(true);
@@ -1634,7 +1635,7 @@ export function CraftingCalculatorPage() {
             {selectedItem ? <ShareLinkButton shareTitle={`${selectedItem.name} crafting profit`} /> : null}
             </div>
           ) : null}
-          {isPhone && selectedItem ? <CraftMap cells={mapCells} picked={selectedRowKey} onPick={pickFromMap} /> : null}
+          {isPhone ? selectedItem ? <CraftMap cells={mapCells} picked={selectedRowKey} onPick={pickFromMap} /> : <div className="cm is-bare is-waiting" /> : null}
           {/* desktop: pinned to the visible top-right corner of the table (the phone has it in its item row) */}
           {!isPhone && selectedItem ? (
             <div className="cc-table-share" style={{ "--cc-head-h": `${tableHeadHeight}px` } as CSSProperties}>

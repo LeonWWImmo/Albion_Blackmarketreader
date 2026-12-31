@@ -37,7 +37,7 @@ function serve(port) {
       const candidates = [
         insideDist("." + urlPath),
         insideDist("." + urlPath, "index.html"),
-        path.join(distDir, "index.html")
+        path.join(distDir, "app.html")
       ].filter(Boolean);
       for (const file of candidates) {
         if (fs.existsSync(file) && fs.statSync(file).isFile()) {
