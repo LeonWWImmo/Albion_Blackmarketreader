@@ -20,6 +20,8 @@ await Promise.all(
       page.on("request", (request) => asked.set(request.url(), (asked.get(request.url()) ?? 0) + 1));
       page.on("console", (message) => /preload/i.test(message.text()) && found.push(message.text().slice(0, 170)));
       page.on("pageerror", (error) => found.push(`error: ${error.message}`));
+      // only a deployment sends our rules (vercel.json): what they block shows there
+      page.on("console", (line) => /Content Security Policy/.test(line.text()) && found.push(`blocked: ${line.text().slice(0, 60)}`));
       await page.goto(BASE + path, { waitUntil: "load" });
       await page.waitForTimeout(4500); // Chrome names an unused preload 3 s after the load
       const own = await page.evaluate(() => [...document.querySelectorAll('link[rel="preload"], link[rel="modulepreload"], script[src]')].map((one) => one.href || one.src));

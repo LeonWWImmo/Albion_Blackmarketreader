@@ -424,6 +424,8 @@ function inlineEnv(): Plugin {
 export default defineConfig({
   plugins: [react(), devApi(), guideLinks(), flipper(), dataVersions(), inlineEnv(), pageHeads()],
   build: {
+    // a small font stays a file: written into the CSS our own rules (vercel.json, font-src) would block it
+    assetsInlineLimit: (file: string) => (file.endsWith(".woff2") ? false : undefined),
     rollupOptions: { output: { manualChunks: chunks() } }
   },
   resolve: {

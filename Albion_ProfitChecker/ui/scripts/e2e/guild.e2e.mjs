@@ -36,6 +36,7 @@ async function newPage(browser, viewport) {
   await ctx.addInitScript(() => {
     localStorage.setItem("region", "eu");
     localStorage.setItem("factionChosenV1", "1");
+    localStorage.setItem("bmr-theme", "dark"); // else a player from before the looks is asked for one
     localStorage.setItem("gd-welcome-v1", "1");
   });
   await ctx.route(/googletagmanager|_vercel\/|vercel\.live/, (r) => r.abort());
