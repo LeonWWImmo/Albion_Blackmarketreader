@@ -1,6 +1,7 @@
 // The game data as the browser needs it: the shared numbers (api/_lib/islandData.js) plus names,
 // the island maps and what only the pages show.
-import { ANIMALS, CITIES, STATIONS } from "../../../../api/_lib/islandData.js";
+import { ANIMALS, CITIES, CITY_NAMES, STATIONS } from "../../../../api/_lib/islandData.js";
+import GUILD_INDEX from "../maps/guild-index.json";
 import MAP_INDEX from "../maps/index.json";
 import NAMES from "./names.json";
 
@@ -84,7 +85,7 @@ export const SEA_AT = {
 /** Per city: biome, plots, points of interest; loadMap adds the terrain. */
 export const MAPS = structuredClone(MAP_INDEX);
 
-const terrain = import.meta.glob("../maps/!(index).json", { query: "?url", import: "default", eager: true });
+const terrain = import.meta.glob("../maps/!(index|guild-index).json", { query: "?url", import: "default", eager: true });
 const loading = new Map();
 /** The terrain of a city's island (about 20 KB, kept by the browser for a year), merged into MAPS. */
 export function loadMap(city) {
@@ -100,6 +101,28 @@ export function loadMap(city) {
     );
   }
   return loading.get(city);
+}
+
+// ---- the guild's island: the same shape in six cities, none in Brecilien (scripts/guild-map.mjs)
+
+export const GUILD_CITIES = CITY_NAMES.filter((c) => c !== "Brecilien");
+/** Spots a guild island has open at each of its levels: { farm, small }. */
+export const GUILD_PLOTS = GUILD_INDEX.opens;
+const { opens: _, ...GUILD_PLACES } = GUILD_INDEX;
+const guildMaps = new Map();
+/** Like MAPS[city], of the guild's island there. */
+export function guildMapOf(city) {
+  const { biome } = MAPS[city].biome === "MISTS" ? MAPS.Lymhurst : MAPS[city];
+  if (!guildMaps.has(biome)) guildMaps.set(biome, { ...GUILD_PLACES, biome, guild: true });
+  return guildMaps.get(biome);
+}
+let guildTerrain = null;
+export async function loadGuildMap(city) {
+  guildTerrain ??= fetch(terrain["../maps/guild.json"]).then((res) => (res.ok ? res.json() : Promise.reject(new Error(`map ${res.status}`))));
+  guildTerrain.catch(() => (guildTerrain = null));
+  const { plants, ...map } = await guildTerrain;
+  const m = guildMapOf(city);
+  return Object.assign(m, map, plants[m.biome]);
 }
 
 // ---- crafting stations

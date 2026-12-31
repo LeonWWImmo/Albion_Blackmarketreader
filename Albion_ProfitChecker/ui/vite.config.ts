@@ -106,6 +106,53 @@ function devApi(): Plugin {
       const remindStore = import("./api/_lib/remindersStore.js").then((m) => m.memoryReminderStore());
       const valueOf = Promise.all([import("./api/_lib/storedValue.js"), import("./api/_lib/itemValue.js")]).then(([m, { loadValues }]) => m.createValuer(loadValues));
       const trophyStore = import("./api/_lib/trophiesStore.js").then((m) => m.memoryTrophyStore());
+      // DEV_BOT=http://127.0.0.1:47701: a test bot of one's own (tools/discord/testbot.mjs) makes real channels and
+      // messages on a Discord server of one's own and hands on its buttons, see /api/discord-test below
+      const devBot = (async () => {
+        const at = process.env.DEV_BOT;
+        if (!at) return { testBot: null, devDiscord: process.env.DEV_CHANNEL ? async () => null : null };
+        const testBot = (await (await fetch(at)).json()) as { guild: string; bot: string; invite: string; lobby: string };
+        const devDiscord = async (method: string, route: string, body?: unknown) => {
+          const answer = await (await fetch(at, { method: "POST", body: JSON.stringify({ method, path: route, body }) })).json();
+          if (answer.error) throw Object.assign(new Error(answer.error), { status: answer.status, code: answer.code });
+          return answer.body;
+        };
+        return { testBot, devDiscord };
+      })();
+      const regearHere = async () => {
+        const [store, trophies, gameinfo, { itemKey }, { loadValues }, { postWebhook, webhookMessages }, { testBot }] = await Promise.all([remindStore, trophyStore, import("./api/_lib/gameinfo.js"), import("./api/_lib/itemNames.js"), import("./api/_lib/itemValue.js"), import("./api/_lib/guildDiscord.js"), devBot]);
+        const played = (what: string) => async (_url: string, ...rest: unknown[]) => {
+          console.log(`dev Discord ${what}`, JSON.stringify(rest));
+          return { status: "ok", id: what === "send" ? String(10 ** 17 + Math.floor(Math.random() * 1e15)) : undefined };
+        };
+        // its links lead back here, through the test bot (Discord takes no localhost)
+        const here = <T,>(payload: T): T => JSON.parse(JSON.stringify(payload).replaceAll("https://blackmarketreader.com/islands", `${process.env.DEV_BOT}/islands`));
+        const real = { ...webhookMessages, send: (url: string, m: unknown) => webhookMessages.send(url, here(m)), edit: (url: string, id: string, m: unknown) => webhookMessages.edit(url, id, here(m)) };
+        return {
+          channels: store,
+          fighterOf: (userId: string, region: string) => trophies.fighterOf(userId, region),
+          findPlayer: gameinfo.findPlayer,
+          playerDeaths: gameinfo.getPlayerDeaths,
+          getKill: gameinfo.getKill,
+          getBattleReport: gameinfo.getBattleReport,
+          itemKey,
+          values: loadValues,
+          messages: testBot ? real : { send: played("send"), edit: played("edit"), cut: played("cut") },
+          postOwn: testBot ? (url: string, m: unknown) => postWebhook(url, here(m)) : async () => "ok",
+          push: null
+        };
+      };
+      // the buttons, forms and commands the test bot got
+      server.middlewares.use("/api/discord-test", async (req, res) => {
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) chunks.push(chunk as Buffer);
+        const interaction = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        const [{ handleChannelInteraction }, { handleRegearInteraction, isRegearInteraction }, { handleGuildInteraction, isGuildInteraction }, { devDiscord, testBot }] = await Promise.all([import("./api/_lib/discordChannels.js"), import("./api/_lib/regearButtons.js"), import("./api/_lib/guildButtons.js"), devBot]);
+        const deps = { store: await remindStore, islands: await islandsStore, regear: await regearHere(), discord: devDiscord, place: testBot ?? undefined, now: () => new Date() };
+        const answer = await (isRegearInteraction(interaction.data) ? handleRegearInteraction : isGuildInteraction(interaction.data) ? handleGuildInteraction : handleChannelInteraction)(interaction, deps);
+        res.setHeader("Content-Type", "application/json");
+        res.end(JSON.stringify(answer));
+      });
       const devKeys = import("./api/_lib/webPush.js").then((m) => m.pushKeys(randomBytes(32).toString("base64url")));
       server.middlewares.use("/api/islands", async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");
@@ -130,7 +177,7 @@ function devApi(): Plugin {
         }
         const action = url.pathname.replace(/^\/+/, "");
         if (action.startsWith("remind")) {
-          const { handleReminders, runReminders } = await import("./api/_lib/reminders.js");
+          const [{ handleReminders, runReminders }, { postWebhook }, { devDiscord, testBot }] = await Promise.all([import("./api/_lib/reminders.js"), import("./api/_lib/guildDiscord.js"), devBot]);
           const store = await remindStore;
           const deps = {
             store,
@@ -141,10 +188,10 @@ function devApi(): Plugin {
             now: () => new Date(),
             keys: await devKeys,
             // Discord only talks to the live site, so it is offered here only when played
-            discord: process.env.DEV_CHANNEL ? async () => null : null,
-            lobby: "0",
+            discord: devDiscord,
+            ...(testBot ? { place: testBot } : { lobby: "0" }),
             live: true,
-            post: async (_url: string, payload: unknown) => {
+            post: testBot ? postWebhook : async (_url: string, payload: unknown) => {
               console.log("dev Discord message", JSON.stringify(payload));
               return "ok";
             }
@@ -152,7 +199,7 @@ function devApi(): Plugin {
           await runReminders(deps); // no cron here: what is due goes out with the next request
           const token = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null;
           const answer = await handleReminders(action, { method: req.method, body, token }, deps);
-          const player = action === "remind-code" && process.env.DEV_CHANNEL && token ? await deps.userFromToken(token) : null;
+          const player = action === "remind-code" && !testBot && process.env.DEV_CHANNEL && token ? await deps.userFromToken(token) : null;
           if (player) setTimeout(() => void store.addChannel({ user_id: player.id, discord_id: "1", channel_id: "1", webhook_url: "dev", name: "🔔-tester" }), 4000);
           sendResult(res, answer, req);
           return;
@@ -163,17 +210,17 @@ function devApi(): Plugin {
           const { data } = await auth.getUser(token);
           return data?.user?.email_confirmed_at ? { id: data.user.id } : null;
         };
-        const devDiscord = process.env.DEV_CHANNEL ? async () => null : null;
+        const { devDiscord, testBot } = await devBot;
         if (guildChannel.isChannelAction(action)) {
           const store = await remindStore;
           const islands = await islandsStore;
           const token = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null;
-          const post = async (_url: string, payload: unknown) => {
-            console.log("dev Discord message", JSON.stringify(payload));
-            return "ok";
-          };
-          const answer = await guildChannel.handleGuildChannel(action, { method: req.method, query: Object.fromEntries(url.searchParams), body, token }, { store, islands, userFromToken: userOf, now: () => new Date(), discord: devDiscord, lobby: "0", live: true, post });
-          const user = action === "channel-code" && answer.status === 200 && token ? await userOf(token) : null;
+          const answer: any = await guildChannel.handleGuildChannel(action, { method: req.method, query: Object.fromEntries(url.searchParams), body, token }, { store, islands, userFromToken: userOf, now: () => new Date(), discord: devDiscord, ...(testBot ? { place: testBot } : { lobby: "0" }), live: true });
+          const user = !testBot && /^channel-(code|link)$/.test(action) && answer.status === 200 && token ? await userOf(token) : null;
+          if (user && action === "channel-link") {
+            setTimeout(() => void store.saveLink(user.id, "1"), 4000);
+            return sendResult(res, answer, req);
+          }
           const found = user && (await islands.guildOf(user.id, (body as { region: string }).region));
           if (found) setTimeout(() => void store.addGuildChannel({ guild_id: found.guild.id, owner_discord: "1", channel_id: "2", webhook_url: "dev", name: "🛡️-tester", code: "ABCD2345" }), 4000);
           sendResult(res, answer, req);
@@ -216,7 +263,8 @@ function devApi(): Plugin {
             trophiesOf: async (userId: string, region: string) => (await import("./api/_lib/trophies.js")).trophiesOf(await trophyStore, userId, region),
             looksOf: async (userIds: string[], region: string) => (await trophyStore).looks(userIds, region),
             itemList: loadItemList,
-            closeChannel: async (guildId: string) => guildChannel.closeGuildChannel(guildId, { store: await remindStore, discord: devDiscord })
+            closeChannel: async (guildId: string) => guildChannel.closeGuildChannel(guildId, { store: await remindStore, discord: devDiscord }),
+            regear: await regearHere()
           }
         );
         sendResult(res, result, req);

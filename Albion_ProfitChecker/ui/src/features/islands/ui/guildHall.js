@@ -1,164 +1,176 @@
-// The guild hall: one page over the guild's island that says how the guild stands. How many full sets of gear lie
-// ready and what is missing, the regears that wait, who put in and took out what, and the members.
-import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
-import { canEdit, editGuild, guild, openRegears } from "../core/guild.js";
-import { setState, sharesOf, stockOf } from "../core/guildStats.js";
-import { itemOf, itemPrice } from "../core/market.js";
-import { cv, inGuild, ui } from "../core/state.js";
+// The guild hall: one page over the guild's island. Its regears (regearBoard.js; a member sees only their own: regearMine.js),
+// what has to be bought and crafted (guildCraft.js), and the members with what the guild pages know about them (core/guildAlbion.js).
+import { inChest } from "../../../../api/_lib/regears.js";
+import { signedIn } from "../core/api.js";
+import { esc, fmt, fmtInt } from "../core/format.js";
+import { canEdit, editGuild, guild, lookGuild } from "../core/guild.js";
+import { albion, connected, loadAlbion, roster, searchGuilds, suggestGuilds } from "../core/guildAlbion.js";
+import { loadNames } from "../core/items.js";
+import { inGuild, ui } from "../core/state.js";
 import { q, register } from "./actions.js";
-import { renderIns } from "./app.js";
 import { avatarHTML } from "./avatar.js";
-import { openCv, places } from "./chestView.js";
+import { cameFrom, openCv } from "./chestView.js";
 import { fillChestPrices } from "./chests.js";
-import { $, copyTxt, inf, later, runNumbers } from "./kit.js";
-import { cvNew, editSet, rgGo, rgLine } from "./regears.js";
+import { boardBack, boardHTML, boardKey, boardKeys, dayText, resetBoard, showPlayer, waiting } from "./regearBoard.js";
+import { craftBack, craftHTML, craftKeys, needs, resetCraft } from "./guildCraft.js";
+import { act, hall, plural, price } from "./hallKit.js";
+import { $, copyTxt, inf, later, toast } from "./kit.js";
+import { resetSplits, splitsBack, splitsHTML, splitsTab } from "./guildSplits.js";
+import { mineHTML, myOpen, myReady } from "./regearMine.js";
+import { cvNew, rgGo } from "./regears.js";
 import { closeStage, furnish, openStage } from "./stage.js";
 
-const SHARE_DAYS = 30;
-const LINES = 12;
-const WANT_MAX = 999;
-/** In and out: the text searched for, one player only, all lines. */
-const FRESH = { q: "", who: "", all: false };
-const view = { ...FRESH };
-const numbers = new Map();
+const MEMBERS = 50;
+/** The others are asked for what changed this often while the page is looked at. */
+const LOOK_MS = 45_000;
+/**
+ * tab: what is shown; mq, by, only, all: the members' search, order,
+ * which ones and every one of them; pick: the guild is being picked; hits, gq: guilds to pick from and the search for one.
+ */
+const FRESH = { tab: "regears", mq: "", by: "status", only: "", all: false, pick: false, hits: null, gq: "" };
+const view = structuredClone(FRESH);
 let entered = false;
-
-const plural = (n, one) => `${fmtInt(n)} ${one}${n === 1 ? "" : "s"}`;
-const price = (key) => itemPrice(key) || 0;
-const nameOf = (key) => {
-  const o = itemOf(key);
-  return o.n + (o.e ? ` .${o.e}` : "");
-};
-const picture = (key) => `<img src="${icon(esc(itemOf(key).img), 96)}" alt="" loading="lazy">`;
-const costOf = (buy) => buy.reduce((n, [k, m]) => n + m * price(k), 0);
-const states = () => {
-  const stock = stockOf(places());
-  return guild.doc.sets.map((set) => ({ set, ...setState(set, stock) }));
-};
-
-// ---- sets of gear
-
-function setHTML({ set, ready, want, goal, pieces, buy }) {
-  const lead = canEdit();
-  const full = want > 0 && ready >= want;
-  const part = want ? Math.min(100, (ready / want) * 100) : 0;
-  const wanted = lead
-    ? `<label>of <input class="inp" inputmode="numeric" maxlength="3" placeholder="–" aria-label="How many ${esc(set.n)} sets the guild wants ready" value="${want || ""}" data-change="guildWant(${q(set.n)},this.value)" data-enter=""> wanted</label>`
-    : want ? `<label>of ${fmtInt(want)} wanted</label>` : "";
-  const cost = costOf(buy);
-  const missing = full
-    ? '<small class="up">All there</small>'
-    : buy.length
-      ? `<small>${plural(goal - ready, "more set")}: ${cost ? `${fmt(cost)} to buy` : "no prices today"}</small><button class="tl8" data-click="guildShop(${q(set.n)},this)">Copy the shopping list</button>`
-      : "";
-  const line = pieces.map((p) => `<span class="${p.short ? "no" : ""}" title="${esc(nameOf(p.k))}: ${fmtInt(p.have)} in the chests${p.short ? `, ${fmtInt(p.short)} missing` : ""}">${picture(p.k)}<i class="num">${fmtInt(p.have)}</i></span>`).join("");
-  return `<article class="gs10"><header><b>${esc(set.n)}</b>${lead ? `<button class="tl8" data-click="guildSet9(${q(set.n)})">Change</button>` : ""}</header>
-    <div class="ct"><b class="num ${full ? "up" : ""}">${fmtInt(ready)}</b><span>ready</span>${wanted}</div>${want ? `<div class="br9"><i class="${full ? "up" : ""}" style="width:${part.toFixed(1)}%"></i></div>` : ""}
-    <div class="pc">${line}</div><footer>${missing}</footer></article>`;
-}
-function setsHTML(list) {
-  const lead = canEdit();
-  const all = list.flatMap((x) => (x.want ? x.buy : []));
-  const cost = costOf(all);
-  return `<section><div class="hd10"><h3>Ready to fight ${inf("A set counts when every piece of it lies free in a chest. What is kept for a regear does not count. Pieces that are in two sets count in both.")}</h3>${cost ? `<span>${fmt(cost)} until every set is full</span>` : ""}${lead ? `<button class="tl8" data-click="guildSet9('')">New set</button>` : ""}</div>
-    ${list.length ? `<div class="gs9s">${list.map(setHTML).join("")}</div>` : `<p class="nn9">No sets yet.${lead ? " Make one for every role, then you see here how many lie ready." : ""}</p>`}</section>`;
-}
-function shoppingText(name) {
-  const { set, buy, goal } = states().find((x) => x.set.n === name);
-  return `${guild.info.name}, missing for ${goal} ${set.n} sets:\n${buy.map(([k, n]) => `- ${n}x ${nameOf(k)}${price(k) ? ` (${fmt(n * price(k))})` : ""}`).join("\n")}`;
-}
-
-// ---- regears
-
-function regearsHTML() {
-  const open = openRegears().sort((a, b) => (b.st === "wrong") - (a.st === "wrong") || a.at - b.at);
-  const lines = open.slice(0, 6).map((r) => rgLine(r).replace("rgGo(", "guildRegear("));
-  return `<section><div class="hd10"><h3>Regears waiting</h3>${canEdit() ? '<button class="tl8" data-click="guildNew()">New regear</button>' : ""}</div>${lines.length ? `<div class="lst">${lines.join("")}</div>` : '<p class="nn9">Nobody waits for gear.</p>'}${open.length > lines.length ? `<button class="tl8" data-click="guildAll()">All ${open.length}</button>` : ""}</section>`;
-}
-
-// ---- in and out
-
-function movesHTML() {
-  const all = guild.doc.mv ?? [];
-  if (!all.length) return `<p class="nn9">${canEdit() ? "Paste the log of a chest (in game: open it, Log, Copy) and it is written down here who put in or took out what." : "Nothing written down yet. Your officers paste the logs of the chests."}</p>`;
-  const words = view.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const list = all.filter((m) => (!view.who || m.w.toLowerCase() === view.who) && words.every((w) => `${m.w} ${nameOf(m.k)} ${m.b}`.toLowerCase().includes(w)));
-  if (!list.length) return '<p class="nn9">Nothing like that.</p>';
-  const looks = new Map(guild.info.members.map((m) => [m.name.toLowerCase(), m.look]));
-  const some = view.all ? list : list.slice(0, LINES);
-  const line = (m) => {
-    const worth = Math.abs(m.n) * price(m.k);
-    return `<div class="mv10"><span class="wh">${avatarHTML(looks.get(m.w.toLowerCase()), m.w)}<span><b>${esc(m.w)}</b><small>${ago(m.at)}</small></span></span><span class="it">${picture(m.k)}<span><b>${esc(nameOf(m.k))}</b><small>${esc(m.b)}</small></span></span><span class="nr"><b class="num ${m.n > 0 ? "up" : ""}">${m.n > 0 ? "+" : "−"}${fmtInt(Math.abs(m.n))}</b><small>${worth ? fmt(worth) : ""}</small></span></div>`;
-  };
-  return `${some.map(line).join("")}${list.length > some.length ? `<button class="btn wide" data-click="guildMoves()">Show all ${fmtInt(list.length)}</button>` : ""}`;
-}
-function flowHTML() {
-  const who = view.who && guild.doc.mv.find((m) => m.w.toLowerCase() === view.who)?.w;
-  const search = guild.doc.mv?.length ? `<input class="search" type="search" id="guildQ" placeholder="Player, item or chest" aria-label="Search what came and went" value="${esc(view.q)}" data-input="guildFind(this.value)">` : "";
-  return `<section><div class="hd10"><h3>In and out ${inf("From the chest logs your officers paste. Everybody on this guild island sees it.")}</h3>${who ? `<button class="tl8" data-click="guildWho('')">Only ${esc(who)}, show all</button>` : ""}${search}</div><div id="guildM">${movesHTML()}</div></section>`;
-}
+let looking = 0;
 
 // ---- members
 
 const ROLE = { leader: "Leader", officer: "Officer", member: "Member" };
+const STATUS = { active: "Active", quiet: "Quiet", inactive: "Away", unknown: "Not known" };
+const RANK = { active: 0, quiet: 1, unknown: 2, inactive: 3 };
+const ONLY = {
+  "": ["All", () => true],
+  here: ["On the island", (x) => x.here],
+  not: ["Not here yet", (x) => !x.here],
+  away: ["Away", (x) => x.of?.status === "inactive"]
+};
+const ORDER = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  status: (a, b) => (RANK[a.of?.status] ?? 4) - (RANK[b.of?.status] ?? 4) || (b.of?.gains?.[7]?.total ?? 0) - (a.of?.gains?.[7]?.total ?? 0) || (b.fights?.[0] ?? 0) - (a.fights?.[0] ?? 0),
+  fame: (a, b) => (b.of?.gains?.[7]?.total ?? -1) - (a.of?.gains?.[7]?.total ?? -1),
+  fights: (a, b) => (b.fights?.[0] ?? -1) - (a.fights?.[0] ?? -1),
+  got: (a, b) => b.got.v - a.got.v || b.got.n - a.got.n
+};
+function memberHTML(x) {
+  const { of, here, fights, got } = x;
+  const fame = of?.gains?.[7]?.total;
+  return `<div class="me11 ${canEdit() ? "" : "me12"}"><span class="wh11">${avatarHTML(here?.look, x.name)}<span><b>${esc(x.name)}</b><small>${here ? ROLE[here.role] : "Not on the island yet"}</small></span></span>
+    <span class="s11 ${of?.status ?? ""}">${of ? `<b>${STATUS[of.status]}</b><small>${of.lastActive ? dayText(of.lastActive) : ""}</small>` : "<small>Not in the guild on the killboard</small>"}</span>
+    <span class="num">${fame == null ? "–" : fmt(fame)}</span>
+    <span class="at11">${fights ? `<b class="num">${fights[0]} of ${fights[1]}</b><i style="--w:${fights[1] ? Math.round((fights[0] / fights[1]) * 100) : 0}%"></i>` : "–"}</span>
+    ${canEdit() ? `<span class="num">${got.n ? `<button class="tl8" data-click="hallPlayer(${q(x.name)})">${got.n}, ${fmt(got.v)}</button>` : "–"}</span>` : ""}</div>`;
+}
+function peopleHTML(all) {
+  const words = view.mq.trim().toLowerCase();
+  const list = all.filter((x) => ONLY[view.only][1](x) && x.name.toLowerCase().includes(words)).sort((a, b) => ORDER[view.by](a, b) || a.name.localeCompare(b.name));
+  if (!list.length) return '<p class="nn9">Nobody like that.</p>';
+  const some = view.all ? list : list.slice(0, MEMBERS);
+  const sort = (by, text) => `<button class="${view.by === by ? "on" : ""}" aria-pressed="${view.by === by}" data-click="hallSort('${by}')">${text}</button>`;
+  return `<div class="me11 hd ${canEdit() ? "" : "me12"}"><span>${sort("name", "Player")}</span><span>${sort("status", "Last seen")}</span><span>${sort("fame", "Fame, 7 days")}</span><span>${sort("fights", "Last guild fights")}</span>${canEdit() ? `<span>${sort("got", "Regears, 30 days")}</span>` : ""}</div>${some.map(memberHTML).join("")}${list.length > some.length ? `<button class="btn wide" data-click="hallAll()">Show all ${fmtInt(list.length)}</button>` : ""}`;
+}
+/** Which guild on the killboard this is: an officer says it once. */
+function connectHTML() {
+  if (!canEdit()) return '<p class="nn9">Your officers can connect your guild from the guild page. Then you see here who was active and in which fights.</p>';
+  if (!view.hits) {
+    view.hits = [];
+    void Promise.all([suggestGuilds()]).then(([hits]) => {
+      if (!ui.root || view.gq) return;
+      view.hits = hits;
+      hall.draw();
+    });
+  }
+  return `<div class="co11"><h3>Which guild is this?</h3><p>Connect it once, and everybody of your guild is listed here with their activity, their fights and their regears. You can give regears for a whole fight then, too.</p>
+    <input class="inp" id="hallG" type="search" autocomplete="off" placeholder="Name of your guild" aria-label="Name of your guild" value="${esc(view.gq)}" data-input="hallGuilds(this.value)"><div class="lst" id="hallGs">${hitsHTML()}</div>${connected() ? '<button class="tl8" data-click="hallChange(false)">Keep the one there is</button>' : ""}</div>`;
+}
+const hitsHTML = () => (view.hits ?? []).map((g) => `<button class="ln" data-click="hallConnect(${q(g.id)})"><span class="tx"><b>${esc(g.name)}</b>${g.killFame ? `<small>${fmt(g.killFame)} kill fame</small>` : ""}</span><span class="tl8">This is it</span></button>`).join("");
 function membersHTML() {
-  const { members } = guild.info;
-  const shares = sharesOf(guild.doc.mv, price, SHARE_DAYS);
-  const known = new Set(members.map((m) => m.name.toLowerCase()));
-  // who is in a chest log but not on this island is in the list too
-  const rows = [...members.map((m) => ({ ...m, of: shares.get(m.name.toLowerCase()) })), ...[...shares].filter(([id]) => !known.has(id)).map(([, of]) => ({ name: of.w, role: "", of }))];
-  const most = Math.max(1, ...rows.map((r) => Math.max(r.of?.gave ?? 0, r.of?.took ?? 0)));
-  const bar = (v, cls) => `<span class="sb9">${v ? `<i class="${cls}" style="width:${((v / most) * 100).toFixed(1)}%"></i>` : ""}<em class="num">${v ? fmt(v) : "–"}</em></span>`;
-  const some = shares.size > 0;
-  const line = (r) => `<${r.of ? `button data-click="guildWho(${q(r.name.toLowerCase())})" title="What ${esc(r.name)} put in and took out"` : "div"} class="mb10">${avatarHTML(r.look, r.name)}<span class="tx"><b>${esc(r.name)}</b><small>${ROLE[r.role] ?? "Not on this island"}</small></span>${some ? bar(r.of?.gave ?? 0, "up") + bar(r.of?.took ?? 0, "") : ""}</${r.of ? "button" : "div"}>`;
-  const head = some ? `<div class="mb10 hd"><span></span><span></span><span>Put in, ${SHARE_DAYS} days</span><span>Took out</span></div>` : "";
-  return `<section><div class="hd10"><h3>Members</h3><button class="tl8" data-click="closeGuildHall();openGuild()">Invites, roles and Discord</button></div>${head}${rows.sort((a, b) => (b.of?.gave ?? 0) - (a.of?.gave ?? 0)).map(line).join("")}</section>`;
+  const invite = '<button class="btn" data-click="closeGuildHall();openGuild()">Invites, roles and Discord</button>';
+  const g = connected();
+  const all = roster();
+  const { state, page, error } = albion;
+  const note = !g || view.pick ? connectHTML() : state === "error" ? `<p class="nn9 wrn">${esc(error)} <button class="tl8" data-click="hallAgain()">Try again</button></p>` : state === "load" && !page ? '<p class="nn9" role="status">Getting your guild from the guild page</p>' : page && !page.tracking.tracked ? '<p class="nn9">The fame of the last days needs your guild marked on the guild page.</p>' : "";
+  const chips = Object.entries(ONLY).map(([k, [text, is]]) => [k, text, all.filter(is).length]).filter(([k, , n]) => !k || n);
+  const about = g && !view.pick ? `<h3>${esc(g.n)} ${inf(`From Albion's killboard, like on the guild page: who is in the guild, when they last played and which fights they were in.${canEdit() ? " Regears count from this island." : ""}`)}</h3>${guild.info.example ? "" : `<a class="tl8" href="/guild/${ui.region}/${esc(g.s)}?id=${encodeURIComponent(g.id)}" target="_blank" rel="noopener">Open the guild page</a>${canEdit() ? '<button class="tl8" data-click="hallChange(true)">Another guild</button>' : ""}`}` : "<h3>Members</h3>";
+  return `<section><div class="hd10">${about}${invite}</div>${note}<div class="sb11"><div class="ch10">${chips.length > 1 ? chips.map(([k, text, n]) => `<button class="${view.only === k ? "on" : ""}" aria-pressed="${view.only === k}" data-click="hallOnly('${k}')">${text} <i>${fmtInt(n)}</i></button>`).join("") : ""}</div>${view.only === "not" ? '<button class="tl8" data-click="hallNames(this)">Copy their names</button>' : ""}<input class="search" type="search" id="hallMq" placeholder="Player" aria-label="Search the members" value="${esc(view.mq)}" data-input="hallMembers(this.value)"></div><div id="hallMs">${peopleHTML(all)}</div></section>`;
 }
 
 // ---- the page
 
+/** Everything in the guild's chests, also what is kept for a regear: [[item, how many]]. */
+const stored = () => Object.values(guild.doc.st).flatMap((s) => s.chests ?? []).flatMap((c) => Object.entries(c.items)).filter(([, n]) => n > 0);
+
 /** What a new guild does first; gone as soon as all is done. */
-function startHTML(list) {
+function startHTML() {
   if (!canEdit()) return "";
   const steps = [
     [guild.info.members.length > 1, "Invite your guild", "closeGuildHall();openGuild()"],
-    [places().some((h) => h.chests.some((c) => c.items.length)), "Add a chest and paste its log", "closeGuildHall();openBank()"],
-    [list.some((x) => x.want), "Say how many sets you want ready", ""]
+    [!!connected(), "Connect it with the guild page", "guildTab('members')"],
+    [stored().length > 0, "Add a chest and paste its log", "closeGuildHall();openBank()"]
   ];
   if (steps.every(([done]) => done)) return "";
-  return `<ol class="sp10">${steps.map(([done, text, go], i) => `<li class="${done ? "on" : ""}"><i>${done ? '<span class="ms">check</span>' : i + 1}</i>${done || !go ? `<span>${text}</span>` : `<button data-click="${go}">${text}</button>`}</li>`).join("")}</ol>`;
+  return `<ol class="sp10">${steps.map(([done, text, go], i) => `<li class="${done ? "on" : ""}"><i>${done ? '<span class="ms">check</span>' : i + 1}</i>${done ? `<span>${text}</span>` : `<button data-click="${go}">${text}</button>`}</li>`).join("")}</ol>`;
 }
+/** The example shows what a member sees, too. */
+const sidesHTML = () => `<div class="seg" role="group" aria-label="See the example as">${[["officer", "As an officer"], ["member", "As a member"]].map(([role, text]) => `<button class="${guild.info.role === role ? "on" : ""}" data-click="hallAs('${role}')">${text}</button>`).join("")}</div>`;
 function draw() {
   const el = $("#guild9");
   if (!el || !guild.info) return;
   const { scrollTop } = el;
-  const list = states();
-  const { name, city, members } = guild.info;
-  const stored = places().reduce((n, h) => n + h.v, 0);
-  const ready = list.reduce((n, x) => n + x.ready, 0);
-  const want = list.reduce((n, x) => n + x.want, 0);
-  const number = (v, key, as = "") => `<b data-n="${Math.round(v)}" data-key="${key}"${as ? ` data-as="${as}"` : ""}>${as ? fmt(v) : fmtInt(v)}</b>`;
+  const side = $("#rgD")?.scrollTop ?? 0;
+  const field = el.contains(document.activeElement) ? document.activeElement : null;
+  const { name, city, members, example } = guild.info;
+  const worth = stored().reduce((n, [k, m]) => n + m * price(k), 0);
+  const lead = canEdit();
+  const list = needs();
+  const ready = guild.doc.rg.filter(inChest).length;
+  const people = roster().length;
+  const loot = splitsTab();
+  const tab = (key, title, n, sub) => `<button class="${view.tab === key ? "on" : ""}" role="tab" aria-selected="${view.tab === key}" data-click="guildTab('${key}')"><span>${title}</span><b class="num">${fmtInt(n)}</b><small>${sub}</small></button>`;
+  const asked = waiting();
   el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeGuildHall()" aria-label="Close"><span class="ms">close</span></button>
-    <div class="bk9 gh9"><header><div><h2>${esc(name)}</h2><small>Guild island in ${city}, ${plural(members.length, "member")}</small></div></header>
-    <div class="bt9"><div><span>Regears waiting</span>${number(openRegears().length, "rg")}</div><div class="big"><span>Stored by your guild</span>${number(stored, "all", "short")}<small>at today's prices</small></div><div><span>Full sets ready</span>${number(ready, "sets")}${want ? `<small>of ${fmtInt(want)} wanted</small>` : ""}</div></div>
-    ${startHTML(list)}${setsHTML(list)}<div class="gh9-2">${flowHTML()}<div>${regearsHTML()}${membersHTML()}</div></div></div>`;
+    <div class="bk9 gh9"><header class="night"><div><h2>${esc(name)}</h2><small>Guild island in ${city}${worth ? `, ${fmt(worth)} in the chests` : ""}</small></div>${example ? sidesHTML() : ""}</header>
+    <div class="nv11" role="tablist">${lead ? tab("regears", "Regears", asked, `to decide, ${fmtInt(ready)} ready`) : tab("regears", "Your regears", myOpen().length, myReady().length ? `${fmtInt(myReady().length)} to pick up` : "on the way")}${tab("needs", "Craft and buy", list.rows.reduce((n, x) => n + x.n, 0), list.mine.length ? `${fmtInt(list.mine.reduce((n, x) => n + x.n, 0))} of them yours` : "missing in the guild")}${tab("splits", "Loot splits", loot.n, loot.sub)}${tab("members", "Members", people, `${fmtInt(members.length)} on the island`)}</div>
+    ${startHTML()}${{ regears: lead ? boardHTML : mineHTML, needs: craftHTML, splits: splitsHTML, members: membersHTML }[view.tab]()}</div>`;
   el.scrollTop = scrollTop;
-  runNumbers(el, numbers, el.classList.contains("enter") ? 1300 : 0);
+  if ($("#rgD")) $("#rgD").scrollTop = side;
+  keepFocus(el, field);
 }
-/** Draws it again after a change; not while somebody types in it. */
+/** The keyboard stays where it was, in a search as on a button. */
+function keepFocus(el, field) {
+  if (!field || field.isConnected) return;
+  const code = field.getAttribute("data-click");
+  const now = field.id ? el.querySelector(`#${field.id}`) : code && [...el.querySelectorAll("[data-click]")].find((x) => x.getAttribute("data-click") === code);
+  if (!now) return el.focus({ preventScroll: true });
+  now.focus({ preventScroll: true });
+  if (now.type === "search" || now.type === "text") now.setSelectionRange(field.selectionStart, field.selectionEnd);
+}
+hall.draw = draw;
+/** Draws it again after a change; not while somebody picks from a list or types a number in it. */
 export function renderGuildHall() {
   const el = $("#guild9");
   if (!el) return;
   if (!inGuild()) return closeGuildHall();
   const field = document.activeElement;
-  if (el.contains(field) && field.id === "guildQ") $("#guildM").innerHTML = movesHTML();
-  else if (!el.contains(field) || field.tagName !== "INPUT") draw();
+  if (!el.contains(field) || !["INPUT", "SELECT", "TEXTAREA"].includes(field.tagName) || ["rgQ", "hallMq"].includes(field.id)) draw();
 }
-export function openGuildHall() {
+/** Asks for the others' changes while the page is looked at. */
+function lookOn() {
+  const mine = ++looking;
+  later(async () => {
+    if (mine !== looking || !$("#guild9")) return;
+    if (!document.hidden) await lookGuild().catch(() => {});
+    if (mine === looking) lookOn();
+  }, LOOK_MS);
+}
+/** `keep`: as it was left, for the way back from the chests. */
+export function openGuildHall(tab = "regears", keep = false) {
   if (!inGuild()) return;
-  Object.assign(view, FRESH);
+  if (!keep) {
+    Object.assign(view, structuredClone(FRESH), { tab });
+    resetBoard();
+    resetCraft();
+    resetSplits();
+  }
   if (!$("#guild9")) {
-    numbers.clear();
     const el = openStage("guild9", "Guild hall", { full: true });
     if (!entered) {
       el.classList.add("enter");
@@ -168,52 +180,105 @@ export function openGuildHall() {
     furnish(el, "guild");
   }
   draw();
-  const { sets, mv = [] } = guild.doc;
-  void fillChestPrices([...sets.flatMap((s) => s.items), ...new Set(mv.map((m) => m.k))]).then(() => ui.root && renderGuildHall());
+  if (!guild.info.example && signedIn()) {
+    void lookGuild().catch(() => {});
+    lookOn();
+  }
+  void loadNames().then(() => ui.root && renderGuildHall(), () => {}); // the names say which picture an item has
+  void loadAlbion(() => ui.root && renderGuildHall());
+  loadPrices();
+}
+/** Prices of everything named on the page that lies in no chest. */
+function loadPrices() {
+  void fillChestPrices([...new Set([...craftKeys(), ...boardKeys()])]).then(() => ui.root && renderGuildHall());
 }
 export const closeGuildHall = () => closeStage("guild9");
+/** Escape in the hall: one step back, else out of it. */
+export const leaveGuildHall = () => (view.tab === "regears" && canEdit() && boardBack()) || (view.tab === "needs" && craftBack()) || (view.tab === "splits" && splitsBack()) || closeGuildHall();
+/** A key pressed while the hall is open and nobody types; true when it did something. */
+export const hallKey = (e) => !!$("#guild9") && view.tab === "regears" && canEdit() && boardKey(e);
 
-/** Over to the chests on the island with something open there. */
+/** Over to the chests on the island with something open there; from there it goes back to the same place in the hall. */
 function away(then) {
+  const top = $("#guild9")?.scrollTop ?? 0;
   closeGuildHall();
   openCv();
   then();
+  cameFrom("guild hall", () => {
+    openGuildHall(view.tab, true);
+    const el = $("#guild9");
+    if (el) el.scrollTop = top;
+  });
 }
+async function lookForGuilds(text) {
+  view.gq = text;
+  const hits = await searchGuilds(text).catch((error) => (toast(esc(error.message)), []));
+  if (!ui.root || view.gq !== text || !$("#hallGs")) return;
+  view.hits = hits;
+  $("#hallGs").innerHTML = hitsHTML() || (text.trim().length > 1 ? '<p class="nn9">No guild with this name on this server.</p>' : "");
+}
+
+let typing = 0;
+
 register({
-  openGuildHall,
+  openGuildHall: (tab) => openGuildHall(tab),
   closeGuildHall,
-  guildFind(text) {
-    Object.assign(view, { q: text, all: false });
-    $("#guildM").innerHTML = movesHTML();
-  },
-  guildWho(id) {
-    Object.assign(view, { who: id, q: "", all: false });
+  guildTab(tab) {
+    view.tab = tab;
     draw();
-    if (id) $("#guildM").scrollIntoView({ block: "nearest" });
   },
-  guildMoves() {
+  hallPlayer(name) {
+    showPlayer(name);
+    view.tab = "regears";
+    draw();
+  },
+  hallSort(by) {
+    view.by = by;
+    draw();
+  },
+  hallOnly(only) {
+    view.only = only;
+    draw();
+  },
+  hallMembers(text) {
+    view.mq = text;
+    $("#hallMs").innerHTML = peopleHTML(roster());
+  },
+  hallAll() {
     view.all = true;
     draw();
   },
-  guildWant(name, value) {
-    const want = Math.min(WANT_MAX, Math.max(0, Math.floor(+value) || 0));
-    editGuild((doc) => {
-      const set = doc.sets.find((s) => s.n === name);
-      if (!set) return;
-      if (want) set.want = want;
-      else delete set.want;
-    });
+  hallAgain() {
+    void loadAlbion(() => ui.root && renderGuildHall(), true);
     draw();
   },
-  guildShop: (name, btn) => void copyTxt(shoppingText(name), btn),
+  hallNames: (btn) => void copyTxt(roster().filter(ONLY.not[1]).map((x) => x.name).join(", "), btn),
+  hallGuilds(text) {
+    clearTimeout(typing);
+    typing = later(() => void lookForGuilds(text), 350);
+  },
+  hallChange(on) {
+    Object.assign(view, { pick: on, hits: null, gq: "" });
+    draw();
+  },
+  hallConnect(id) {
+    const found = view.hits?.find((g) => g.id === id);
+    if (!found) return;
+    editGuild((doc) => {
+      doc.g = { id: found.id, n: found.name, s: found.slug };
+    });
+    Object.assign(view, { pick: false, hits: null, gq: "" });
+    void loadAlbion(() => ui.root && renderGuildHall());
+    draw();
+  },
   guildRegear: (id) => away(() => rgGo(id)),
   guildNew: () => away(() => cvNew("")),
-  guildAll: () => away(() => {
-    Object.assign(cv, { tab: "regear", open: null, house: null });
-    renderIns();
-  }),
-  guildSet9: (name) => away(() => {
-    cvNew("");
-    void editSet(name);
-  })
+  hallDo: (what, id, on) => void act(what, { ...(id && { id }), ...(on !== undefined && { on }) }),
+  hallAs(role) {
+    guild.info.role = role;
+    const mine = guild.info.members.find((m) => m.id === guild.info.me);
+    if (mine) mine.role = role;
+    draw();
+  }
 });
+

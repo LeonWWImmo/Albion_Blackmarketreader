@@ -1,7 +1,7 @@
 // The chest view: the island as outlines, only the chests are solid.
 import * as T from "three";
-import { MAPS, PSIZE } from "../core/data.js";
-import { P, S, pos, unlocked } from "../core/state.js";
+import { PSIZE } from "../core/data.js";
+import { P, S, mapOf, pos, unlocked } from "../core/state.js";
 import { cvGo, cvNear } from "../ui/chestView.js";
 import { CV, E, HIT, PV, SP, box, clamp, ease, gBox, keep, lerp } from "./base.js";
 import { AZIMUTH, DS, flyHouse, flyRaw, orbitAt, panelWidth, phone, resetCam } from "./camera.js";
@@ -520,7 +520,7 @@ function cvPath(stops) {
   }
   const keys = stops.filter((k, i) => CV.hs[k] && k !== stops[i - 1]);
   if (!keys.length) return;
-  const p0 = MAPS[S.city].poi.find((p) => p.n === "FASTTRAVEL_POINT_ISLAND");
+  const p0 = mapOf().poi.find((p) => p.n === "FASTTRAVEL_POINT_ISLAND");
   if (!p0) return;
   let at = [wx(p0.x), wz(p0.z)],
     id = "start";

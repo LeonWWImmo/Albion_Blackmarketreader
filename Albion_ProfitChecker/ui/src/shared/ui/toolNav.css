@@ -247,7 +247,8 @@ body.with-rail .bm-header {
 }
 
 /* the picture of an account without one is black ink */
-:root:is([data-theme="dark"], [data-theme="city"]) :is(.with-rail, .sb) img[src*="/accountsymbol."] {
+:root:is([data-theme="dark"], [data-theme="city"]) :is(.with-rail, .sb) img[src*="/accountsymbol."],
+.isl-page:has(#view-island.on) .bm-header img[src*="/accountsymbol."] {
   filter: invert(1);
 }
 

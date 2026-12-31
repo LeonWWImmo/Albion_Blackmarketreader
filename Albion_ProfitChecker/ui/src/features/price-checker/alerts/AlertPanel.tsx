@@ -7,6 +7,7 @@ import { MARKETS } from "../core/quotes";
 import { ENCHANT_COLOR, QUALITIES } from "../ui/badges";
 import { useAlerts, type NewAlert, type PriceAlert } from "./useAlerts";
 import "./alerts.css";
+import { islandsVisible } from "@shared/islands/visible";
 import { TRIAL_CTA } from "@shared/premium/premium";
 import { regionName } from "@shared/region/regions";
 
@@ -76,6 +77,8 @@ export function AlertPanel({ base, cheapest, bestSell }: Props) {
     else setChangeHook(false);
   };
 
+  // a channel of one's own on our Discord is made on the Islands page
+  const ownChannel = state.kind === "ok" && state.channels && islandsVisible();
   const mine =
     state.kind === "ok" ? state.alerts.filter((a) => a.itemId === base.itemId && a.region === base.region && a.quality === base.quality) : [];
 
@@ -111,7 +114,7 @@ export function AlertPanel({ base, cheapest, bestSell }: Props) {
 
       {state.kind === "ok" && (!state.hook || changeHook) ? (
         <form className="pa-hook" onSubmit={link}>
-          {state.channels && !state.hook?.ours ? (
+          {ownChannel && !state.hook?.ours ? (
             <>
               <p>
                 <b>Easiest: your own private channel on our Discord.</b> Only you and the friends you invite see it, next to our server team.
@@ -129,7 +132,7 @@ export function AlertPanel({ base, cheapest, bestSell }: Props) {
             </>
           ) : null}
           <p>
-            <b>{state.channels ? "Or a channel on your own server." : "Where should the pings go?"}</b> In Discord: Server settings → Integrations → Webhooks → New Webhook → Copy Webhook URL. A private channel works best.
+            <b>{ownChannel ? "Or a channel on your own server." : "Where should the pings go?"}</b> In Discord: Server settings → Integrations → Webhooks → New Webhook → Copy Webhook URL. A private channel works best.
           </p>
           <div className="pa-row">
             <input type="url" required placeholder="https://discord.com/api/webhooks/…" value={url} onChange={(e) => setUrl(e.target.value)} />

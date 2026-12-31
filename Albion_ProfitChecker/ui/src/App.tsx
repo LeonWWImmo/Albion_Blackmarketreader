@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { PageErrorBoundary } from "./shared/ui/PageErrorBoundary";
 import { useThemeOnPage } from "@shared/theme/theme";
 import { ToolRail } from "./shared/ui/ToolRail";
+import { islandsVisible } from "./shared/islands/visible";
 
 const LandingPage = lazy(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })));
@@ -60,7 +61,7 @@ const preloadTool = (path: string) => void TOOL_CODE[path]?.().catch(() => undef
 
 export function App() {
   const { pathname } = useLocation();
-  useThemeOnPage(pathname);
+  useThemeOnPage();
   return (
     <>
       <ToolRail onAim={preloadTool} />
@@ -90,7 +91,7 @@ export function App() {
             <Route path="/loot-split" element={<LootSplitPage />} />
             <Route path="/prices" element={<PriceCheckerPage />} />
             <Route path="/prices/:slug" element={<ItemPricePage />} />
-            <Route path="/islands" element={<IslandsPage />} />
+            <Route path="/islands" element={islandsVisible() ? <IslandsPage /> : <Navigate to="/" replace />} />
             <Route path="/guild" element={<GuildStartPage />} />
             <Route path="/guild/battle/:region/:id" element={<BattlePage />} />
             <Route path="/guild/:region/:slug" element={<GuildPage />} />

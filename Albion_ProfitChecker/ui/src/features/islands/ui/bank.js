@@ -12,7 +12,7 @@ import { P, S, ST, chOf, chars, inGuild, save, setCh, storeOf as storeOwn, ui, w
 import { q, register } from "./actions.js";
 import { clearSel, redraw, switchCity } from "./app.js";
 import { addChest, canChange, chestForm, fillChestPrices } from "./chests.js";
-import { cvGo, openCv, places } from "./chestView.js";
+import { cameFrom, cvGo, openCv, places } from "./chestView.js";
 import { $, copyTxt, inf, later, more, runNumbers } from "./kit.js";
 import { DOWNLOAD, onReader, readerSays } from "./live.js";
 import { changeStill, closeStage, furnish, openStage } from "./stage.js";
@@ -138,11 +138,11 @@ function headHTML(isles) {
   const items = isles.reduce((n, x) => n + x.v, 0);
   if (inGuild()) {
     const inBank = isles[0].houses.find((h) => h.key === "bank").v;
-    return `<div class="bt9"><div><span>In the bank</span><b>${number(inBank, "bank", "short")}</b></div><div class="big"><span>Stored by your guild</span><b>${number(items, "all")}</b><small>at today's prices</small></div><div><span>In the houses</span><b>${number(items - inBank, "houses", "short")}</b></div></div>`;
+    return `<div class="bt9 night"><div><span>In the bank</span><b>${number(inBank, "bank", "short")}</b></div><div class="big"><span>Stored by your guild</span><b>${number(items, "all")}</b><small>at today's prices</small></div><div><span>In the houses</span><b>${number(items - inBank, "houses", "short")}</b></div></div>`;
   }
   const name = chars().length > 1 ? `${esc(chOf(S.ch).n)}'s silver` : "Your silver";
   const chests = isles.reduce((n, x) => n + x.chests.length, 0);
-  return `<div class="bt9"><div><span>In your chests</span><b>${number(items, "items", "short")}</b><small>${isles.length > 1 ? `${plural(chests, "chest")} on ${isles.length} islands` : plural(chests, "chest")}</small></div>
+  return `<div class="bt9 night"><div><span>In your chests</span><b>${number(items, "items", "short")}</b><small>${isles.length > 1 ? `${plural(chests, "chest")} on ${isles.length} islands` : plural(chests, "chest")}</small></div>
     <div class="big"><span>${name}</span>${silverHTML()}</div>
     <div><span>All you own ${inf("Your silver and what lies in the chests of all your islands and characters, at today's prices. The ranking shows others this total, never what it is made of.")}</span><b>${number(everything(), "all", "short")}</b><small>silver and chests</small></div></div>`;
 }
@@ -337,8 +337,8 @@ function draw() {
   el.style.setProperty("--heap", heap);
   changeStill(el, `vault${heap}`);
   const way = (on, sign, name) => `<button class="${view.tiles === on ? "on" : ""}" aria-pressed="${view.tiles === on}" aria-label="${name}" title="${name}" data-click="bankTiles(${on})"><span class="ms">${sign}</span></button>`;
-  el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeBank()" aria-label="Close"><span class="ms">close</span></button><div class="tz9">${treasuresHTML(isles)}</div>
-    <div class="bk9"><header><div><h2>Bank</h2><small>${inGuild() ? `${esc(ui.visit.d.n)}, guild island` : "Everything you own, on every island"}</small></div></header>${headHTML(isles)}
+  el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeBank()" aria-label="Close"><span class="ms">close</span></button><div class="tz9 night">${treasuresHTML(isles)}</div>
+    <div class="bk9"><header class="night"><div><h2>Bank</h2><small>${inGuild() ? `${esc(ui.visit.d.n)}, guild island` : "Everything you own, on every island"}</small></div></header>${headHTML(isles)}
     <div class="bk9-m">${navHTML(isles)}<div class="bk9-r">
       <div class="bf9"><div class="bq9"><span class="ms">search</span><input class="search" type="search" id="bankQ" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="bankH" placeholder="${innerWidth > 700 ? "Chest 23, a house, a bank or an item" : "Chest 23 or an item"}" aria-label="Search the chests" value="${esc(view.q)}" data-input="bankFind(this.value)"><kbd>/</kbd><div id="bankH" role="listbox" aria-label="Found"></div></div><div class="seg">${way(false, "view_list", "As a list")}${way(true, "grid_view", "As pictures")}</div></div>
       ${toolsHTML(isles)}<div id="bankR">${itemsHTML()}</div></div></div></div>`;
@@ -473,9 +473,15 @@ register({
     $("#bank9 .bm9 input")?.select();
   },
   bankMap(key, j) {
+    const was = { ...view };
     closeBank();
     openCv();
     cvGo(key, j);
+    cameFrom("bank", () => {
+      openBank();
+      Object.assign(view, was);
+      draw();
+    });
   },
   bankFind(text) {
     look({ q: text, hit: 0 });

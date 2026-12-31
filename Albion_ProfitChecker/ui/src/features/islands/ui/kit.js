@@ -134,7 +134,7 @@ export function backParts(back, unit, units) {
   const more = back - n;
   const word = (k) => `${k} ${k === 1 ? unit : units}`;
   return [
-    { l: n ? word(n) : "none", p: 1 - more, c: n ? "rgba(255,255,255,.34)" : "var(--s3)" },
+    { l: n ? word(n) : "none", p: 1 - more, c: n ? "var(--edge)" : "var(--s3)" },
     { l: word(n + 1), p: more, c: "var(--accent)" }
   ].filter((x) => x.p > 1e-9);
 }

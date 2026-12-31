@@ -1,10 +1,10 @@
 // The 16 farm spots and the stations, built from the plan.
 import * as T from "three";
 import { spotIcon } from "../core/calc.js";
-import { LIVE, MAPS, PSIZE, SEEDS } from "../core/data.js";
+import { LIVE, PSIZE, SEEDS } from "../core/data.js";
 import { icon } from "../core/format.js";
 import { canEdit } from "../core/guild.js";
-import { P, S, inGuild, pos, ui, unlocked } from "../core/state.js";
+import { P, S, inGuild, mapKey, mapOf, pos, ui, unlocked } from "../core/state.js";
 import { islandReady, selectSpot } from "../ui/app.js";
 import { houseName } from "../ui/guild.js";
 import { heatOf } from "../ui/view.js";
@@ -105,13 +105,11 @@ function makeSpot(kind, i, sg) {
 /** Brings the 3D island in line with the plan; only what changed is built again. */
 export function sync() {
   if (!E.renderer) return;
+  // first noted, then awake: wake() comes back here while something is still to be built
+  E.dirty = S.tab !== "island";
   wake();
-  if (S.tab !== "island") {
-    E.dirty = true;
-    return;
-  }
-  E.dirty = false;
-  if (E.built !== S.city)
+  if (E.dirty) return;
+  if (E.built !== mapKey())
     return void buildWorld(S.city).catch((error) => {
       E.built = null;
       islandReady();
@@ -122,7 +120,7 @@ export function sync() {
   rankStand();
   hallBuild();
   for (const kind of ["small", "farm"])
-    MAPS[S.city].plots[kind].forEach((_, i) => {
+    mapOf().plots[kind].forEach((_, i) => {
       const key = kind + i,
         sg = sig(kind, i),
         old = SP[key];

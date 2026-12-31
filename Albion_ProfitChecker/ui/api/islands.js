@@ -14,6 +14,8 @@ import { loadItemList } from "./_lib/itemList.js";
 import { loadValues } from "./_lib/itemValue.js";
 import { clientAddress, createRateLimiter } from "./_lib/rateLimit.js";
 import { handleReminders } from "./_lib/reminders.js";
+import { remindRegears } from "./_lib/regearDo.js";
+import { regearDeps } from "./_lib/regearDeps.js";
 import { reminderStoreOn } from "./_lib/remindersStore.js";
 import { handleTrophies, isTrophyAction, trophiesOf } from "./_lib/trophies.js";
 import { createValuer } from "./_lib/storedValue.js";
@@ -27,6 +29,8 @@ const valueOf = createValuer(loadValues);
 const vapid = pushKeys(process.env.VAPID_PRIVATE_KEY);
 /** Each try to link a character asks the killboard a few times. */
 const fighterLimiter = createRateLimiter({ limit: 8, windowMs: 10 * 60_000 });
+/** Looks at a member's deaths: a new answer of the killboard each time. */
+const killLimiter = createRateLimiter({ limit: 20, windowMs: 10 * 60_000 });
 const findLimiter = createRateLimiter({ limit: 12, windowMs: 10 * 60_000 });
 const testers = String(process.env.PREMIUM_TESTERS ?? "").split(",").map((id) => id.trim());
 
@@ -77,7 +81,7 @@ export default async function handler(req, res) {
     const answer = await handleTrophies(
       name,
       { method: req.method, query, body: readBody(req.body), token: String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || null, client: clientAddress(req) },
-      { store: trophies, userFromToken: (token) => userFromToken(live.db, token), now: () => new Date(), cronSecret: process.env.CRON_SECRET, findPlayer, playerFame: getPlayerFame, killFame: getPlayerKillFame, noteDays: () => live.store.noteDays(), topKills: getPlayerTopKills, values: loadValues, limiter: fighterLimiter, findLimiter }
+      { store: trophies, userFromToken: (token) => userFromToken(live.db, token), now: () => new Date(), cronSecret: process.env.CRON_SECRET, findPlayer, playerFame: getPlayerFame, killFame: getPlayerKillFame, noteDays: () => live.store.noteDays(), remindRegears: () => remindRegears({ store: live.store, now: () => new Date(), regear: regearDeps(live.db) }), topKills: getPlayerTopKills, values: loadValues, limiter: fighterLimiter, findLimiter }
     );
     return sendResult(res, answer, req);
   }
@@ -93,6 +97,8 @@ export default async function handler(req, res) {
       looksOf: (userIds, region) => trophies.looks(userIds, region),
       itemList: loadItemList,
       closeChannel: (guildId) => closeGuildChannel(guildId, { store: channels, discord }),
+      regear: live && regearDeps(live.db),
+      killLimiter,
       limiter,
       writeLimiter
     }

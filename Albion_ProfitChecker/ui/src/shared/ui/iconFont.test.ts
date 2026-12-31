@@ -41,7 +41,8 @@ function islandIcons(): string[] {
   const dir = path.join(root, "src", "features", "islands");
   const text = ["ui", "engine"].flatMap((sub) => readdirSync(path.join(dir, sub)).map((name) => readFileSync(path.join(dir, sub, name), "utf8"))).join("\n");
   const inHtml = [...text.matchAll(/class="ms[^"]*">([a-z0-9_]+)</g)].map((m) => m[1]);
-  const signs = [...(text.match(/SIGN = \{[\s\S]*?\};/)?.[0] ?? "").matchAll(/: \["([a-z0-9_]+)"/g)].map((m) => m[1]);
+  const lists = [...text.matchAll(/SIGN = \{[\s\S]*?\};/g)].join("\n");
+  const signs = [...lists.matchAll(/: \["([a-z0-9_]+)"/g)].map((m) => m[1]);
   expect(signs.length).toBeGreaterThan(3);
   return [...inHtml, ...signs, "lock", "inventory_2", "swords", "trophy"];
 }
@@ -62,5 +63,5 @@ describe("Material Symbols subset", () => {
   it("has every icon the code uses", () => {
     const missing = [...usedIcons(), ...islandIcons()].filter((name) => !listed.includes(name));
     expect(missing).toEqual([]);
-  });
+  }, 30_000); // reads every source file: slow while the other tests use the disk
 });

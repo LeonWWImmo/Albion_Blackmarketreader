@@ -4,7 +4,6 @@ import { useMediaQuery } from "@shared/hooks/useMediaQuery";
 import { currentTool, leavesDashboard, sitePage, toolTabs } from "./toolTabs";
 import { TOOL_ICONS } from "./toolIcons";
 import { ThemeIcon, useNextTheme } from "@shared/theme/ThemePicker";
-import { hasOwnLook } from "@shared/theme/theme";
 import { DiscordIcon } from "./DiscordIcon";
 import "./toolRail.css";
 import "@shared/premium/premiumTool.css";
@@ -165,12 +164,10 @@ export function ToolRail({ onAim }: { onAim?: (path: string) => void }) {
         <span className="tool-rail-icon"><DiscordIcon /></span>
         <span className="tool-rail-label">Discord</span>
       </Link>
-      {hasOwnLook(pathname) ? null : (
-        <button type="button" className="tool-rail-pin is-look" aria-label={`Look: ${look.name}. Switch to ${look.next}`} title={`Switch to ${look.next}`} onClick={look.go}>
-          <span className="tool-rail-icon"><ThemeIcon /></span>
-          <span className="tool-rail-label">{look.name}</span>
-        </button>
-      )}
+      <button type="button" className="tool-rail-pin is-look" aria-label={`Look: ${look.name}. Switch to ${look.next}`} title={`Switch to ${look.next}`} onClick={look.go}>
+        <span className="tool-rail-icon"><ThemeIcon /></span>
+        <span className="tool-rail-label">{look.name}</span>
+      </button>
       <button type="button" className="tool-rail-pin" aria-expanded={open} onClick={toggle}>
         <span className="tool-rail-icon">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

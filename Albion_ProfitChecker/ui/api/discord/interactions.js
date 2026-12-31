@@ -4,10 +4,12 @@
 // - button "alerts:gold" switches the Gold Alerts role on and off
 // - slash commands /gold and /bonus (api/_lib/discordCommands.js), answered in every channel while
 //   COMMANDS_LIVE, else only in the private tester channel
-// - a player's own private channel: button, form and /invite, /uninvite, /close
-//   (api/_lib/discordChannels.js; CHANNELS_LIVE false: only for the server team)
+// - a player's own private channel and a guild's: button, form and /invite, /uninvite, /close
+//   (api/_lib/discordChannels.js), regears with /regear and their buttons (api/_lib/regearButtons.js);
+//   CHANNELS_LIVE false: only for the server team
 // Every request must carry a valid Ed25519 signature from Discord. The bot token comes from
 // DISCORD_BOT_TOKEN (Vercel env).
+import { forChannels } from "../_lib/channelCommands.js";
 import { createPublicKey, verify } from "node:crypto";
 import { REGIONS as REGION_LIST, isRegionId } from "../_lib/regions.js";
 
@@ -98,22 +100,25 @@ async function runCommand(interaction) {
   return reply("Unknown command.");
 }
 
-/** The buttons, form and commands of a player's own channel; null when it answered Discord itself. */
+/** The buttons, forms and commands of the private channels; null when it answered Discord itself. */
 async function playerChannel(interaction) {
-  const [{ CHANNELS_LIVE, handleChannelInteraction }, { reminderStoreOn }, { discordClient }, { liveGuildStore }] = await Promise.all([
+  const [{ CHANNELS_LIVE, handleChannelInteraction }, { handleRegearInteraction, isRegearInteraction }, { handleGuildInteraction, isGuildInteraction }, { regearDeps }, { discordClient }, { liveIslandsStore }] = await Promise.all([
     import("../_lib/discordChannels.js"),
-    import("../_lib/remindersStore.js"),
+    import("../_lib/regearButtons.js"),
+    import("../_lib/guildButtons.js"),
+    import("../_lib/regearDeps.js"),
     import("../_lib/discordApi.js"),
-    import("../_lib/guildStore.js")
+    import("../_lib/islandsStore.js")
   ]);
   const admin = (BigInt(interaction.member.permissions ?? 0) & ADMINISTRATOR) !== 0n;
   if (!CHANNELS_LIVE && !admin) return reply("Your own channel is still being tested, it's coming soon.");
-  const live = liveGuildStore();
+  const live = liveIslandsStore();
   if (!live) return reply("This is not available right now.");
-  return handleChannelInteraction(interaction, { store: reminderStoreOn(live.db), discord: discordClient(process.env.DISCORD_BOT_TOKEN), now: () => new Date() });
+  const regear = regearDeps(live.db);
+  const deps = { store: regear.channels, islands: live.store, regear, discord: discordClient(process.env.DISCORD_BOT_TOKEN), now: () => new Date() };
+  const handle = isRegearInteraction(interaction.data) ? handleRegearInteraction : isGuildInteraction(interaction.data) ? handleGuildInteraction : handleChannelInteraction;
+  return handle(interaction, deps);
 }
-const CHANNEL_NAMES = new Set(["invite", "uninvite", "close"]);
-const forChannels = ({ data }) => CHANNEL_NAMES.has(data?.name) || /^channel:/.test(data?.custom_id ?? "");
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).send("Method not allowed");

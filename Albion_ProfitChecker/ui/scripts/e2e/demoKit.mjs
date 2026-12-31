@@ -1,4 +1,4 @@
-// What the demo recorders share (record-premium-demos.mjs, record-guide-demos.mjs): a drawn cursor,
+// What the demo recorders share (record-guide-demos.mjs, home-shots.mjs): a drawn cursor,
 // browser contexts (a guest, or a made-up premium session with the cached live snapshot), the moves
 // (glide, scroll), the clip's titles and gold rings, a Discord message drawn over the page, and the
 // ffmpeg steps. Locally only, against `npx vite --port 5199`.

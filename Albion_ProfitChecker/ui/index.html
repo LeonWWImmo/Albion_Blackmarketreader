@@ -6,7 +6,6 @@
     <!-- the look before the first paint (src/shared/theme/theme.ts) -->
     <script>
       (function () {
-        if (/^\/islands/.test(location.pathname)) return;
         var t;
         try { t = localStorage.getItem("bmr-theme"); } catch (e) {}
         var d = document.documentElement.dataset;

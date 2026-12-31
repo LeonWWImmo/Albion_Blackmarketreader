@@ -1,5 +1,6 @@
 // Battle trophies: a hall of honour over the island. In its two niches hang the set of the winner and the set of the
 // loser of one kill, the other kills are in a list below, the player's own or the best of everybody; linking a character; the pictures that hang on the island in 3D.
+import { killLink } from "../../../../api/_lib/regears.js";
 import { api, signedIn } from "../core/api.js";
 import { ago, esc, fmt, fmtInt, icon } from "../core/format.js";
 import { inGuild, is3dOn, ui } from "../core/state.js";
@@ -92,11 +93,11 @@ function heroHTML(kill, i, n) {
   ].filter(Boolean);
   const side = (p, n, cls) => `<div class="nm8 ${cls}"><h3>${n}</h3><small>${[p.g && esc(p.g), `IP ${fmtInt(p.ip)}`].filter(Boolean).join(", ")}</small></div>`;
   const links = [
-    kill.eid > 0 ? `<a class="btn" href="https://albiononline.com/killboard/kill/${+kill.eid}" target="_blank" rel="noopener">Open on the killboard</a>` : "",
+    kill.eid > 0 ? `<a class="btn" href="${killLink(ui.region, kill.eid)}" target="_blank" rel="noopener">Open on the killboard</a>` : "",
     kill.isle && !you && !ui.visit ? `<button class="btn" data-click="closeHall();visitIsland('${esc(kill.isle)}')">Visit ${esc(kill.killer.n)}'s island</button>` : ""
   ].join("");
   const step = (by, name, sign, off) => `<button class="nx9 ${by < 0 ? "l" : "r"}" data-click="nextKill(${by})" aria-label="${name}" ${off ? "disabled" : ""}><span class="ms">${sign}</span></button>`;
-  return `<section class="hr9" style="--tier:${tier.color}" data-eid="${+kill.eid}">
+  return `<section class="hr9 night" style="--tier:${tier.color}" data-eid="${+kill.eid}">
     <div class="du9">${setHTML(kill, "killer")}${setHTML(kill, "victim")}${side(kill.killer, you ? "You" : `${esc(kill.killer.n)}${kill.killer.sure ? SURE : ""}`, "l")}<em class="bt8">beat</em>${side(kill.victim, esc(kill.victim.n), "r")}</div>
     <div class="md9">${medal(tier)}<p>${tier.name}${n > 1 ? `<i>${i + 1} of ${n}</i>` : ""}</p><b class="fm9" data-n="${+kill.fame}" data-key="fame">${fmtInt(kill.fame)}</b><small>kill fame</small><div>${facts.map((x) => `<span>${x}</span>`).join("")}</div></div>
     ${n > 1 ? step(-1, "The one before", "arrow_back", !i) + step(1, "The next one", "arrow_forward", i === n - 1) : ""}
@@ -203,9 +204,10 @@ function drawHall() {
   const { scrollTop } = el;
   const tabs = ui.visit ? "" : `<div class="seg" role="tablist">${[["mine", "My trophies"], ["top", "Best kills"]].map(([k, l]) => `<button role="tab" aria-selected="${view.tab === k}" class="${view.tab === k ? "on" : ""}" data-click="hallTab('${k}')">${l}</button>`).join("")}</div>`;
   el.querySelector(".wd9").innerHTML = `<button class="cl9" data-click="closeHall()" aria-label="Close"><span class="ms">close</span></button>
-    <div class="hl9"><header><div><h2>Battle trophies</h2><small>${ui.visit ? `The best kills of ${esc(ui.visit.d.n)}` : "Straight from Albion's killboard"}</small></div>${tabs}</header>${ui.visit || view.tab === "mine" ? mineHTML() : topHTML()}</div>`;
+    <div class="hl9"><header class="night"><div><h2>Battle trophies</h2><small>${ui.visit ? `The best kills of ${esc(ui.visit.d.n)}` : "Straight from Albion's killboard"}</small></div>${tabs}</header>${ui.visit || view.tab === "mine" ? mineHTML() : topHTML()}</div>`;
   const large = $("#hall9 .hr9");
   el.style.setProperty("--tier", large?.style.getPropertyValue("--tier") || "transparent");
+  el.classList.toggle("night", !large); // without a kill on show everything lies on the dark picture
   large?.classList.toggle("in", large.dataset.eid !== stood);
   if (large && large.dataset.eid !== stood) runNumbers(large, numbers, el.classList.contains("enter") ? 1500 : 200);
   stood = large?.dataset.eid ?? null;

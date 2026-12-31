@@ -180,7 +180,7 @@ function spotsFrame(t, dt, now, W, Hh) {
         (ready || (!quiet && cls.contains("fr8") && (o.kind === "farm" || near)) || cls.contains("hv0") || cls.contains("ghl")) &&
         onScreen(PV.copy(o.g.position).setY(o.g.position.y + (p?.type === "house" ? 15 : p ? 8 : 1.5)), W, Hh);
     o.lab.style.display = shown ? "" : "none";
-    if (shown) place(o.lab, shown);
+    if (shown) place(o.lab, [shown[0], shown[1] - (o.lab.up8 ?? 0)]);
   }
 }
 

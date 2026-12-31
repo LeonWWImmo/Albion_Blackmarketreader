@@ -356,9 +356,21 @@ export async function getGuildKills(region, id) {
   return remembered(`kills:${region}:${id}`, async () => parseEvents(await fetchJson(`${HOSTS[region]}/events?limit=51&offset=0&guildId=${id}`)));
 }
 
-/** A player's latest deaths (Albion keeps the last 10). */
-export async function getPlayerDeaths(region, playerId) {
-  return remembered(`deaths:${region}:${playerId}`, async () => parseEvents(await fetchJson(`${HOSTS[region]}/players/${playerId}/deaths`)));
+/** A player's latest deaths (Albion keeps the last 10); `fresh` asks Albion again even when an answer is remembered. */
+export async function getPlayerDeaths(region, playerId, { fresh = false } = {}) {
+  return remembered(`deaths:${region}:${playerId}`, async () => parseEvents(await fetchJson(`${HOSTS[region]}/players/${playerId}/deaths`)), fresh);
+}
+
+/** One kill by its number on the killboard, or null when there is none. */
+export async function getKill(region, eventId) {
+  return remembered(`kill:${region}:${eventId}`, async () => {
+    try {
+      return parseEvents([await fetchJson(`${HOSTS[region]}/events/${eventId}`)])[0] ?? null;
+    } catch (error) {
+      if (error.status === 404) return null;
+      throw error;
+    }
+  });
 }
 
 /** Kills per question about a character's best ones. */

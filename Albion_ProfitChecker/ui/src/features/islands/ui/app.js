@@ -2,7 +2,7 @@
 import { S, TIMERS, cv, flushSave, inGuild, is3dOn, save, ui } from "../core/state.js";
 import { register } from "./actions.js";
 import { escapeBank, renderBank } from "./bank.js";
-import { closeCv, cvBack, cvBody, cvGo, cvHead, cvMap, openCv } from "./chestView.js";
+import { closeCv, cvBack, cvBody, cvFrom, cvGo, cvHead, cvMap, openCv } from "./chestView.js";
 import { esc } from "../core/format.js";
 import { $, $$, closeDr, closePop, later, pop8, swRow, toast } from "./kit.js";
 import { islandHTML, merchantHTML, spotHTML } from "./panel.js";
@@ -12,7 +12,9 @@ import { TAB_RENDER } from "./tables.js";
 import { renderBell, scheduleNotes } from "./remind.js";
 import { storedHTML } from "./stored.js";
 import { renderDemo, renderPointer } from "./demo.js";
-import { closeGuildHall, renderGuildHall } from "./guildHall.js";
+import { hallKey, leaveGuildHall, renderGuildHall } from "./guildHall.js";
+import { asksRegear, closeAskRegear } from "./regearAsk.js";
+import { backFight, picksFight } from "./regearFight.js";
 import { closeHall, stepKill } from "./hall.js";
 import { closeReader } from "./live.js";
 import { closeRank } from "./ranking.js";
@@ -79,6 +81,7 @@ let stale = false;
 const CATCH_UP_MS = 400;
 /** Draws the panel. A field being typed in is left alone unless `force` is set. */
 export function renderIns(force = false) {
+  document.body.dataset.city = S.city; // the city look wears it (cityColors.css)
   renderBank();
   renderGuildHall();
   const el = $("#ins");
@@ -212,11 +215,14 @@ function onKey(e) {
     return;
   }
   if (!typing && (e.key === "ArrowLeft" || e.key === "ArrowRight") && stepKill(e.key === "ArrowLeft" ? -1 : 1)) return e.preventDefault();
+  if (!typing && !asksRegear() && !picksFight() && hallKey(e)) return e.preventDefault();
   if (e.key !== "Escape") return;
   if (asking()) return closeAsk();
+  if (asksRegear()) return closeAskRegear();
+  if (picksFight()) return backFight();
   if ($("#con9")) return closeReader();
   if ($("#hall9")) return closeHall();
-  if ($("#guild9")) return closeGuildHall();
+  if ($("#guild9")) return typing && e.target.id !== "hallWhy" ? e.target.blur() : leaveGuildHall();
   if (escapeBank()) return;
   if ($("#rank9")) return closeRank();
   if ($("#pop8.show")) return closePop();
@@ -237,6 +243,7 @@ function escapeChests(typing, field) {
     cv.draft = null;
     renderIns();
   } else if (cv.open || cv.house) cvBack();
+  else if (cv.from) cvFrom();
   else closeCv();
 }
 

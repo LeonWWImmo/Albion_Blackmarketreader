@@ -1,6 +1,7 @@
+import { islandsVisible } from "@shared/islands/visible";
 import { premiumVisible } from "@shared/premium/visible";
 
-type Group = "Flipping" | "Crafting" | "Market" | "Island & guild";
+type Group = "Flipping" | "Crafting" | "Market" | "Island & guild" | "Guild";
 type Tab = { to: string; label: string; group?: Group; premium?: true };
 
 /** Every page in the tool switcher, in order: the side rail and the phone menu both use this list. */
@@ -23,8 +24,12 @@ export const TOOL_TABS: ReadonlyArray<Tab> = [
   { to: "/premium", label: "Premium", premium: true }
 ];
 
-/** The tabs to show: Premium only once it is visible (premiumVisible). */
-export const toolTabs = () => (premiumVisible() ? TOOL_TABS : TOOL_TABS.filter((tab) => !tab.premium));
+/** The tabs to show: Premium and Islands only once they are visible. */
+export function toolTabs(): ReadonlyArray<Tab> {
+  const tabs = premiumVisible() ? TOOL_TABS : TOOL_TABS.filter((tab) => !tab.premium);
+  if (islandsVisible()) return tabs;
+  return tabs.filter((tab) => tab.to !== "/islands").map((tab) => (tab.group === "Island & guild" ? { ...tab, group: "Guild" } : tab));
+}
 
 /** The tab of the page you are on: its own path, or a page below it (/prices/adepts-bag). */
 export const isActiveTab = (to: string, pathname: string) => pathname === to || (to !== "/" && pathname.startsWith(`${to}/`));

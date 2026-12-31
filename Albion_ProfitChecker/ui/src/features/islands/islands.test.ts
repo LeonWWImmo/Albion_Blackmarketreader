@@ -17,7 +17,7 @@ const calc = await load("./core/calc.js");
 const places = await load("./core/places.js");
 const { avatarItem, ringLook } = await load("./core/avatar.js");
 const { findInBank, fitsItem } = await load("./core/bankSearch.js");
-const { noteGuildLog, setState, sharesOf, stockOf, MOVES_MAX } = await load("./core/guildStats.js");
+const { noteGuildLog, MOVES_MAX } = await load("./core/guildStats.js");
 const ledger = await load("./core/ledger.js");
 const sync = await load("./core/sync.js");
 const { setToken } = await load("./core/api.js");
@@ -172,6 +172,14 @@ describe("actions in the page's HTML", () => {
     expect(unknown).toEqual([]);
   });
 
+  it("have one name each: two pages would take each other's", () => {
+    const names = readdirSync(new URL("./ui/", import.meta.url)).filter((f) => f.endsWith(".js")).flatMap((file) => {
+      const code = readFileSync(new URL(`./ui/${file}`, import.meta.url), "utf8");
+      return [...code.matchAll(/^register\(\{([\s\S]*?)^\}\);/gm)].flatMap(([, body]) => [...body.matchAll(/^  (?:async )?(\w+)\s*[(:,]/gm)].map((m) => m[1]));
+    });
+    expect(names.length).toBeGreaterThan(100);
+    expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+  });
   it("pass plain values only", () => {
     register({ testAction: () => {} });
     const el = { value: "typed" };
@@ -360,10 +368,37 @@ describe("the guild's shared plan", () => {
   });
   it("keeps a change made right before a regear is marked", async () => {
     guild.editGuild((doc: any) => (doc.rg = doc.rg.filter((r: any) => r.id !== 1)));
-    await guild.takeRegear(2, true);
+    await guild.doRegear("take", { id: 2, on: true });
     await guild.sendGuild();
     expect(server.doc.rg).toEqual([{ id: 2, st: "taken", p: [] }]);
     expect(guild.guild.doc.rg).toEqual(server.doc.rg);
+  });
+  it("looks for newer versions, but not over a change of its own", async () => {
+    server.v++;
+    server.doc.craft = { T4_BAG: 3 };
+    expect(await guild.lookGuild()).toBe(true);
+    expect(guild.guild.doc.craft).toEqual({ T4_BAG: 3 });
+    guild.editGuild((doc: any) => (doc.craft.T4_BAG = 1));
+    server.v++;
+    expect(await guild.lookGuild()).toBe(false);
+    expect(guild.guild.doc.craft).toEqual({ T4_BAG: 1 });
+  });
+  it("plays the regears on the example island without a server", async () => {
+    const { exampleGuild, EXAMPLE_DEATHS } = await load("./core/guildExample.js");
+    guild.setGuild(exampleGuild("Martlock"));
+    const { v } = server;
+    const rg = () => guild.guild.doc.rg;
+    await guild.doRegear("yes", { id: 1 });
+    expect(rg()[0]).toMatchObject({ st: "ok", ab: "You" });
+    await guild.doRegear("ready", () => ({ id: 1 }));
+    expect(rg()[0].st).toBe("open");
+    await expect(guild.doRegear("take", { id: 99, on: true })).rejects.toThrow(/not on the list/);
+    guild.guild.info.role = "member";
+    await expect(guild.doRegear("yes", { id: 2 })).rejects.toThrow(/Only leaders/);
+    await guild.doRegear("ask", { d: EXAMPLE_DEATHS[0].d, p: EXAMPLE_DEATHS[0].p, pl: "Mists", no: "" });
+    expect(rg().at(-1)).toMatchObject({ w: "You", st: "asked" });
+    await expect(guild.doRegear("ask", { ...EXAMPLE_DEATHS[0], pl: "Mists", no: "" })).rejects.toThrow(/already/);
+    expect(server.v).toBe(v);
   });
   it("keeps a change while there is no connection and sends it later", async () => {
     failing = true;
@@ -551,18 +586,34 @@ describe("the search of the bank", () => {
   });
 });
 
-describe("the guild hall", () => {
-  const chest = (items: Record<string, number>) => ({ items: Object.entries(items).map(([key, n]) => ({ key, n })) });
-  const stock = stockOf([{ chests: [chest({ "Mace|0": 2, "Ring|0": 5 })] }, { chests: [chest({ "Mace|0": 1 })] }]);
-  it("counts the full sets over all chests, and what the wanted number still needs", () => {
-    expect(stock).toEqual({ "Mace|0": 3, "Ring|0": 5 });
-    expect(setState({ items: ["Mace|0", "Ring|0", "Ring|0"], want: 4 }, stock)).toMatchObject({ ready: 2, goal: 4, buy: [["Mace|0", 1], ["Ring|0", 3]] });
-    // without a wanted number: what one more takes
-    expect(setState({ items: ["Mace|0"] }, stock)).toMatchObject({ ready: 3, goal: 4, buy: [["Mace|0", 1]] });
-    expect(setState({ items: ["Mace|0"], want: 2 }, stock)).toMatchObject({ ready: 3, buy: [] });
-    expect(setState({ items: [], want: 2 }, stock)).toMatchObject({ ready: 0, buy: [] });
-    expect(setState({ items: ["Mace|0"], want: 1 }, { "Mace|0": -2 }).ready).toBe(0);
+describe("what is worth crafting for the Black Market", () => {
+  it("counts materials, what a station gives back, the artefact and the tax", async () => {
+    const { materialCost, worthCrafting, bestOf } = await load("./core/bmCraft.js");
+    const { names } = await load("./core/data.js");
+    Object.assign(names, { T4_BAG: "Adept's Bag", T5_BAG: "Expert's Bag" });
+    const recipes = new Map<string, any>([
+      ["T4_BAG", { mats: [["T4_CLOTH", 10]] }],
+      ["T5_BAG", { mats: [["T4_CLOTH", 10], ["T5_ARTEFACT_BAG", 1]] }],
+      ["T6_POTION_HEAL", { mats: [["T4_CLOTH", 10]], out: 5 }],
+      ["T5_HEAD_CLOTH_ROYAL", { mats: [["T4_CLOTH", 1]] }],
+      ["T7_BAG", { mats: [["T7_CLOTH", 8]] }]
+    ]);
+    const prices = new Map([["T4_CLOTH", 100], ["T5_ARTEFACT_BAG", 500]]);
+    expect(materialCost({ prices, recipes }, "T4_BAG")).toBeCloseTo(848);
+    expect(materialCost({ prices, recipes }, "T5_BAG")).toBeCloseTo(1348); // the artefact does not come back
+    expect(materialCost({ prices, recipes }, "T6_POTION_HEAL")).toBeCloseTo(169.6);
+    // royal gear needs sigils our recipes do not know; a missing price is not free
+    expect(materialCost({ prices, recipes }, "T5_HEAD_CLOTH_ROYAL")).toBeNull();
+    expect(materialCost({ prices, recipes }, "T7_BAG")).toBeNull();
+    const table = worthCrafting({ market: [["T4_BAG", 2000, 50], ["T5_BAG", 2000, 4], ["T5_HEAD_CLOTH_ROYAL", 9e5, 24], ["T7_BAG", 9e5, 24], ["T4_UNKNOWN", 5, 5]], prices, recipes, tax: 0.04 });
+    expect(table.get("T4_BAG").gain).toBeCloseTo(1072);
+    expect(table.has("T4_UNKNOWN")).toBe(false);
+    // 50 a day count as 20, so nobody floods the market
+    expect(bestOf(table).map((x: any) => [x.key, Math.round(x.day)])).toEqual([["Adept's Bag|0", 21440], ["Expert's Bag|0", 2288]]);
   });
+});
+
+describe("the guild hall", () => {
   it("writes down the lines of a log, the same ones together, the newest first", () => {
     const doc: any = {};
     const now = 1e12;
@@ -572,10 +623,21 @@ describe("the guild hall", () => {
     noteGuildLog(doc, "farm0", "Tank", Array.from({ length: MOVES_MAX + 9 }, (_, i) => row("Bo", `X${i}|0`, 1, i + 1)), now);
     expect([doc.mv.length, doc.mv[0].w]).toEqual([MOVES_MAX, "Cy"]);
   });
-  it("adds up what a player gave and took, however the name is written", () => {
-    const now = 1e12;
-    const moves = [{ w: "Bo", k: "a", n: 2, at: now }, { w: "bo", k: "a", n: -1, at: now - 5 }, { w: "Bo", k: "a", n: 9, at: now - 40 * 864e5 }];
-    expect(sharesOf(moves, () => 10, 30, now).get("bo")).toEqual({ w: "Bo", gave: 20, took: 10, at: now });
-    expect(sharesOf(undefined, () => 10).size).toBe(0);
+  it("lists everybody of the guild and the island once, with fights and regears", async () => {
+    const { albion, loadAlbion, roster, playerOf, fightOfDeath } = await load("./core/guildAlbion.js");
+    const { exampleGuild } = await load("./core/guildExample.js");
+    const guild = await load("./core/guild.js");
+    guild.setGuild(exampleGuild("Lymhurst"));
+    await loadAlbion(() => {});
+    const all = roster();
+    expect(new Set(all.map((x: any) => x.name.toLowerCase())).size).toBe(all.length);
+    const mira = all.find((x: any) => x.name === "Mira");
+    expect(mira.here).toBeTruthy();
+    expect(mira.of.gains[7].total).toBeGreaterThan(0);
+    expect(all.some((x: any) => x.of && !x.here)).toBe(true);
+    expect(mira.fights[1]).toBe(albion.fights.length);
+    const asked = guild.guild.doc.rg.find((r: any) => r.st === "asked" && r.d?.b);
+    expect(playerOf(asked).of.name).toBe(asked.w);
+    expect(fightOfDeath(asked.d).id).toBe(asked.d.b);
   });
 });

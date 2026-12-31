@@ -129,6 +129,21 @@
 .ls-ingot > :last-child {
   border-radius: 0 5px 5px 0;
 }
+/* in the dark the bar is dark steel, not a lamp: whose piece it is says the edge */
+:root:is([data-theme="dark"], [data-theme="city"]) .ls-ingot {
+  background: var(--t-field);
+}
+:root:is([data-theme="dark"], [data-theme="city"]) .ls-ingot > * {
+  border-top-width: 4px;
+  background: color-mix(in oklab, var(--c, var(--t-soft)) 13%, var(--t-pop));
+  color: var(--t-ink);
+}
+:root:is([data-theme="dark"], [data-theme="city"]) .ls-ingot > button:hover {
+  background: color-mix(in oklab, var(--c) 24%, var(--t-pop));
+}
+:root:is([data-theme="dark"], [data-theme="city"]) .ls-ingot > .is-guild {
+  --c: var(--t-soft);
+}
 @media (max-width: 640px) {
   .ls-ingot {
     height: 70px;

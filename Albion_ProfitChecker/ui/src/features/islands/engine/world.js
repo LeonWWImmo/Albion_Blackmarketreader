@@ -1,7 +1,7 @@
 // The ground of an island: terrain, sea, plants, harbour, places to click.
 import * as T from "three";
-import { MAPS, PSIZE, loadMap } from "../core/data.js";
-import { S } from "../core/state.js";
+import { PSIZE, loadGuildMap, loadMap } from "../core/data.js";
+import { inGuild, mapKey, mapOf } from "../core/state.js";
 import { islandLoading, islandReady } from "../ui/app.js";
 import {
   BEAMS,
@@ -46,6 +46,7 @@ import {
   softTex
 } from "./base.js";
 import { islandFocus, phone, resetCam } from "./camera.js";
+import { guildIsle } from "./guildIsle.js";
 import { hallBuild } from "./hall.js";
 import { SIGNS } from "./labels.js";
 import { SKY, SKY_GLSL, skyDome } from "./sky.js";
@@ -55,7 +56,7 @@ import { FOREST, GRASS, blurRows, groundColors, groundTypes, paintTerrain } from
 
 export const BUILD = { n: 0 };
 
-export const showsIsland = () => !!(E.world && E.spots && E.built === S.city && SP.farm0);
+export const showsIsland = () => !!(E.world && E.spots && E.built === mapKey() && SP.farm0);
 
 const WATER_VERT = `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 
@@ -135,6 +136,7 @@ export const hW = (X, Z) => hAt(mx(X), mz(Z));
 /** The heights of an island, read from the grey picture in its map file. */
 export async function rasterField(m) {
   const [x0, z0, x1, z1] = m.box;
+  const { low = -6, range = 14 } = m.raster;
   const img = await loadImg(m.raster.height);
   const c = document.createElement("canvas");
   c.width = img.width;
@@ -143,7 +145,7 @@ export async function rasterField(m) {
   g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height).data;
   const h = new Float32Array(c.width * c.height);
-  for (let i = 0; i < h.length; i++) h[i] = (d[i * 4] / 255) * 14 - 6;
+  for (let i = 0; i < h.length; i++) h[i] = (d[i * 4] / 255) * range + low;
   return { x0, z0, x1, z1, W: c.width, Hh: c.height, h, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
 }
 
@@ -173,10 +175,10 @@ export function clearWorld() {
 
 export async function buildWorld(city) {
   const mine = ++BUILD.n;
-  E.built = city;
+  E.built = mapKey();
   islandLoading();
   clearWorld();
-  const m = await loadMap(city);
+  const m = await (inGuild() ? loadGuildMap : loadMap)(city);
   const [field, types] = await Promise.all([rasterField(m), groundTypes(m)]);
   if (mine !== BUILD.n || !E.renderer) return; // another island was opened meanwhile, or the page left
   E.field = field;
@@ -192,6 +194,7 @@ export async function buildWorld(city) {
     if (g) E.world.add(g);
   }
   harbour(m);
+  if (m.guild) guildIsle(m);
   if (m.log) addLog(m.log);
   if (E.bank) bake(E.bank, [...FLAGS, E.pile]);
   bake(E.world, [...FLAGS, ...BOATS, ...RABBITS, E.bank]);
@@ -317,10 +320,13 @@ function addWater(m) {
   E.world.add(seaDisc(far, E.water, 0), seaDisc(far, mat("#1f7f98"), SEABED), skyDome(far));
 }
 
+/** Whether a place is taken by the guild's hall or its training ground. */
+const within = ({ hall, arena }, x, z) => !!hall && ((Math.abs(x - hall.x) < 27 && Math.abs(z - hall.z) < 31) || (Math.abs(x - arena.x) < arena.w / 2 && Math.abs(z - arena.z) < arena.d / 2));
+
 /** Trees, bushes and rocks, one mesh each; fireflies for the night. */
 function addPlants(m) {
   E.taken = ["farm", "small"].flatMap((kind) => m.plots[kind].map(([x, z]) => [x, z, PSIZE[kind] * 0.72 + 2]));
-  const free = (x, z) => !E.taken.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r) && !m.poi.some((p) => Math.hypot(x - p.x, z - p.z) < 9);
+  const free = (x, z) => !E.taken.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r) && !m.poi.some((p) => Math.hypot(x - p.x, z - p.z) < 9) && !within(m, x, z);
   const above = (list, min) => parse(list).filter(([x, z]) => free(x, z) && hAt(x, z) > min);
   const M4 = new T.Matrix4(),
     Q = new T.Quaternion(),
@@ -402,7 +408,7 @@ function addMeadow(m, types) {
       type = types[(py | 0) * w + (px | 0)],
       x = E.field.x0 + (px / w) * (E.field.x1 - E.field.x0),
       z = E.field.z1 - (py / h) * (E.field.z1 - E.field.z0);
-    if ((type !== GRASS && type !== FOREST) || kept.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) continue;
+    if ((type !== GRASS && type !== FOREST) || kept.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || within(m, x, z)) continue;
     const y = hAt(x, z);
     if (y > 0.8 && Math.abs(hAt(x + 1.5, z) - y) + Math.abs(hAt(x, z + 1.5) - y) < 1.6) spots.push([wx(x), y, wz(z)]);
   }
@@ -457,7 +463,7 @@ function addDocks(m) {
   for (const [x, z, w, h] of parse(m.dock)) {
     let top = 0.9;
     for (let a = -4; a <= w + 4; a += 2) for (let b = -4; b <= h + 4; b += 2) top = Math.max(top, hAt(x + a, z + b));
-    top = Math.min(top, 5.2) + 0.15;
+    top = Math.min(top, m.guild ? 9 : 5.2) + 0.15;
     const d = new T.Group();
     d.position.set(wx(x + w / 2), 0, wz(z + h / 2));
     E.world.add(d);
@@ -991,7 +997,7 @@ function addSky() {
 }
 
 export function freeSpot(from, need = 7) {
-  const m = MAPS[S.city];
+  const m = mapOf();
   const okAt = (X, Z) => {
     const x = mx(X),
       z = mz(Z);

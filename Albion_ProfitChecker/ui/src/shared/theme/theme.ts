@@ -1,5 +1,5 @@
 // The site's look: light, dark, or the colours of one city (paper.css). Kept in this browser; until somebody picks one, as
-// the browser has it ("auto" = asked, and left at that). The city is picked once and stays: no tool changes it. It stands on <html data-theme> while a tool is open; Islands has its own look.
+// the browser has it ("auto" = asked, and left at that). The city is picked once and stays: no tool changes it. It stands on <html data-theme>.
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { FACTIONS, factionFromAvatar } from "./factions";
 import "./paper.css";
@@ -96,29 +96,24 @@ function subscribe(listener: () => void) {
 export const useTheme = (): Theme => useSyncExternalStore(subscribe, currentTheme, () => "dark");
 export const useLookCity = (): string => useSyncExternalStore(subscribe, currentLookCity, () => "Lymhurst");
 
-/** Pages with a look of their own (the same list in index.html, for the first paint). */
-export const hasOwnLook = (pathname: string) => /^\/islands/.test(pathname);
-
 /** Puts the look on the page; once, in App. */
-export function useThemeOnPage(pathname: string) {
+export function useThemeOnPage() {
   const theme = useTheme();
   const at = useLookCity();
-  const on = !hasOwnLook(pathname);
   useLayoutEffect(() => {
     const { dataset } = document.documentElement;
-    if (on) dataset.theme = theme;
-    else delete dataset.theme;
-    if (on && theme === "city") dataset.lookCity = at;
+    dataset.theme = theme;
+    if (theme === "city") dataset.lookCity = at;
     else delete dataset.lookCity;
-  }, [theme, at, on]);
+  }, [theme, at]);
   // the browser's own bar on phones
   useEffect(() => {
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (!meta || !on) return;
+    if (!meta) return;
     const before = meta.content;
     meta.content = getComputedStyle(document.body).backgroundColor;
     return () => {
       meta.content = before;
     };
-  }, [theme, at, on]);
+  }, [theme, at]);
 }

@@ -2,29 +2,17 @@
 // joined with the invite link. Leaders and officers change it, members look and mark their regear as
 // picked up. Every change is a function on the plan: when somebody else saved in between, the newest
 // plan is loaded and the change is made on that one again.
+import { SPLIT_ACTIONS } from "../../../../api/_lib/lootSplits.js";
+import { REGEAR_ACTIONS, fillRegears, freshDoc, inChest, isMine } from "../../../../api/_lib/regears.js";
 import { api } from "./api.js";
 import { ui } from "./state.js";
 
 /** info: { id, name, city, role, members, code? } or null without one; doc: the shared plan. */
 export const guild = { info: null, doc: null, v: 0, loaded: false };
 
-export const SET_LISTS = [
-  { n: "Tank", items: ["Elder's Mace|0", "Elder's Shield|0", "Elder's Soldier Helmet|0", "Elder's Guardian Armor|0", "Elder's Soldier Boots|0"] },
-  { n: "Healer", items: ["Elder's Great Holy Staff|0", "Elder's Cleric Cowl|0", "Elder's Cleric Robe|0", "Elder's Scholar Sandals|0"] },
-  { n: "DPS", items: ["Elder's Great Fire Staff|0", "Elder's Assassin Hood|0", "Elder's Mercenary Jacket|0", "Elder's Mercenary Shoes|0"] }
-];
-/** The first plan of a new guild island: four houses to put chests in. */
-export const freshDoc = () => ({
-  farm: ["Regears", "Weapons", "Armor", "Materials"].map((n) => ({ type: "house", t: 8, lab: null, n })),
-  st: {},
-  rg: [],
-  sets: structuredClone(SET_LISTS),
-  craft: {},
-  id: 1
-});
-
 export const canEdit = () => guild.info?.role === "leader" || guild.info?.role === "officer";
-export const openRegears = () => (guild.doc?.rg ?? []).filter((r) => r.st !== "taken");
+/** The regears that lie in a chest; a member looks after their own only. */
+export const openRegears = () => (guild.doc?.rg ?? []).filter((r) => inChest(r) && (canEdit() || isMine(r, me())));
 
 /** Puts what the server says about the guild in place; null = not in one. */
 export function setGuild(answer) {
@@ -37,7 +25,7 @@ export function setGuild(answer) {
 /** The same with the changes on top that the server does not have yet. */
 export function putGuild(answer) {
   setGuild(answer);
-  if (guild.doc) for (const change of waiting) change(guild.doc);
+  if (guild.doc) for (const change of waiting) make(change, guild.doc);
 }
 /** Asks the server something it answers with the guild as it is then. */
 async function ask(request) {
@@ -76,9 +64,15 @@ export function watchGuild(replaced, failed) {
   onFail = failed;
 }
 
-/** Changes the shared plan now; the server gets it a moment later. */
+/** A change, and what it means for the regears: a piece brought to a chest is kept for who waits for it. */
+function make(change, doc) {
+  change(doc);
+  fillRegears(doc);
+}
+/** Changes the shared plan now; the server gets it a moment later. The example island keeps it to itself. */
 export function editGuild(change) {
-  change(guild.doc);
+  make(change, guild.doc);
+  if (guild.info?.example) return;
   waiting.push(change);
   clearTimeout(timer);
   timer = setTimeout(sendGuild, SAVE_AFTER_MS);
@@ -125,7 +119,7 @@ async function send() {
         } else {
           doc = { ...freshDoc(), ...now.doc };
           v = now.v;
-          for (const change of list) change(doc);
+          for (const change of list) make(change, doc);
         }
       }
     }
@@ -157,14 +151,49 @@ export function chestRef(key, j) {
   };
 }
 
-/** A member (or officer) marks a regear as picked up, or not after all. */
-export async function takeRegear(id, on) {
+/** Who does something: the player, or "You" on the example island. */
+export const me = () => {
+  const { info } = guild;
+  const found = info.members.find((m) => m.id === info.me) ?? { id: "", name: "" };
+  return { id: found.id, name: found.name, lead: canEdit() };
+};
+/** Something the server does with the guild's plan by a rule of its own; on the example island the same rule runs right here. */
+async function doRule(action, rules, what, data) {
   if (guild.info.example) {
-    const { by, ...regear } = guild.doc.rg.find((r) => r.id === id);
-    guild.doc.rg = guild.doc.rg.map((r) => (r.id === id ? { ...regear, st: on ? "taken" : "open", tk: Date.now() } : r));
-    return onReplace();
+    const doc = structuredClone(guild.doc);
+    const { members } = guild.info;
+    const done = [rules[what](doc, me(), { members, ...structuredClone(typeof data === "function" ? data() : data), now: Date.now() })].flat();
+    guild.doc = doc;
+    onReplace();
+    return { example: true, id: done[0]?.id, n: done.length };
   }
   await sendAll();
-  await ask((region) => api.guildDo({ region, action: "take", id, on }));
+  let did = {};
+  await ask(async (region) => {
+    const answer = await api.guildDo({ region, action, do: what, ...(typeof data === "function" ? data() : data) });
+    did = answer.did ?? {};
+    return answer;
+  });
   onReplace();
+  return did;
+}
+/** Loot splits: "save", "pay", "settle", "drop", "post" (api/_lib/splitDo.js). */
+export const doSplit = (what, data = {}) => (guild.info.example && what === "post" ? Promise.resolve({ example: true }) : doRule("split", SPLIT_ACTIONS, what, data));
+/**
+ * Everything the server does about regears (api/_lib/regearDo.js): "ask", "yes", "no", "ready", "take", "craft"… Answers who was
+ * reached. `data` may be a function, asked once everything before is saved. On the example island the same rules run right here.
+ */
+export const doRegear = (what, data = {}) => (guild.info.example && (what === "ping" || what === "list") ? Promise.resolve({ example: true }) : doRule("regear", REGEAR_ACTIONS, what, data));
+/** Asks for a newer plan while the page is open; false when this one still is the newest. */
+export async function lookGuild() {
+  if (!guild.info || guild.info.example || waiting.length || running) return false;
+  const { region } = ui;
+  const { id } = guild.info;
+  const { v } = guild;
+  const answer = await api.guild(region, v);
+  // something was saved, or another guild shown meanwhile
+  if (answer.same || region !== ui.region || guild.info?.id !== id || guild.v !== v || waiting.length) return false;
+  setGuild(answer);
+  onReplace();
+  return true;
 }

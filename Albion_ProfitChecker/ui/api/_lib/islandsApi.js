@@ -5,11 +5,15 @@
 //   deps     { store (islandsStore.js | islandsMemoryStore.js), userFromToken, now,
 //              valueOf(region, plan) -> silver | null (storedValue.js), trophiesOf(userId, region) (trophies.js),
 //              looksOf?(userIds, region) -> Map(userId -> avatar and ring) (trophiesStore.js),
-//              itemList(), closeChannel?(guildId) (guildChannel.js), limiter?, writeLimiter? }
+//              itemList(), closeChannel?(guildId) (guildChannel.js), regear? (regearDo.js), limiter?, writeLimiter?, killLimiter? }
 import { randomBytes } from "node:crypto";
 import { CITY_NAMES } from "./islandData.js";
 import { cleanGuildDoc, publicPlan } from "./islandPlan.js";
+import { splitsFor } from "./lootSplits.js";
 import { isRegionId } from "./regions.js";
+import { changeGuild, deathsOf, doRegear, fightOf, isLead, killOf, tellSaved } from "./regearDo.js";
+import { Refused, forgetMember, freshDoc, inChest, isMine, need, readKill } from "./regears.js";
+import { doSplit } from "./splitDo.js";
 
 const LOOKS = new Set(["private", "guild", "public"]);
 const RANKING_MAX = 100;
@@ -19,34 +23,30 @@ const BACK_DAYS = new Set([1, 7, 30]);
 const DAY_MS = 86_400_000;
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 /** Answers that are the same for everybody and how long the CDN keeps them, in seconds. */
-const CACHE_S = { history: 600, near: 900, items: 43200 };
+const CACHE_S = { history: 600, near: 900, items: 43200, kill: 3600 };
 const NAME_MAX = 24;
 const MEMBERS_MAX = 300;
 const PLAN_MAX_BYTES = 1_000_000;
 const DOC_MAX_BYTES = 2_000_000;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-/** An error the player gets to read. */
-class Refused extends Error {
-  constructor(status, message, body = {}) {
-    super(message);
-    this.status = status;
-    this.body = body;
-  }
-}
-const need = (ok, status, message) => {
-  if (!ok) throw new Refused(status, message);
-};
 // eslint-disable-next-line no-control-regex
 const name = (value, max = NAME_MAX) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
 const newCode = () => randomBytes(9).toString("base64url");
-const isLead = (role) => role === "leader" || role === "officer";
 
 /** The avatars are only there to look at: without them the rest still answers. */
 const looksOf = (deps, userIds, region) => Promise.resolve(deps.looksOf?.(userIds, region)).then((looks) => looks ?? new Map(), () => new Map());
 /** An answer's part with somebody's avatar, when it is known. */
 const lookPart = (looks, userId) => (looks.has(userId) ? { look: looks.get(userId) } : {});
 
+/** A member gets their own regears whole; of the others' only what the chests and the list to craft and buy need. Of a loot split only their own part. */
+function forMember(data, { user_id, name: called }) {
+  if (!data?.rg) return data;
+  const mine = (r) => isMine(r, { id: user_id, name: called });
+  const others = ({ id, w, u, r, p, h, j, at, ot, rt, st, by }) => ({ id, w, ...(u && { u }), r, p, ...(h && { h, j }), at, ...(ot && { ot }), ...(rt && { rt }), st, ...(by && { by }) });
+  const { ev: _, ...rest } = data;
+  return { ...rest, ...(data.ls && { ls: splitsFor(data.ls, { id: user_id, name: called }) }), rg: data.rg.flatMap((r) => (mine(r) ? [r] : r.st === "ok" || inChest(r) ? [others(r)] : [])) };
+}
 /** The guild island as one member sees it. */
 async function guildAnswer(found, userId, deps) {
   if (!found) return { info: null, doc: null, v: 0 };
@@ -57,13 +57,14 @@ async function guildAnswer(found, userId, deps) {
   return {
     info: {
       id: guild.id,
+      me: userId,
       name: guild.name,
       city: guild.city,
       role,
       members: members.map((m) => ({ id: m.user_id, name: m.name, role: m.role, ...lookPart(looks, m.user_id) })).sort((a, b) => order[a.role] - order[b.role] || a.name.localeCompare(b.name)),
       ...(isLead(role) && { code: guild.code })
     },
-    doc: guild.data,
+    doc: isLead(role) ? guild.data : forMember(guild.data, members.find((m) => m.user_id === userId)),
     v: guild.v
   };
 }
@@ -154,8 +155,45 @@ const GET = {
     return { n: row.name || "Unnamed player", islands, hall: await trophiesOf(row.user_id, row.region).catch(() => []) };
   },
 
-  async guild({ user, region, deps }) {
-    return guildAnswer(await deps.store.guildOf(user.id, region, { plan: true }), user.id, deps);
+  /** `have`: the version the browser holds; the plan is not sent again then. */
+  async guild({ user, region, query, deps }) {
+    const { store } = deps;
+    if (+query.have) {
+      const found = await store.guildOf(user.id, region);
+      if (found?.guild.v === +query.have) return { same: true };
+    }
+    return guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id, deps);
+  },
+
+  /** One kill in every detail, what both sides wore; it never changes, so the CDN keeps it. */
+  async kill({ region, query, deps }) {
+    need(deps.regear, 503, "Regears are not available right now.");
+    const { e } = readKill(query.e, region);
+    need(e, 400, "Pick a kill first.");
+    return killOf(region, e, deps);
+  },
+
+  /** The guild's deaths in one fight, for an officer who gives regears for all of them. */
+  async fight({ user, region, query, deps }) {
+    need(deps.regear, 503, "Regears are not available right now.");
+    const found = await deps.store.guildOf(user.id, region, { plan: true });
+    need(found, 404, "You are not on a guild island any more.");
+    need(isLead(found.members.find((m) => m.user_id === user.id).role), 403, "Only leaders and officers can do this.");
+    need(/^[1-9]\d{0,14}$/.test(query.battle ?? ""), 400, "Pick a fight first.");
+    if (deps.killLimiter) need(deps.killLimiter.take(user.id), 429, "Too many looks at the killboard. Wait a few minutes and try again.");
+    return fightOf(found.guild, +query.battle, deps);
+  },
+
+  /** The member's last deaths on the killboard, to ask for a regear; `kill`: the one of a pasted link. */
+  async deaths({ user, region, query, deps }) {
+    need(deps.regear, 503, "Regears are not available right now.");
+    if (deps.killLimiter) need(deps.killLimiter.take(user.id), 429, "Too many looks at the killboard. Wait a few minutes and try again.");
+    const found = await deps.store.guildOf(user.id, region, { plan: true });
+    need(found, 404, "You are not on a guild island any more.");
+    const { e: event, other } = readKill(query.kill, region);
+    need(!query.kill || event, 400, "This is not a link to a kill on Albion's killboard.");
+    need(!other, 400, "This kill is on another server than your guild island.");
+    return deathsOf(found.members.find((m) => m.user_id === user.id), found.guild, deps, { fresh: !!query.fresh, event: event || null });
   }
 };
 
@@ -189,8 +227,11 @@ const POST = {
     const doc = cleanGuildDoc(body.data);
     need(doc, 400, "No plan sent.");
     need(JSON.stringify(doc).length <= DOC_MAX_BYTES, 413, "The guild island is full. Remove old chests first.");
+    // regears with a message on Discord: what this save changes about them is written there too
+    const before = deps.regear ? (await store.guildById(found.guild.id, { plan: true }))?.guild : null;
     const v = await store.saveGuildDoc(found.guild.id, body.v, doc);
     if (v === null) throw new Refused(409, "Somebody else saved in between.", { now: await guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id, deps) });
+    if (before?.v === body.v) await tellSaved({ guild: { ...before, data: { ...freshDoc(), ...doc } }, members: found.members }, before.data ?? {}, user.id, deps).catch((error) => console.error("regears not told", error));
     return { v };
   },
 
@@ -203,19 +244,22 @@ const POST = {
     need(starts || found, 404, "You are not on a guild island any more.");
     need(!starts || !found, 409, "You are on a guild island already. Leave it first.");
     const me = found?.members.find((m) => m.user_id === user.id);
-    await GUILD[body.action]({ ...ctx, store, guild: found?.guild, members: found?.members, me });
-    return guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id, deps);
+    const did = await GUILD[body.action]({ ...ctx, store, guild: found?.guild, members: found?.members, me });
+    return { ...(await guildAnswer(await store.guildOf(user.id, region, { plan: true }), user.id, deps)), ...(did && { did }) };
   }
 };
 
 const LEADER_ONLY = "Only the leader can do this.";
+/** What somebody who left had open on the list goes; that they are gone counts without it. */
+const forget = (store, guildId, userId) => changeGuild(store, guildId, (doc) => forgetMember(doc, userId)).catch((error) => console.warn("islands forget", error?.message));
 const GUILD = {
   async create({ store, user, region, body }) {
     const me = name(body.me);
     const title = name(body.name, 32);
     need(me, 400, "Enter your name in game first.");
     need(title, 400, "Give the guild island a name.");
-    need(CITY_NAMES.includes(body.city), 400, "Pick a city.");
+    // the game has no guild islands in Brecilien
+    need(CITY_NAMES.includes(body.city) && body.city !== "Brecilien", 400, "Pick a city.");
     need(await store.createGuild({ region, name: title, city: body.city, code: newCode() }, { user_id: user.id, name: me }), 409, "You are on a guild island already. Leave it first.");
   },
   async join({ store, user, region, body }) {
@@ -224,12 +268,16 @@ const GUILD = {
     const guild = await store.guildByCode(name(body.code, 40));
     need(guild, 404, "This invite does not work any more. Ask for a new one.");
     need(guild.region === region, 409, "This guild island is on another server. Switch the server at the top first.");
-    need((await store.countMembers(guild.id)) < MEMBERS_MAX, 409, "This guild island is full.");
+    const { members } = await store.guildById(guild.id);
+    need(members.length < MEMBERS_MAX, 409, "This guild island is full.");
+    // regears and loot go by name for who joins later: a name is there once
+    need(!members.some((m) => m.name.toLowerCase() === me.toLowerCase()), 409, "Somebody on this guild island has this name already. If it is yours, ask the leader to remove the other one.");
     need(await store.addMember(guild, { user_id: user.id, name: me }), 409, "You are on a guild island already. Leave it first.");
   },
   async leave({ store, user, guild, me }) {
     need(me.role !== "leader", 409, "The leader cannot leave. Delete the guild island instead.");
     await store.removeMember(guild.id, user.id);
+    await forget(store, guild.id, user.id);
   },
   async delete({ store, guild, me, deps }) {
     need(me.role === "leader", 403, LEADER_ONLY);
@@ -241,6 +289,7 @@ const GUILD = {
     const who = members.find((m) => m.user_id === body.user);
     need(who && who.role !== "leader", 404, "This member is not here any more.");
     await store.removeMember(guild.id, who.user_id);
+    await forget(store, guild.id, who.user_id);
   },
   async role({ store, guild, members, me, body }) {
     need(me.role === "leader", 403, LEADER_ONLY);
@@ -253,27 +302,20 @@ const GUILD = {
     need(isLead(me.role), 403, "Only leaders and officers can change this.");
     await store.setCode(guild.id, newCode());
   },
-  /** Marks a regear as picked up, or not after all: officers any, members their own. */
-  async take({ store, user, region, me, body, deps }) {
-    for (let i = 0; i < 4; i++) {
-      const { guild } = await store.guildOf(user.id, region, { plan: true });
-      const doc = guild.data ?? {};
-      const regear = (doc.rg ?? []).find((r) => r.id === body.id);
-      need(regear, 404, "This regear is not on the list any more.");
-      need(isLead(me.role) || regear.w.toLowerCase() === me.name.toLowerCase(), 403, `This regear is for ${regear.w}.`);
-      delete regear.by;
-      delete regear.tk;
-      delete regear.logged; // back in the chest: its pieces are reserved again
-      regear.st = body.on ? "taken" : "open";
-      if (body.on) regear.tk = deps.now().getTime();
-      if ((await store.saveGuildDoc(guild.id, guild.v, doc)) !== null) return;
-    }
-    throw new Refused(409, "Somebody else is changing the list. Try again in a moment.");
+  /** Everything about regears: `do` names it, see regearDo.js. The answer says who was reached (`did`). */
+  async regear({ guild, me, body, deps }) {
+    need(deps.regear, 503, "Regears are not available right now.");
+    return doRegear(String(body.do ?? ""), body, { guild, member: me }, deps);
+  },
+  /** Everything about loot splits, see splitDo.js. */
+  async split({ guild, me, body, deps }) {
+    need(deps.regear, 503, "Loot splits are not available right now.");
+    return doSplit(String(body.do ?? ""), body, { guild, member: me }, deps);
   }
 };
 
 /** These work without an account; signed in, the answer knows who asks. */
-const OPEN = new Set(["ranking", "history", "near", "items", "island"]);
+const OPEN = new Set(["ranking", "history", "near", "items", "island", "kill"]);
 const NO_REGION = new Set(["history", "island", "items"]);
 
 export async function handleIslands(action, request, deps) {

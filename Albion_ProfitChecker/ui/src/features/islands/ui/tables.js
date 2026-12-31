@@ -1,6 +1,6 @@
 // The tables: what plants, animals, mounts and journals earn, what an island costs, the market.
 // Only the one on screen is drawn.
-import { BUILD, HOUSE_LAB, ISLAND_FIRST, ISLAND_GUILD, ISLAND_STD, LAB, LIVE, PETS, PLOTS, SEEDS, STATIONS, houseMats, npcPrice, stationImg, stationMats } from "../core/data.js";
+import { BUILD, GUILD_PLOTS, HOUSE_LAB, ISLAND_FIRST, ISLAND_GUILD, ISLAND_STD, LAB, LIVE, PETS, PLOTS, SEEDS, STATIONS, houseMats, npcPrice, stationImg, stationMats } from "../core/data.js";
 import { crop, cropSPF, labor, livestock, pet, planName, thinPet } from "../core/calc.js";
 import { fmt, fmtInt, icon, mny, nm, signed } from "../core/format.js";
 import { buyP, matCost, priceCat, pricedIds } from "../core/market.js";
@@ -107,7 +107,7 @@ function renderLab() {
     const v = r?.[field];
     if (v == null) return '<td class="c"><div class="dim">–</div></td>';
     const k = Math.min(1, Math.abs(v) / top);
-    const bg = v >= 0 ? `rgba(99,196,133,${(k * 0.28).toFixed(3)})` : `rgba(248,113,113,${(0.06 + k * 0.25).toFixed(3)})`;
+    const bg = v >= 0 ? `color-mix(in srgb, var(--pos) ${Math.round(k * 30)}%, transparent)` : `color-mix(in srgb, var(--neg) ${Math.round(6 + k * 24)}%, transparent)`;
     return `<td class="c"><div class="${v >= 0 ? "pos" : "neg"}" style="background:${bg}" title="Average back: ${fmtInt(r.val)}, click for the range">${fmt(v, true)}</div></td>`;
   };
   $("#labTbl").innerHTML = `<thead><tr><th>Laborer</th>${tiers.map((t) => `<th class="c">T${t}</th>`).join("")}</tr></thead><tbody>${labs
@@ -124,7 +124,7 @@ function renderCosts() {
   const levels = { first: ISLAND_FIRST, std: ISLAND_STD, guild: ISLAND_GUILD }[S.costMode];
   const T = S.costT;
   let sum = 0;
-  const island = levels.map((price, i) => `<tr><td><b>Level ${i + 1}</b></td><td>${PLOTS.farm[i]}</td><td>${fmt(price)}</td><td><b class="num">${fmt((sum += price))}</b></td></tr>`);
+  const island = levels.map((price, i) => `<tr><td><b>Level ${i + 1}</b></td><td>${(S.costMode === "guild" ? GUILD_PLOTS : PLOTS).farm[i]}</td><td>${fmt(price)}</td><td><b class="num">${fmt((sum += price))}</b></td></tr>`);
   const line = (img, name, sub, mats) =>
     `<tr><td>${td8(img, name, sub)}</td><td><span class="mats">${mats.map(([id, n]) => `<span title="${nm(id)}"><img src="${icon(id, 48)}" alt="" loading="lazy">${fmtInt(n)}</span>`).join("")}</span></td><td><b class="num">${fmt(matCost(mats))}</b></td></tr>`;
   const stations = STATIONS.map((d) => {

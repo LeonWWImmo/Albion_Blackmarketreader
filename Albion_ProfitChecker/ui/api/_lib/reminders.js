@@ -183,19 +183,19 @@ export async function runReminders(deps) {
 }
 
 /** What the site needs to offer Discord: whether this player can use it already, and the ways there. */
-export const discordOffer = (user, { discord, lobby = LOBBY, live = CHANNELS_LIVE, testers = [] }) => ({
+export const discordOffer = (user, { discord, place, lobby = place?.lobby ?? LOBBY, live = CHANNELS_LIVE, testers = [] }) => ({
   ...(discord && lobby && (live || testers.includes(user.id)) ? { discord: true } : { discord: false, soon: !live }),
-  invite: INVITE,
-  lobby: lobby && channelUrl(lobby)
+  invite: place?.invite ?? INVITE,
+  lobby: lobby && channelUrl(lobby, place)
 });
-export const channelUrl = (id) => `https://discord.com/channels/${GUILD}/${id}`;
+export const channelUrl = (id, place) => `https://discord.com/channels/${place?.guild ?? GUILD}/${id}`;
 
 const ACTIONS = {
   async remind({ user, deps }) {
     const { store, keys } = deps;
     const [channel, devices] = await Promise.all([store.findChannel({ user_id: user.id }), store.listDevices(user.id)]);
     return ok({
-      channel: channel && { name: channel.name, url: channelUrl(channel.channel_id) },
+      channel: channel && { name: channel.name, url: channelUrl(channel.channel_id, deps.place) },
       devices: devices.length,
       pushKey: keys?.publicKey ?? null,
       ...discordOffer(user, deps)
