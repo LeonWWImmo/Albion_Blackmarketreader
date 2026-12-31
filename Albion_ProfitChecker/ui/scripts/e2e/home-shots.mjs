@@ -63,7 +63,7 @@ async function shoot(key, theme, phone) {
     const clip = phone ? { x: 0, y: typeof shot.phone === "string" ? 70 : shot.phone, ...PHONE } : { x: LEFT, y: TOP, width: shot.w - LEFT, height: Math.round((shot.w - LEFT) * 0.6) };
     const png = await p.screenshot({ clip });
     const file = `${OUT}/${key}-${theme}${phone ? "-p" : ""}.avif`;
-    const { size } = await sharp(png).resize({ width: phone ? 720 : 1300, withoutEnlargement: true }).avif({ quality: 50, effort: 5 }).toFile(file);
+    const { size } = await sharp(png).resize({ width: phone ? 720 : 1300, withoutEnlargement: true }).avif({ quality: 50, effort: 5, tune: "ssim" }).toFile(file);
     console.log(file, Math.round(size / 1024), "KB");
   } catch (error) {
     console.error(`${key} ${theme}${phone ? " phone" : ""}: ${String(error.message).split("\n")[0]}`);

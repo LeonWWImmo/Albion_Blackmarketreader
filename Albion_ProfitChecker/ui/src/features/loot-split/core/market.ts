@@ -1,5 +1,5 @@
 // Item names and market prices for chest logs: shared by the Loot Split and the guild Bank log.
-import { assetUrl } from "@shared/assets/assets";
+import { fetchData } from "@shared/data/dataVersion";
 import type { Region } from "@shared/types";
 import type { PriceTable } from "./valuation";
 
@@ -9,7 +9,7 @@ let namesCache: Promise<Record<string, string>> | null = null;
 
 /** English item name -> item id, loaded once per visit (a failed load is tried again next time). */
 export const loadNames = () =>
-  (namesCache ??= fetch(assetUrl("data/item-names-en.json"))
+  (namesCache ??= fetchData("/data/item-names-en.json")
     .then((r) => {
       if (!r.ok) throw new Error(String(r.status));
       return r.json() as Promise<Record<string, string>>;

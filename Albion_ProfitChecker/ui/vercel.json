@@ -172,16 +172,6 @@
       ]
     },
     {
-      "source": "/(results.*\\.js|data/.*)",
-      "has": [{ "type": "query", "key": "v" }],
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=604800, immutable"
-        }
-      ]
-    },
-    {
       "source": "/data/versions.json",
       "headers": [
         {
@@ -205,6 +195,16 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(results.*\\.js|items-categorized-crafting\\.json|data/.*)",
+      "has": [{ "type": "query", "key": "v" }],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, immutable"
         }
       ]
     },

@@ -20,6 +20,8 @@
     var(--t-ground);
 
   display: grid;
+  /* never wider than the page, also in the moment before the font is here */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   width: min(1180px, 100%);
   margin: 0 auto;

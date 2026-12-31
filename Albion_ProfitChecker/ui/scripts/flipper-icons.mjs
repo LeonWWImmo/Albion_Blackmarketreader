@@ -34,7 +34,7 @@ async function make(id) {
   const response = await fetch(`https://render.albiononline.com/v1/item/${id}.png?size=217`, { signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const png = Buffer.from(await response.arrayBuffer());
-  const avif = { quality: 55, effort: 4 };
+  const avif = { quality: 55, effort: 4, tune: "ssim" }; // sharp's own setting since 0.35 ("iq") makes small pictures soft
   const large = await sharp(png).avif(avif).toBuffer();
   const small = await sharp(png).resize(96, 96).avif(avif).toBuffer();
   for (const [name, data] of [[`${id}-l.avif`, large], [`${id}.avif`, small]]) {

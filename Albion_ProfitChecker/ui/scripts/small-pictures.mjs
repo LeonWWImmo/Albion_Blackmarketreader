@@ -32,7 +32,8 @@ for (const { from, match, to, width, quality } of sharp ? JOBS : []) {
         const source = await readFile(path.join(ROOT, "public", from, name));
         const key = `${createHash("sha256").update(source).update(`${width} ${quality}`).digest("hex").slice(0, 20)}.avif`;
         if (!made.has(key)) {
-          await writeFile(path.join(CACHE, key), await sharp(source).resize({ width, withoutEnlargement: true }).avif({ quality, effort: 4 }).toBuffer());
+          // tune: sharp's own setting since 0.35 ("iq") makes small pictures soft
+          await writeFile(path.join(CACHE, key), await sharp(source).resize({ width, withoutEnlargement: true }).avif({ quality, effort: 4, tune: "ssim" }).toBuffer());
           fresh += 1;
         }
         await copyFile(path.join(CACHE, key), path.join(out, name.replace(match, ".avif")));

@@ -788,7 +788,7 @@ export function CraftingCalculatorPage() {
   useEffect(() => {
     (async () => {
       try {
-        const response = await fetch("/items-categorized-crafting.json");
+        const response = await fetchData("/items-categorized-crafting.json");
         if (!response.ok) return;
         const payload = await response.json();
         const categories = Array.isArray(payload?.categories) ? payload.categories : [];

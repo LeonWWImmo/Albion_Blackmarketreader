@@ -74,7 +74,7 @@ export const signedIn = () => accessToken().then(Boolean, () => false);
 
 let recipesOnce: Promise<BmRecipe[]> | null = null;
 export const loadRecipes = () =>
-  (recipesOnce ??= fetch("/items-categorized-crafting.json")
+  (recipesOnce ??= fetchData("/items-categorized-crafting.json")
     .then((res) => res.json())
     .then((json) => normalizeRecipesPayload(json).items)
     .catch(() => {

@@ -1,3 +1,4 @@
+import { fetchData } from "@shared/data/dataVersion";
 import type { ConsumableCategory, ConsumableRecipe, RecipeIngredient } from "../core";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -84,7 +85,7 @@ function recipesFile(category: ConsumableCategory): string {
 }
 
 export async function loadRecipes(category: ConsumableCategory): Promise<ConsumableRecipe[]> {
-  const payload = await fetch(recipesFile(category))
+  const payload = await fetchData(recipesFile(category))
     .then((response) => (response.ok ? response.json() : null))
     .catch(() => null);
 
@@ -96,7 +97,7 @@ export async function loadRecipes(category: ConsumableCategory): Promise<Consuma
 }
 
 export async function loadIngredients(): Promise<RecipeIngredient[]> {
-  const payload = await fetch("/data/consumable-ingredients.json")
+  const payload = await fetchData("/data/consumable-ingredients.json")
     .then((response) => (response.ok ? response.json() : null))
     .catch(() => null);
 

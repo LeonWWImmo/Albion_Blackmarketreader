@@ -68,7 +68,7 @@ for (const [name, light] of Object.entries(LIGHT)) {
     .toBuffer();
   const whole = await sharp(halo).composite([{ input: shot }]).png().toBuffer();
   for (const [end, width, quality] of [["", 2000, 52], ["-s", 1000, 50]]) {
-    const out = await sharp(whole).resize({ width }).avif({ quality, effort: 8 }).toFile(`public/picture/home/albion-${name}${end}.avif`);
+    const out = await sharp(whole).resize({ width }).avif({ quality, effort: 8, tune: "ssim" }).toFile(`public/picture/home/albion-${name}${end}.avif`);
     console.log(name, width, Math.round(out.size / 1024), "KB");
   }
 }
