@@ -94,21 +94,21 @@ const json = (body) => ({ status: 200, contentType: "application/json", body: JS
  * reaches Supabase: the calls that would check it are answered here) with premium and the cached live
  * snapshot; otherwise a guest who sees the site as it is.
  */
-export async function demoContext(browser, { video = false, premium = false } = {}) {
-  const ctx = await browser.newContext({ viewport: VP, ...(video ? { recordVideo: { dir: TMP, size: VP } } : {}) });
+export async function demoContext(browser, { video = false, premium = false, theme = "dark", cursor = true, options = {} } = {}) {
+  const ctx = await browser.newContext({ viewport: VP, ...options, ...(video ? { recordVideo: { dir: TMP, size: VP } } : {}) });
   await ctx.addInitScript(
-    ([session, premium]) => {
+    ([session, premium, theme]) => {
       localStorage.setItem("region", "eu");
       localStorage.setItem("factionChosenV1", "1");
       localStorage.setItem("bmr-region-picked", "1");
-      localStorage.setItem("bmr-theme", "dark");
+      localStorage.setItem("bmr-theme", theme);
       localStorage.setItem("gd-welcome-v1", "1");
       if (premium) localStorage.setItem("bmr-premium-preview", "1");
       if (session) localStorage.setItem("sb-wmfnwvedrhvqeodzzhkm-auth-token", session);
     },
-    [premium ? SESSION : null, premium]
+    [premium ? SESSION : null, premium, theme]
   );
-  await ctx.addInitScript(CURSOR);
+  if (cursor) await ctx.addInitScript(CURSOR);
   await ctx.route(/googletagmanager|googlesyndication|vercel-scripts|vitals|doubleclick/, (r) => r.abort());
   if (premium) {
     await ctx.route("**/auth/v1/user*", (r) => r.fulfill(json(USER)));

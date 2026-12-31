@@ -1,12 +1,13 @@
-// The homepage: Albion's map with today's best deals riding to the Black Market, then every tool with a drawing of what it does.
+// The homepage: Albion's map with today's best deals riding to the Black Market, then the free tools as they really look, and further down the premium ones.
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { assetUrl } from "@shared/assets/assets";
 import { CityMark, CutOut } from "@shared/paper/kit";
 import { RollNumber } from "@shared/paper/RollNumber";
 import { premiumVisible, TRIAL_CTA } from "@shared/premium/visible";
-import { REGIONS, regionName } from "@shared/region/regions";
+import { REGIONS } from "@shared/region/regions";
 import { useRegion } from "@shared/region/useRegion";
+import { useTheme } from "@shared/theme/theme";
 import { DiscordIcon } from "@shared/ui/DiscordIcon";
 import { SiteBar, SiteFoot } from "@shared/ui/SiteBar";
 import { toolTabs } from "@shared/ui/toolTabs";
@@ -15,11 +16,9 @@ import { ItemSearch } from "../features/price-checker/ui/ItemSearch";
 import { useSeo } from "../shared/seo/useSeo";
 import { AlbionMap } from "./home/AlbionMap";
 import { useHomeDeals } from "./home/deals";
-import { BannersFace, ChestFace, DayFace, DealsFace, GoldFace, HeatFace, HorizonFace, IslandFace, LadderFace, PlanFace, PotsFace, RouteFace, ShelfFace, TagsFace } from "./home/Faces";
 import { FAQ } from "./home/faq";
 import "@shared/ui/siteShell.css";
 import "./home/home.css";
-import "./home/faces.css";
 
 const INVITE = "https://discord.gg/HF2Ctg73m5";
 const TEXT =
@@ -57,18 +56,20 @@ export function LandingPage() {
     }
   });
 
-  /** One tool: its drawing, its name, what a player gets. Not in the menu (hidden or premium): not here. */
-  const tool = (to: string, says: string, face: ReactNode, size = "") => {
+  const theme = useTheme() === "light" ? "light" : "dark";
+
+  /** One tool: how it really looks, its name, what a player gets. Not in the menu (hidden or premium): not here. */
+  const tool = (to: string, says: string, size = "", extra: ReactNode = null) => {
     const tab = tabs.find((one) => one.to === to);
     if (!tab) return null;
     return (
-      <li className={`hm-tool ${size}${tab.premium ? " is-premium" : ""}`}>
-        <div className="hm-face">{face}</div>
-        <h3>
-          <Link to={to}>{tab.label}</Link>
-          {tab.premium ? <em>Premium</em> : null}
-        </h3>
-        <p>{says}</p>
+      <li className={`hm-tool ${size}`}>
+        <Shot name={to.slice(1)} theme={theme} alt={`${tab.label}: ${says}`} />
+        <div className="hm-says">
+          <h3><Link to={to}>{tab.label}</Link></h3>
+          <p>{says}</p>
+          {extra}
+        </div>
       </li>
     );
   };
@@ -104,49 +105,28 @@ export function LandingPage() {
 
       <main>
         <section className="hm-tools" id="platform-overview" aria-labelledby="hm-tools-title">
-          <h2 id="hm-tools-title">What do you want to do?</h2>
+          <h2 id="hm-tools-title">All of these are free.</h2>
+          <p className="hm-sub">No account needed. Pick one and start.</p>
 
-          <Group title="Buy low, sell high" text="No crafting, no levels. Just silver and a mount.">
-            {tool("/dashboard", "What to buy in the cities and sell to the Black Market today.", <DealsFace deals={deals && deals !== "none" ? deals.top : NONE} />, "is-tall is-wide")}
-            {tool("/city-flipper", "Every flip between all 8 markets, with your route packed.", <RouteFace />, "is-wide")}
-            {tool("/enchant-flipper", "Buy it plain, enchant it, sell it higher. Nothing to carry.", <LadderFace />, "is-wide")}
+          <Group title="Find a deal">
+            {tool("/dashboard", "What to buy in the cities today and sell to the Black Market. Pick a line and see what is left after tax.", "is-big")}
+            {tool("/prices", "One item, every market, and how old each price is.", "", <ItemSearch />)}
+            {tool("/gold-tracker", "Buy gold now, or wait? The last 90 days know.")}
           </Group>
 
-          <Group title="Make things" text="Know what a craft brings before you spend a single bar.">
-            {tool("/bm-crafter", "What to craft for the Black Market, and how many sell a day.", <PlanFace />, "is-5")}
-            {tool("/crafting-calculator", "Every tier and enchantment of an item, and which one pays.", <HeatFace />, "is-4")}
-            {tool("/refining-calculator", "Ore, wood, fiber, hide and stone, from T2 to T8.", <PotsFace />, "is-3")}
-            {tool("/food-potion-crafter", "Which meals and potions are worth the ingredients.", <ShelfFace />, "is-4")}
-            {tool("/city-crafter", "Buy, craft and sell in one city. No transport.", <HorizonFace />, "is-5")}
-            {tool("/focus-planner", "What to craft first, so today's focus earns the most.", <DayFace />, "is-3")}
+          <Group title="Craft, refine, cook">
+            {tool("/bm-crafter", "What to craft for the Black Market, what it costs, and how many sell a day.")}
+            {tool("/crafting-calculator", "Every tier and enchantment of an item, and which one pays.")}
+            {tool("/refining-calculator", "Ore, wood, fiber, hide and stone, from T2 to T8.")}
+            {tool("/food-potion-crafter", "Which meals and potions are worth the ingredients.")}
           </Group>
 
-          <Group title="Know the price" text="What it costs, where, and if now is the moment.">
-            <li className="hm-tool is-wide has-search">
-              <div className="hm-face"><TagsFace /></div>
-              <h3><Link to="/prices">Price Checker</Link></h3>
-              <p>One item, every market, and how old each price is.</p>
-              <ItemSearch />
-            </li>
-            {tool("/gold-tracker", "Buy gold now, or wait? The last 90 days know.", <GoldFace region={region} name={regionName(region)} />, "is-wide is-full")}
-          </Group>
-
-          <Group title="Play together" text="For the guild master who is done with spreadsheets.">
-            {tool("/guild", "Who plays, who left, every fight, and who needs a regear.", <BannersFace />, "is-5")}
-            {tool("/loot-split", "Paste the chest log. Everybody's share comes out.", <ChestFace />, "is-4")}
-            {tool("/islands", "Your islands in 3D: what is ready, and what it is worth.", <IslandFace />, "is-3")}
+          <Group title="Play together">
+            {tool("/guild", "Who plays, who left, every fight, and who needs a regear.")}
+            {tool("/loot-split", "Paste the chest log. Everybody's share comes out.")}
+            {tool("/islands", "Your islands in 3D: what is ready, and what it is worth.", "is-big")}
           </Group>
         </section>
-
-        {premium ? (
-          <section className="hm-premium" aria-labelledby="hm-premium-title">
-            <div>
-              <h2 id="hm-premium-title">Prices from half an hour ago, <br />not from this morning.</h2>
-              <p>Every free tool stays free. Premium adds live prices in all of them, the four gold tools above, price alerts in Discord and ZvZ reports for your guild.</p>
-            </div>
-            <Link to="/premium">{TRIAL_CTA}<small>then €4.99 a month</small></Link>
-          </section>
-        ) : null}
 
         <section className="hm-how" id="how-it-works" aria-labelledby="hm-how-title">
           <h2 id="hm-how-title">Where the numbers come from</h2>
@@ -156,6 +136,24 @@ export function LandingPage() {
             <li><b>You see what is left</b><p>And how many sell a day, because a big profit on an item nobody buys is worth nothing.</p></li>
           </ol>
         </section>
+
+        {premium ? (
+          <section className="hm-premium" aria-labelledby="hm-premium-title">
+            <header>
+              <div>
+                <h2 id="hm-premium-title">Want it live? <span>That is Premium.</span></h2>
+                <p>Four more tools, and prices from the last half hour in the free ones. Plus price alerts in Discord and ZvZ reports for your guild.</p>
+              </div>
+              <Link className="hm-try" to="/premium">{TRIAL_CTA}<small>then €4.99 a month</small></Link>
+            </header>
+            <ul>
+              {tool("/city-flipper", "Every flip between all 8 markets, with your route packed.")}
+              {tool("/enchant-flipper", "Buy it plain, enchant it, sell it higher. Nothing to carry.")}
+              {tool("/city-crafter", "Buy, craft and sell in one city. No transport.")}
+              {tool("/focus-planner", "What to craft first, so today's focus earns the most.")}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="hm-more">
           <Link className="hm-guide" to="/guides">
@@ -189,12 +187,23 @@ export function LandingPage() {
 /** The second line of the title, struck in gold. */
 const Struck = ({ children }: { children: string }) => <span className="hm-gold">{children}</span>;
 
-function Group({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="hm-group" aria-label={title}>
-      <header><b>{title}</b><p>{text}</p></header>
+      <h3>{title}</h3>
       <ul>{children}</ul>
     </section>
+  );
+}
+
+/** A tool as it really looks (scripts/e2e/home-shots.mjs), in the look of the page; a phone gets the picture of a phone. */
+function Shot({ name, theme, alt }: { name: string; theme: "light" | "dark"; alt: string }) {
+  const file = `picture/home/tools/${name}-${theme}`;
+  return (
+    <picture className="hm-shot">
+      <source media="(max-width: 640px)" srcSet={assetUrl(`${file}-p.avif`)} width={720} height={609} />
+      <img src={assetUrl(`${file}.avif`)} alt={alt} width={1300} height={780} loading="lazy" decoding="async" />
+    </picture>
   );
 }
 
