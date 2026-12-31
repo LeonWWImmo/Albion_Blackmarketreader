@@ -186,10 +186,12 @@ try {
   for (const viewport of QUICK ? [{ width: 1440, height: 900 }] : [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const { ctx, page } = await newPage(browser, viewport);
     await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-    const section = page.locator("#guild-tools-demo");
-    await section.scrollIntoViewIfNeeded();
+    const tile = page.locator(".hm-tool", { has: page.locator('a[href="/guild"]') });
+    await tile.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
-    log(viewport.width, "landing guild clip:", await section.locator("video").evaluate((v) => v.currentSrc.split("/").pop()).catch(() => "missing"));
+    const picture = await tile.locator("img").evaluate((img) => (img.naturalWidth ? img.currentSrc.split("/").pop() : "")).catch(() => "");
+    log(viewport.width, "homepage guild picture:", picture || "missing");
+    if (!picture) problems.push(`${viewport.width} homepage: no picture of the guild tools`);
     await page.overflow("landing");
     await tabs(page, guild.slug, `guest-${viewport.width}`);
     for (const path of ["/guild", "/guides", "/guides/albion-online-guild-tools", "/legal"]) {
