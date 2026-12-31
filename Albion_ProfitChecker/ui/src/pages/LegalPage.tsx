@@ -94,7 +94,7 @@ export function LegalPage() {
                   brought what (the newest 300 entries). Loot splits say what the loot brought, who was there, what each one
                   gets and who was paid by whom. Officers see all of it, you see your own part. In the guild's Discord channel
                   stand the total and the names of who was not paid yet, not what each one gets. Paid ones are removed after
-                  30 days, when the next one is written down. Leaving the guild island keeps your name in them, not your account. If officers connect the guild, its members, activity and fights are shown from Albion's killboard. Deleting the guild island removes all of it on this site.
+                  30 days, when the next one is written down. Leaving the guild island keeps your name in them, not your account. Only a player's own account opens their part. If officers connect the guild, its members, activity and fights are shown from Albion's killboard. Deleting the guild island removes all of it on this site.
                 </li>
               </>
             ) : null}

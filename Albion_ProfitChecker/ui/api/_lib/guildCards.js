@@ -20,9 +20,9 @@ export const names = (list, max = NAMES_MAX) => {
   return all.slice(0, max).map((w) => plain(w, 24)).join(", ") + (all.length > max ? ` and ${all.length - max} more` : "");
 };
 
-/** The message of one loot split: the sum and who still waits, but not what each gets: that is behind "My part". */
+/** The message of one loot split: the sum and who still waits. Never what is still to be paid: from one payment to the next that tells what one player gets. */
 export function splitMessage(guild, s, ping = []) {
-  const { n, v } = unpaidOf([s]);
+  const { n } = unpaidOf([s]);
   const done = isPaid(s);
   const calls = ping.map((id) => `<@${id}>`).join(" ");
   const lines = [
@@ -30,7 +30,7 @@ export function splitMessage(guild, s, ping = []) {
     ...(s.gv && s.g ? [`**For the guild:** ${silver(s.gv)} (${s.g}%)`] : []),
     `**Split between:** ${some(s.p.length, "player")}`,
     ...(s.no ? [`**Note:** ${quiet(s.no, 200)}`] : []),
-    done ? "Everybody was paid." : `**Not paid yet:** ${names(s.p.filter((x) => !x.pd).map((x) => x.w), 30)} (${silver(v)})`,
+    done ? "Everybody was paid." : `**Not paid yet:** ${names(s.p.filter((x) => !x.pd).map((x) => x.w), 30)}`,
     `-# Made by ${plain(s.by, 24)}`
   ];
   return {

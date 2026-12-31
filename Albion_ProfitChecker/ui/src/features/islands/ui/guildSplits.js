@@ -123,7 +123,7 @@ function splitHTML(s) {
 }
 function byPlayerHTML() {
   const list = owedByPlayer(guild.doc);
-  return `<div class="pp13 by">${list.map((x) => `<div class="pl13"><span class="tx"><b>${esc(x.w)}</b><small>${plural(x.n, "loot split")}</small></span><b class="num">${fmt(x.v)}</b><button class="btn" data-click="lsSettle(${q(x.w)})">Paid</button></div>`).join("")}</div>`;
+  return `<div class="pp13 by">${list.map((x) => `<div class="pl13"><span class="tx"><b>${esc(x.w)}</b><small>${plural(x.ids.length, "loot split")}</small></span><b class="num">${fmt(x.v)}</b><button class="btn" data-click="lsSettle(${q(x.w)},${x.v},${q(x.ids.join())})">Paid</button></div>`).join("")}</div>`;
 }
 function mineHTML() {
   const who = me();
@@ -150,6 +150,7 @@ export function splitsHTML() {
 }
 
 const splitText = (s) => [`${s.n}: ${fmt(s.t)} silver${s.g ? `, ${s.g}% for the guild` : ""}`, ...s.p.map((x) => `${x.w}: ${fmtInt(x.v)}${x.pd ? " (paid)" : ""}`)].join("\n");
+const calledText = ({ ping, left }) => `${plural(ping, "player")} called in Discord${left ? `, ${fmtInt(left)} not connected there` : ""}.`;
 const splitOf = (id) => all().find((s) => s.id === id);
 
 register({
@@ -204,7 +205,7 @@ register({
     Object.assign(view, { form: null, log: false, by: "split", open: did.id ?? null });
     hall.draw();
     if (did.example) toast("<b>On the list.</b> In your own guild everybody who gets something is called in Discord now.", 7000);
-    else toast(did.ping ? "<b>On the list.</b> Your guild was called in Discord." : did.post ? "<b>On the list</b>, and in your Discord channel." : "<b>On the list.</b>", 6000);
+    else toast(did.ping ? `<b>On the list.</b> ${calledText(did)}` : did.post ? "<b>On the list</b>, and in your Discord channel." : "<b>On the list.</b>", 6000);
   },
   lsOpen(id) {
     view.open = openId() === id ? null : id;
@@ -220,10 +221,10 @@ register({
   },
   lsPay: (id, w, on) => void actSplit("pay", { id, ...(w && { w }), on }),
   lsMine: (id) => void actSplit("pay", { id, own: true, on: true }),
-  lsSettle: (w) => void actSplit("settle", { w }),
+  lsSettle: (w, v, ids) => void actSplit("settle", { w, v, ids: ids.split(",").map(Number) }),
   async lsPost(id) {
     const did = await actSplit("post", { id });
-    if (did && ui.root) toast(did.example ? "<b>In your own guild this goes into your Discord channel.</b>" : did.ping ? "<b>Everybody who still gets something was called.</b>" : "<b>Posted in your Discord channel.</b>", 6000);
+    if (did && ui.root) toast(did.example ? "<b>In your own guild this goes into your Discord channel.</b>" : did.ping ? calledText(did) : "<b>Posted in your Discord channel.</b>", 6000);
   },
   lsCopy: (id, btn) => void copyTxt(splitText(splitOf(id)), btn),
   lsDrop(id) {

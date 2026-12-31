@@ -160,12 +160,17 @@ async function showCard({ guild, members }, r, channel, { store, regear: { messa
     }).catch(() => {});
   return true;
 }
+const PUSH_AT_ONCE = 20;
 /** Messages to somebody's browsers; how many arrived. */
 export async function pushTo(userIds, message, { channels, push }) {
   if (!push || !channels || !userIds.length) return 0;
-  const devices = (await Promise.all(userIds.slice(0, 20).map((id) => channels.listDevices(id).catch(() => [])))).flat();
-  const sent = await Promise.all(devices.map((d) => push(d, message).catch(() => "failed")));
-  return sent.filter((x) => x === "ok").length;
+  let sent = 0;
+  for (let i = 0; i < userIds.length; i += PUSH_AT_ONCE) {
+    const devices = (await Promise.all(userIds.slice(i, i + PUSH_AT_ONCE).map((id) => channels.listDevices(id).catch(() => [])))).flat();
+    const said = await Promise.all(devices.map((d) => push(d, message).catch(() => "failed")));
+    sent += said.filter((x) => x === "ok").length;
+  }
+  return sent;
 }
 
 /** Changes the messages of many regears, as many as Discord takes at once. */

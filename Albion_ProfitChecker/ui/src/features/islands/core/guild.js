@@ -154,7 +154,7 @@ export function chestRef(key, j) {
 /** Who does something: the player, or "You" on the example island. */
 export const me = () => {
   const { info } = guild;
-  const found = info.members.find((m) => m.id === info.me) ?? info.members[0];
+  const found = info.members.find((m) => m.id === info.me) ?? { id: "", name: "" };
   return { id: found.id, name: found.name, lead: canEdit() };
 };
 /** Something the server does with the guild's plan by a rule of its own; on the example island the same rule runs right here. */

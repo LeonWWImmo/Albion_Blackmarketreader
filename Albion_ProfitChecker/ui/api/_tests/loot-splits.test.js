@@ -124,8 +124,8 @@ describe("loot splits of a guild", () => {
     expect((await split("cy", "save", { ...ROADS, id: 1, t: 20_000_000 })).status).toBe(200);
     expect(await saved(1)).toMatchObject({ t: 20_000_000, by: "Ann" });
     await split("ann", "save", { ...ROADS, n: "Castle" });
-    expect(owedByPlayer(await docOf())[0]).toMatchObject({ w: "Stranger", n: 2 });
-    expect((await split("cy", "settle", { w: "Stranger" })).body.did.n).toBe(2);
+    expect(owedByPlayer(await docOf())[0]).toMatchObject({ w: "Stranger", ids: [2, 1], v: 12_080_000 });
+    expect((await split("cy", "settle", { w: "Stranger", ids: [2, 1], v: 12_080_000 })).body.did.n).toBe(2);
     expect(owedByPlayer(await docOf()).map((x) => x.w)).toEqual(["Bo", "Cy"]);
     expect((await split("cy", "save", { ...ROADS, id: 1 })).status).toBe(409);
     await split("ann", "pay", { id: 1, on: true });
@@ -135,6 +135,30 @@ describe("loot splits of a guild", () => {
     expect((await docOf()).ls.map((s) => s.n)).toEqual(["New", "Castle"]);
     await split("ann", "drop", { id: 2 });
     expect((await docOf()).ls.map((s) => s.n)).toEqual(["New"]);
+  });
+  it("tells the browser who it is, members too", async () => {
+    expect((await api("guild", "bo")).body.info.me).toBe("bo");
+    expect((await api("mine", "cy")).body.guild.info.me).toBe("cy");
+  });
+  it("settles only what the officer saw", async () => {
+    await split("ann", "save", ROADS);
+    await split("cy", "save", { ...ROADS, n: "Meanwhile" });
+    expect((await split("ann", "settle", { w: "Bo", ids: [1], v: 3_240_000 })).body.did.n).toBe(1);
+    expect((await saved(2)).p[0].pd).toBeUndefined();
+    await split("cy", "save", { ...ROADS, id: 2, t: 20_000_000 });
+    expect((await split("ann", "settle", { w: "Bo", ids: [2], v: 3_240_000 })).status).toBe(409);
+  });
+  it("gives nobody the part of another with the same name", async () => {
+    const { code } = (await api("guild", "ann")).body.info;
+    await split("ann", "save", ROADS);
+    expect((await guildDo("dan", "join", { me: "BO", code })).status).toBe(409);
+    expect((await guildDo("dan", "join", { me: "Stranger", code })).status).toBe(200);
+    expect((await api("guild", "dan")).body.doc.ls ?? []).toEqual([]);
+    expect((await split("dan", "pay", { id: 1, own: true, on: true })).status).toBe(404);
+  });
+  it("can be changed when only somebody with nothing to get counts as paid", async () => {
+    await split("ann", "save", { ...ROADS, p: [{ w: "Bo" }, { w: "Cy", s: 0 }] });
+    expect((await split("ann", "save", { ...ROADS, id: 1 })).status).toBe(200);
   });
   it("keeps what somebody who left still gets, without their account", async () => {
     await split("ann", "save", ROADS);
@@ -169,9 +193,10 @@ describe("loot splits on Discord", () => {
     expect(posts).toHaveLength(1);
     expect(posts[0]).toMatchObject({ do: "send", content: expect.stringContaining("<@22>"), allowed_mentions: { parse: [] } });
     expect((await saved(1)).m).toBe(posts[0].id);
-    // what each one gets is nobody else's business
-    expect(posts[0].embeds[0].description).not.toMatch(/3\.24/);
     await split("bo", "pay", { id: 1, own: true, on: true });
+    // what each one gets is nobody else's business: no sum changes with a payment
+    const sums = (x) => x.embeds[0].description.match(/[\d.]+[km]\b/g);
+    expect(sums(posts.at(-1))).toEqual(sums(posts[0]));
     expect(posts.at(-1)).toMatchObject({ do: "edit", content: "" });
     await split("cy", "pay", { id: 1, on: true });
     expect(posts.at(-1).components).toEqual([]);

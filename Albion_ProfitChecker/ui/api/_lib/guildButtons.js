@@ -3,7 +3,7 @@
 // known like in regearButtons.js; everything goes through regearDo.js and splitDo.js, the same way as on the site.
 import { row } from "./discordBits.js";
 import { myParts, overview } from "./guildCards.js";
-import { owedTo } from "./lootSplits.js";
+import { owedTo, partOf } from "./lootSplits.js";
 import { answers, cut, meet, wordsFor } from "./regearButtons.js";
 import { itemText, link, plain } from "./regearCards.js";
 import { doRegear, isLead } from "./regearDo.js";
@@ -95,6 +95,5 @@ export async function handleGuildInteraction(interaction, deps) {
 function partOfText(guild, me, id) {
   const s = (guild.data.ls ?? []).find((x) => x.id === id);
   if (!s) return "This loot split is not on the list any more.";
-  const inIt = s.p.some((x) => (x.u ? x.u === me.id : x.w.toLowerCase() === me.name.toLowerCase()));
-  return inIt ? `You were paid from **${plain(s.n, 40)}** already.` : "You are not in this loot split. Ask your officers if you were there.";
+  return partOf(s, me) ? `You were paid from **${plain(s.n, 40)}** already.` : "You are not in this loot split. Ask your officers if you were there.";
 }

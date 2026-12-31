@@ -2,11 +2,12 @@
 // message in the guild's Discord channel up to date and calls who gets something. The site and the buttons on Discord
 // (guildButtons.js) both come through here. deps: like regearDo.js.
 import { splitMessage } from "./guildCards.js";
-import { PARTS_MAX, SPLIT_ACTIONS, SPLIT_NAME_MAX, isPaid, unpaidOf } from "./lootSplits.js";
+import { PARTS_MAX, SPLITS_MAX, SPLIT_ACTIONS, SPLIT_NAME_MAX, isPaid, unpaidOf } from "./lootSplits.js";
 import { changeGuild, channelFor, isLead, pushTo, typed } from "./regearDo.js";
 import { freshDoc, need } from "./regears.js";
 
-const PINGS_MAX = 50;
+/** More names do not fit into one message. */
+const PINGS_MAX = 80;
 /** Messages changed after one click; more at once would only run into Discord's limits. */
 const CARDS_MAX = 10;
 const NO_CHANNEL = "Your guild has no Discord channel. The leader can make one under Members.";
@@ -28,7 +29,7 @@ async function showSplit({ guild }, s, { store, regear: { messages, channels } }
       const now = (doc.ls ?? []).find((x) => x.id === s.id);
       if (now) now.m = id;
     }).catch(() => {});
-  return { post: true, ping: calls.length > 0 };
+  return { post: true, ping: calls.length, left: s.p.filter((x) => !x.pd).length - calls.length };
 }
 
 const read = (body, members, now) => ({
@@ -40,6 +41,8 @@ const read = (body, members, now) => ({
   w: typed(body.w, 24),
   own: !!body.own,
   on: !!body.on,
+  ids: (Array.isArray(body.ids) ? body.ids : []).slice(0, SPLITS_MAX),
+  v: body.v,
   t: body.t,
   g: body.g,
   p: (Array.isArray(body.p) ? body.p : []).slice(0, PARTS_MAX + 1).map((x) => ({ w: typed(x?.w, 24), s: x?.s, r: x?.r }))
@@ -76,5 +79,5 @@ export async function doSplit(what, body, { guild, member }, deps) {
   // the change is made: whoever cannot be told does not undo it
   const did = await showSplit(at, s, deps, what === "save" && !body.id && !isPaid(s)).catch((error) => (console.error("loot split not told", error), {}));
   if (what === "save" && !body.id && unpaidOf([s]).n) await pushTo(s.p.flatMap((x) => (x.u && !x.pd && x.u !== me.id ? [x.u] : [])), { title: `Loot split: ${s.n}`, body: "You get a part of it.", url: `/islands?guild=splits&server=${guild.region}`, tag: `split-${s.id}` }, deps.regear);
-  return { id: s.id, post: did.post, ping: !!did.ping };
+  return { id: s.id, post: did.post, ping: did.ping ?? 0, left: did.left ?? 0 };
 }

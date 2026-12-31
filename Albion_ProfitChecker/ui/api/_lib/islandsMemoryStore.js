@@ -70,9 +70,6 @@ export function createMemoryIslandsStore() {
     async guildByCode(code) {
       return [...guilds.values()].find((g) => code && g.code === code) ?? null;
     },
-    async countMembers(guildId) {
-      return members.filter((m) => m.guild_id === guildId).length;
-    },
     async createGuild(row, leader) {
       const guild = { id: randomUUID(), data: null, v: 1, ...row };
       if (!(await addMember(guild, { ...leader, role: "leader" }))) return false;

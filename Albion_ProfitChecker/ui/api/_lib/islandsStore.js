@@ -113,9 +113,6 @@ export function createIslandsStore(db) {
     async guildByCode(code) {
       return code ? must(await guilds().select("id, region").eq("code", code).maybeSingle()) : null;
     },
-    async countMembers(guildId) {
-      return count(members().select("user_id", { count: "exact", head: true }).eq("guild_id", guildId));
-    },
     async createGuild(row, leader) {
       const guild = must(await guilds().insert(row).select("id, region").single());
       if (await addMember(guild, { ...leader, role: "leader" })) return true;

@@ -32,8 +32,8 @@ export function shareOut({ t, g, p }) {
 
 export const isPaid = (s) => s.p.every((x) => x.pd);
 export const openSplits = (doc) => (doc.ls ?? []).filter((s) => !isPaid(s));
-/** The line of a player: by account, else by name. */
-export const partOf = (s, me) => s.p.find((x) => (x.u ? x.u === me.id : x.w.toLowerCase() === me.name.toLowerCase())) ?? null;
+/** The line of a player, by account only: whoever joins with the name of somebody from outside does not get their silver. */
+export const partOf = (s, me) => s.p.find((x) => x.u && x.u === me.id) ?? null;
 /** What the guild still owes a player: [{ s, part }]. */
 export const owedTo = (doc, me) => (doc.ls ?? []).flatMap((s) => {
   const part = partOf(s, me);
@@ -64,7 +64,7 @@ function sweep(doc, now) {
 export function saveSplit(doc, me, { id, n, t, g, p, no, members = [], now }) {
   need(me.lead, 403, LEAD);
   const old = id && find(doc, id);
-  need(!old || !old.p.some((x) => x.pd), 409, "Somebody was paid from this one already.");
+  need(!old || !old.p.some((x) => x.pd && x.v), 409, "Somebody was paid from this one already.");
   const total = whole(t, SILVER_MAX);
   need(total, 400, "Say how much silver the loot brought.");
   const seen = new Set();
@@ -104,11 +104,13 @@ export function paySplit(doc, me, { id, w, own, on, now }) {
     else delete x.pd, delete x.pb;
   return s;
 }
-/** A player was paid everything that was open, all splits at once. Answers the splits it changed. */
-export function settlePlayer(doc, me, { w, now }) {
+/** A player was paid several splits at once: `ids` and their sum `v` as the officer saw them, so that nothing newer counts as paid. Answers the splits it changed. */
+export function settlePlayer(doc, me, { w, ids, v, now }) {
   need(me.lead, 403, LEAD);
-  const list = openSplits(doc).filter((s) => s.p.some((x) => !x.pd && x.w.toLowerCase() === w.toLowerCase()));
+  const mine = (s) => s.p.find((x) => !x.pd && x.w.toLowerCase() === w.toLowerCase());
+  const list = openSplits(doc).filter((s) => ids.includes(s.id) && mine(s));
   need(list.length, 409, "This player was paid everything already.");
+  need(list.reduce((sum, s) => sum + mine(s).v, 0) === v, 409, "This changed in the meantime. Look at the sum again.");
   return list.map((s) => paySplit(doc, me, { id: s.id, w, on: true, now }));
 }
 export function dropSplit(doc, me, { id }) {
@@ -120,15 +122,15 @@ export function dropSplit(doc, me, { id }) {
 /** What a request may do, by name. */
 export const SPLIT_ACTIONS = { save: saveSplit, pay: paySplit, settle: settlePlayer, drop: dropSplit };
 
-/** What is open for each player over all splits, the most first: [{ w, n: splits, v }]. */
+/** What is open for each player over all splits, the most first: [{ w, ids: splits, v }]. */
 export function owedByPlayer(doc) {
   const by = new Map();
   for (const s of openSplits(doc))
     for (const x of s.p) {
       if (x.pd) continue;
       const key = x.w.toLowerCase();
-      const one = by.get(key) ?? { w: x.w, n: 0, v: 0 };
-      one.n++;
+      const one = by.get(key) ?? { w: x.w, ids: [], v: 0 };
+      one.ids.push(s.id);
       one.v += x.v;
       by.set(key, one);
     }

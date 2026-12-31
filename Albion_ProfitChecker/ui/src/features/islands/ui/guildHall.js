@@ -150,7 +150,7 @@ export function renderGuildHall() {
   if (!el) return;
   if (!inGuild()) return closeGuildHall();
   const field = document.activeElement;
-  if (!el.contains(field) || !["INPUT", "SELECT"].includes(field.tagName) || ["rgQ", "hallMq"].includes(field.id)) draw();
+  if (!el.contains(field) || !["INPUT", "SELECT", "TEXTAREA"].includes(field.tagName) || ["rgQ", "hallMq"].includes(field.id)) draw();
 }
 /** Asks for the others' changes while the page is looked at. */
 function lookOn() {

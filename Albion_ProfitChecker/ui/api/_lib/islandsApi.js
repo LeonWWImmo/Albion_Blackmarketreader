@@ -57,6 +57,7 @@ async function guildAnswer(found, userId, deps) {
   return {
     info: {
       id: guild.id,
+      me: userId,
       name: guild.name,
       city: guild.city,
       role,
@@ -267,7 +268,10 @@ const GUILD = {
     const guild = await store.guildByCode(name(body.code, 40));
     need(guild, 404, "This invite does not work any more. Ask for a new one.");
     need(guild.region === region, 409, "This guild island is on another server. Switch the server at the top first.");
-    need((await store.countMembers(guild.id)) < MEMBERS_MAX, 409, "This guild island is full.");
+    const { members } = await store.guildById(guild.id);
+    need(members.length < MEMBERS_MAX, 409, "This guild island is full.");
+    // regears and loot go by name for who joins later: a name is there once
+    need(!members.some((m) => m.name.toLowerCase() === me.toLowerCase()), 409, "Somebody on this guild island has this name already. If it is yours, ask the leader to remove the other one.");
     need(await store.addMember(guild, { user_id: user.id, name: me }), 409, "You are on a guild island already. Leave it first.");
   },
   async leave({ store, user, guild, me }) {
