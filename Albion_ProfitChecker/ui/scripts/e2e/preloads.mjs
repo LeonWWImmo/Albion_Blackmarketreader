@@ -2,6 +2,7 @@
 // daily file a page loads first is in its list. Needs a built site served like Vercel does it, or a deployment:
 //   E2E_BASE=https://... E2E_CHANNEL=chrome node scripts/e2e/preloads.mjs
 import { chromium } from "@playwright/test";
+import { enter } from "./site.mjs";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:4173";
 const PATHS = (process.env.PATHS ?? "/,/dashboard,/bm-crafter,/crafting-calculator,/refining-calculator,/food-potion-crafter,/gold-tracker,/loot-split,/prices,/prices/adepts-bag,/guild,/city-flipper,/enchant-flipper,/city-crafter,/focus-planner,/premium,/community,/login,/legal,/guides,/guides/albion-online-loot-split").split(",");
@@ -14,6 +15,7 @@ await Promise.all(
     for (let path; (path = queue.shift()); ) {
       const context = await browser.newContext({ viewport: { width: 1300, height: 850 } });
       await context.addInitScript(() => localStorage.setItem("region", "eu"));
+      await enter(context, BASE);
       const page = await context.newPage();
       const found = [];
       const asked = new Map();

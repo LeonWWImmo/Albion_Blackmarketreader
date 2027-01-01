@@ -70,6 +70,20 @@ export async function serveDist() {
   return { base: `http://127.0.0.1:${server.address().port}`, stop: () => server.close() };
 }
 
+/** The way into a protected preview (VERCEL_BYPASS, only from the environment). Send it to our own address only. */
+export const doorKey = () => (process.env.VERCEL_BYPASS ? { "x-vercel-protection-bypass": process.env.VERCEL_BYPASS } : {});
+
+/** The same for a browser: a cookie of the preview itself, so that no other server a page asks gets the key. */
+export async function enter(context, base) {
+  if (process.env.VERCEL_BYPASS && new URL(base).hostname.endsWith(".vercel.app")) await context.request.get(base, { headers: { ...doorKey(), "x-vercel-set-bypass-cookie": "true" } });
+}
+
+/**
+ * Item pages on a preview: its protection shuts out the function that reads the page's own files (503 there, 200 on
+ * the live site), so they say nothing there. Checked on the built site and on the live one.
+ */
+export const untold = (base, path) => base.endsWith(".vercel.app") && /^\/prices\/./.test(path);
+
 /** Runs the work on a list, a few at a time. */
 export async function pool(list, size, work) {
   const queue = [...list];

@@ -1,11 +1,11 @@
 // Every page of the sitemap as Google and the AI crawlers get it, without running JavaScript: status, title,
 // description, canonical, heading, text, links, pictures for shared links, structured data.
 //   E2E_BASE=https://... node scripts/e2e/crawl.mjs   (npm run check does it on the built site)
-import { LISTED, LIVE, picked, pool, report } from "./site.mjs";
+import { doorKey, LISTED, LIVE, picked, pool, report, untold } from "./site.mjs";
 
 const BASE = process.env.E2E_BASE ?? LIVE;
 const AGENT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
-const get = (url) => fetch(url, { headers: { "User-Agent": AGENT }, redirect: "manual", signal: AbortSignal.timeout(20000) });
+const get = (url) => fetch(url, { headers: { "User-Agent": AGENT, ...(BASE.endsWith(".vercel.app") && url.startsWith(`${BASE}/`) ? doorKey() : {}) }, redirect: "manual", signal: AbortSignal.timeout(20000) });
 const problems = [];
 const pages = new Map();
 
@@ -40,7 +40,7 @@ for (const key of ["title", "description"]) {
 }
 const linked = new Set([...pages.values()].flatMap((page) => [...page.links, page.image.replace(LIVE, "")]).filter((url) => url.startsWith("/")));
 if (!process.env.PAGES) for (const path of pages.keys()) if (!linked.has(path)) problems.push(`${path}: no page links to it`);
-await pool([...linked].filter((path) => !pages.has(path)), 8, async (path) => {
+await pool([...linked].filter((path) => !pages.has(path) && !untold(BASE, path)), 8, async (path) => {
   const { status } = await get(BASE + path);
   if (status !== 200) problems.push(`${path}: linked, but answers ${status}`);
 });

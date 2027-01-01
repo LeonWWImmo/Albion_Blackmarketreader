@@ -2,7 +2,7 @@
 //   npm run check                 types, tests, build, then the built site: search engines, every page, what it loads
 //   npm run check -- quick        types and tests (while working)
 //   npm run check -- site         the site built last, without building it again
-//   npm run check -- https://…    a preview or the live site
+//   npm run check -- https://…    a preview (VERCEL_BYPASS, given inline) or the live site
 // The settings of scripts/e2e/pages.mjs work here too: PAGES=guild, COMPARE=https://blackmarketreader.com, SHOTS=1.
 import { spawn } from "node:child_process";
 import { picked, serveDist } from "./e2e/site.mjs";
@@ -50,6 +50,7 @@ if (what !== "quick" && built) {
   // alone: it looks at what Chrome says about timing
   await step("what the pages load", "node scripts/e2e/preloads.mjs", { env: process.env.PAGES ? { ...env, PATHS: picked([]).join(",") } : env });
   site.stop();
+  if (site.base.endsWith(".vercel.app")) console.log("not checked: item pages (a preview's protection shuts out their function)");
 }
 console.log(failed ? `${failed} of the checks failed` : "ALL GOOD");
 process.exit(failed ? 1 : 0);

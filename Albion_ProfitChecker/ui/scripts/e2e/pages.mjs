@@ -7,7 +7,7 @@
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import sharp from "sharp";
-import { LIVE, PAGES, picked, pool, report } from "./site.mjs";
+import { enter, LIVE, PAGES, picked, pool, report, untold } from "./site.mjs";
 
 const BASE = process.env.E2E_BASE ?? LIVE;
 const COMPARE = process.env.COMPARE;
@@ -29,7 +29,7 @@ function measure() {
     if (box.width >= 2 && box.height >= 2 && box.top < innerHeight && box.bottom > 0) (places[`${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} "${own}"`] ??= []).push([Math.round(box.left), Math.round(box.top)]);
     if (el.tagName !== "svg") for (const child of el.children) walk(child);
   };
-  walk(document.querySelector("#root"));
+  walk(document.querySelector("#root") ?? document.body);
   const width = document.documentElement.clientWidth;
   return { places, wide: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - width, headings: document.querySelectorAll("h1").length, words: document.body.innerText.split(/\s+/).filter(Boolean).length };
 }
@@ -40,6 +40,7 @@ async function look(base, path, width) {
     localStorage.setItem("bmr-theme", theme);
     localStorage.setItem("region", "eu");
   }, process.env.LOOK ?? "dark");
+  await enter(context, base);
   const page = await context.newPage();
   const errors = new Set();
   page.on("pageerror", (error) => errors.add(`error: ${error.message.slice(0, 120)}`));
@@ -61,7 +62,7 @@ async function look(base, path, width) {
   }
 }
 
-const jobs = picked(PAGES).flatMap((path) => SIZES.map((width) => [path, width]));
+const jobs = picked(PAGES).filter((path) => !untold(BASE, path)).flatMap((path) => SIZES.map((width) => [path, width]));
 await pool(jobs, Number(process.env.WORKERS ?? 12), async ([path, width]) => {
   const now = await look(BASE, path, width);
   const bad = (text) => problems.push(`${path} at ${width}: ${text}`);
