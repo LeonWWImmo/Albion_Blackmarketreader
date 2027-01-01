@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (file) => readFileSync(file, "utf8");
@@ -46,5 +46,14 @@ describe("what search engines and AI crawlers find", () => {
     expect([...tools, ...guides.map((guide) => `/guides/${guide.slug}`)].filter((path) => !new RegExp(`reader\\.com${path}[\\s]`).test(llms))).toEqual([]);
     const home = read("index.html");
     expect(tools.filter((path) => !home.includes(`<a href="${path}">`) || !prerender.includes(`{ href: "${path}", label:`))).toEqual([]);
+  });
+
+  it("the picture under a shared link is there, and every tool has its own", () => {
+    const sources = ["index.html", "public/sitemap.xml", "api/_lib/itemPage.js", ...readdirSync("src", { recursive: true }).map((file) => `src/${file}`).filter((file) => file.endsWith("Page.tsx"))];
+    const named = sources.flatMap((file) => all(read(file), /blackmarketreader\.com(\/picture\/[^"`<]+)/g).concat(all(read(file), /\$\{SITE\}(\/picture\/[^"`<]+)/g))).filter(Boolean);
+    expect(named.length).toBeGreaterThan(15);
+    expect([...new Set(named)].filter((path) => !existsSync(`public${path}`))).toEqual([]);
+    const tools = sitemap.filter((path) => path !== "/" && path !== "/community" && !path.startsWith("/guides"));
+    expect(tools.filter((path) => !existsSync(`public/picture/share${path}.jpg`))).toEqual([]);
   });
 });

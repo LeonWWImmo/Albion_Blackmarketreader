@@ -20,7 +20,11 @@ import { applyPageMeta, escText } from "../api/_lib/pageMeta.js";
  */
 
 const SITE = "https://blackmarketreader.com";
-const OG_IMAGE = `${SITE}/picture/bm-crafter-table.png`;
+/** the pictures under a link in a chat (scripts/e2e/share-shots.mjs): a page's own, a guide its tool's, else the homepage's */
+const shareImage = (key) => `${SITE}/picture/share/${key}.jpg`;
+const OG_IMAGE = shareImage("home");
+const SHARED = new Set((await fs.readdir(path.join(process.cwd(), "public", "picture", "share"))).map((file) => file.replace(".jpg", "")));
+const imageOf = (route) => [route.toolSlug ?? route.path, route.toolSlug?.startsWith("guild-") && "guild"].filter((key) => SHARED.has(key)).map(shareImage)[0] ?? OG_IMAGE;
 const distDir = path.join(process.cwd(), "dist");
 
 /**
@@ -42,13 +46,6 @@ const premiumSwitch = /export const PREMIUM_OPEN = (true|false)\b/.exec(
 // moved once without this file: the premium pages were then left out in silence
 if (!premiumSwitch) throw new Error("PREMIUM_OPEN is no longer in src/shared/premium/visible.ts");
 const PREMIUM_OPEN = premiumSwitch[1] === "true";
-
-/** Tool pages with their own share image; the rest use OG_IMAGE. Guides use their tool's. */
-const TOOL_OG_IMAGE = {
-  "gold-tracker": `${SITE}/picture/gold-tracker-preview.png`,
-  "loot-split": `${SITE}/picture/loot-split-preview.png`,
-  prices: `${SITE}/picture/price-checker-preview.png`,
-};
 
 const TOOL_LINKS = [
   { href: "/dashboard", label: "Blackmarket Flipper" },
@@ -157,7 +154,6 @@ const ROUTES = [
       "Live Albion Online gold price for Europe, America and Asia: silver per gold, 24h and 7-day change, the gold price history of 90 days as a chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
     keywords: "Albion Online gold price, Albion gold price history, Albion gold, Albion gold tracker, Albion Online gold calculator, Albion gold to silver, Albion silver to gold, Albion gold chart, Albion Premium silver, Albion Online Gold Rechner",
     h1: "Albion Online Gold Price Tracker & Gold Calculator",
-    ogImage: `${SITE}/picture/gold-tracker-preview.png`,
     intro:
       "Track the Albion Online gold price on the Europe, America and Asia servers. See silver per gold right now, the 24-hour and 7-day change, the gold price history of 90 days as a chart, whether gold is cheap or expensive compared with the last 30 days, the hours and weekdays when gold has been cheapest, and convert gold to silver and back with the gold calculator, including what 30 days of Premium (3,750 gold) cost in silver.",
   },
@@ -168,7 +164,6 @@ const ROUTES = [
       "Paste your Albion Online guild chest log and get the loot's value at live Black Market and market prices, the best way to sell each item and a fair split per player, ready for Discord.",
     keywords: "Albion Online loot split, Albion loot split calculator, Albion chest log, Albion guild loot, Albion Black Market prices",
     h1: "Albion Online Loot Split Calculator",
-    ogImage: `${SITE}/picture/loot-split-preview.png`,
     intro:
       "Split guild loot in Albion Online from the chest log. Paste the log, pick the run that counts, and every item is valued at live Black Market, city buy order or sell order prices after tax. Repairs are paid back to the players who paid them, the guild takes its cut, the rest is shared by share, and the result is ready to paste into Discord with a link to the same split. Works on the Europe, America and Asia (East) servers.",
   },
@@ -179,7 +174,6 @@ const ROUTES = [
       "Live Albion Online market prices for every item in every city and the Black Market: the cheapest place to buy, the best place to sell, price history and how old each price is.",
     keywords: "Albion Online price checker, Albion Online prices, Albion market prices, Albion item price, Albion Black Market price",
     h1: "Albion Online Price Checker",
-    ogImage: `${SITE}/picture/price-checker-preview.png`,
     intro:
       "Search any of the 3,700+ items traded in Albion Online and see its price in every royal city, Caerleon, Brecilien and the Black Market: the cheapest sell order to buy from, the best buy order to sell into straight away, whether a flip pays after tax, the price history, items sold per day and how long ago each price was seen. Works on the Europe, America and Asia (East) servers.",
   },
@@ -237,7 +231,7 @@ const GUIDE_ROUTES = [
   // a premium tool's guide only once premium is open (GuidePage hides it the same way)
   ...Object.entries(toolContent).filter(([, entry]) => PREMIUM_OPEN || !entry.guide.premium).map(([toolSlug, entry]) => ({
     path: `guides/${entry.guide.slug}`,
-    ogImage: TOOL_OG_IMAGE[toolSlug],
+    toolSlug,
     title: entry.guide.title,
     description: entry.guide.description,
     keywords: entry.guide.keywords,
@@ -253,7 +247,6 @@ const GUIDE_ROUTES = [
  * meta and the noscript text, never premium data (that stays behind /api/market for subscribers).
  */
 const PREMIUM_OFFER = { "@type": "Offer", price: "4.99", priceCurrency: "EUR" };
-const PREMIUM_OG_IMAGE = `${SITE}/picture/premium-preview.png`;
 const PREMIUM_ROUTES = [
   {
     path: "premium",
@@ -262,7 +255,6 @@ const PREMIUM_ROUTES = [
       "Blackmarket Reader Premium: the City Flipper and Enchant Flipper on live prices every 30 minutes, price alerts in Discord, Guild Pro with ZvZ reports, live prices in every calculator, the City Crafter and the Focus Planner. Try it 3 days free; every free tool stays free.",
     keywords: "Blackmarket Reader Premium, Albion Online live prices, Albion Online flipper, Albion price alerts, Albion guild tools",
     h1: "Blackmarket Reader Premium",
-    ogImage: PREMIUM_OG_IMAGE,
     offer: PREMIUM_OFFER,
     intro:
       "Premium adds live Albion Online prices, refreshed every 30 minutes, to Blackmarket Reader: the City Flipper, the Enchant Flipper, the City Crafter and the Focus Planner, live prices in every calculator, price alerts in Discord and Guild Pro with ZvZ reports. 4.99 a month, cancel any time. Every free tool stays free.",
@@ -273,7 +265,6 @@ const PREMIUM_ROUTES = [
     description: "Live Albion Online flips between every city and the Black Market, after tax, from prices refreshed every 30 minutes.",
     keywords: "Albion Online flipping, Albion market flipper, Albion city flip, Albion Black Market flip, Albion trading",
     h1: "Albion Online City Flipper",
-    ogImage: PREMIUM_OG_IMAGE,
     offer: PREMIUM_OFFER,
     intro: toolContent["city-flipper"].quick.tagline,
   },
@@ -283,7 +274,6 @@ const PREMIUM_ROUTES = [
     description: "Live Albion Online enchant flips: buy gear, add runes, souls or relics and sell it higher, in the same city or another one, after tax.",
     keywords: "Albion Online enchanting profit, Albion enchant flip, Albion runes souls relics, Albion enchanting calculator",
     h1: "Albion Online Enchant Flipper",
-    ogImage: PREMIUM_OG_IMAGE,
     offer: PREMIUM_OFFER,
     intro: toolContent["enchant-flipper"].quick.tagline,
   },
@@ -293,7 +283,6 @@ const PREMIUM_ROUTES = [
     description: "Buy, craft and sell in one Albion Online city: every craft priced live, ranked by what it earns a day.",
     keywords: "Albion Online city crafting, Albion crafting profit, Albion city bonus crafting, Albion live crafting prices",
     h1: "Albion Online City Crafter",
-    ogImage: PREMIUM_OG_IMAGE,
     offer: PREMIUM_OFFER,
     intro: toolContent["city-crafter"].quick.tagline,
   },
@@ -303,7 +292,6 @@ const PREMIUM_ROUTES = [
     description: "Spend your Albion Online focus where it pays most: every craft priced with focus and your specs, ranked by silver per focus point.",
     keywords: "Albion Online focus, Albion silver per focus, Albion focus crafting, Albion focus planner",
     h1: "Albion Online Focus Planner",
-    ogImage: PREMIUM_OG_IMAGE,
     offer: PREMIUM_OFFER,
     intro: toolContent["focus-planner"].quick.tagline,
   },
@@ -435,7 +423,7 @@ function articleLd(route, canonical) {
     headline: route.h1,
     description: route.description,
     url: canonical,
-    image: route.ogImage || OG_IMAGE,
+    image: imageOf(route),
     author: { "@type": "Organization", name: "Blackmarket Reader" },
     publisher: { "@type": "Organization", name: "Blackmarket Reader" },
   };
@@ -542,7 +530,7 @@ async function main() {
       description: route.description,
       keywords: route.keywords,
       canonical,
-      image: route.ogImage || OG_IMAGE,
+      image: imageOf(route),
       noindex: route.noindex,
       noscript: noscriptContent(route),
       jsonLd: jsonLd.filter(Boolean)

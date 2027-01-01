@@ -128,7 +128,7 @@ export function BanditPingPage() {
           </div>
           <div className="bp-next">
             <p>Next possible assault</p>
-            <RollNumber value={countdown(hour - now)} />
+            <RollNumber steady value={countdown(hour - now)} />
             <p>at <b>{clock(hour)}</b> your time. The ping comes about 15 minutes earlier. Not every window has one.</p>
             <ul aria-label="Next possible starts">{upcoming.map((t) => <li key={t}>{clock(t)}</li>)}</ul>
           </div>

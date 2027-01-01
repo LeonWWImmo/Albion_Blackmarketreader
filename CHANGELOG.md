@@ -10,6 +10,7 @@ Keep them short and player-friendly (not technical), and without emoji.
 
 ## Unreleased
 
+- Share a link to any tool and the picture under it shows that tool as it looks today. The gold price is easy to read above 10,000, too.
 - A new look for every tool: clean, flat and easy to read, as light or dark as you like, or in the colours of your city. Switch at the foot of the bar on the left, in the phone menu or in your account.
 - The Blackmarket Flipper, Enchant Flipper and Blackmarket Crafter now show the list and, right beside it, everything about the line you point at. On the Flipper you type in your own prices and pieces, see what is left after tax and up to which price it is worth it, and tick off what you bought.
 - Blackmarket Flipper: every city stands above the list with the silver in its pot a day, click one to see only its deals. It loads up to six times less data than before, which you feel most on a phone.

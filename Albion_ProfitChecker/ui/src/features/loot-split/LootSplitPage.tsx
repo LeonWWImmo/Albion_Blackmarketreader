@@ -96,10 +96,10 @@ export function LootSplitPage() {
     ogTitle: "Albion Online Loot Split Calculator | Blackmarket Reader",
     ogDescription: "Chest log in, silver out: live loot value, the best way to sell and each player's cut.",
     ogUrl: "https://blackmarketreader.com/loot-split",
-    ogImage: "https://blackmarketreader.com/picture/loot-split-preview.png",
+    ogImage: "https://blackmarketreader.com/picture/share/loot-split.jpg",
     twitterTitle: "Albion Online Loot Split Calculator | Blackmarket Reader",
     twitterDescription: "Chest log in, silver out: live loot value, the best way to sell and each player's cut.",
-    twitterImage: "https://blackmarketreader.com/picture/loot-split-preview.png",
+    twitterImage: "https://blackmarketreader.com/picture/share/loot-split.jpg",
     structuredData: {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
@@ -108,7 +108,7 @@ export function LootSplitPage() {
       operatingSystem: "Web",
       url: "https://blackmarketreader.com/loot-split",
       description: "Albion Online loot split calculator: guild chest log in, loot value at live market prices and each player's cut out.",
-      image: "https://blackmarketreader.com/picture/loot-split-preview.png",
+      image: "https://blackmarketreader.com/picture/share/loot-split.jpg",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }
     }
   });

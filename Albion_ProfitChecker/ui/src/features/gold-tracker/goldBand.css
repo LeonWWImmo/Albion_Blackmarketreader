@@ -40,7 +40,7 @@
   font-size: clamp(72px, 10.4vw, 148px);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em; /* tighter and the digits touch */
 }
 .gt-stage .gt-kicker {
   color: var(--t-ink);

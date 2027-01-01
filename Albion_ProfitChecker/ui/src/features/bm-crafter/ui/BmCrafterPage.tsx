@@ -179,11 +179,11 @@ export function BmCrafterPage() {
     ogDescription:
       "Compare material costs, artefact prices, and Black Market values in the Albion Online Black Market Crafter.",
     ogUrl: "https://blackmarketreader.com/bm-crafter",
-    ogImage: "https://blackmarketreader.com/picture/bm-crafter-table.png",
+    ogImage: "https://blackmarketreader.com/picture/share/bm-crafter.jpg",
     twitterTitle: "Albion Online Black Market Crafter | Blackmarket Reader",
     twitterDescription:
       "Compare material costs, artefact prices, and Black Market values in the Albion Online Black Market Crafter.",
-    twitterImage: "https://blackmarketreader.com/picture/bm-crafter-table.png",
+    twitterImage: "https://blackmarketreader.com/picture/share/bm-crafter.jpg",
     structuredData: {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",

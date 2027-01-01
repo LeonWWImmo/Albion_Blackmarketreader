@@ -112,11 +112,11 @@ export function DashboardPage() {
     ogDescription:
       "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Flipper. Synced once per day.",
     ogUrl: "https://blackmarketreader.com/dashboard",
-    ogImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
+    ogImage: "https://blackmarketreader.com/picture/share/dashboard.jpg",
     twitterTitle: "Blackmarket Flipper: Albion Online Black Market Scanner",
     twitterDescription:
       "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Flipper. Synced once per day.",
-    twitterImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
+    twitterImage: "https://blackmarketreader.com/picture/share/dashboard.jpg",
     structuredData: {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",

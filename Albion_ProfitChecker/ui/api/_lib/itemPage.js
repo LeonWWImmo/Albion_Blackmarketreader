@@ -39,7 +39,7 @@ export function renderItemPage(template, rows, slug) {
         title: "Item not found | Price Checker | Blackmarket Reader",
         description: "There is no Albion Online item at this address. Search all items in the Price Checker.",
         canonical: `${SITE}/prices`,
-        image: `${SITE}/picture/price-checker-preview.png`,
+        image: `${SITE}/picture/share/prices.jpg`,
         noindex: true,
         noscript: `      <p>No item at this address. <a href="/prices">Search all Albion Online items</a>.</p>`
       })

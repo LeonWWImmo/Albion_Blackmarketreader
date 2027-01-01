@@ -431,11 +431,11 @@ export function CraftingCalculatorPage() {
     ogDescription:
       "Calculate Albion Online crafting profit with material prices, return rate, artefacts, and Black Market sell values.",
     ogUrl: "https://blackmarketreader.com/crafting-calculator",
-    ogImage: "https://blackmarketreader.com/picture/bm-crafter-table.png",
+    ogImage: "https://blackmarketreader.com/picture/share/crafting-calculator.jpg",
     twitterTitle: "Albion Online Crafting Calculator | Blackmarket Reader",
     twitterDescription:
       "Calculate Albion Online crafting profit with material prices, return rate, artefacts, and Black Market sell values.",
-    twitterImage: "https://blackmarketreader.com/picture/bm-crafter-table.png",
+    twitterImage: "https://blackmarketreader.com/picture/share/crafting-calculator.jpg",
     structuredData: {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",

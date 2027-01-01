@@ -376,11 +376,11 @@ export function RefiningCalculatorPage() {
     ogDescription:
       "Calculate Albion Online refining profit with city prices, focus presets, fees, and material-specific refining routes.",
     ogUrl: "https://blackmarketreader.com/refining-calculator",
-    ogImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
+    ogImage: "https://blackmarketreader.com/picture/share/refining-calculator.jpg",
     twitterTitle: "Albion Online Refining Calculator | Blackmarket Reader",
     twitterDescription:
       "Calculate Albion Online refining profit with city prices, focus presets, fees, and material-specific refining routes.",
-    twitterImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
+    twitterImage: "https://blackmarketreader.com/picture/share/refining-calculator.jpg",
     structuredData: {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",

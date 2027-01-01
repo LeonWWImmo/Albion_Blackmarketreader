@@ -73,7 +73,8 @@ into a page that should load fast, daily files only with `fetchData()`, no plain
    back to `dev`.
 3. Wait for the Vercel production deployment (`gh api repos/{owner}/{repo}/deployments?sha=...`),
    then the live check: `E2E_BASE=https://blackmarketreader.com node scripts/e2e/guild.e2e.mjs`.
-4. Changelog posts are manual only, never automatic: when the user asks, run the "Discord Changelog"
+4. Pages people search for changed: `node scripts/indexnow.mjs [/page ...]` tells Bing (once the release is live).
+5. Changelog posts are manual only, never automatic: when the user asks, run the "Discord Changelog"
    workflow with target `tester`, and with target `public` only after the user approved that preview.
 
 ## Launches
@@ -89,7 +90,7 @@ into a page that should load fast, daily files only with `fetchData()`, no plain
 - Material Symbols: only the icons in the first line of `src/shared/ui/iconFont.css` are in our own small font
   (`icons.woff2`); a new one: `node scripts/icon-font.mjs add <name>` (`src/shared/ui/iconFont.test.ts` checks). No Google
   Fonts on the site: the CSP does not allow them, and `/legal` does not name them.
-  Images: `public/itemicons` are 168 px, a PNG (the source) and the WebP the pages load (`itemIcon()`), crests 256 px; `python scripts/webp-icons.py` makes the missing ones; the preview PNGs in `public/picture/` are only for links shared elsewhere (og:image, sitemap); Albion render icons take `?size=` (e.g. 160) when shown small.
+  Images: `public/itemicons` are 168 px, a PNG (the source) and the WebP the pages load (`itemIcon()`), crests 256 px; `python scripts/webp-icons.py` makes the missing ones; the picture under a shared link (og:image) is `public/picture/share/<tool>.jpg`, made by `scripts/e2e/share-shots.mjs` (the old preview PNGs are only for changelog banners); Albion render icons take `?size=` (e.g. 160) when shown small.
 - Guild data is private per account for now (shared guild-wide data is a later step).
 - Albion's cache in front of the killboard sometimes serves pages that are days old (`Age` header):
   `api/_lib/gameinfo.js` asks such a page once more past it. The Americas host gets a 16 s timeout.

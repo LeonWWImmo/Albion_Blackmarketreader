@@ -141,10 +141,10 @@ export function GoldTrackerPage() {
     ogTitle: "Albion Online Gold Price History, Tracker & Calculator",
     ogDescription: "Live Albion Online gold price for Europe, America and Asia with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
     ogUrl: "https://blackmarketreader.com/gold-tracker",
-    ogImage: "https://blackmarketreader.com/picture/gold-tracker-preview.png",
+    ogImage: "https://blackmarketreader.com/picture/share/gold-tracker.jpg",
     twitterTitle: "Albion Online Gold Price History, Tracker & Calculator",
     twitterDescription: "Live Albion Online gold price for Europe, America and Asia with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
-    twitterImage: "https://blackmarketreader.com/picture/gold-tracker-preview.png",
+    twitterImage: "https://blackmarketreader.com/picture/share/gold-tracker.jpg",
     structuredData: {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
@@ -153,7 +153,7 @@ export function GoldTrackerPage() {
       operatingSystem: "Web",
       url: "https://blackmarketreader.com/gold-tracker",
       description: "Albion Online gold price tracker for Europe, America and Asia with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
-      image: "https://blackmarketreader.com/picture/gold-tracker-preview.png",
+      image: "https://blackmarketreader.com/picture/share/gold-tracker.jpg",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }
     }
   });

@@ -24,7 +24,7 @@ import "./home/home.css";
 const INVITE = "https://discord.gg/HF2Ctg73m5";
 const TEXT =
   "Free Albion Online tools for the Europe, America and Asia servers: Price Checker for every item and city, Black Market Crafter, crafting and refining calculators, Loot Split and Gold Tracker.";
-const IMAGE = "https://blackmarketreader.com/picture/bm-crafter-table.png";
+const IMAGE = "https://blackmarketreader.com/picture/share/home.jpg";
 const NONE: Deal[] = [];
 
 export function LandingPage() {

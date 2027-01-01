@@ -254,10 +254,10 @@ export function FoodPotionCrafterPage() {
     ogTitle: "Albion Online Food & Potion Crafter | Blackmarket Reader",
     ogDescription: "Calculate Albion Online food and potion crafting profit with ingredient prices, return rate, station fees, and focus.",
     ogUrl: "https://blackmarketreader.com/food-potion-crafter",
-    ogImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
+    ogImage: "https://blackmarketreader.com/picture/share/food-potion-crafter.jpg",
     twitterTitle: "Albion Online Food & Potion Crafter | Blackmarket Reader",
     twitterDescription: "Calculate Albion Online food and potion crafting profit with ingredient prices, return rate, station fees, and focus.",
-    twitterImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
+    twitterImage: "https://blackmarketreader.com/picture/share/food-potion-crafter.jpg",
   });
 
   useEffect(() => {
