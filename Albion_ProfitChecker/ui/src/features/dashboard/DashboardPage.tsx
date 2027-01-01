@@ -102,20 +102,20 @@ export function DashboardPage() {
   const toastHideTimerRef = useRef<number | null>(null);
   const toastClearTimerRef = useRef<number | null>(null);
   useSeo({
-    title: "Blackmarket Flipper | Albion Online Black Market Deals",
+    title: "Blackmarket Flipper: Albion Online Black Market Deals",
     description:
-      "Blackmarket Flipper, a free Albion Online community tool: Black Market profit scans, city filters, tiers, and fast deal discovery, synced once per day.",
+      "Blackmarket Flipper, the free Albion Online Black Market flipper: today's best flips from every city to the Black Market, with profit after tax, pieces sold a day, tiers and filters.",
     keywords:
-      "Blackmarket Reader, Albion Online Tool, Albion Black Market Dashboard, Albion Blackmarket, Market Reader",
+      "Blackmarket Flipper, Albion Online Black Market flipper, Albion Blackmarket, Albion Black Market flipping, Albion market flipper, Albion Black Market dashboard",
     canonical: "https://blackmarketreader.com/dashboard",
-    ogTitle: "Blackmarket Flipper | Albion Online Black Market Deals",
+    ogTitle: "Blackmarket Flipper: Albion Online Black Market Deals",
     ogDescription:
-      "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Reader dashboard. Synced once per day.",
+      "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Flipper. Synced once per day.",
     ogUrl: "https://blackmarketreader.com/dashboard",
     ogImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
-    twitterTitle: "Blackmarket Flipper | Albion Online Black Market Deals",
+    twitterTitle: "Blackmarket Flipper: Albion Online Black Market Deals",
     twitterDescription:
-      "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Reader dashboard. Synced once per day.",
+      "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Flipper. Synced once per day.",
     twitterImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
     structuredData: {
       "@context": "https://schema.org",

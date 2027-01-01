@@ -51,7 +51,7 @@ const TOOL_OG_IMAGE = {
 };
 
 const TOOL_LINKS = [
-  { href: "/dashboard", label: "Dashboard" },
+  { href: "/dashboard", label: "Blackmarket Flipper" },
   { href: "/bm-crafter", label: "Black Market Crafter" },
   { href: "/crafting-calculator", label: "Crafting Calculator" },
   { href: "/refining-calculator", label: "Refining Calculator" },
@@ -102,13 +102,13 @@ function popularItemsHtml() {
 const ROUTES = [
   {
     path: "dashboard",
-    title: "Albion Online Black Market Dashboard | Blackmarket Reader",
+    title: "Blackmarket Flipper: Albion Online Black Market Deals",
     description:
-      "Free Albion Online community tool: Black Market dashboard with daily-synced deal discovery, city price comparison, and profit filters to find the most profitable Black Market flips.",
-    keywords: "Albion Online Black Market, Albion Black Market dashboard, Albion market flipper, Albion price comparison",
-    h1: "Albion Online Black Market Dashboard",
+      "Blackmarket Flipper, the free Albion Online Black Market flipper: today's best flips from every city to the Black Market, with profit after tax, pieces sold a day, tiers and filters.",
+    keywords: "Blackmarket Flipper, Albion Online Black Market flipper, Albion Blackmarket, Albion Black Market flipping, Albion market flipper, Albion Black Market dashboard",
+    h1: "Blackmarket Flipper for Albion Online",
     intro:
-      "Discover the most profitable Albion Online Black Market deals. Compare royal city sell prices against Black Market buy orders, filter by profit and sold-per-day, and spot flips at a glance. Market data is synced once per day for free users. Works on the Europe, America and Asia (East) servers.",
+      "The Blackmarket Flipper finds the most profitable Albion Online Black Market flips: buy in a city, sell to the Black Market in Caerleon. Compare royal city sell prices against Black Market buy orders, filter by profit and sold-per-day, and spot flips at a glance. Market data is synced once per day for free users. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "bm-crafter",
