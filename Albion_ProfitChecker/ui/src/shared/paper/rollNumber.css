@@ -1,7 +1,6 @@
 /* A number of wheels (RollNumber.tsx). */
 .gn {
   display: block;
-  font-variant-numeric: normal;
   line-height: 1;
 }
 .gn > .sr-only {
@@ -14,6 +13,7 @@
 }
 .gn-row {
   display: flex;
+  font-variant-numeric: normal; /* here, not on .gn: a page's own class there may ask for digits of one width, and the built site loads it later */
 }
 .gn i {
   display: block;
