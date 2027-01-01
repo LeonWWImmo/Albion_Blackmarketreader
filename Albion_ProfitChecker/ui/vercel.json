@@ -139,7 +139,19 @@
       "destination": "/app-guild.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/bandit-ping",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/islands",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/account/password",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/account/email",
       "destination": "/app.html"
     }
   ],

@@ -61,7 +61,7 @@ function SavedRow({ title, items, index }: { title: string; items: SavedItem[]; 
 
 export function PriceCheckerPage() {
   useSeo({
-    title: "Albion Online Price Checker: Every Item, Every City | Blackmarket Reader",
+    title: "Albion Online Price Checker: Every Item, Every City",
     description:
       "Live Albion Online market prices for every item in every city and the Black Market: the cheapest place to buy, the best place to sell, price history and how old each price is.",
     keywords: "Albion Online price checker, Albion Online prices, Albion market prices, Albion item price, Albion Black Market price",

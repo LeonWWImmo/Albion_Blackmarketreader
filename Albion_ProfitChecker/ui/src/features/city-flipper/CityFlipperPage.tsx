@@ -247,7 +247,7 @@ export function CityFlipperPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <h1>Blackmarket Reader</h1>
+              <h1>Albion Online City Flipper</h1>
             </div>
             <ToolTitle />
           </div>

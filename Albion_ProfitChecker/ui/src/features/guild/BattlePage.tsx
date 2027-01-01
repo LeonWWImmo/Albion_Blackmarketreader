@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import type { Region } from "@shared/types";
 import { parseRegion, regionName } from "@shared/region/regions";
+import { SeoHeading } from "../../shared/seo/SeoHeading";
 import { useSeo } from "../../shared/seo/useSeo";
 import { shortPrice } from "../price-checker/ui/format";
 import { GuildApiError, guildPath, itemIcon, slugOf, type BattleGuild, type BattlePlayer, type BattleReport, type BattleSide } from "./api";
@@ -128,6 +129,7 @@ function Report({ report, region, focus }: { report: BattleReport; region: Regio
   const focusGuild = focus ? (guilds.find((g) => g.id === focus) ?? null) : null;
   return (
     <main className="gd">
+      <SeoHeading title={`${battleTitle(report)}: Albion Online battle report`} />
       <section className="gd-card gd-head">
         <div>
           <p className="gd-kicker">

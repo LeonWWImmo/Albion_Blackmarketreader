@@ -463,7 +463,7 @@ export function BmCrafterPage() {
         <div className="bm-header-row">
           <div className="bm-brand">
             <div className="bm-brand-home">
-              <h1>Blackmarket Reader</h1>
+              <span>Blackmarket Reader</span>
             </div>
             <ToolTitle />
           </div>

@@ -13,7 +13,8 @@ import { applyPageMeta, escText } from "../api/_lib/pageMeta.js";
  * SoftwareApplication + BreadcrumbList JSON-LD, and crawler-visible <noscript> content.
  *
  * vercel.json serves these static files directly (filesystem precedence) and falls back
- * to the SPA shell (app.html, app-prices.html, app-guild.html) for any other path.
+ * to the SPA shell (app.html, app-prices.html, app-guild.html) for the app's other pages. Any other
+ * address gets 404.html: the same app, answered with a 404 (scripts/seo.test.mjs keeps the list complete).
  *
  * Run automatically after `vite build` (see package.json build script).
  */
@@ -59,6 +60,15 @@ const TOOL_LINKS = [
   { href: "/loot-split", label: "Loot Split" },
   { href: "/prices", label: "Price Checker" },
   { href: "/guild", label: "Guild Tools" },
+  ...(PREMIUM_OPEN
+    ? [
+        { href: "/city-flipper", label: "City Flipper (Premium)" },
+        { href: "/enchant-flipper", label: "Enchant Flipper (Premium)" },
+        { href: "/city-crafter", label: "City Crafter (Premium)" },
+        { href: "/focus-planner", label: "Focus Planner (Premium)" },
+        { href: "/premium", label: "Premium" },
+      ]
+    : []),
 ];
 
 /**
@@ -142,7 +152,7 @@ const ROUTES = [
   },
   {
     path: "gold-tracker",
-    title: "Albion Online Gold Price Tracker & Gold Calculator | Blackmarket Reader",
+    title: "Albion Online Gold Price Tracker & Gold Calculator",
     description:
       "Live Albion Online gold price for Europe, America and Asia: silver per gold, 24h and 7-day change, a 90-day gold chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
     keywords: "Albion Online gold price, Albion gold, Albion gold tracker, Albion Online gold calculator, Albion gold to silver, Albion silver to gold, Albion gold chart, Albion Premium silver, Albion Online Gold Rechner",
@@ -164,7 +174,7 @@ const ROUTES = [
   },
   {
     path: "prices",
-    title: "Albion Online Price Checker: Every Item, Every City | Blackmarket Reader",
+    title: "Albion Online Price Checker: Every Item, Every City",
     description:
       "Live Albion Online market prices for every item in every city and the Black Market: the cheapest place to buy, the best place to sell, price history and how old each price is.",
     keywords: "Albion Online price checker, Albion Online prices, Albion market prices, Albion item price, Albion Black Market price",
@@ -175,7 +185,7 @@ const ROUTES = [
   },
   {
     path: "guild",
-    title: "Albion Online Guild Tools: Activity, Regear and Attendance | Blackmarket Reader",
+    title: "Albion Online Guild Tools: Activity, Regear and Attendance",
     description:
       "Free Albion Online guild tools: member activity, battle reports, attendance, regear lists after a ZvZ, the guild bank log with loot splits and a daily Discord report, straight from the killboard.",
     keywords: "Albion Online guild tools, Albion guild activity, Albion inactive members, Albion regear, Albion guild management",
@@ -376,7 +386,7 @@ function noscriptContent(route) {
   return `      <section style="max-width: 760px; margin: 40px auto; padding: 0 20px; font-family: system-ui, sans-serif; color: #e2e8f0">
         <h1>${escText(route.h1)}</h1>
         <p>${escText(route.intro)}</p>
-${body ? `${body}\n` : ""}        <p>More free Albion Online tools by Blackmarket Reader:</p>
+${body ? `${body}\n` : ""}        <p>More Albion Online tools by Blackmarket Reader:</p>
         <ul>
 ${links}
         </ul>
@@ -492,6 +502,18 @@ async function homepage(template) {
   return withHead(template, "").replace(root, () => `<div id="root">${first}</div>`);
 }
 
+/** What an address without a page answers, with status 404: the app all the same, which goes to the homepage. */
+function notFound(template) {
+  return applyPageMeta(template, {
+    title: "Page not found | Blackmarket Reader",
+    description: "There is no page at this address. All Albion Online tools are on the homepage.",
+    canonical: `${SITE}/`,
+    image: OG_IMAGE,
+    noindex: true,
+    noscript: `      <p>No page at this address. <a href="/">All Albion Online tools</a>.</p>`,
+  });
+}
+
 async function main() {
   const template = await fs.readFile(path.join(distDir, "index.html"), "utf8");
   let generated = 0;
@@ -501,6 +523,7 @@ async function main() {
   await fs.writeFile(path.join(distDir, "app-prices.html"), withHead(template, "prices/*"), "utf8");
   await fs.writeFile(path.join(distDir, "app-guild.html"), withHead(template, "guild/*"), "utf8");
   await fs.writeFile(path.join(distDir, "index.html"), await homepage(template), "utf8");
+  await fs.writeFile(path.join(distDir, "404.html"), notFound(template), "utf8");
 
   for (const route of ROUTES) {
     const canonical = `${SITE}/${route.path}`;

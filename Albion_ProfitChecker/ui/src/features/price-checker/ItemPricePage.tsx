@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useSessionState } from "../../shared";
+import { SeoHeading } from "../../shared/seo/SeoHeading";
 import { useSeo } from "../../shared/seo/useSeo";
 import type { Region } from "@shared/types";
 import { REGIONS } from "@shared/region/regions";
@@ -118,6 +119,7 @@ function ItemView({ index, item, region, setRegion }: { index: ItemIndex; item: 
 
   return (
     <main className="pc pc-item">
+      <SeoHeading title={`${item.name} price in Albion Online`} />
       <div className="pc-topbar">
         <Link to="/prices" className="pc-back">
           <span aria-hidden="true">←</span> Price Checker

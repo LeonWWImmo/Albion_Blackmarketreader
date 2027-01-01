@@ -1,6 +1,7 @@
 # Blackmarket Reader
 
-> Free community-built market-analytics and crafting-profit tools + data for the MMO Albion Online. All numbers are
+> Community-built market-analytics, crafting-profit and guild tools + data for the MMO Albion Online, free apart from a few
+> premium tools. All numbers are
 > in-game silver. Data is refreshed roughly daily from the public Albion Online Data Project and
 > served as static JSON — no API key or authentication is needed to read it. Every tool covers all three
 > game servers: Europe, America and Asia (East).
@@ -17,7 +18,40 @@ Website: https://blackmarketreader.com
 - https://blackmarketreader.com/food-potion-crafter — cooking + alchemy profit, ingredient prices, focus specs
 - https://blackmarketreader.com/prices — live price of any item in every city and the Black Market, with price age, history and the best place to buy and sell; one page per item at /prices/<item-name>
 - https://blackmarketreader.com/loot-split — guild chest log in, loot value at live prices and each player's cut out (repairs, guild tax, shares)
-- https://blackmarketreader.com/guild — guild tools: find any guild, each member active / quiet / inactive, latest kills and deaths with both players' gear; a marked guild gets a daily snapshot with fame gained per day and week, joins and leaves
+- https://blackmarketreader.com/guild — guild tools: find any guild, each member active / quiet / inactive, latest kills and deaths with both players' gear; a marked guild gets a daily snapshot with fame gained per day and week, joins and leaves; battle reports, attendance, regear lists and bank log
+- https://blackmarketreader.com/gold-tracker — live gold price in silver, 24h and 7-day change, 90-day chart, gold to silver calculator, what Premium costs in silver
+- https://blackmarketreader.com/guides — a guide for every tool: three steps, an example, the words explained and the full formulas
+
+## Premium tools (paid, 3 days free; everything above stays free)
+
+- https://blackmarketreader.com/premium — what Premium adds: live prices every 30 minutes in every calculator, price alerts in Discord, Guild Pro with ZvZ reports
+- https://blackmarketreader.com/city-flipper — live flips between every city and the Black Market, after tax
+- https://blackmarketreader.com/enchant-flipper — buy gear, add runes, souls or relics, sell it higher
+- https://blackmarketreader.com/city-crafter — buy, craft and sell in one city, ranked by profit a day
+- https://blackmarketreader.com/focus-planner — crafts ranked by silver per focus point, with your specs
+
+## Guides
+
+- https://blackmarketreader.com/guides/albion-black-market-crafting — Black Market crafting in Albion Online: a complete guide
+- https://blackmarketreader.com/guides/albion-crafting-profit — How to calculate Albion Online crafting profit
+- https://blackmarketreader.com/guides/albion-refining-profit — Refining profit in Albion Online, explained
+- https://blackmarketreader.com/guides/albion-cooking-alchemy-profit — Cooking and alchemy profit in Albion Online
+- https://blackmarketreader.com/guides/albion-black-market-flipping — Black Market flipping in Albion Online
+- https://blackmarketreader.com/guides/albion-online-gold-price — The Albion Online gold price, explained
+- https://blackmarketreader.com/guides/albion-online-loot-split — How to split loot in Albion Online
+- https://blackmarketreader.com/guides/albion-online-price-checker — How to check Albion Online prices
+- https://blackmarketreader.com/guides/albion-online-guild-tools — How to use the Albion Online guild tools
+- https://blackmarketreader.com/guides/albion-online-guild-activity-tracker — How to see who is active in your Albion Online guild
+- https://blackmarketreader.com/guides/albion-online-guild-killboard — How to read your Albion Online guild killboard
+- https://blackmarketreader.com/guides/albion-online-guild-battle-report — How to read an Albion Online battle report for your guild
+- https://blackmarketreader.com/guides/albion-online-guild-attendance — How to track ZvZ attendance in your Albion Online guild
+- https://blackmarketreader.com/guides/albion-online-regear-calculator — How to do regears for your Albion Online guild
+- https://blackmarketreader.com/guides/albion-online-guild-bank-log — How to split mass loot from the Albion Online guild chest
+- https://blackmarketreader.com/guides/albion-online-guild-discord-report — How to get a daily Albion Online guild report in Discord
+- https://blackmarketreader.com/guides/albion-city-crafting — City crafting in Albion Online: craft and sell in one city
+- https://blackmarketreader.com/guides/albion-online-market-flipping — Market flipping in Albion Online: city to city and the Black Market
+- https://blackmarketreader.com/guides/albion-online-enchanting-profit — Enchanting for profit in Albion Online: runes, souls and relics
+- https://blackmarketreader.com/guides/albion-online-focus-guide — How to use your focus in Albion Online: a daily crafting plan
 
 ## Data (static JSON, CORS-enabled, GET only)
 

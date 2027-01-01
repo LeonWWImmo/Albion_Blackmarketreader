@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Region } from "@shared/types";
 import { otherRegions, parseRegion } from "@shared/region/regions";
+import { SeoHeading } from "../../shared/seo/SeoHeading";
 import { useSeo } from "../../shared/seo/useSeo";
 import { GuildApiError, guildPath, type GuildPageData } from "./api";
 import { cachedGuild, loadGuild } from "./core/guildData";
@@ -105,6 +106,7 @@ function GuildBody({ setRegion }: { setRegion: (next: Region) => void }) {
   }
   return (
     <main className="gd">
+      <SeoHeading title={`${data.guild.name}: Albion Online guild`} />
       <GuildHeader
         data={data}
         tab={tab}

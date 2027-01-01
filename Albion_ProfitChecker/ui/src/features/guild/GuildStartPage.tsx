@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Region } from "@shared/types";
 import { REGIONS, regionName } from "@shared/region/regions";
+import { SeoHeading } from "../../shared/seo/SeoHeading";
 import { useSeo } from "../../shared/seo/useSeo";
 import { Banner } from "./Banner";
 import { shortPrice } from "../price-checker/ui/format";
@@ -77,13 +78,18 @@ const neverFought = (hit: GuildHit) => hit.killFame === 0 && hit.deathFame === 0
 
 export function GuildStartPage() {
   useSeo({
-    title: "Albion Online Guild Tools: Activity, Regear and Attendance | Blackmarket Reader",
+    title: "Albion Online Guild Tools: Activity, Regear and Attendance",
     description:
       "Free Albion Online guild tools: see which members are active, quiet or inactive, the guild's kills and deaths with full gear, battle reports, regear lists, attendance, the guild bank and a daily Discord report, straight from the killboard.",
     keywords: "Albion Online guild tools, Albion guild activity, Albion inactive members, Albion guild killboard, Albion regear, Albion guild management",
     canonical: "https://blackmarketreader.com/guild"
   });
-  return <GuildShell>{(region, setRegion) => <StartBody region={region} setRegion={setRegion} />}</GuildShell>;
+  return (
+    <>
+      <SeoHeading title="Albion Online Guild Tools" />
+      <GuildShell>{(region, setRegion) => <StartBody region={region} setRegion={setRegion} />}</GuildShell>
+    </>
+  );
 }
 
 function StartBody({ region, setRegion }: { region: Region; setRegion: (next: Region) => void }) {
