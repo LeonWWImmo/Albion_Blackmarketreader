@@ -102,18 +102,18 @@ export function DashboardPage() {
   const toastHideTimerRef = useRef<number | null>(null);
   const toastClearTimerRef = useRef<number | null>(null);
   useSeo({
-    title: "Blackmarket Flipper: Albion Online Black Market Deals",
+    title: "Blackmarket Flipper: Albion Online Black Market Scanner",
     description:
-      "Blackmarket Flipper, the free Albion Online Black Market flipper: today's best flips from every city to the Black Market, with profit after tax, pieces sold a day, tiers and filters.",
+      "Blackmarket Flipper, the free Albion Online Black Market scanner and tracker: today's best flips from every city to the Black Market, with profit after tax, pieces sold a day, tiers and filters.",
     keywords:
-      "Blackmarket Flipper, Albion Online Black Market flipper, Albion Blackmarket, Albion Black Market flipping, Albion market flipper, Albion Black Market dashboard",
+      "Blackmarket Flipper, Albion Black Market scanner, Albion Online Black Market tracker, Albion Online Black Market flipper, Albion Blackmarket, Albion Black Market flipping, Albion market flipper, Albion Black Market dashboard",
     canonical: "https://blackmarketreader.com/dashboard",
-    ogTitle: "Blackmarket Flipper: Albion Online Black Market Deals",
+    ogTitle: "Blackmarket Flipper: Albion Online Black Market Scanner",
     ogDescription:
       "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Flipper. Synced once per day.",
     ogUrl: "https://blackmarketreader.com/dashboard",
     ogImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",
-    twitterTitle: "Blackmarket Flipper: Albion Online Black Market Deals",
+    twitterTitle: "Blackmarket Flipper: Albion Online Black Market Scanner",
     twitterDescription:
       "Albion Black Market data with city comparison, tier filters, and profit tracking in the Blackmarket Flipper. Synced once per day.",
     twitterImage: "https://blackmarketreader.com/picture/Profit-Dashboard.png",

@@ -132,17 +132,17 @@ export function GoldTrackerPage() {
   const profileChannelRef = useRef<BroadcastChannel | null>(null);
 
   useSeo({
-    title: "Albion Online Gold Price Tracker & Gold Calculator",
+    title: "Albion Online Gold Price History, Tracker & Calculator",
     description:
-      "Live Albion Online gold price for Europe, America and Asia: silver per gold, 24h and 7-day change, a 90-day gold chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
+      "Live Albion Online gold price for Europe, America and Asia: silver per gold, 24h and 7-day change, the gold price history of 90 days as a chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
     keywords:
-      "Albion Online gold price, Albion gold, Albion gold tracker, Albion Online gold calculator, Albion gold to silver, Albion silver to gold, Albion gold chart, Albion Premium silver, Albion Online Gold Rechner",
+      "Albion Online gold price, Albion gold price history, Albion gold, Albion gold tracker, Albion Online gold calculator, Albion gold to silver, Albion silver to gold, Albion gold chart, Albion Premium silver, Albion Online Gold Rechner",
     canonical: "https://blackmarketreader.com/gold-tracker",
-    ogTitle: "Albion Online Gold Price Tracker & Gold Calculator",
+    ogTitle: "Albion Online Gold Price History, Tracker & Calculator",
     ogDescription: "Live Albion Online gold price for Europe, America and Asia with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
     ogUrl: "https://blackmarketreader.com/gold-tracker",
     ogImage: "https://blackmarketreader.com/picture/gold-tracker-preview.png",
-    twitterTitle: "Albion Online Gold Price Tracker & Gold Calculator",
+    twitterTitle: "Albion Online Gold Price History, Tracker & Calculator",
     twitterDescription: "Live Albion Online gold price for Europe, America and Asia with a 90-day chart, buy-or-wait signal and gold to silver calculator.",
     twitterImage: "https://blackmarketreader.com/picture/gold-tracker-preview.png",
     structuredData: {

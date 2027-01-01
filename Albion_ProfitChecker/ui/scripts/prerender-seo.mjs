@@ -102,13 +102,13 @@ function popularItemsHtml() {
 const ROUTES = [
   {
     path: "dashboard",
-    title: "Blackmarket Flipper: Albion Online Black Market Deals",
+    title: "Blackmarket Flipper: Albion Online Black Market Scanner",
     description:
-      "Blackmarket Flipper, the free Albion Online Black Market flipper: today's best flips from every city to the Black Market, with profit after tax, pieces sold a day, tiers and filters.",
-    keywords: "Blackmarket Flipper, Albion Online Black Market flipper, Albion Blackmarket, Albion Black Market flipping, Albion market flipper, Albion Black Market dashboard",
+      "Blackmarket Flipper, the free Albion Online Black Market scanner and tracker: today's best flips from every city to the Black Market, with profit after tax, pieces sold a day, tiers and filters.",
+    keywords: "Blackmarket Flipper, Albion Black Market scanner, Albion Online Black Market tracker, Albion Online Black Market flipper, Albion Blackmarket, Albion Black Market flipping, Albion market flipper, Albion Black Market dashboard",
     h1: "Blackmarket Flipper for Albion Online",
     intro:
-      "The Blackmarket Flipper finds the most profitable Albion Online Black Market flips: buy in a city, sell to the Black Market in Caerleon. Compare royal city sell prices against Black Market buy orders, filter by profit and sold-per-day, and spot flips at a glance. Market data is synced once per day for free users. Works on the Europe, America and Asia (East) servers.",
+      "The Blackmarket Flipper is a Black Market scanner: it finds the most profitable Albion Online Black Market flips: buy in a city, sell to the Black Market in Caerleon. Compare royal city sell prices against Black Market buy orders, filter by profit and sold-per-day, and spot flips at a glance. Market data is synced once per day for free users. Works on the Europe, America and Asia (East) servers.",
   },
   {
     path: "bm-crafter",
@@ -152,14 +152,14 @@ const ROUTES = [
   },
   {
     path: "gold-tracker",
-    title: "Albion Online Gold Price Tracker & Gold Calculator",
+    title: "Albion Online Gold Price History, Tracker & Calculator",
     description:
-      "Live Albion Online gold price for Europe, America and Asia: silver per gold, 24h and 7-day change, a 90-day gold chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
-    keywords: "Albion Online gold price, Albion gold, Albion gold tracker, Albion Online gold calculator, Albion gold to silver, Albion silver to gold, Albion gold chart, Albion Premium silver, Albion Online Gold Rechner",
+      "Live Albion Online gold price for Europe, America and Asia: silver per gold, 24h and 7-day change, the gold price history of 90 days as a chart, a buy-or-wait signal and a gold to silver calculator, including what Premium costs in silver.",
+    keywords: "Albion Online gold price, Albion gold price history, Albion gold, Albion gold tracker, Albion Online gold calculator, Albion gold to silver, Albion silver to gold, Albion gold chart, Albion Premium silver, Albion Online Gold Rechner",
     h1: "Albion Online Gold Price Tracker & Gold Calculator",
     ogImage: `${SITE}/picture/gold-tracker-preview.png`,
     intro:
-      "Track the Albion Online gold price on the Europe, America and Asia servers. See silver per gold right now, the 24-hour and 7-day change, a 90-day gold chart, whether gold is cheap or expensive compared with the last 30 days, the hours and weekdays when gold has been cheapest, and convert gold to silver and back with the gold calculator, including what 30 days of Premium (3,750 gold) cost in silver.",
+      "Track the Albion Online gold price on the Europe, America and Asia servers. See silver per gold right now, the 24-hour and 7-day change, the gold price history of 90 days as a chart, whether gold is cheap or expensive compared with the last 30 days, the hours and weekdays when gold has been cheapest, and convert gold to silver and back with the gold calculator, including what 30 days of Premium (3,750 gold) cost in silver.",
   },
   {
     path: "loot-split",
