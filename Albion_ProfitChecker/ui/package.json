@@ -10,6 +10,7 @@
     "prebuild": "node scripts/data-branch.mjs pull",
     "build": "tsc -b && node scripts/flipper-icons.mjs && node scripts/small-pictures.mjs && vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview",
+    "check": "node scripts/check.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "data:pull": "node scripts/data-branch.mjs pull",
