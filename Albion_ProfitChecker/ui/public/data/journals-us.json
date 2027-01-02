@@ -1,0 +1,293 @@
+{
+  "generatedAt": "2027-01-02T10:45:24.975Z",
+  "region": "us",
+  "cities": [
+    "Lymhurst",
+    "Martlock",
+    "Fort Sterling",
+    "Thetford",
+    "Bridgewatch",
+    "Caerleon",
+    "Brecilien"
+  ],
+  "tiers": [
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "professions": [
+    "warrior",
+    "hunter",
+    "mage",
+    "toolmaker"
+  ],
+  "journals": {
+    "warrior": {
+      "4": {
+        "empty": {
+          "Lymhurst": 2497,
+          "Martlock": 2965,
+          "Fort Sterling": 2295,
+          "Bridgewatch": 3298,
+          "Caerleon": 1555
+        },
+        "full": {
+          "Lymhurst": 3433,
+          "Martlock": 3219,
+          "Fort Sterling": 3047,
+          "Bridgewatch": 3588,
+          "Caerleon": 4333
+        }
+      },
+      "5": {
+        "empty": {
+          "Martlock": 5378,
+          "Thetford": 4157,
+          "Bridgewatch": 5288,
+          "Caerleon": 3608
+        },
+        "full": {
+          "Martlock": 8848,
+          "Bridgewatch": 8856,
+          "Caerleon": 10500
+        }
+      },
+      "6": {
+        "empty": {
+          "Thetford": 6485,
+          "Bridgewatch": 5958,
+          "Caerleon": 8493
+        },
+        "full": {
+          "Martlock": 21368,
+          "Bridgewatch": 21690,
+          "Caerleon": 23692
+        }
+      },
+      "7": {
+        "empty": {
+          "Lymhurst": 9493,
+          "Martlock": 13592,
+          "Bridgewatch": 12495,
+          "Caerleon": 19997
+        },
+        "full": {
+          "Martlock": 62968,
+          "Bridgewatch": 58523,
+          "Caerleon": 56000
+        }
+      },
+      "8": {
+        "empty": {
+          "Thetford": 17799,
+          "Bridgewatch": 14000,
+          "Caerleon": 29996
+        },
+        "full": {
+          "Thetford": 164999,
+          "Bridgewatch": 163962,
+          "Caerleon": 158190
+        }
+      }
+    },
+    "hunter": {
+      "4": {
+        "empty": {
+          "Lymhurst": 1662,
+          "Bridgewatch": 2000,
+          "Caerleon": 1059
+        },
+        "full": {
+          "Lymhurst": 4677,
+          "Martlock": 4571,
+          "Caerleon": 4444
+        }
+      },
+      "5": {
+        "empty": {
+          "Thetford": 4280,
+          "Caerleon": 3415
+        },
+        "full": {
+          "Martlock": 19673,
+          "Thetford": 13973
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 5638,
+          "Bridgewatch": 6698,
+          "Caerleon": 6386,
+          "Brecilien": 5998
+        },
+        "full": {
+          "Lymhurst": 27500,
+          "Bridgewatch": 28186,
+          "Caerleon": 27996
+        }
+      },
+      "7": {
+        "empty": {
+          "Caerleon": 19983
+        },
+        "full": {
+          "Martlock": 79928,
+          "Caerleon": 87289
+        }
+      },
+      "8": {
+        "empty": {
+          "Martlock": 23000,
+          "Thetford": 26790,
+          "Caerleon": 47993
+        },
+        "full": {
+          "Martlock": 189941,
+          "Caerleon": 197498
+        }
+      }
+    },
+    "mage": {
+      "4": {
+        "empty": {
+          "Lymhurst": 2474,
+          "Martlock": 1500,
+          "Fort Sterling": 2700,
+          "Thetford": 2435,
+          "Bridgewatch": 1799,
+          "Caerleon": 1182
+        },
+        "full": {
+          "Lymhurst": 2800,
+          "Martlock": 3194,
+          "Fort Sterling": 3471,
+          "Bridgewatch": 3545,
+          "Caerleon": 4499
+        }
+      },
+      "5": {
+        "empty": {
+          "Lymhurst": 4112,
+          "Martlock": 3267,
+          "Thetford": 4293,
+          "Caerleon": 4493
+        },
+        "full": {
+          "Lymhurst": 9070,
+          "Martlock": 9985,
+          "Thetford": 10370,
+          "Caerleon": 13250
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 6589,
+          "Martlock": 6157,
+          "Thetford": 6398,
+          "Bridgewatch": 5200,
+          "Caerleon": 5394,
+          "Brecilien": 6500
+        },
+        "full": {
+          "Lymhurst": 22262,
+          "Martlock": 22648,
+          "Thetford": 21999,
+          "Bridgewatch": 23000,
+          "Caerleon": 23499
+        }
+      },
+      "7": {
+        "empty": {
+          "Martlock": 15853,
+          "Fort Sterling": 24995,
+          "Thetford": 15885,
+          "Caerleon": 12000
+        },
+        "full": {
+          "Lymhurst": 63987,
+          "Martlock": 64965,
+          "Fort Sterling": 58996,
+          "Caerleon": 64996
+        }
+      },
+      "8": {
+        "empty": {
+          "Martlock": 25797,
+          "Thetford": 21900,
+          "Caerleon": 24493
+        },
+        "full": {
+          "Martlock": 167992,
+          "Thetford": 160000,
+          "Caerleon": 169390
+        }
+      }
+    },
+    "toolmaker": {
+      "4": {
+        "empty": {
+          "Martlock": 3045,
+          "Caerleon": 1089,
+          "Brecilien": 3899
+        },
+        "full": {
+          "Caerleon": 8111,
+          "Brecilien": 3457
+        }
+      },
+      "5": {
+        "empty": {
+          "Lymhurst": 4797,
+          "Martlock": 4563,
+          "Thetford": 4299,
+          "Caerleon": 5488,
+          "Brecilien": 5899
+        },
+        "full": {
+          "Lymhurst": 9074,
+          "Martlock": 9682,
+          "Caerleon": 11500,
+          "Brecilien": 8389
+        }
+      },
+      "6": {
+        "empty": {
+          "Lymhurst": 7250,
+          "Caerleon": 7885,
+          "Brecilien": 8485
+        },
+        "full": {
+          "Fort Sterling": 32956,
+          "Bridgewatch": 49998,
+          "Caerleon": 29999,
+          "Brecilien": 25900
+        }
+      },
+      "7": {
+        "empty": {
+          "Martlock": 18999,
+          "Bridgewatch": 14889,
+          "Caerleon": 19499
+        },
+        "full": {
+          "Bridgewatch": 65663,
+          "Caerleon": 85499,
+          "Brecilien": 69210
+        }
+      },
+      "8": {
+        "empty": {
+          "Thetford": 33333,
+          "Caerleon": 36982,
+          "Brecilien": 27997
+        },
+        "full": {
+          "Thetford": 175938,
+          "Caerleon": 179955
+        }
+      }
+    }
+  }
+}
